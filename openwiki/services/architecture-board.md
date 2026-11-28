@@ -39,7 +39,10 @@ sources:
     resource: repo://scripts/board-automation/verify-production.mjs
   - id: openwiki-source-2d527a0a2fddf1f1e4422fcf
     resource: repo://scripts/board-automation/workflow-contract.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-11-28T16:28:10.728Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-11-28T16:28:10.728Z
 ---
 
 
@@ -49,7 +52,7 @@ generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
 
 `arquitectura-agente/` es el sitio estático de seguimiento publicado en <https://gymnasia-sable.vercel.app/>. El navegador carga recursos estáticos y lee `data/board.json`; durante esa navegación no usa API ni token de Linear, backend, cron o base de datos. Linear es la autoridad cuando el espejo discrepa.
 
-La instantánea editorial actualmente versionada declara `meta.updated: "2026-11-17"`. Esta fecha y los estados, títulos y resúmenes del archivo describen el espejo en esa fecha; no acreditan implementación, despliegue ni comportamiento del producto.
+La instantánea editorial actualmente versionada declara `meta.updated: "2026-11-25"`. Esta fecha y los estados, títulos y resúmenes del archivo describen el espejo en esa fecha; no acreditan implementación, despliegue ni comportamiento del producto.
 
 El tablero es un artefacto editorial versionado, no una prueba de que los tickets descritos estén implementados, desplegados o formen parte del runtime. Tampoco es una ruta del cliente Expo: la entrada móvil registra `App`, mientras que `arquitectura-agente/index.html` carga el cascarón del tablero. Para los componentes ejecutables del producto, véase [Arquitectura local-first](../architecture/overview.md).
 
