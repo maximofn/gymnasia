@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d72cf1e9a114be807768f9949009918dc17e92e32ab88d402e47b5875e17d697",
+  "pageVersion": "sha256:68cdc4a6c656595157a27c48d85936b87cacf67165ee74bd54a2c5baa360869c",
   "claims": [
     {
       "id": "claim_88c860a79f05477a88045b0ffe08a84d",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://arquitectura-agente/data/board.json#L2-L12",
-          "version": "repo-lines-v1:sha256:fb50af18203b79a5a71af6f3c139befce38a2ad0f15ac85cef965a5e3f69410b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYjUwMTM2MTU2YTFmZjg5ODI0MjVjNzAzNzBiYWIzOTg3NDE0YzQ4ZDQ4ZmYzZmIyMWFiNGM1ZmVlYTBjOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYzY0NmRmYmJkYjhlNGU5OGNkYzBlOTdkYzg3NzA2OGNjYmFlZmQyYTU1OTIyZDU4NzZjMjM1MWZlZGMyM2UifQ"
+          "version": "repo-lines-v1:sha256:256842eadc10fefd409e83133baa64852e4bbda44a67c78357433d0790fadc1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYjUwMTM2MTU2YTFmZjg5ODI0MjVjNzAzNzBiYWIzOTg3NDE0YzQ4ZDQ4ZmYzZmIyMWFiNGM1ZmVlYTBjOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYzY0NmRmYmJkYjhlNGU5OGNkYzBlOTdkYzg3NzA2OGNjYmFlZmQyYTU1OTIyZDU4NzZjMjM1MWZlZGMyM2UifQ"
         }
       ]
     },
@@ -40,7 +40,7 @@
       "evidence": [
         {
           "resource": "repo://arquitectura-agente/data/board.json#L1-L61",
-          "version": "repo-lines-v1:sha256:d678e8a79fe27cdd6ab8e831bc3bfee87e57b60762691aab3f950aa59b1acc78:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlOGM5Y2FmOWI5NDBmMDlkYjA1NzY2ZmNjYjZjZGIxNzRmYjE3OWQ2Y2YzMWRmYzQyOWUwNzE1MjBmN2Y5YjkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzYyZmM5M2Y5NzRlZGViN2M3MTVmOWU2OWZlYmFiZjNlODIyZjEwOWFiMWMxNWZmZDc1ZGIzNDY1ZmZmZDQxIn0"
+          "version": "repo-lines-v1:sha256:92ef682ff254fda6d736c7601db20d2263ae35efff5f6208f77000679df66c2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlOGM5Y2FmOWI5NDBmMDlkYjA1NzY2ZmNjYjZjZGIxNzRmYjE3OWQ2Y2YzMWRmYzQyOWUwNzE1MjBmN2Y5YjkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzYyZmM5M2Y5NzRlZGViN2M3MTVmOWU2OWZlYmFiZjNlODIyZjEwOWFiMWMxNWZmZDc1ZGIzNDY1ZmZmZDQxIn0"
         },
         {
           "resource": "repo://arquitectura-agente/tests/board-data.test.mjs#L33-L223",
@@ -286,21 +286,21 @@
     },
     {
       "id": "claim_cdb67615fc9c492181e50351132779a4",
-      "statement": "La instantánea editorial versionada en `arquitectura-agente/data/board.json` declara `meta.updated` como `2026-11-17`; sus estados, títulos y resúmenes describen el espejo, no constituyen evidencia de implementación, despliegue o comportamiento del producto.",
+      "statement": "La instantánea editorial versionada en `arquitectura-agente/data/board.json` declara `meta.updated` como `2026-11-25`; sus estados, títulos y resúmenes describen el espejo, no constituyen evidencia de implementación, despliegue o comportamiento del producto.",
       "evidence": [
         {
-          "resource": "repo://arquitectura-agente/README.md#L3-L9",
-          "version": "repo-lines-v1:sha256:514689984756e44b7b4dbff4194bcd02c6f8df475956b2aee9982ddc540be63c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjliNWIxZTY3MmFhZmMwOGMzYjg3NGMwZWI0YTYzZDRlMmJkOThmYzhjYmU3ZmZkZGM3N2I3M2U0MTQ0NTdlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzkzNWZkZTliMzFjY2NiZGViNzU2OGI4NzZiN2YzNGE1YTQyMzQ1ZmIzNGRkMDkwZWVjNDcwZDY2NzE3OGVmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzcwYjk3MDdjYjYxYzU5NzM3YzhlNmU0ZmE2NDNiNDMwZTNkNDhlMjIzNTMyYjEzY2RmMjlhOTlhODkwNzg3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY0OTc2ODVhYmVmYWNkNDIxMDUyOWY5YzM5M2NhN2Y1ODExMzRlODdhMThmMzYyNmM3OTczMjBkNzQzZjUwZiJ9"
+          "resource": "repo://arquitectura-agente/README.md#L3-L13",
+          "version": "repo-lines-v1:sha256:55c283b1fc5b1b22d48eeae998a3609438c6f8e09cf6a118e0099e5a627bb83e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YjViMWU2NzJhYWZjMDhjM2I4NzRjMGViNGE2M2Q0ZTJiZDk4ZmM4Y2JlN2ZmZGRjNzdiNzNlNDE0NDU3ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMjRiYmJkMTZjMmI1MDQzZTgzYTlkMGQ2NWU2YWQyOTI2ZjIyOTNhZTFkMmE0OTkyZDQwZmQyMjA4YWQxNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MGI5NzA3Y2I2MWM1OTczN2M4ZTZlNGZhNjQzYjQzMGUzZDQ4ZTIyMzUzMmIxM2NkZjI5YTk5YTg5MDc4NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYTIyOTJhMjg4MjlhN2U0ZWFkMzQxMTdjYmU3N2MyMGM1YmQ1ZjY0Zjk3OTAzYmIxNjdiNTBjMTI5NmQzMjYifQ"
         },
         {
           "resource": "repo://arquitectura-agente/data/board.json#L1-L13",
-          "version": "repo-lines-v1:sha256:a1b76b4a9f5ac54970579f35d5d8a017e20f6ff242e436a343a40f9d7a8bfe43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkMDRkMGM4NDY5Zjc4NmY5MjA1N2Y5YjBiNDc1YTk3YjU1Y2FmYWI2M2NhODk4YmZkZTMyMWM2MjIxOGVlYTgifQ"
+          "version": "repo-lines-v1:sha256:ed9f4880e8a538a0469ea3f06399783abecaeee158fe9ec4830a1c4700866a8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkMDRkMGM4NDY5Zjc4NmY5MjA1N2Y5YjBiNDc1YTk3YjU1Y2FmYWI2M2NhODk4YmZkZTMyMWM2MjIxOGVlYTgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-17T17:09:17.831Z"
+    "at": "2026-11-28T16:28:10.728Z"
   }
 }
