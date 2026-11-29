@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-11-28T16:31:58.092Z",
+  "updatedAt": "2026-11-29T16:35:13.478Z",
   "command": "update",
-  "gitHead": "54a7fcccbfa2061a67b68aa8fb4ddbac04303879",
+  "gitHead": "467b256ee17b54998a17a62c52f796c9e8ff1d92",
   "model": "gpt-5.6-terra",
   "status": "complete",
   "language": "es"
