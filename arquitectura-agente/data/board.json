@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-05",
+    "updated": "2026-12-06",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1071,7 +1071,7 @@
         {
           "id": "GYM-29",
           "title": "Replanning / Reflection: re-evaluar y reescribir el plan",
-          "state": "backlog",
+          "state": "done",
           "summary": "La fase que convierte Plan-and-Execute en algo usable: se monta encima de la implementación de GYM-27.",
           "dependsOn": [
             "GYM-34",
