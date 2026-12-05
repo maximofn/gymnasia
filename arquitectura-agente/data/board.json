@@ -1058,8 +1058,8 @@
         {
           "id": "GYM-28",
           "title": "ReWOO: plan con variables y ejecución sin LLM intermedio",
-          "state": "backlog",
-          "summary": "Plan con variables (#E1, #E2…) que referencian salidas previas, así las tools se resuelven sin volver a llamar al LLM.",
+          "state": "done",
+          "summary": "Plan con variables (#E1, #E2…) que referencian salidas previas, así las tools se resuelven sin volver a llamar al LLM. Descartado en la app: con llamadas baratas y tareas cortas no compensa perder adaptabilidad. Queda explicado en un post.",
           "dependsOn": [
             "GYM-34",
             "GYM-27"
