@@ -1,0 +1,14 @@
+{
+  "id": "balanceo-pierna-adelante-atras",
+  "name": "Balanceo de pierna adelante y atrás",
+  "image_male": "images/balanceo-pierna-adelante-atras-male.webp",
+  "image_female": "images/balanceo-pierna-adelante-atras-female.webp",
+  "muscle_group": "flexores de cadera",
+  "secondary_muscles": [
+    "isquiotibiales",
+    "glúteos"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Ponte de pie de lado a una pared y apoya en ella la mano más cercana. Con el tronco erguido y la pierna de apoyo ligeramente flexionada, balancea la pierna libre hacia delante y hacia atrás de forma controlada. Aumenta poco a poco la amplitud sin arquear la espalda ni dar tirones. Cambia de pierna al terminar las repeticiones."
+}

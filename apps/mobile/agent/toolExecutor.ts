@@ -221,6 +221,19 @@ function normalizeSearchText(value: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+/**
+ * Igual que `normalizeExerciseCatalogSearch` del catálogo: guiones, barras y
+ * demás signos cuentan como espacio. Si este filtro fuera más estricto que el
+ * índice, descartaría resultados que el catálogo sí devuelve («gato vaca» no
+ * encontraría «Gato-vaca»).
+ */
+function normalizeExerciseNameSearch(value: string): string {
+  return normalizeSearchText(value)
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
 function unavailableCatalogMetadata(): CatalogSearchAvailability {
   return { availability: "unavailable", fetchedAt: null, sources: [], warnings: ["Catálogo no disponible."] };
 }
@@ -1153,8 +1166,8 @@ const searchExercises: ToolHandler = async (args, context) => {
     : [...(context.exercisesRepo ?? [])];
 
   if (query.trim()) {
-    const needle = normalizeSearchText(query);
-    results = results.filter((exercise) => normalizeSearchText(exercise.name).includes(needle));
+    const needle = normalizeExerciseNameSearch(query);
+    results = results.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(needle));
   }
   if (muscleGroup.trim()) {
     const needle = normalizeSearchText(muscleGroup);

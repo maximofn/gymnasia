@@ -1,0 +1,14 @@
+{
+  "id": "gato-vaca",
+  "name": "Gato-vaca",
+  "image_male": "images/gato-vaca-male.webp",
+  "image_female": "images/gato-vaca-female.webp",
+  "muscle_group": "zona lumbar",
+  "secondary_muscles": [
+    "espalda",
+    "abdomen"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Colócate a cuatro apoyos con las manos bajo los hombros y las rodillas bajo la cadera. Al soltar el aire, redondea la espalda hacia el techo y mete la barbilla hacia el pecho (gato). Al tomar aire, deja caer suavemente el abdomen, lleva el pecho hacia delante y mira al frente sin forzar el cuello (vaca). Alterna ambas posiciones de forma lenta y controlada."
+}

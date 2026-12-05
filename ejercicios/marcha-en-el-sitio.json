@@ -1,0 +1,15 @@
+{
+  "id": "marcha-en-el-sitio",
+  "name": "Marcha en el sitio",
+  "image_male": "images/marcha-en-el-sitio-male.webp",
+  "image_female": "images/marcha-en-el-sitio-female.webp",
+  "muscle_group": "cardio",
+  "secondary_muscles": [
+    "cuádriceps",
+    "flexores de cadera",
+    "gemelos"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Ponte de pie con los pies separados a la anchura de la cadera y el tronco erguido. Camina sin desplazarte, elevando las rodillas alternativamente hasta una altura cómoda. Acompaña el paso con el movimiento de los brazos y apoya cada pie con suavidad. Mantén un ritmo tranquilo y constante, sin llegar a trotar."
+}
