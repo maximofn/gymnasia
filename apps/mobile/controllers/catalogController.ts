@@ -63,7 +63,7 @@ export type ExerciseCatalogRuntime = {
     retry(): Promise<void>;
     loadMore(): Promise<void>;
     choose(summary: ExerciseCatalogSummary): Promise<ExerciseCatalogEntry | null>;
-    search(criteria: ExerciseSearchCriteria): Promise<ExerciseCatalogEntry[]>;
+    search(criteria: ExerciseSearchCriteria & { limit?: number }): Promise<ExerciseCatalogEntry[]>;
     resolveIds(ids: string[]): Promise<ExerciseCatalogEntry[]>;
     hasExactName(name: string): Promise<{ exact: boolean; globalCoverage: boolean }>;
     currentAvailability(): CatalogSearchAvailability;
@@ -283,10 +283,12 @@ export function useExerciseCatalogRuntime(input: {
     return entry;
   }, [getService, mergeResolved]);
 
-  const search = useCallback(async (criteria: ExerciseSearchCriteria): Promise<ExerciseCatalogEntry[]> => {
+  const search = useCallback(async (
+    { limit = 15, ...criteria }: ExerciseSearchCriteria & { limit?: number },
+  ): Promise<ExerciseCatalogEntry[]> => {
     const nextState = await getService().open();
     applyState(nextState);
-    const searchResult = await getService().search({ ...criteria, queryFields: ["name"] }, undefined, 15);
+    const searchResult = await getService().search({ ...criteria, queryFields: ["name"] }, undefined, limit);
     const candidates = await Promise.all(searchResult.items.map((item) => getService().getEntry(item)));
     const resolved = candidates.filter((entry): entry is ExerciseCatalogEntry => !!entry);
     mergeResolved(resolved);
