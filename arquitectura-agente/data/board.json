@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-11-25",
+    "updated": "2026-12-05",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1046,13 +1046,14 @@
         {
           "id": "GYM-27",
           "title": "Plan-and-Execute: plan explícito por adelantado",
-          "state": "backlog",
-          "summary": "Un planner genera N pasos antes de ejecutar nada; un executor los recorre. Menos llamadas al modelo caro, pero rígido.",
+          "state": "done",
+          "summary": "Un planner genera N pasos antes de ejecutar nada; un executor los recorre. Descartado en la app: con modelos actuales y tareas cortas no compensa. Queda explicado en un post.",
           "dependsOn": [
-            "GYM-34",
-            "GYM-26"
+            "GYM-34"
           ],
-          "related": []
+          "related": [
+            "GYM-26"
+          ]
         },
         {
           "id": "GYM-28",
