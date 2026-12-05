@@ -34,12 +34,18 @@ sources:
     resource: repo://apps/mobile/agent/providerStreamParsers.ts
   - id: openwiki-source-479fc45ac32d23cfffe17d8e
     resource: repo://apps/mobile/agent/providerStreamTransport.ts
+  - id: openwiki-source-ae11bf9cf5148ae06824a0ea
+    resource: repo://apps/mobile/agent/providerToolClient.metrics.test.ts
+  - id: openwiki-source-9de55cc50318c64549e79726
+    resource: repo://apps/mobile/agent/providerToolClient.roundLimit.test.ts
   - id: openwiki-source-abc6fea468a7de09acfb0c4f
     resource: repo://apps/mobile/agent/providerToolClient.ts
   - id: openwiki-source-b14a4ecd65e83b5561f88e2a
     resource: repo://apps/mobile/agent/providerToolLoop.ts
   - id: openwiki-source-cc29928f3ae5e1998f27d57a
     resource: repo://apps/mobile/agent/providerTransport.ts
+  - id: openwiki-source-97bc7dbbc5ffa999736b654f
+    resource: repo://apps/mobile/agent/toolLoopMetrics.ts
   - id: openwiki-source-9e7ddd51c09caf628a81acad
     resource: repo://apps/mobile/agent/toolOperationLedger.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
@@ -50,10 +56,10 @@ sources:
     resource: repo://scripts/anthropic-proxy/check.mjs
   - id: openwiki-source-06bd7c851908a218f4ac8a15
     resource: repo://scripts/anthropic-proxy/check.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-11-28T16:28:10.728Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-17T17:09:17.831Z
+    at: 2026-11-28T16:28:10.728Z
 ---
 
 # Proxy Anthropic y frontera de transporte
@@ -171,7 +177,7 @@ El bucle ejecuta como máximo `MAX_TOOL_ROUNDS` (10) rondas. Si el turno pendien
 
 - **Observado:** el código del proxy reenvía el SSE y, si el upstream se corta o termina sin `message_stop`, emite un evento `error`; el parser del cliente convierte ese evento en excepción. El flujo de continuación y el rechazo previo a ejecutar tools en un turno truncado están cubiertos por pruebas deterministas con fixtures SSE.
 - **Correlacionado:** esas dos protecciones forman el contrato extremo a extremo para la rama del proxy: un stream interrumpido no debe convertirse en una continuación ni en la ejecución de una herramienta. La correlación se deriva de las interfaces y pruebas de ambos lados, no de una ejecución capturada.
-- **Hipótesis:** no hay en estas fuentes telemetría ni resultados de ejecuciones reales que permitan cuantificar cortes de stream, reintentos o uso del proxy. No se infiere comportamiento adicional de producción.
+- **Alcance de la evidencia:** el cliente puede emitir trazas de diagnóstico del bucle al sumidero que se le inyecte; en la integración principal, ese sumidero es `pushTrace`. La traza describe vueltas, tamaños y tokens del contexto, duración y el resultado de cada llamada, pero excluye argumentos, resultados, texto del usuario o del modelo e identificadores del proveedor. Un fallo del sumidero no altera el chat. Estas fuentes no muestran el destino, la retención ni ejecuciones reales de esas trazas; por tanto no permiten cuantificar cortes de stream, reintentos o uso del proxy en producción.
 
 ## Pruebas y CI
 
