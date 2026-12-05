@@ -58,6 +58,8 @@ function startServer() {
 
 const tickets = board.groups.flatMap((group) => group.tickets);
 const epics = board.groups.filter((group) => group.kind === "epic");
+const isClosed = (ticket) => ticket.state === "done" || ticket.state === "canceled";
+const finishedEpics = epics.filter((epic) => epic.tickets.length && epic.tickets.every(isClosed));
 
 async function run() {
   const server = await startServer();
@@ -221,7 +223,9 @@ async function run() {
     );
 
     // --- Plegado de tickets -------------------------------------------------
-    const firstTicket = page.locator("#view-epics .ticket").first();
+    // Las épicas terminadas nacen plegadas: se trabaja sobre la primera abierta.
+    const openTickets = "#view-epics > .epic:not(.is-collapsed) .ticket";
+    const firstTicket = page.locator(openTickets).first();
     assert.equal(
       await firstTicket.locator(".ticket-detail").isVisible(),
       false,
@@ -243,18 +247,39 @@ async function run() {
     await page.fill("#search", "GYM");
     await page.fill("#search", "");
     assert.equal(
-      await page.locator("#view-epics .ticket").first().locator(".ticket-detail").isVisible(),
+      await page.locator(openTickets).first().locator(".ticket-detail").isVisible(),
       true,
       "el ticket expandido se pliega solo al filtrar",
     );
-    await page.locator("#view-epics .ticket").first().locator(".ticket-id").click();
+    await page.locator(openTickets).first().locator(".ticket-id").click();
 
     // --- Plegado de épicas --------------------------------------------------
-    const firstEpic = page.locator("#view-epics > .epic").first();
+    const collapsedAtLoad = await page
+      .locator("#view-epics > .epic.is-collapsed .epic-title-row .ticket-id")
+      .allInnerTexts();
+    assert.deepEqual(
+      collapsedAtLoad.sort(),
+      finishedEpics.map((epic) => epic.id).sort(),
+      "solo las épicas con todos sus tickets cerrados deben nacer plegadas",
+    );
+    if (finishedEpics.length) {
+      // Se ancla por id: un selector con .is-collapsed cambiaría de épica al desplegarla.
+      const finished = page
+        .locator("#view-epics > .epic")
+        .filter({ has: page.locator(".epic-title-row .ticket-id", { hasText: finishedEpics[0].id }) });
+      await finished.locator(".epic-title-row .epic-kind").click();
+      await finished.locator(".ticket-list").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+      await finished.locator(".epic-title-row .epic-kind").click();
+      await finished.locator(".ticket-list").waitFor({ state: "hidden", timeout: STEP_TIMEOUT_MS });
+    }
+
+    // Por posición: un selector con :not(.is-collapsed) cambiaría de épica al plegarla.
+    const firstOpenIndex = board.groups.findIndex((group) => !finishedEpics.includes(group));
+    const firstEpic = page.locator("#view-epics > .epic").nth(firstOpenIndex);
     assert.equal(
       await firstEpic.locator(".ticket-list").isVisible(),
       true,
-      "las épicas deben nacer abiertas",
+      "las épicas con trabajo abierto deben nacer abiertas",
     );
     await firstEpic.locator(".epic-title-row .epic-kind").click();
     await firstEpic.locator(".ticket-list").waitFor({ state: "hidden", timeout: STEP_TIMEOUT_MS });

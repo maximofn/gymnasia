@@ -53,7 +53,8 @@
     showRelated: false,
     selected: null,
     // Los tickets nacen plegados (el tablero se lee de un vistazo) y las épicas
-    // abiertas. Ambos conjuntos sobreviven a los re-renders de filtro/búsqueda.
+    // abiertas, salvo las terminadas (ver isEpicFinished), que nacen plegadas.
+    // Ambos conjuntos sobreviven a los re-renders de filtro/búsqueda.
     expandedTickets: new Set(),
     collapsedEpics: new Set(),
     roadmapCollapsed: false, // se rellena en init desde localStorage
@@ -438,6 +439,18 @@
   }
 
   // ------------------------------------------------------------- vista épicas
+
+  // Una épica está terminada cuando todos sus tickets están cerrados (hechos o
+  // cancelados). Ya no hay nada que mirar en ella, así que nace plegada: deja
+  // a la vista la cabecera con la barra al 100% y no empuja hacia abajo el
+  // trabajo abierto. Solo es el estado inicial; se puede desplegar a mano.
+  function isEpicFinished(group) {
+    return (
+      group.kind === "epic" &&
+      group.tickets.length > 0 &&
+      group.tickets.every((t) => t.state === "done" || t.state === "canceled")
+    );
+  }
 
   function renderEpics() {
     const container = $("#view-epics");
@@ -934,6 +947,7 @@
     state.data = data;
     state.activeStates = new Set(data.states.map((s) => s.id));
     state.roadmapCollapsed = loadRoadmapCollapsed();
+    state.collapsedEpics = new Set(data.groups.filter(isEpicFinished).map((g) => g.id));
     indexData(data);
 
     renderMeta();
