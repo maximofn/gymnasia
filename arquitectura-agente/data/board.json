@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-11-25",
+    "updated": "2026-12-05",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1046,18 +1046,19 @@
         {
           "id": "GYM-27",
           "title": "Plan-and-Execute: plan explícito por adelantado",
-          "state": "backlog",
+          "state": "done",
           "summary": "Un planner genera N pasos antes de ejecutar nada; un executor los recorre. Menos llamadas al modelo caro, pero rígido.",
           "dependsOn": [
-            "GYM-34",
-            "GYM-26"
+            "GYM-34"
           ],
-          "related": []
+          "related": [
+            "GYM-26"
+          ]
         },
         {
           "id": "GYM-28",
           "title": "ReWOO: plan con variables y ejecución sin LLM intermedio",
-          "state": "backlog",
+          "state": "done",
           "summary": "Plan con variables (#E1, #E2…) que referencian salidas previas, así las tools se resuelven sin volver a llamar al LLM.",
           "dependsOn": [
             "GYM-34",
