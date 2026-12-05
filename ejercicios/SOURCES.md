@@ -14,3 +14,10 @@ normalizado y revisado para el esquema de Gymnasia.
 Las imágenes y los GIF del repositorio de origen pertenecen a Gym Visual y no se
 copian, redistribuyen ni utilizan como referencia. Todas las ilustraciones de
 Gymnasia se generan desde cero con su propio sistema visual.
+
+## Ejercicios propios de Gymnasia
+
+El resto del catálogo, incluidos los ejercicios de movilidad añadidos a partir
+del feedback de usuarios (por ejemplo, `gato-vaca` o
+`transiciones-90-90-cadera`), se redacta desde cero en este repositorio. Sus
+ilustraciones se generan con el mismo sistema visual descrito arriba.

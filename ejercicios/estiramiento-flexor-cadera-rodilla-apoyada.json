@@ -1,0 +1,14 @@
+{
+  "id": "estiramiento-flexor-cadera-rodilla-apoyada",
+  "name": "Estiramiento de flexor de cadera con rodilla apoyada (zancada baja)",
+  "image_male": "images/estiramiento-flexor-cadera-rodilla-apoyada-male.webp",
+  "image_female": "images/estiramiento-flexor-cadera-rodilla-apoyada-female.webp",
+  "muscle_group": "cuádriceps",
+  "secondary_muscles": [
+    "flexores de cadera",
+    "glúteos"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Da un paso largo hacia delante y apoya la rodilla de atrás en el suelo, con la rodilla delantera sobre el tobillo. Aprieta el glúteo de la pierna de atrás y lleva la cadera suavemente hacia delante hasta notar el estiramiento en la parte delantera del muslo y la cadera. Para intensificarlo, eleva el brazo del lado de la rodilla apoyada o gira el torso hacia la pierna adelantada. Mantén la postura unos segundos y cambia de lado."
+}

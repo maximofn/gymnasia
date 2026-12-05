@@ -1,0 +1,15 @@
+{
+  "id": "sentadilla-profunda-balanceo-lateral",
+  "name": "Sentadilla profunda con balanceo lateral",
+  "image_male": "images/sentadilla-profunda-balanceo-lateral-male.webp",
+  "image_female": "images/sentadilla-profunda-balanceo-lateral-female.webp",
+  "muscle_group": "glúteos",
+  "secondary_muscles": [
+    "aductores",
+    "cuádriceps",
+    "gemelos"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Ponte de pie con los pies algo más separados que los hombros y las puntas ligeramente hacia fuera, y baja a una sentadilla profunda hasta donde estés cómodo, con los talones apoyados. Con las manos juntas delante del pecho o apoyadas en las rodillas, desplaza el peso lentamente hacia un lado y luego hacia el otro. Mantén el pecho erguido y deja que las caderas y los tobillos se abran con el balanceo. Si te cuesta mantener el equilibrio, sujétate a un apoyo estable."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "transiciones-90-90-cadera",
+  "name": "Transiciones 90/90 de cadera",
+  "image_male": "images/transiciones-90-90-cadera-male.webp",
+  "image_female": "images/transiciones-90-90-cadera-female.webp",
+  "muscle_group": "glúteos",
+  "secondary_muscles": [
+    "aductores",
+    "flexores de cadera"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Siéntate en el suelo con las dos rodillas dobladas a 90°, una pierna delante y otra al lado, y apoya las manos detrás si lo necesitas. Sin despegar los talones del suelo, gira ambas rodillas hacia el lado contrario hasta quedar en la posición 90/90 opuesta. Mantén el tronco erguido y muévete despacio, sin forzar la rodilla. Si quieres estirar más, inclínate hacia delante sobre la pierna adelantada unos segundos antes de cambiar."
+}

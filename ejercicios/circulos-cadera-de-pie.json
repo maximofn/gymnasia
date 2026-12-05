@@ -1,0 +1,14 @@
+{
+  "id": "circulos-cadera-de-pie",
+  "name": "Círculos de cadera de pie",
+  "image_male": "images/circulos-cadera-de-pie-male.webp",
+  "image_female": "images/circulos-cadera-de-pie-female.webp",
+  "muscle_group": "glúteos",
+  "secondary_muscles": [
+    "zona lumbar",
+    "abdomen"
+  ],
+  "equipment": "peso corporal",
+  "difficulty": "beginner",
+  "instructions": "Ponte de pie con los pies separados a la anchura de los hombros, las rodillas ligeramente flexionadas y las manos en la cintura. Dibuja círculos amplios con la pelvis, llevándola hacia delante, a un lado, atrás y al otro lado. Mantén los hombros quietos y el movimiento fluido. Cambia el sentido del giro a mitad de las repeticiones."
+}

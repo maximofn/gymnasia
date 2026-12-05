@@ -3577,6 +3577,26 @@
           "related": [
             "GYM-273"
           ]
+        },
+        {
+          "id": "GYM-280",
+          "title": "Coach: mostrar imagen de los ejercicios que propone y cubrir movilidad en el catálogo",
+          "state": "backlog",
+          "summary": "Un usuario no supo qué estiramientos le proponía Coach: solo daba un nombre y una línea, sin imagen, y varios ejercicios no existían en el catálogo.",
+          "dependsOn": [],
+          "related": [
+            "GYM-281"
+          ]
+        },
+        {
+          "id": "GYM-281",
+          "title": "Añadir al catálogo ejercicios de movilidad de piernas y cadera",
+          "state": "done",
+          "summary": "Añadir gato-vaca, transiciones 90/90, balanceos de pierna, círculos de cadera, zancada baja y marcha en el sitio, para que tengan imagen e instrucciones.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ]
         }
       ]
     }

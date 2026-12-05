@@ -763,6 +763,20 @@
     "instructions": "Cuélgate de la barra con agarre prono y lleva las piernas entre los brazos hasta quedar invertido. Extiende progresivamente caderas y rodillas mientras bajas el cuerpo en bloque hasta mantenerlo horizontal, mirando al suelo. Aprieta abdomen y glúteos, conserva los codos extendidos y abandona la posición con control."
   },
   {
+    "id": "balanceo-pierna-adelante-atras",
+    "name": "Balanceo de pierna adelante y atrás",
+    "image_male": "images/balanceo-pierna-adelante-atras-male.webp",
+    "image_female": "images/balanceo-pierna-adelante-atras-female.webp",
+    "muscle_group": "flexores de cadera",
+    "secondary_muscles": [
+      "isquiotibiales",
+      "glúteos"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Ponte de pie de lado a una pared y apoya en ella la mano más cercana. Con el tronco erguido y la pierna de apoyo ligeramente flexionada, balancea la pierna libre hacia delante y hacia atrás de forma controlada. Aumenta poco a poco la amplitud sin arquear la espalda ni dar tirones. Cambia de pierna al terminar las repeticiones."
+  },
+  {
     "id": "bandera-humana",
     "name": "Bandera humana",
     "image_male": "images/bandera-humana-male.webp",
@@ -1208,6 +1222,20 @@
     "equipment": "mancuernas",
     "difficulty": "intermediate",
     "instructions": "Ponte de pie con los pies separados a la altura de los hombros y sostén una mancuerna en cada mano. Extiende los brazos rectos hacia los lados a la altura de los hombros, con las palmas hacia abajo. Manteniendo los brazos rectos, gira lentamente los brazos en un movimiento circular, llevando las mancuernas frente al cuerpo y luego por encima de la cabeza. Continúa el movimiento circular, bajando las mancuernas de vuelta a la posición inicial. Repite el número de repeticiones deseado."
+  },
+  {
+    "id": "circulos-cadera-de-pie",
+    "name": "Círculos de cadera de pie",
+    "image_male": "images/circulos-cadera-de-pie-male.webp",
+    "image_female": "images/circulos-cadera-de-pie-female.webp",
+    "muscle_group": "glúteos",
+    "secondary_muscles": [
+      "zona lumbar",
+      "abdomen"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Ponte de pie con los pies separados a la anchura de los hombros, las rodillas ligeramente flexionadas y las manos en la cintura. Dibuja círculos amplios con la pelvis, llevándola hacia delante, a un lado, atrás y al otro lado. Mantén los hombros quietos y el movimiento fluido. Cambia el sentido del giro a mitad de las repeticiones."
   },
   {
     "id": "circulos-rodillas",
@@ -7296,6 +7324,20 @@
     "instructions": "Coloca el balón de estabilidad en el suelo y arrodíllate frente a él. Coloca el pie derecho sobre el balón de estabilidad, con la rodilla flexionada en un ángulo de 90 grados. Extiende la pierna izquierda hacia atrás, manteniéndola recta. Inclínate hacia adelante, empujando las caderas hacia el balón de estabilidad, hasta sentir un estiramiento en el flexor de la cadera derecha. Mantén el estiramiento durante 20-30 segundos, luego cambia de lado y repite."
   },
   {
+    "id": "estiramiento-flexor-cadera-rodilla-apoyada",
+    "name": "Estiramiento de flexor de cadera con rodilla apoyada (zancada baja)",
+    "image_male": "images/estiramiento-flexor-cadera-rodilla-apoyada-male.webp",
+    "image_female": "images/estiramiento-flexor-cadera-rodilla-apoyada-female.webp",
+    "muscle_group": "cuádriceps",
+    "secondary_muscles": [
+      "flexores de cadera",
+      "glúteos"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Da un paso largo hacia delante y apoya la rodilla de atrás en el suelo, con la rodilla delantera sobre el tobillo. Aprieta el glúteo de la pierna de atrás y lleva la cadera suavemente hacia delante hasta notar el estiramiento en la parte delantera del muslo y la cadera. Para intensificarlo, eleva el brazo del lado de la rodilla apoyada o gira el torso hacia la pierna adelantada. Mantén la postura unos segundos y cambia de lado."
+  },
+  {
     "id": "estiramiento-gemelo-manos-pared",
     "name": "Estiramiento de gemelo con las manos en la pared",
     "image_male": "images/estiramiento-gemelo-manos-pared-male.webp",
@@ -9758,6 +9800,20 @@
     "instructions": "Ponte de pie con los pies separados a la altura de los hombros y las rodillas ligeramente flexionadas. Mantén la mano izquierda arriba para proteger el rostro y la mano derecha junto a la barbilla. Rota las caderas y pívota sobre el pie izquierdo mientras extiendes el brazo izquierdo hacia adelante con un movimiento de golpe. Gira el torso y activa los músculos del core para generar potencia en el golpe. Lleva el brazo rápidamente de vuelta a la posición inicial y repite el número de repeticiones deseado."
   },
   {
+    "id": "gato-vaca",
+    "name": "Gato-vaca",
+    "image_male": "images/gato-vaca-male.webp",
+    "image_female": "images/gato-vaca-female.webp",
+    "muscle_group": "zona lumbar",
+    "secondary_muscles": [
+      "espalda",
+      "abdomen"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Colócate a cuatro apoyos con las manos bajo los hombros y las rodillas bajo la cadera. Al soltar el aire, redondea la espalda hacia el techo y mete la barbilla hacia el pecho (gato). Al tomar aire, deja caer suavemente el abdomen, lleva el pecho hacia delante y mira al frente sin forzar el cuello (vaca). Alterna ambas posiciones de forma lenta y controlada."
+  },
+  {
     "id": "gemelos-de-pie",
     "name": "Gemelos de pie en máquina",
     "image_male": "images/gemelos-de-pie-male.webp",
@@ -10884,6 +10940,21 @@
     "equipment": "peso corporal",
     "difficulty": "advanced",
     "instructions": "Comienza colgándote de un par de anillas con los brazos completamente extendidos y el cuerpo en línea recta. Separa bien las piernas, formando una posición a horcajadas. Activa el core y baja lentamente el cuerpo hasta que los brazos queden paralelos al suelo. Mantén esta posición durante unos segundos, luego empújate de nuevo hacia arriba a la posición inicial. Repite el número de repeticiones deseado."
+  },
+  {
+    "id": "marcha-en-el-sitio",
+    "name": "Marcha en el sitio",
+    "image_male": "images/marcha-en-el-sitio-male.webp",
+    "image_female": "images/marcha-en-el-sitio-female.webp",
+    "muscle_group": "cardio",
+    "secondary_muscles": [
+      "cuádriceps",
+      "flexores de cadera",
+      "gemelos"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Ponte de pie con los pies separados a la anchura de la cadera y el tronco erguido. Camina sin desplazarte, elevando las rodillas alternativamente hasta una altura cómoda. Acompaña el paso con el movimiento de los brazos y apoya cada pie con suavidad. Mantén un ritmo tranquilo y constante, sin llegar a trotar."
   },
   {
     "id": "media-sentadilla-peso-corporal",
@@ -17288,6 +17359,21 @@
     "instructions": "Sostén una mancuerna en cada mano a los lados y baja a una sentadilla estable. Extiende caderas, rodillas y tobillos de forma explosiva para despegar ambos pies del suelo. Aterriza suavemente con las rodillas alineadas y enlaza la siguiente repetición."
   },
   {
+    "id": "sentadilla-profunda-balanceo-lateral",
+    "name": "Sentadilla profunda con balanceo lateral",
+    "image_male": "images/sentadilla-profunda-balanceo-lateral-male.webp",
+    "image_female": "images/sentadilla-profunda-balanceo-lateral-female.webp",
+    "muscle_group": "glúteos",
+    "secondary_muscles": [
+      "aductores",
+      "cuádriceps",
+      "gemelos"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Ponte de pie con los pies algo más separados que los hombros y las puntas ligeramente hacia fuera, y baja a una sentadilla profunda hasta donde estés cómodo, con los talones apoyados. Con las manos juntas delante del pecho o apoyadas en las rodillas, desplaza el peso lentamente hacia un lado y luego hacia el otro. Mantén el pecho erguido y deja que las caderas y los tobillos se abran con el balanceo. Si te cuesta mantener el equilibrio, sujétate a un apoyo estable."
+  },
+  {
     "id": "sentadilla-profunda-con-apoyo",
     "name": "Sentadilla profunda con apoyo",
     "image_male": "images/sentadilla-profunda-con-apoyo-male.webp",
@@ -18217,6 +18303,20 @@
     "equipment": "peso corporal",
     "difficulty": "beginner",
     "instructions": "Túmbate boca arriba con las rodillas flexionadas, los pies apoyados y los brazos junto al cuerpo. Eleva ligeramente los hombros y desplázate hacia un lado para tocar el talón derecho con la mano derecha. Vuelve al centro y repite hacia el talón izquierdo, alternando sin relajar el abdomen ni despegar la zona lumbar."
+  },
+  {
+    "id": "transiciones-90-90-cadera",
+    "name": "Transiciones 90/90 de cadera",
+    "image_male": "images/transiciones-90-90-cadera-male.webp",
+    "image_female": "images/transiciones-90-90-cadera-female.webp",
+    "muscle_group": "glúteos",
+    "secondary_muscles": [
+      "aductores",
+      "flexores de cadera"
+    ],
+    "equipment": "peso corporal",
+    "difficulty": "beginner",
+    "instructions": "Siéntate en el suelo con las dos rodillas dobladas a 90°, una pierna delante y otra al lado, y apoya las manos detrás si lo necesitas. Sin despegar los talones del suelo, gira ambas rodillas hacia el lado contrario hasta quedar en la posición 90/90 opuesta. Mantén el tronco erguido y muévete despacio, sin forzar la rodilla. Si quieres estirar más, inclínate hacia delante sobre la pierna adelantada unos segundos antes de cambiar."
   },
   {
     "id": "v-sit-en-suelo",
