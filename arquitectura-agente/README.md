@@ -58,6 +58,9 @@ se abre y no falla nada.
 
 - **Épicas** — agrupación de primer nivel con barra de progreso. Es la vista por
   defecto y la que más se mira.
+  Una épica con todos sus tickets cerrados (hechos o cancelados) **nace
+  plegada**: solo queda la cabecera con la barra al 100%, para que el trabajo
+  abierto no quede enterrado. Se despliega pinchando en ella, como cualquier otra.
 - **Estado** — columnas tipo kanban (Backlog / Todo / In Progress / Done / Canceled).
 - **Dependencias** — quién bloquea a quién, por niveles. Es lo que Linear enseña
   mal: aquí se ve de un vistazo que casi toda la épica de tool calling cuelga de
