@@ -3573,6 +3573,16 @@
           "related": [
             "GYM-278"
           ]
+        },
+        {
+          "id": "GYM-281",
+          "title": "Añadir al catálogo ejercicios de movilidad de piernas y cadera",
+          "state": "backlog",
+          "summary": "Coach propuso ejercicios de movilidad que no existen en el catálogo, así que no tienen imagen ni instrucciones. Hay que añadir gato-vaca, 90/90, balanceo de pierna, círculos de cadera, flexor de cadera con rodilla apoyada y marcha en el sitio.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ]
         }
       ]
     }
