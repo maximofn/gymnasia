@@ -710,6 +710,32 @@ class IssueRelationTests(unittest.TestCase):
         self.assertEqual(mocked_query.call_count, 1)
 
 
+class CommentTests(unittest.TestCase):
+    def test_rejects_empty_or_blank_body_without_calling_linear(self):
+        for body in ("", "   \n\t "):
+            with self.subTest(body=body), mock.patch.object(linear, "query") as mocked_query:
+                with self.assertRaises(SystemExit) as raised:
+                    linear.cmd_comment(argparse.Namespace(id="GYM-12", body=body))
+                self.assertIn("vacío", str(raised.exception.code))
+                mocked_query.assert_not_called()
+
+    def test_sends_non_empty_body(self):
+        with (
+            mock.patch.object(linear, "resolve_issue_uuid", return_value="uuid-12"),
+            mock.patch.object(
+                linear,
+                "query",
+                return_value={"commentCreate": {"success": True, "comment": {"id": "c1"}}},
+            ) as mocked_query,
+            redirect_stdout(io.StringIO()),
+        ):
+            linear.cmd_comment(argparse.Namespace(id="GYM-12", body="Hola"))
+        self.assertEqual(
+            mocked_query.call_args.args[1],
+            {"input": {"issueId": "uuid-12", "body": "Hola"}},
+        )
+
+
 class ImageAttachmentTests(unittest.TestCase):
     def test_uploads_with_signed_headers_and_returns_private_asset_url(self):
         response = mock.MagicMock()

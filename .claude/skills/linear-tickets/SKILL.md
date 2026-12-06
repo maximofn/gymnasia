@@ -248,7 +248,7 @@ linear.query("mutation U($id:String!,$input:IssueUpdateInput!){ issueUpdate(id:$
 
 ## Trampas conocidas
 
-Veintiuna cosas que cuestan tiempo si no se saben:
+Veintidós cosas que cuestan tiempo si no se saben:
 
 1. **zsh no hace word-splitting de variables.** Guardar flags en una variable y
    expandirla **no funciona**: `P="--team GYM --state Backlog"; linear.py create $P ...`
@@ -446,6 +446,15 @@ Veintiuna cosas que cuestan tiempo si no se saben:
     reversible desde Linear. `board` lee también los archivados
     (`includeArchived:true`); sin eso, cada ticket archivado aparecería como
     `SOBRA` y bloquearía `--apply-safe` y la conciliación automática.
+
+22. **`comment --body "$(cat f)"` publicaba un comentario vacío si `f` no existía.**
+    El síntoma es `Comentario añadido a GYM-N` tras un `cat: ... No such file or
+    directory`, y en Linear aparece un comentario en blanco. La sustitución de la
+    shell deja el argumento vacío y Linear lo acepta. Ocurrió el 6 de diciembre de
+    2026 en GYM-257 (ticket para verificar la estabilidad en España y decidir la
+    ampliación a otros países), cuando el fichero se había escrito en un comando
+    bloqueado. `comment` rechaza ahora los cuerpos vacíos o solo con espacios sin
+    llamar a la API. Encadena igualmente `test -s f &&` antes del comando.
 
 ## Notas
 
