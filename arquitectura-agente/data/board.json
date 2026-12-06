@@ -1082,7 +1082,7 @@
         {
           "id": "GYM-30",
           "title": "Planificación jerárquica (orchestrator-worker) y delegación en subagentes",
-          "state": "backlog",
+          "state": "done",
           "summary": "Un supervisor descompone el objetivo y delega en subagentes con sus propias tools y contexto.",
           "dependsOn": [
             "GYM-34"
