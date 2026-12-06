@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026.08.3",
+  "version": "2026.12.1",
   "critical": false,
   "minClientProtocol": 1,
   "requiredTools": [
@@ -8,6 +8,7 @@
     "list_personal_data_keys",
     "read_field_description",
     "read_field_value",
-    "save_personal_data"
+    "save_personal_data",
+    "search_exercises"
   ]
 }

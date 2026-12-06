@@ -133,6 +133,8 @@ export type ToolExecutionContext = {
     secondaryMuscle: string;
     equipment: string;
     difficulty: string;
+    /** Máximo de resultados que devuelve el catálogo; por defecto, 15. */
+    limit?: number;
   }) => Promise<ToolExerciseRepoEntry[]>;
   resolveExerciseCatalogIds?: (ids: string[]) => Promise<ToolExerciseRepoEntry[]>;
   foodCatalogAvailability?: CatalogSearchAvailability;
@@ -234,6 +236,37 @@ function normalizeExerciseNameSearch(value: string): string {
     .replace(/\s+/g, " ");
 }
 
+/**
+ * Palabras que no distinguen un ejercicio de otro. Coach describe los
+ * ejercicios con frases («marcha suave en el sitio») y el catálogo los nombra
+ * de forma más escueta, así que estas palabras solo estorban al buscar.
+ */
+const EXERCISE_SEARCH_STOPWORDS = new Set([
+  "de", "del", "la", "las", "el", "los", "lo", "con", "sin", "en", "y", "e", "o", "u",
+  "a", "al", "para", "por", "un", "una", "unos", "unas", "su", "sus",
+  "suave", "suaves", "lento", "lenta", "lentos", "lentas", "ligero", "ligera",
+  "comodo", "comoda", "dinamico", "dinamica", "dinamicos", "dinamicas",
+  "ejercicio", "ejercicios", "movimiento", "movimientos",
+]);
+
+/** Quita el plural más común para que «balanceos» encuentre «Balanceo». */
+function singularSearchTerm(word: string): string {
+  if (/^[0-9]+$/.test(word) || word.length <= 3) return word;
+  if (word.length > 4 && /[rlndz]es$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s")) return word.slice(0, -1);
+  return word;
+}
+
+/** Palabras con las que reintentar una búsqueda de ejercicio que no encontró nada. */
+export function significantExerciseSearchTerms(query: string): string[] {
+  const words = normalizeExerciseNameSearch(query).split(" ").filter(Boolean);
+  const terms = words
+    .filter((word) => !EXERCISE_SEARCH_STOPWORDS.has(word))
+    .filter((word) => /^[0-9]+$/.test(word) || word.length >= 3)
+    .map(singularSearchTerm);
+  return [...new Set(terms)];
+}
+
 function unavailableCatalogMetadata(): CatalogSearchAvailability {
   return { availability: "unavailable", fetchedAt: null, sources: [], warnings: ["Catálogo no disponible."] };
 }
@@ -241,9 +274,11 @@ function unavailableCatalogMetadata(): CatalogSearchAvailability {
 function serializeCatalogSearch<T>(
   metadata: CatalogSearchAvailability | undefined,
   results: T[],
+  extra: Record<string, unknown> = {},
 ): string {
   const availability = metadata ?? unavailableCatalogMetadata();
   return JSON.stringify({
+    ...extra,
     availability: availability.availability,
     fetched_at: availability.fetchedAt,
     sources: availability.sources.map((source) => ({
@@ -1155,40 +1190,78 @@ const searchFoods: ToolHandler = async (args, context) => {
   })));
 };
 
+const EXERCISE_SEARCH_RESULT_LIMIT = 15;
+/** Por palabra suelta hay muchos más candidatos; se piden más para poder ordenarlos. */
+const EXERCISE_TERM_SEARCH_LIMIT = 100;
+
 const searchExercises: ToolHandler = async (args, context) => {
   const query = (args.query as string) ?? "";
   const muscleGroup = (args.muscle_group as string) ?? "";
   const secondaryMuscle = (args.secondary_muscle as string) ?? "";
   const equipment = (args.equipment as string) ?? "";
   const difficulty = (args.difficulty as string) ?? "";
-  let results = context.searchExerciseCatalog
-    ? await context.searchExerciseCatalog({ query, muscleGroup, secondaryMuscle, equipment, difficulty })
-    : [...(context.exercisesRepo ?? [])];
 
-  if (query.trim()) {
-    const needle = normalizeExerciseNameSearch(query);
-    results = results.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(needle));
-  }
-  if (muscleGroup.trim()) {
-    const needle = normalizeSearchText(muscleGroup);
-    results = results.filter((exercise) => normalizeSearchText(exercise.muscle_group).includes(needle));
-  }
-  if (secondaryMuscle.trim()) {
-    const needle = normalizeSearchText(secondaryMuscle);
-    results = results.filter((exercise) => exercise.secondary_muscles.some(
-      (muscle) => normalizeSearchText(muscle).includes(needle),
-    ));
-  }
-  if (equipment.trim()) {
-    const needle = normalizeSearchText(equipment);
-    results = results.filter((exercise) => normalizeSearchText(exercise.equipment).includes(needle));
-  }
-  if (difficulty.trim()) {
-    const needle = normalizeSearchText(difficulty);
-    results = results.filter((exercise) => normalizeSearchText(exercise.difficulty).includes(needle));
+  const applyFilters = (list: ToolExerciseRepoEntry[], nameNeedle: string): ToolExerciseRepoEntry[] => {
+    let filtered = list;
+    if (nameNeedle) {
+      filtered = filtered.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(nameNeedle));
+    }
+    if (muscleGroup.trim()) {
+      const needle = normalizeSearchText(muscleGroup);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.muscle_group).includes(needle));
+    }
+    if (secondaryMuscle.trim()) {
+      const needle = normalizeSearchText(secondaryMuscle);
+      filtered = filtered.filter((exercise) => exercise.secondary_muscles.some(
+        (muscle) => normalizeSearchText(muscle).includes(needle),
+      ));
+    }
+    if (equipment.trim()) {
+      const needle = normalizeSearchText(equipment);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.equipment).includes(needle));
+    }
+    if (difficulty.trim()) {
+      const needle = normalizeSearchText(difficulty);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.difficulty).includes(needle));
+    }
+    return filtered;
+  };
+
+  const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
+    const found = context.searchExerciseCatalog
+      ? await context.searchExerciseCatalog({
+        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+      })
+      : [...(context.exercisesRepo ?? [])];
+    return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+  };
+
+  let results = await lookup(query);
+  let matchMode: "exacta" | "por_palabras" = "exacta";
+
+  // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+  // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+  // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
+  // pierna adelante y atrás» aunque Coach no use el nombre exacto.
+  const terms = query.trim() ? significantExerciseSearchTerms(query) : [];
+  if (results.length === 0 && terms.length > 0) {
+    const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
+    let order = 0;
+    for (const term of terms) {
+      for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+        const key = `${exercise.sourceId}:${exercise.id}`;
+        const current = scored.get(key);
+        if (current) current.score += 1;
+        else scored.set(key, { exercise, score: 1, order: order++ });
+      }
+    }
+    results = [...scored.values()]
+      .sort((left, right) => right.score - left.score || left.order - right.order)
+      .map((entry) => entry.exercise);
+    matchMode = "por_palabras";
   }
 
-  results = results.slice(0, 15);
+  results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
   return serializeCatalogSearch(
     context.getExerciseCatalogAvailability?.() ?? context.exerciseCatalogAvailability,
     results.map((exercise) => ({
@@ -1201,6 +1274,12 @@ const searchExercises: ToolHandler = async (args, context) => {
     dificultad: exercise.difficulty,
     instrucciones: exercise.instructions,
     })),
+    matchMode === "por_palabras"
+      ? {
+        coincidencia: "por_palabras",
+        nota: "Ningún nombre contiene la frase completa: resultados ordenados por cuántas palabras coinciden. Comprueba que el ejercicio es el que buscas antes de usarlo.",
+      }
+      : {},
   );
 };
 
