@@ -288,6 +288,16 @@ const dispatchScenarios: Record<string, {
     args: { query: "sentadilla" },
     verify: ({ output }) => { expect(JSON.parse(output).results).toEqual([expect.objectContaining({ item_id: "sentadilla" })]); },
   },
+  show_exercises: {
+    args: { exercises: [{ source_id: "gymnasia_exercises", item_id: "sentadilla" }] },
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({
+        status: "shown",
+        mostrados: [expect.objectContaining({ item_id: "sentadilla", nombre: "Sentadilla" })],
+        no_encontrados: [],
+      });
+    },
+  },
   read_routines: {
     args: {},
     verify: ({ output }) => { expect(output).toBe("No hay rutinas de entrenamiento creadas."); },

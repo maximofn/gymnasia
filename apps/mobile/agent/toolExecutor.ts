@@ -29,6 +29,7 @@ import {
 import { appendToolOperationReceipt, hasToolOperationReceipt, type ToolOperationReceipt } from "./toolOperationReceipts";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
+import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
 import {
   catalogRef,
   linkedCatalog,
@@ -1204,6 +1205,63 @@ const searchExercises: ToolHandler = async (args, context) => {
   );
 };
 
+const showExercises: ToolHandler = async (args, context, dependencies) => {
+  const rawItems = Array.isArray(args.exercises) ? args.exercises : [];
+  const requested: Array<{ source_id: string; item_id: string }> = [];
+  const seen = new Set<string>();
+  for (const raw of rawItems) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as Record<string, unknown>;
+    if (typeof record.source_id !== "string" || typeof record.item_id !== "string") continue;
+    const key = `${record.source_id}:${record.item_id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    requested.push({ source_id: record.source_id, item_id: record.item_id });
+  }
+  if (requested.length === 0) {
+    return toolFailure("invalid_exercises", "Indica al menos un ejercicio con su source_id e item_id.", "correct_arguments");
+  }
+  if (requested.length > SHOW_EXERCISES_MAX) {
+    return toolFailure(
+      "too_many_exercises",
+      `Solo se pueden mostrar ${SHOW_EXERCISES_MAX} fichas a la vez. Elige las más importantes.`,
+      "correct_arguments",
+    );
+  }
+  const repository = await exerciseRepositoryFor(requested, context);
+  const shown: Array<Record<string, unknown>> = [];
+  const notFound: Array<{ source_id: string; item_id: string }> = [];
+  for (const ref of requested) {
+    const entry = repository.find((exercise) => exercise.sourceId === ref.source_id && exercise.id === ref.item_id);
+    if (!entry) {
+      notFound.push(ref);
+      continue;
+    }
+    shown.push({
+      source_id: entry.sourceId,
+      item_id: entry.id,
+      nombre: entry.name,
+      musculo_principal: entry.muscle_group,
+      equipamiento: entry.equipment,
+      imagen: dependencies.getExerciseImageUrl(entry, "male"),
+    });
+  }
+  if (shown.length === 0) {
+    return toolFailure(
+      "exercises_not_found",
+      "Ninguno de esos ejercicios está en el catálogo. Búscalos con search_exercises y usa su source_id e item_id.",
+      "correct_arguments",
+      { no_encontrados: notFound },
+    );
+  }
+  return JSON.stringify({
+    status: "shown",
+    mostrados: shown,
+    no_encontrados: notFound,
+    nota: "El usuario ya ve estas fichas con imagen debajo de tu respuesta; no repitas sus datos.",
+  });
+};
+
 const readRoutines: ToolHandler = async (_args, context) => {
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de rutinas.", "stop_turn");
   if (context.store.templates.length === 0) return "No hay rutinas de entrenamiento creadas.";
@@ -1899,6 +1957,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   copy_meal: copyMeal,
   clear_meal: clearMeal,
   search_exercises: searchExercises,
+  show_exercises: showExercises,
   read_routines: readRoutines,
   create_routine: createRoutine,
   update_routine: updateRoutine,
