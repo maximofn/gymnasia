@@ -377,6 +377,17 @@
           ]
         },
         {
+          "id": "GYM-283",
+          "title": "Revisar el aviso de Play sobre dispositivos con páginas de 16 KB",
+          "state": "in_progress",
+          "summary": "Confirmar a qué versión se refiere el aviso de Play sobre páginas de memoria de 16 KB (la 1.64.0 ya tiene sus librerías nativas alineadas) y añadir una comprobación automática al verificar el AAB.",
+          "dependsOn": [],
+          "related": [
+            "GYM-257",
+            "GYM-226"
+          ]
+        },
+        {
           "id": "GYM-225",
           "title": "Verificar que la promoción a Production no puede saltarse los gates de pruebas",
           "state": "done",
@@ -3658,7 +3669,8 @@
         "GYM-226",
         "GYM-200",
         "GYM-201",
-        "GYM-257"
+        "GYM-257",
+        "GYM-283"
       ]
     },
     {
