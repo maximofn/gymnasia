@@ -133,6 +133,8 @@ const routineExerciseSchema: JsonSchemaProperty = {
 
 /** Máximo de alimentos que add_meal_foods acepta en una llamada. */
 export const MEAL_FOODS_BATCH_MAX = 30;
+/** Fichas de ejercicio que caben bajo una respuesta sin convertir el chat en un catálogo. */
+export const SHOW_EXERCISES_MAX = 12;
 
 const mealFoodInputSchema: JsonSchemaProperty = {
   type: "object",
@@ -567,16 +569,47 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     description:
       "Busca ejercicios en la base de datos local. Soporta búsqueda por nombre, músculo principal, músculos secundarios, equipamiento y dificultad. " +
       "Todos los parámetros son opcionales y combinables. Devuelve un objeto con availability, fetched_at, sources, warnings y results; " +
-      "cada resultado incluye source_id e item_id.",
+      "cada resultado incluye source_id e item_id. Busca con 1 a 3 palabras clave del nombre, no con frases descriptivas. " +
+      "Si ningún nombre contiene el texto completo, busca palabra por palabra y lo indica con coincidencia: por_palabras.",
     inputSchema: {
       type: "object",
       properties: {
-        query: stringProperty("Texto de búsqueda por nombre del ejercicio (opcional)"),
+        query: stringProperty("Palabras clave del nombre del ejercicio, por ejemplo: gato vaca, flexor cadera (opcional)"),
         muscle_group: stringProperty("Filtrar por músculo principal, por ejemplo: pecho, espalda, piernas, hombros, biceps, triceps, core, gluteos (opcional)"),
         secondary_muscle: stringProperty("Filtrar por músculo secundario (opcional)"),
         equipment: stringProperty("Filtrar por equipamiento, por ejemplo: mancuernas, barra, máquina, cable, peso corporal, kettlebell, banda elástica (opcional)"),
         difficulty: stringProperty("Filtrar por dificultad: principiante, intermedio, avanzado (opcional)"),
       },
+    },
+  },
+  {
+    name: "show_exercises",
+    effect: "read",
+    description:
+      "Muestra al usuario, debajo de tu respuesta, una ficha con imagen de cada ejercicio del catálogo que indiques. " +
+      "Úsala cuando propongas ejercicios o una rutina en el chat, con los source_id e item_id que devolvió search_exercises, " +
+      `en el mismo orden en que los nombras (máximo ${SHOW_EXERCISES_MAX}). Solo muestra: no guarda nada. ` +
+      "Los ejercicios que no están en el catálogo no tienen ficha: no los incluyas.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        exercises: {
+          type: "array",
+          description: "Ejercicios del catálogo que hay que mostrar, en el orden de la propuesta.",
+          minItems: 1,
+          items: {
+            type: "object",
+            properties: {
+              source_id: stringProperty("source_id del ejercicio, tal como lo devolvió search_exercises"),
+              item_id: stringProperty("item_id del ejercicio, tal como lo devolvió search_exercises"),
+            },
+            required: ["source_id", "item_id"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["exercises"],
+      additionalProperties: false,
     },
   },
   {

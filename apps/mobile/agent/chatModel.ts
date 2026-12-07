@@ -18,6 +18,7 @@ import {
   type GoogleConversationTurn,
 } from "./googleInteractions";
 import { normalizePolicyContext, type PolicyContext } from "./policyContext";
+import { normalizeExerciseCards, type ChatExerciseCard } from "./exerciseCards";
 
 export type ChatThread = { id: string; title: string | null };
 export type ChatMessageKind =
@@ -38,6 +39,8 @@ export type ChatMessage = {
     origin: AiReportResponseOrigin;
   };
   thinking?: string | null;
+  /** Fichas de ejercicios del catálogo que Coach mostró debajo de esta respuesta. */
+  exercise_cards?: ChatExerciseCard[];
   googleTurn?: GoogleConversationTurn;
   googleInput?: GoogleContent[];
   is_streaming?: boolean;
@@ -151,6 +154,7 @@ export function normalizeChatMessage(
       }
     : undefined;
   const policyContext = normalizePolicyContext(raw?.policy_context);
+  const exerciseCards = role === "assistant" ? normalizeExerciseCards(raw?.exercise_cards) : undefined;
   return {
     id: raw?.id?.trim() || runtime.createId(`msg-${index}`),
     role,
@@ -160,6 +164,7 @@ export function normalizeChatMessage(
     report_context: reportContext,
     policy_context: policyContext,
     thinking,
+    ...(exerciseCards ? { exercise_cards: exerciseCards } : {}),
     ...(isGoogleConversationTurn(raw.googleTurn) ? { googleTurn: raw.googleTurn } : {}),
     ...(Array.isArray(raw.googleInput) ? { googleInput: raw.googleInput } : {}),
     is_streaming: false,

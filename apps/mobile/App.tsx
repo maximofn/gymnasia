@@ -1,4 +1,10 @@
 import { CATALOG_CACHE_DIRECTORY } from "./catalogCache";
+import {
+  exerciseCardsFromToolOutput,
+  mergeExerciseCards,
+  SHOW_EXERCISES_TOOL_NAME,
+  type ChatExerciseCard,
+} from "./agent/exerciseCards";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
@@ -625,6 +631,8 @@ type ChatProviderCallOptions = StreamingHandlers & {
   executionId?: string;
   healthDecision?: HealthSafetyDecision;
   healthPolicy?: HealthSafetyRuntimePolicy;
+  /** Fichas que `show_exercises` acaba de mostrar, para pintarlas bajo la respuesta. */
+  onExerciseCards?: (cards: ChatExerciseCard[]) => void;
 };
 type ProviderDeleteModalState = { provider: Provider; maskedApiKey: string };
 function toChatInput(message: ChatInputMessage): ChatInputMessage {
@@ -1715,6 +1723,10 @@ async function callProviderChatAPIWithTools(
     );
     if (outcome.status === "indeterminate") {
       throw new ToolOperationIndeterminateError();
+    }
+    if (name === SHOW_EXERCISES_TOOL_NAME && !outcome.isError) {
+      const cards = exerciseCardsFromToolOutput(outcome.output);
+      if (cards.length > 0) options?.onExerciseCards?.(cards);
     }
     return { output: outcome.output, ...(outcome.isError ? { isError: true } : {}) };
   };
@@ -4942,6 +4954,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
       let draftContent = "";
       let draftThinking: string | null = null;
+      let exerciseCards: ChatExerciseCard[] = [];
       let streamGate = createHealthSafeStreamGate({
         inputDecision: healthDecision,
         policy: healthSelection.policy,
@@ -4976,6 +4989,10 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       const resetAssistantDraft = () => {
         draftContent = "";
         draftThinking = null;
+        exerciseCards = [];
+        updateThreadMessage(threadId, assistantMessageId, (current) => (
+          current.exercise_cards ? { ...current, exercise_cards: undefined } : current
+        ));
         streamGate = createHealthSafeStreamGate({
           inputDecision: healthDecision,
           policy: healthSelection.policy,
@@ -5040,6 +5057,11 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             onThinkingDelta: (_delta, aggregate) => {
               draftThinking = aggregate;
             },
+            onExerciseCards: (cards) => {
+              exerciseCards = mergeExerciseCards(exerciseCards, cards);
+              const nextCards = exerciseCards;
+              updateThreadMessage(threadId, assistantMessageId, (current) => ({ ...current, exercise_cards: nextCards }));
+            },
           });
           if (assistantResult && assistantResult.content.trim().length > 0) break;
           assistantResult = null;
@@ -5070,6 +5092,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         },
         content: `${safetyResponse.reason}\n\n${safetyResponse.message}`,
         thinking: null,
+        exercise_cards: undefined,
         googleTurn: assistantResult.googleTurn,
         is_streaming: false,
       }) : ({
@@ -5092,6 +5115,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       updateThreadMessage(threadId, assistantMessageId, (current) => ({
         ...current,
         kind: "technical_error",
+        exercise_cards: undefined,
         content: err instanceof ToolOperationIndeterminateError
           || message === TOOL_OPERATION_INDETERMINATE_MESSAGE
           ? TOOL_OPERATION_INDETERMINATE_MESSAGE
