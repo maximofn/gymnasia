@@ -3,14 +3,14 @@
   "project": "openwiki",
   "latestAttempt": {
     "status": "available",
-    "at": "2026-11-16T17:36:55.955Z",
+    "at": "2026-12-07T21:13:21.220Z",
     "failureCategory": null
   },
   "sample": {
-    "collectedAt": "2026-11-16T17:36:55.955Z",
-    "windowStartAt": "2026-11-09T17:36:55.955Z",
-    "windowEndAt": "2026-11-16T17:36:55.955Z",
-    "truncated": true,
+    "collectedAt": "2026-12-07T21:13:21.220Z",
+    "windowStartAt": "2026-11-30T21:13:21.220Z",
+    "windowEndAt": "2026-12-07T21:13:21.220Z",
+    "truncated": false,
     "roots": {
       "total": 7,
       "succeeded": 7,
@@ -31,33 +31,33 @@
       "roots": {
         "count": 7,
         "unknown": 0,
-        "p50": 169938,
-        "p95": 263304,
-        "max": 263304
+        "p50": 83547,
+        "p95": 146911,
+        "max": 146911
       },
       "models": {
-        "count": 140,
+        "count": 53,
         "unknown": 0,
-        "p50": 3973,
-        "p95": 33529,
-        "max": 64519
+        "p50": 7675,
+        "p95": 43105,
+        "max": 83912
       },
       "tools": {
-        "count": 127,
+        "count": 206,
         "unknown": 0,
-        "p50": 2,
-        "p95": 97,
-        "max": 467
+        "p50": 17,
+        "p95": 125,
+        "max": 733
       }
     },
     "llm": {
-      "calls": 140,
+      "calls": 53,
       "callsPerRoot": {
         "count": 7,
         "unknown": 0,
-        "p50": 22,
-        "p95": 28,
-        "max": 28
+        "p50": 7,
+        "p95": 10,
+        "max": 10
       },
       "tokens": {
         "state": "unavailable",
@@ -75,15 +75,15 @@
       }
     },
     "tools": {
-      "total": 127,
+      "total": 206,
       "categories": {
         "search": 0,
-        "read": 71,
-        "write": 23,
+        "read": 152,
+        "write": 6,
         "command": 0,
-        "other": 33
+        "other": 48
       },
-      "unknownNames": 33
+      "unknownNames": 48
     }
   }
 }

@@ -1,9 +1,11 @@
 ---
-type: "referencia de servicio"
-title: "Tablero de arquitectura y sincronización con Linear"
-description: "Referencia del espejo estático y versionado de Linear, su contrato editorial, conciliación asistida y publicación. Distingue el plan del tablero de los componentes ejecutables de Gymnasia."
+type: referencia de servicio
+title: Tablero de arquitectura y sincronización con Linear
+description: Especifica el espejo estático y versionado de Linear, su contrato editorial, conciliación asistida y publicación. Distingue el plan del tablero de los componentes ejecutables de Gymnasia.
 tags: [linear, static-site, planning, github-actions]
-openwiki_generated: true
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-07T21:06:02.321Z
 sources:
   - id: openwiki-source-95db82d22801961ce58f4a00
     resource: repo://.claude/skills/linear-tickets/scripts/linear.py
@@ -39,12 +41,8 @@ sources:
     resource: repo://scripts/board-automation/verify-production.mjs
   - id: openwiki-source-2d527a0a2fddf1f1e4422fcf
     resource: repo://scripts/board-automation/workflow-contract.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-28T16:28:10.728Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-28T16:28:10.728Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 ---
-
 
 # Tablero de arquitectura y sincronización con Linear
 
@@ -52,9 +50,9 @@ verified:
 
 `arquitectura-agente/` es el sitio estático de seguimiento publicado en <https://gymnasia-sable.vercel.app/>. El navegador carga recursos estáticos y lee `data/board.json`; durante esa navegación no usa API ni token de Linear, backend, cron o base de datos. Linear es la autoridad cuando el espejo discrepa.
 
-La instantánea editorial actualmente versionada declara `meta.updated: "2026-11-25"`. Esta fecha y los estados, títulos y resúmenes del archivo describen el espejo en esa fecha; no acreditan implementación, despliegue ni comportamiento del producto.
+La instantánea editorial versionada declara `meta.updated: "2026-12-07"`. Esta fecha y los estados, títulos y resúmenes del archivo describen el espejo en esa fecha; no acreditan implementación, despliegue ni comportamiento del producto.
 
-El tablero es un artefacto editorial versionado, no una prueba de que los tickets descritos estén implementados, desplegados o formen parte del runtime. Tampoco es una ruta del cliente Expo: la entrada móvil registra `App`, mientras que `arquitectura-agente/index.html` carga el cascarón del tablero. Para los componentes ejecutables del producto, véase [Arquitectura local-first](../architecture/overview.md).
+El tablero es un artefacto editorial versionado, no una prueba de que los tickets descritos estén implementados, desplegados o formen parte del runtime. Tampoco es una ruta del cliente Expo: `arquitectura-agente/index.html` carga el cascarón del tablero. Para los componentes ejecutables del producto, véase [Arquitectura local-first](../architecture/overview.md).
 
 | Límite | Responsabilidad |
 | --- | --- |
@@ -160,7 +158,7 @@ La automatización conserva un único issue identificado por el marcador de `[bo
 
 `npm run test:board` ejecuta `node --test` sobre el contrato de datos. Protege los catálogos, los IDs, referencias y duplicados, el ciclo de dependencias, la coherencia de tickets cerrados y la cobertura, unicidad y orden de `recommendedOrder`.
 
-`npm run test:board:e2e` levanta el sitio estático en `127.0.0.1:8123` —configurable con `BOARD_E2E_PORT`— y usa Playwright/Chromium. Comprueba que el JSON se proyecta en las tres vistas, la interacción de plegados, filtros, pestañas y grafo, la ausencia de errores de página y la contención a `390x844`. Esas suites validan el sitio estático, no el runtime de Expo.
+`npm run test:board:e2e` levanta el sitio estático en `127.0.0.1:8123` —configurable con `BOARD_E2E_PORT`— y usa Playwright/Chromium. Comprueba que el JSON se proyecta en las tres vistas, la interacción de plegados, filtros, pestañas y grafo, la ausencia de errores de página y la contención a `390x844`. Estas suites validan el sitio estático, no el runtime de Expo.
 
 El CI se activa en PR y en cambios relevantes de `main`, tiene únicamente `contents: read` y ejecuta estas cuatro puertas:
 

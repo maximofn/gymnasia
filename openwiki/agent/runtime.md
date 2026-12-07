@@ -1,9 +1,11 @@
 ---
 type: referencia de runtime
 title: Runtime del agente Coach y observabilidad
-description: Ciclo de turno de Coach, límites de tools, reintentos e instrumentación local segura. Guía los cambios del loop sin convertir trazas locales en evidencia de un proveedor remoto.
+description: Ciclo de turno de Coach, límites de tools, reintentos e instrumentación local segura. Distingue los contratos locales probados del comportamiento o disponibilidad de proveedores remotos.
 tags: [agent, runtime, observability, telemetry, privacy, mobile]
-openwiki_generated: true
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-07T21:06:02.321Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -57,10 +59,7 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 ---
 
 # Runtime del agente Coach y observabilidad
@@ -69,7 +68,7 @@ Coach es un turno local-first: `sendMessage` selecciona política y contexto, ll
 
 ## Turno de Coach: fronteras que no se deben mover
 
-`sendMessage` adquiere un solo `AgentPolicyLease` profundamente congelado antes de clasificar la entrada y mantiene su `PolicyContext` en el borrador y en respuestas locales. La entrada `high` o `critical` evita por completo la ruta del proveedor; en `elevated` solo se puede consultar al evaluador remoto con consentimiento para ese proveedor. Ese evaluador tiene un timeout de diez segundos y cualquier fallo conserva la decisión determinista base. La decisión también se aplica a la salida en streaming.
+`sendMessage` adquiere un solo `AgentPolicyLease` profundamente congelado antes de clasificar la entrada y mantiene su `PolicyContext` en el borrador y en respuestas locales. La entrada `high` o `critical` evita por completo la ruta del proveedor; en `elevated` solo se puede consultar al evaluador remoto con consentimiento para ese proveedor. Ese evaluador tiene un timeout de diez segundos y cualquier fallo conserva la decisión determinista base. La decisión también condiciona la salida en streaming.
 
 Antes de pedir al proveedor, la ruta elimina divulgaciones locales y retiene los últimos 20 mensajes para todos los proveedores. Google recibe esa misma selección y cambia su presupuesto de intercambios de 10 a 20; sus límites de bytes siguen pudiendo recortar historia antigua o rechazar la petición antes de red. La memoria personal no se añade al prompt: se expone únicamente por tools.
 
@@ -100,7 +99,9 @@ sequenceDiagram
 
 *Un lease y un `executionId` abarcan el turno; el proveedor no se contacta cuando el riesgo bloquea la entrada.*
 
-La UI crea un borrador `is_streaming` antes de la llamada. `createStreamDraftFlusher` limita sus repintados a una ventana de 40 ms; al reintentar se vacían contenido, razonamiento y gate, pero no cambia el `executionId` (`userMessage.id`). Hay hasta tres intentos: solo errores reconocibles de red, timeout, sobrecarga o 429/503/529 esperan 2 y luego 4 segundos; una respuesta vacía consume el siguiente intento sin espera. Un error terminal convierte el borrador en `technical_error`. Un cambio aquí no debe suponer que deshacer la UI deshace un efecto de tool ya comprometido.
+La UI inserta un borrador `is_streaming` antes de la llamada. `createStreamDraftFlusher` limita sus repintados a una ventana de 40 ms; al reintentar se vacían contenido, razonamiento y gate, pero no cambia el `executionId` (`userMessage.id`). Hay hasta tres intentos: solo errores reconocibles de red, timeout, sobrecarga o 429/503/529 esperan 2 y luego 4 segundos; una respuesta vacía consume el siguiente intento sin espera. Un error terminal convierte el borrador en `technical_error`. Un cambio aquí no debe suponer que deshacer la UI deshace un efecto de tool ya comprometido.
+
+El gate de contenido no publica una frase hasta que termina en puntuación o salto de línea y esa porción pasa la clasificación determinista de salida. Con una entrada `elevated` acumula toda la salida hasta el final; en todos los casos, si la salida final activa una regla, sustituye la respuesta por la intervención local. El razonamiento se acumula por separado; este gate protege el contenido visible de la respuesta, no es un mecanismo de autorización de tools.
 
 ## Rondas, orden y repetición de tools
 
@@ -128,9 +129,9 @@ Una lectura conocida con la misma huella se ejecuta como máximo dos veces por l
 
 ## Autorización y efectos: no reintentar una mutación a ciegas
 
-`AGENT_TOOL_DEFINITIONS` es la fuente de nombre, esquema y efecto (`read`, `local_write` o `external_write`) que deriva los catálogos para los tres protocolos. `executeGuardedTool` vuelve a clasificar `nombre + argumentos` además de la entrada inicial: una tool desconocida o incompatible devuelve un resultado controlado antes del handler. Con riesgo `elevated` se permiten solo lecturas no restringidas; con `high` o `critical`, ninguna.
+`AGENT_TOOL_DEFINITIONS` es la fuente de nombre, esquema y efecto (`read`, `local_write` o `external_write`) que deriva los catálogos para los protocolos OpenAI, Anthropic y Google. `executeGuardedTool` vuelve a clasificar `nombre + argumentos` además de la entrada inicial: una tool desconocida o incompatible devuelve un resultado controlado antes del handler. Con riesgo `elevated` se permiten solo lecturas no restringidas; con `high` o `critical`, ninguna.
 
-La identidad de una escritura combina versión, `executionId`, proveedor, nombre, argumentos canónicos y `occurrence`; excluye `providerCallId`. Por tanto, un reintento remoto equivalente puede unirse a `inFlight` o reproducir un commit, mientras dos calls iguales intencionales dentro de una continuación reciben ocurrencias distintas. Para una escritura nueva el coordinador persiste y relee `prepared` antes del handler. El handler debe marcar el commit inmediatamente después del efecto irreversible. Si no se puede demostrar el estado, el resultado queda `indeterminate` y no autoriza repetir la mutación.
+La identidad de una escritura combina versión, `executionId`, proveedor, nombre, argumentos canónicos y `occurrence`; excluye `providerCallId`. Por tanto, un reintento remoto equivalente puede unirse a `inFlight` o reproducir un commit desde memoria o ledger, sin repetir el handler, mientras dos calls iguales intencionales dentro de una continuación reciben ocurrencias distintas. Para una escritura nueva el coordinador persiste y relee `prepared` antes del handler. El handler debe marcar el commit inmediatamente después del efecto irreversible. Si no se puede demostrar el estado, el resultado queda `indeterminate` y no autoriza repetir la mutación.
 
 El ledger persistente conserva `prepared`, `committed` e `indeterminate`, verifica cada escritura y falla cerrado si no puede leerlo correctamente. Limita el historial a 256 entradas: los commits expiran a los siete días, mientras lo no resuelto no expira ni se expulsa para abrir espacio. Los recibos de dominio mínimos (`operationId`, `toolName`, `committedAt`) tienen el mismo límite y caducidad; su ausencia solo prueba ausencia de efecto cuando no pudieron caducar ni ser expulsados.
 
