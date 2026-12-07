@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-06",
+    "updated": "2026-12-07",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -3596,7 +3596,7 @@
         {
           "id": "GYM-280",
           "title": "Coach: mostrar imagen de los ejercicios que propone y cubrir movilidad en el catálogo",
-          "state": "backlog",
+          "state": "done",
           "summary": "Un usuario no supo qué estiramientos le proponía Coach: solo daba un nombre y una línea, sin imagen, y varios ejercicios no existían en el catálogo.",
           "dependsOn": [],
           "related": [
