@@ -2,3 +2,4 @@
 - [Posts del portafolio: commit, push y merge sin preguntar](portfolio-posts-auto-merge.md) — solo repo portafolio; Gymnasia sigue con merge manual
 - [Estilo de los posts del portafolio](portfolio-posts-style.md) — pseudocódigo, soluciones abstractas y comas en vez de rayas
 - [Coach no pide confirmación de tools](no-tool-confirmations.md) — usuario no técnico; solo se pregunta antes de enviar sugerencias al equipo
+- [Promoción de política: commit exacto](policy-promotion-exact-commit.md) — actualizar la rama con main ANTES de firmar; un update-branch después invalida la promoción
