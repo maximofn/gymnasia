@@ -365,7 +365,7 @@
         {
           "id": "GYM-257",
           "title": "Verificar estabilidad en España y decidir la ampliación a otros países",
-          "state": "todo",
+          "state": "in_progress",
           "summary": "Comprobar instalación y actualización reales desde Play Store, observar la estabilidad tras el lanzamiento español y decidir si ampliar países con autorización expresa; conservar la revisión de los envíos automáticos pendientes.",
           "dependsOn": [
             "GYM-201"
