@@ -199,6 +199,21 @@ function createSeedStoreWithoutKeys() {
   return store;
 }
 
+const EXERCISE_CATALOG_RAW_PREFIX = "https://raw.githubusercontent.com/maximofn/gymnasia/main/ejercicios/";
+
+function localExerciseCatalogFile(url) {
+  if (!url.startsWith(EXERCISE_CATALOG_RAW_PREFIX)) return null;
+  const relative = normalize(decodeURIComponent(new URL(url).pathname.slice("/maximofn/gymnasia/main/".length)));
+  if (relative.startsWith("..") || !relative.startsWith("ejercicios")) return null;
+  const path = join(repositoryRoot, relative);
+  if (!existsSync(path)) return null;
+  const extension = extname(path);
+  return {
+    body: readFileSync(path),
+    contentType: extension === ".webp" ? "image/webp" : extension === ".json" ? "application/json" : "application/octet-stream",
+  };
+}
+
 function fixture(name) {
   const source = readFileSync(
     new URL(`../agent/__fixtures__/raw/${name}`, import.meta.url),
@@ -714,6 +729,13 @@ async function runAgentChatE2E(
     await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
   await page.route("https://raw.githubusercontent.com/**", async (route) => {
+    // El catálogo de ejercicios se sirve desde el repositorio para que
+    // show_exercises resuelva fichas reales; el resto sigue vacío.
+    const local = localExerciseCatalogFile(route.request().url());
+    if (local) {
+      await route.fulfill({ status: 200, contentType: local.contentType, body: local.body });
+      return;
+    }
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -787,6 +809,9 @@ async function runAgentChatE2E(
       `${provider}-measurement-final.sse`,
       `${provider}-routine-tool-call.sse`,
       `${provider}-routine-final.sse`,
+      ...(provider === "openai"
+        ? ["openai-show-exercises-tool-call.sse", "openai-show-exercises-final.sse"]
+        : []),
     ];
     const fixtureName = fixtureByRound[requestBodies.length];
     assert(fixtureName, `${provider} no esperaba una ronda ${requestBodies.length}.`);
@@ -1173,6 +1198,41 @@ async function runAgentChatE2E(
     { storeKey: STORE_KEY },
     { timeout: STEP_TIMEOUT_MS },
   );
+  if (provider === "openai") {
+    logStep("openai: mostrando fichas con imagen de ejercicios del catálogo");
+    await page.locator('[data-testid="chat-input"]').fill("Propón dos ejercicios para calentar la cadera.");
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+    const assistantWithCards = page.locator('[data-testid^="chat-message-assistant-"]')
+      .filter({ hasText: "Para calentar la cadera: Gato-vaca y Marcha en el sitio." });
+    await assistantWithCards.waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    assert.equal(requestBodies.length, 10, "openai debe completar las dos rondas de show_exercises.");
+    const showResultRound = JSON.stringify(requestBodies[9]);
+    assert(showResultRound.includes("shown") && showResultRound.includes("gato-vaca"),
+      "openai debe recibir las fichas resueltas de show_exercises.");
+    for (const itemId of ["gato-vaca", "marcha-en-el-sitio"]) {
+      const card = page.locator(`[data-testid$="-exercise-card-${itemId}"]`).last();
+      await card.waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+      await page.waitForFunction(
+        (id) => [...document.querySelectorAll(`[data-testid$="-exercise-card-${id}"] img`)]
+          .some((image) => image.complete && image.naturalWidth > 0
+            && image.src.endsWith(`/ejercicios/images/${id}-male.webp`)),
+        itemId,
+        { timeout: STEP_TIMEOUT_MS },
+      );
+    }
+    await page.waitForFunction(
+      ({ storeKey }) => {
+        const saved = JSON.parse(window.localStorage.getItem(storeKey) ?? "{}");
+        return Object.values(saved.messagesByThread ?? {}).flat()
+          .some((message) => message.exercise_cards?.map((card) => card.item_id).join(",") === "gato-vaca,marcha-en-el-sitio");
+      },
+      { storeKey: STORE_KEY },
+      { timeout: STEP_TIMEOUT_MS },
+    );
+    await page.locator('[data-testid$="-exercise-cards"]').last().scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(screenshotRoot, "coach-exercise-cards-openai.png") });
+  }
+
   await page.locator('[data-testid="nav-tab-measures"]').click({ timeout: STEP_TIMEOUT_MS });
   await page.getByText("75.5 kg", { exact: false }).first()
     .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
