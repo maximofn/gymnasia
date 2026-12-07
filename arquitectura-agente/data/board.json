@@ -377,6 +377,17 @@
           ]
         },
         {
+          "id": "GYM-283",
+          "title": "Revisar el aviso de Play sobre dispositivos con páginas de 16 KB",
+          "state": "in_progress",
+          "summary": "Confirmar a qué versión se refiere el aviso de Play sobre páginas de memoria de 16 KB (la 1.64.0 ya tiene sus librerías nativas alineadas) y añadir una comprobación automática al verificar el AAB.",
+          "dependsOn": [],
+          "related": [
+            "GYM-257",
+            "GYM-226"
+          ]
+        },
+        {
           "id": "GYM-225",
           "title": "Verificar que la promoción a Production no puede saltarse los gates de pruebas",
           "state": "done",
@@ -1009,7 +1020,7 @@
       "kind": "epic",
       "title": "Planificación (planning) en arquitecturas de agentes",
       "state": "backlog",
-      "summary": "Épica de estudio: una entrevista previa construye un perfil confirmado y los cinco patrones de planning se implementan desde cero sobre la misma tarea para compararlos con una entrada común.",
+      "summary": "Épica de estudio: los cinco patrones de planning se implementan desde cero sobre la misma tarea para compararlos con una entrada común.",
       "dependsOn": [
         "GYM-34"
       ],
@@ -1024,23 +1035,6 @@
           ],
           "related": [
             "GYM-255"
-          ]
-        },
-        {
-          "id": "GYM-255",
-          "title": "Entrevista inicial para construir el perfil del usuario antes de planificar",
-          "state": "backlog",
-          "summary": "Antes de generar un plan personalizado, el Coach reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan, confirma un perfil local versionado y entrega el mismo snapshot a cada arquitectura de planificación.",
-          "baseline": "missing",
-          "dependsOn": [
-            "GYM-26"
-          ],
-          "related": [
-            "GYM-50",
-            "GYM-139",
-            "GYM-143",
-            "GYM-151",
-            "GYM-242"
           ]
         },
         {
@@ -1082,7 +1076,7 @@
         {
           "id": "GYM-30",
           "title": "Planificación jerárquica (orchestrator-worker) y delegación en subagentes",
-          "state": "backlog",
+          "state": "done",
           "summary": "Un supervisor descompone el objetivo y delega en subagentes con sus propias tools y contexto.",
           "dependsOn": [
             "GYM-34"
@@ -1181,6 +1175,27 @@
           "related": [
             "GYM-269",
             "GYM-26"
+          ]
+        },
+        {
+          "id": "GYM-255",
+          "title": "Entrevista inicial para construir el perfil del usuario antes de planificar",
+          "state": "backlog",
+          "summary": "Cuando la memoria personal esté bien estructurada, el Coach hace una entrevista inicial: reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan y guarda un perfil confirmado que luego reciben todas las arquitecturas de planificación.",
+          "baseline": "missing",
+          "dependsOn": [
+            "GYM-26",
+            "GYM-151",
+            "GYM-152",
+            "GYM-267",
+            "GYM-269",
+            "GYM-279"
+          ],
+          "related": [
+            "GYM-25",
+            "GYM-139",
+            "GYM-143",
+            "GYM-242"
           ]
         }
       ]
@@ -3654,7 +3669,8 @@
         "GYM-226",
         "GYM-200",
         "GYM-201",
-        "GYM-257"
+        "GYM-257",
+        "GYM-283"
       ]
     },
     {
@@ -3854,14 +3870,21 @@
     {
       "id": "planificacion",
       "title": "Planificación",
-      "why": "GYM-34 (ticket para crear la infraestructura de tests del agente) ya está cerrado. GYM-26 (ticket para implementar ReAct) fija primero la línea base; GYM-255 (ticket para entrevistar al usuario antes de planificar) añade después una entrada común y confirmada. GYM-27 (ticket para implementar Plan-and-Execute) habilita GYM-29 (ticket para implementar replanning) y GYM-28 (ticket para implementar ReWOO), que pueden avanzar en cualquier orden, mientras GYM-30 (ticket para implementar planificación jerárquica) sigue independiente.",
+      "why": "GYM-34 (ticket para crear la infraestructura de tests del agente) ya está cerrado. GYM-26 (ticket para implementar ReAct) fija primero la línea base. GYM-27 (ticket para implementar Plan-and-Execute) habilita GYM-29 (ticket para implementar replanning) y GYM-28 (ticket para implementar ReWOO), que pueden avanzar en cualquier orden, mientras GYM-30 (ticket para implementar planificación jerárquica) sigue independiente.",
       "tickets": [
         "GYM-26",
-        "GYM-255",
         "GYM-27",
         "GYM-29",
         "GYM-28",
         "GYM-30"
+      ]
+    },
+    {
+      "id": "entrevista-inicial",
+      "title": "Entrevista inicial del Coach",
+      "why": "GYM-255 (ticket para entrevistar al usuario antes de planificar) va cuando la memoria personal esté bien estructurada: la entrevista guarda y reutiliza el perfil, así que espera a GYM-151, GYM-152, GYM-267, GYM-269 y GYM-279 (tickets de la épica de memoria) y a la línea base de GYM-26 (ticket para implementar ReAct).",
+      "tickets": [
+        "GYM-255"
       ]
     },
     {

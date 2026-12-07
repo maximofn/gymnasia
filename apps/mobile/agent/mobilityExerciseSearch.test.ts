@@ -2,7 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { createAgentToolExecutor, type ToolExerciseRepoEntry } from "./toolExecutor";
+import {
+  createAgentToolExecutor,
+  significantExerciseSearchTerms,
+  type ToolExerciseRepoEntry,
+} from "./toolExecutor";
 
 /**
  * Regresión del feedback de un usuario: Coach le propuso una rutina de
@@ -31,11 +35,14 @@ const execute = createAgentToolExecutor({
   submitFeedbackIssue: async () => ({ status: "canceled" as const }),
 });
 
+type SearchOutput = { coincidencia?: string; results: Array<{ item_id: string }> };
+
+async function search(query: string, extra: Record<string, unknown> = {}): Promise<SearchOutput> {
+  return JSON.parse(await execute("search_exercises", { query, ...extra }, { exercisesRepo: catalog })) as SearchOutput;
+}
+
 async function searchIds(query: string): Promise<string[]> {
-  const output = JSON.parse(await execute("search_exercises", { query }, { exercisesRepo: catalog })) as {
-    results: Array<{ item_id: string }>;
-  };
-  return output.results.map((result) => result.item_id);
+  return (await search(query)).results.map((result) => result.item_id);
 }
 
 describe("ejercicios de movilidad de piernas y cadera", () => {
@@ -87,5 +94,63 @@ describe("ejercicios de movilidad de piernas y cadera", () => {
       });
       expect(entry?.instructions.length).toBeGreaterThan(80);
     }
+  });
+
+  // Frases que Coach escribió en la conversación del feedback. Ninguna aparece
+  // literal en un nombre del catálogo: las resuelve la búsqueda por palabras.
+  it.each([
+    ["balanceos de pierna adelante y atrás", "balanceo-pierna-adelante-atras"],
+    ["zancada baja con movilidad de cadera", "estiramiento-flexor-cadera-rodilla-apoyada"],
+    ["marcha suave en el sitio", "marcha-en-el-sitio"],
+    ["sentadilla cómoda con balanceo", "sentadilla-profunda-balanceo-lateral"],
+    ["círculos de cadera de pie suaves", "circulos-cadera-de-pie"],
+    ["transición 90/90", "transiciones-90-90-cadera"],
+  ])("la frase de Coach «%s» encuentra %s por palabras", async (query, expectedId) => {
+    const output = await search(query);
+    expect(output.coincidencia).toBe("por_palabras");
+    expect(output.results[0]?.item_id).toBe(expectedId);
+  });
+});
+
+describe("búsqueda de ejercicios por palabras", () => {
+  it("una búsqueda literal que encuentra resultados no se marca como parcial", async () => {
+    const output = await search("gato vaca");
+    expect(output.coincidencia).toBeUndefined();
+  });
+
+  it("descarta palabras de relleno y quita plurales", () => {
+    expect(significantExerciseSearchTerms("Balanceos de pierna adelante y atrás")).toEqual(
+      ["balanceo", "pierna", "adelante", "atra"],
+    );
+    expect(significantExerciseSearchTerms("flexores de cadera")).toEqual(["flexor", "cadera"]);
+    expect(significantExerciseSearchTerms("90/90 suave")).toEqual(["90"]);
+    expect(significantExerciseSearchTerms("de la con y")).toEqual([]);
+  });
+
+  it("sin palabras significativas devuelve vacío sin marcar coincidencia parcial", async () => {
+    const output = await search("de la con y");
+    expect(output.results).toEqual([]);
+    expect(output.coincidencia).toBeUndefined();
+  });
+
+  it("los filtros de grupo muscular se respetan también al buscar por palabras", async () => {
+    const output = await search("balanceos de pierna", { muscle_group: "cardio" });
+    for (const id of output.results.map((result) => result.item_id)) {
+      const entry = catalog.find((exercise) => exercise.id === id);
+      expect(entry?.muscle_group).toContain("cardio");
+    }
+  });
+
+  it("con catálogo remoto pide más candidatos por palabra que en la búsqueda literal", async () => {
+    const limits: Array<number | undefined> = [];
+    await execute("search_exercises", { query: "marcha suave en el sitio" }, {
+      searchExerciseCatalog: async (criteria) => {
+        limits.push(criteria.limit);
+        const needle = criteria.query.toLowerCase();
+        return catalog.filter((exercise) => exercise.name.toLowerCase().includes(needle));
+      },
+    });
+    expect(limits[0]).toBeUndefined();
+    expect(limits.slice(1).every((limit) => (limit ?? 0) > 15)).toBe(true);
   });
 });
