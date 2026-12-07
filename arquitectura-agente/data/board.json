@@ -904,10 +904,10 @@
         },
         {
           "id": "GYM-260",
-          "title": "Deshacer los cambios que Coach hace en los datos del usuario",
+          "title": "Deshacer por el chat los cambios que Coach hace en los datos del usuario",
           "state": "backlog",
           "baseline": "missing",
-          "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario pueda deshacer un peso mal anotado o una memoria sobrescrita.",
+          "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario le pida por el chat deshacer un peso mal anotado o una memoria sobrescrita.",
           "dependsOn": [],
           "related": [
             "GYM-45"
