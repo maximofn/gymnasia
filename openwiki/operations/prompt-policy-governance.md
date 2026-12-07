@@ -43,12 +43,14 @@ sources:
     resource: repo://scripts/policy-promotion/signing.mjs
   - id: openwiki-source-6a1824e771a5dbdf61c860d4
     resource: repo://scripts/policy-promotion/signing.test.mjs
+  - id: openwiki-source-03a7380db806da21d43fce93
+    resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-09-27T17:43:05.548Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-09-27T17:43:05.548Z
+    at: 2026-12-07T21:06:02.321Z
 ---
 
 # Gobernanza de prompts y política
@@ -105,7 +107,7 @@ El check `gymnasia/policy-promotion` queda `success` automáticamente si la PR n
 
 La firma usa JSON canónico, SHA-256 y Ed25519. Las raíces públicas autorizadas se versionan en `policy/signing/trusted-roots.json`; el certificado del firmante tiene propósito `gymnasia-policy`, está firmado por una raíz y tiene vigencia delimitada. Las claves privadas no se guardan en el repositorio: los comandos de firma las leen localmente desde Bitwarden CLI. `npm run policy:bundle:sign` construye y firma los inputs actuales; `npm run policy:bundle:check` verifica firma y que el bundle aún coincide con sus fuentes.
 
-Una activación firmada vincula bundle, digest, canal (`Staging` o `Production`), criticidad, acción y secuencia positiva. El verificador rechaza JSON no canónico, tamaños o codificación inválidos, firmas/certificados/raíces inválidos, canal o digest incoherentes, tools desconocidas y un protocolo mínimo que el cliente no soporte. Así, tener una release o conocer una URL no basta para que un paquete sea aceptable.
+Una activación firmada vincula bundle, digest, canal (`Staging` o `Production`), criticidad, acción y secuencia positiva. El verificador rechaza JSON no canónico, tamaños o codificación inválidos, firmas/certificados/raíces inválidos, canal o digest incoherentes, tools desconocidas y un protocolo mínimo que el cliente no soporte. En la promoción, además, la activación debe tener menos de 24 horas y el certificado del firmante debe estar vigente en ese momento. Así, tener una release o conocer una URL no basta para que un paquete sea aceptable.
 
 La entrada operativa es `npm run policy:promote -- --operation staging|production|rollback ...`. La operación necesita un motivo de un catálogo cerrado. Para Staging exige exactamente una PR abierta a `main` que haya pasado `prompt-policy` y `gymnasia/owner-authorization`, salvo el bootstrap único y explícito desde el `main` protegido. El workflow vuelve a ejecutar `npm run check:health-safety` sobre el commit candidato sin secretos, verifica artefactos mediante código confiable de `main` y publica una release prerelease inmutable con bundle, firma, informe sanitario y evidencia de promoción.
 

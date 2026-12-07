@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ea6d30bcf551edd5745edc6779277dba115d3217979a63134712e4fb9a0732bd",
+  "pageVersion": "sha256:34524410befbeeda9805473e11a5adaa97bfe8d3ee7d3f9e2297914ad9029587",
   "claims": [
     {
       "id": "claim_b6ce0be648324cb693c61680ef4a75d1",
@@ -416,15 +416,19 @@
     },
     {
       "id": "claim_a1617af1367640aa9f58fd184fceac61",
-      "statement": "`test:board:e2e` sirve el directorio estático del tablero y usa Chromium para verificar que los datos de `board.json` se renderizan en pantalla; esa prueba local no verifica la publicación en Vercel ni consulta Linear.",
+      "statement": "`test:board:e2e` sirve localmente el directorio estático del tablero y usa Chromium para contrastar grupos, tickets, orden, estados y dependencias de `board.json` con sus vistas; también ejercita interacciones, persistencia de plegados, búsqueda y ausencia de desbordamiento móvil. Es evidencia del tablero local, no de la publicación en Vercel ni de la disponibilidad o consultas a Linear.",
       "evidence": [
         {
           "resource": "repo://arquitectura-agente/tests/board.e2e.mjs#L1-L8",
           "version": "repo-lines-v1:sha256:3b52692617073859e44a43055480e94324fe6687fdd9566ac5c0c22734e77922:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzEwNTgyOGM2NDMzM2MzYTc5MDc5NGE3NTU0MTA1NTI3YTM1ZDZhNGQ5MjRlMTI0OTUzZDFkNDE5NWUzMDgxYyJ9"
         },
         {
-          "resource": "repo://arquitectura-agente/tests/board.e2e.mjs#L36-L90",
-          "version": "repo-lines-v1:sha256:c01f6cf43cfece64988a2f8eaa603e426d3de0b1949917a4c4ba4a0190d0085d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ODI1ZGZlMDZjNjg1Y2IzNTExYTRlMjY2YzEzOGQ0MTVlNTVmZmYxN2ZjNTZjODM0MzdkMDIyZmZhN2RlOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkY2NiOWNhZGY4N2M2ZDBiMDVlYmEzMWRlYTFiYTQ2ZjgwYjNiMjg1ZWRiMTAxYmZhNjhiNTc3NzVhNDc5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMjlmZmY3OGQyMTMzMGU4NGIyYmQ0MmFhZmU3NzM3NjY1NWVkNjUwMDZiY2UwYWUwZGY4OWViM2M3YzU0NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2NWExOGUzYWRhMDU0NDMwYzI2MTBhMzM2MTk5YzVjZGU5Mzc3OWM1NTYxOTk0YmE5NWYyYTI0ZjhhNzY1NzMifQ"
+          "resource": "repo://arquitectura-agente/tests/board.e2e.mjs#L36-L57",
+          "version": "repo-lines-v1:sha256:05d37a5935edae67d5ad79db46cf7ae17b9864db5a436bee08a5d51bc7db8162:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ODI1ZGZlMDZjNjg1Y2IzNTExYTRlMjY2YzEzOGQ0MTVlNTVmZmYxN2ZjNTZjODM0MzdkMDIyZmZhN2RlOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMjlmZmY3OGQyMTMzMGU4NGIyYmQ0MmFhZmU3NzM3NjY1NWVkNjUwMDZiY2UwYWUwZGY4OWViM2M3YzU0NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOGI4NmJiMjg0M2ExZTZiODNhZGM4NjViY2Q1Mzk1NjkxM2I1ZWFjM2U4ODZhYjM0ZWZiZDBhYmE1YWJjOWYifQ"
+        },
+        {
+          "resource": "repo://arquitectura-agente/tests/board.e2e.mjs#L59-L365",
+          "version": "repo-lines-v1:sha256:9aa2b0155cd346c30b720da0ad2442836c127bbc1f458fa8a1ddc3062bdcb928:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDcwMTMzOTE2MjE1OTBlMmQwNmUwZmFmMDA2MTJhYzY1Y2UzN2M4YzNlYTJiYjI0MjljNjZkOWI1NmM1NzFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NGU3YTFlZjAzZWYyNzAzZDNmMTQzNWNjMDY1MzU3NDI1NmMyNWJlNGQxZTZiZDc0MzRjOTU5ZDVlYWRmMDFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYjQzZjUxMTlkNmNjNDI4NjFmY2NhNDVlMDQxYWNjZmFiYjgzOTVkYjRkMDkxNzM1ZjIxNzMwOTU1MGY2N2FlIn0"
         }
       ]
     },
@@ -681,6 +685,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-17T17:09:17.831Z"
+    "at": "2026-12-07T21:06:02.321Z"
   }
 }

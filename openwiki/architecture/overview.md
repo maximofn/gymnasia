@@ -64,10 +64,10 @@ sources:
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
+    at: 2026-12-07T21:06:02.321Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -101,7 +101,7 @@ flowchart TD
 | Límite | Responsabilidad | No debe convertirse en |
 |---|---|---|
 | `apps/mobile` | Shell Expo, dominios de entrenamiento y dieta, agente, persistencia, backup y adaptadores de red. | Cliente de una API central, identidad de Gymnasia o sincronización implícita. |
-| Capas de la app | La política de fronteras separa `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI y dominios; los `controllers` no importan React Native ni Expo y `platform` solo depende de `shared`. | Lógica de plataforma dispersa en controladores o dependencias entre capas fuera del contrato. |
+| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Autoriza solo las dependencias dirigidas declaradas y las entradas públicas de la capa destino; `controllers` no importa React Native ni Expo, y `platform` solo depende de `shared`. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
 | Política del agente | Snapshot integrado en `Local`; en `Staging` y `Production`, resolución y verificación de un artefacto firmado para el canal. | Prompt remoto libre o almacén de datos del usuario. |
 | Catálogos | Referencias de alimentos, productos, recetas y ejercicios publicadas como JSON, validadas y cacheadas en el cliente. | Estado personal o fuente de autoridad sobre los registros del usuario. |
 | Proveedores de IA | OpenAI, Anthropic, Google o una API HTTPS compatible con OpenAI reciben una clave aportada por la persona usuaria y el contexto necesario para su petición. | Backend o cuenta compartida de Gymnasia. |

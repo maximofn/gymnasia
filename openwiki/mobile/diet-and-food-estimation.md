@@ -52,10 +52,10 @@ sources:
     resource: repo://apps/mobile/scripts/diet-validation.e2e.mjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+    at: 2026-12-07T21:06:02.321Z
 ---
 
 # Dieta, catálogo y estimación de alimentos
@@ -211,6 +211,7 @@ sequenceDiagram
     participant Modal as Modal estimador
     participant Policy as Política de salud
     participant Provider as Proveedor BYOK
+    participant Client as Cliente estimador
     participant Barcode as OpenFoodFacts
     participant Store as Dieta local
 
@@ -222,8 +223,10 @@ sequenceDiagram
     else estimación permitida
         Modal->>Provider: conversación e imágenes nuevas
         opt scan_barcode solicitado
-            Provider->>Barcode: consultar código
-            Barcode-->>Provider: producto o texto de fallo
+            Provider-->>Client: solicita herramienta
+            Client->>Barcode: consultar código
+            Barcode-->>Client: producto o texto de fallo
+            Client-->>Provider: resultado de herramienta
         end
         Provider-->>Modal: respuesta de estimación
         User->>Modal: guardar

@@ -95,10 +95,10 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-17T17:09:17.831Z
+    at: 2026-12-07T21:06:02.321Z
 ---
 
 
@@ -258,7 +258,7 @@ Por ello, use una E2E cuando cambie la interfaz, el contrato de almacenamiento o
 
 El tablero estático tiene una cadena propia, separada de las E2E de la aplicación móvil. `board-ci.yml` se activa en PR y en `main` solo cuando cambian las rutas del tablero, el contrato Linear, la automatización, el manifiesto o los workflows del tablero. Tras `npm ci` e instalar Chromium, ejecuta `test:linear`, `test:board-automation`, `test:board` y `test:board:e2e`. Tiene únicamente `contents: read` y el test de contrato exige que no reciba secretos ni permisos de escritura: es una barrera para validar contribuciones no confiables, no una operación de sincronización ni de despliegue.
 
-`test:board:e2e` sirve `arquitectura-agente` localmente y abre Chromium. Comprueba que `board.json` se refleje en la interfaz y que el layout responda en navegador; por ello no acredita que Vercel haya publicado la revisión ni que Linear esté disponible. `test:board-automation` también fija contratos de seguridad de los tres workflows: las Actions de terceros han de estar inmovilizadas a un SHA y los flujos evitan `actions/checkout` para no recorrer gitlinks heredados.
+`test:board:e2e` sirve `arquitectura-agente` localmente y abre Chromium. Contrasta grupos, tickets, orden recomendado, progreso, estados de partida y dependencias de `board.json` contra las vistas de épicas, estados y grafo; además ejercita plegados y su persistencia tras recarga, búsqueda, enlaces a Linear y que esas tres vistas no desborden a 390 × 844. Es evidencia del tablero estático local y de esos comportamientos de navegador, pero no acredita que Vercel haya publicado la revisión ni que Linear esté disponible o acepte consultas. `test:board-automation` también fija contratos de seguridad de los tres workflows: las Actions de terceros han de estar inmovilizadas a un SHA y los flujos evitan `actions/checkout` para no recorrer gitlinks heredados.
 
 ```mermaid
 flowchart TD
