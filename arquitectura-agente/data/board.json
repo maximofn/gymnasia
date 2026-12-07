@@ -3612,6 +3612,16 @@
           "related": [
             "GYM-280"
           ]
+        },
+        {
+          "id": "GYM-284",
+          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "state": "backlog",
+          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ]
         }
       ]
     }
