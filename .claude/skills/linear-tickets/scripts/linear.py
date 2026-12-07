@@ -851,6 +851,10 @@ def cmd_comment(args):
       commentCreate(input: $input) { success comment { id } }
     }
     """
+    if not args.body.strip():
+        # Un cuerpo vacío suele ser un fallo de la shell (un fichero que no
+        # existe en `--body "$(cat f)"`); Linear lo aceptaría en silencio.
+        sys.exit("El comentario está vacío: no se envía nada a Linear.")
     inp = {"issueId": resolve_issue_uuid(args.id), "body": args.body}
     res = query(gql, {"input": inp})["commentCreate"]
     if not res["success"]:
