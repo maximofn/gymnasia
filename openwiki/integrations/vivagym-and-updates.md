@@ -3,9 +3,6 @@ type: integración y entrega móvil
 title: VivaGym, distribución y actualizaciones
 description: Delimita la retirada verificable de VivaGym y del actualizador interno frente a la entrega Android externa. Describe la ruta ejecutable de Google Play Production, la alternativa APK en GitHub y sus evidencias durables.
 tags: [integrations, vivagym, updates, android, releases]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-04T15:49:26.600Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -55,7 +52,10 @@ sources:
     resource: repo://scripts/production-release/verify-artifact.mjs
   - id: openwiki-source-ccd3d9e4de4c353ab98fedd2
     resource: repo://scripts/production-release/verify-source.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-04T15:49:26.600Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-08T19:51:36.183Z
 ---
 
 # VivaGym, distribución y actualizaciones
@@ -140,7 +140,7 @@ Una transacción existente no puede cambiar de destino. Tras una publicación Pl
 
 La compilación ocurre únicamente en el job autoalojado `compile-android`, protegido por el environment `Production`, sobre el runner `wallabot` desechable. Se reservan intentos locales separados con hashes de inputs inmutables. `run-local-build.mjs` ejecuta `eas build --local --non-interactive --freeze-credentials`: `production` reserva el `versionCode` con `autoIncrement`, y `production-apk` lo reutiliza con `autoIncrement: false`. No se crean builds EAS cloud. Cada intento registra commit, perfil, toolchain, hash SHA-256 y tamaño; los binarios se transfieren como no confiables a un job independiente y el material temporal se elimina.
 
-`verify-artifacts` los descarga en `/tmp/quarantine` y valida AAB y APK por separado contra fuente, política y snapshot: configuración embebida, manifest, firma/certificado, permisos, recursos, versión, tamaño, hash y MIME. La evidencia `ProductionArtifactEvidenceV2` se escribe incluso ante violaciones, antes de que el comando falle. Ambos resultados deben tener el mismo `versionCode`, y el AAB debe superar el suelo configurado de Play.
+`verify-artifacts` los descarga en `/tmp/quarantine` y valida AAB y APK por separado contra fuente, política y snapshot: configuración embebida, manifest, firma/certificado, permisos, recursos, versión, tamaño, hash y MIME. Tras completar la inspección y evaluación, `verify-artifact.mjs` siempre serializa `ProductionArtifactEvidenceV2` antes de fallar por violaciones: liga el resultado al commit y hash de la evidencia de fuente, perfil, intento local y toolchain, metadatos del binario, snapshot, herramientas y la lista de violaciones. Un error anterior de lectura o inspección puede impedir generar esa evidencia. Ambos resultados deben tener el mismo `versionCode`, y el AAB debe superar el suelo configurado de Play.
 
 ### Estado durable, Play y publicación
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6da4d5931add685e8185721f19e77802e62b520787cbaf4454ff11f5b22895d6",
+  "pageVersion": "sha256:04068ada03bf0e10f63069218d152699ef4426d5cfd92db6f287329dd16bd1ca",
   "claims": [
     {
       "id": "claim_bc663f1e35e24138a802a690498f6187",
@@ -51,16 +51,12 @@
       "statement": "`sendMessage` excluye divulgaciones locales y selecciona una ventana común de 20 mensajes para todos los proveedores, inserta un borrador en streaming, agrupa sus repintados cada 40 ms y aplica el gate sanitario al resultado. La llamada principal realiza como máximo tres intentos: repite firmas transitorias con esperas de 2 y 4 segundos, también avanza tras un resultado vacío sin esperar, conserva el `executionId` y transforma el fallo terminal en `technical_error`.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L4935-L5004",
-          "version": "repo-lines-v1:sha256:e1ad44c844d3d51bfe06c0ae44b1e4230bcb93dcc7561374d2b0dd5f769f6a53:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MjdhOTQzZDEzZThjYzY5NTcyZjM2ODE5Nzg5YTM0NDMyYmVhYjg4ODUwN2Q3ZmM4YmE1MzA0YzM5ZDJhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NDZhMzUyNTg3NWNiZDk0ZGEzNzMwZjNjNTE3MWQxZmViZGFlZDM0MGJmOGRlMWY2ZmJhZWExYWMyMzlmMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2JmMDAzYzQyODEzOTA2MmJjMDNmYmY2MmMyOTFmMDgwMDc2Zjc1NDU2ODdkODM1NzE4ZTVmNTJkMTdmMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNTgzMzg4YTU2ZTZiZGQ3OTYzNjdiODNhYmRjY2M3NDAyMTI3OTc5MWZlNzJhYjQ4OWRkODQ3ZDMyOGYyOGUifQ"
+          "resource": "repo://apps/mobile/App.tsx#L4963-L5037",
+          "version": "repo-lines-v1:sha256:e7a1e71adaa7c4a450e21d5e9dc7a7a85244113a50f690a8e6e1ff34e150958d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MjdhOTQzZDEzZThjYzY5NTcyZjM2ODE5Nzg5YTM0NDMyYmVhYjg4ODUwN2Q3ZmM4YmE1MzA0YzM5ZDJhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNTk0ZTNmOGIwNzk4NDdkMDVkY2FiMzcwYjljZGMxM2U1MmU3ZDAyM2FlNGRmODFlMzQ2MmQ5YzJjMjhjMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzN2JmMDAzYzQyODEzOTA2MmJjMDNmYmY2MmMyOTFmMDgwMDc2Zjc1NDU2ODdkODM1NzE4ZTVmNTJkMTdmMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkM2RhMmNhZWI4M2IyMzY0MjNhYjc0MjQ5ZTFkNmIxNjE1ZjY4ZjhjNDU5NDM5Njg5ODg5ZmI4ODNiMWUzNDkifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5030-L5077",
-          "version": "repo-lines-v1:sha256:307dab49042081d3e5f2077de63d6d23c3349029945a8fde22ec98cc09ba6d7d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZTg1OTU0YTc1OWNhYzE3Y2JjNDI5OTg2YmY1ZWQxN2Y4NjBjYjMxMjY1ZDM0MmM2MDRlZjRhYjQxNTM0NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlMGE3MDBmYmEzOGZiM2I1MDZhODU4NTQwODgzOGZmZjlkYzIwNWEzMWEzOTc1NmUyNzRlNGZiZmJmMmU3YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NmZmNjgyY2JiZWI3ODZhZDE2YjA2ZDA2NTM1ZmY0MDdjYjZmYjU2MGI1OTQ0YzFiZWExMzdhMDE2NzVkZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYTVlMmI3OGZhNzA2MGRhNDdkZTZjNGZiMWE1Zjg2MDVmYWViNDA4MjAwODAyZjZkNGM1ZGJlZDMxNDBjOTUifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/App.tsx#L5080-L5125",
-          "version": "repo-lines-v1:sha256:36dc1592bdcdc8d2b416ea8d5edf556ea97a24081931805242aeaa134f3d98ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlODRkOWEzNTdmNDhiYWNlZDdlMWM0ODRmN2RlYWNkNjY2N2IxNjFlZDllZGZjY2M5NmZmNjRiOTgxNDk1MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZTM0NTA0MTgyODMxNTE1ZmQ0OTdkNTQxZTEzY2I0MGJmNTE2YzU4MzRlMjI5NjdkZTQ2YTBkM2QxMWQ4MTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDdlNzBiNWM0NjhjM2QxNDc3YTkzNTgwNDNkNzZmMGFlYzIxNjU2MTRjMDFkZjkwY2Y3NzkyMjZiNWYyNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZmJhNWI3YjZiZWFkOTFkZDZmNjhlMmJmOTBmNGMyN2FiNTgxYzFmY2RjNDZjZGMyZTIyNTg1NTgzM2Q0YTIifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5058-L5155",
+          "version": "repo-lines-v1:sha256:b3473547ddee48804b247070614b9f093103d3e85878466223d2bd65fd0dcc7e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZTg1OTU0YTc1OWNhYzE3Y2JjNDI5OTg2YmY1ZWQxN2Y4NjBjYjMxMjY1ZDM0MmM2MDRlZjRhYjQxNTM0NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZGMyMjgzZDk2ZjhhODI0OGU5M2Q0YmQwYWU1OTM3ZWViZWQyOTk0NGVlMWJmYTE1YzNlN2M2ZTg1MjIzNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NmZmNjgyY2JiZWI3ODZhZDE2YjA2ZDA2NTM1ZmY0MDdjYjZmYjU2MGI1OTQ0YzFiZWExMzdhMDE2NzVkZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmN2QxYTAxYWUzNjhjMjIxYzg5YzkzZDVlZmViOWEzNzM1ZGU4YjcxNDkzYzBiYWVmNGIxYTI2Y2VhOGMxYTAifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/coachContext.ts#L1-L7",
@@ -115,8 +111,8 @@
       "statement": "`AGENT_TOOL_DEFINITIONS` centraliza nombre, esquema y efecto `read`, `local_write` o `external_write`, y genera `CHAT_TOOLS` para OpenAI, Anthropic y Google; antes de delegar, `executeGuardedTool` bloquea nombres desconocidos o tools incompatibles con la política sanitaria.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1676-L1725",
-          "version": "repo-lines-v1:sha256:fa80e425579ecdde41de830610239f777fc65076c8f84a2a46a480d06f8be8f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MTQ2MTY4ZDBhMzE1NGE3NzYzYjhkYzY1MDY5MjQ4OTJhN2ZmNWFiNGVhNDk1NDk1OTQ3YzViODY2MGMyMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ODc1MjRjZGFmOGVjM2M1NTU5Yjc3N2JhMjBmNWIyY2Y5N2JjZDJkZTUyMGRiODZjZTI2NjFhNDdjNTRhMmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MzdmZTNhOGVhNTk2MTNkYmE2OTNlNjcwZTVmZWUxNzEwMTkyYjdiYWIwMjE2N2VjOTUwMjY4NGYzMGQ4MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNTcwYTMyYTRkOTRlNWQxYmJiZmM2YmUzNWNiYmFmMDM2YTU5ZDY4OGUyNTliZmE5NzM5MDc3MDg0Y2ZmZDYifQ"
+          "resource": "repo://apps/mobile/App.tsx#L1703-L1759",
+          "version": "repo-lines-v1:sha256:08cadfe43c38f797114eedca86425b53f896a48e3481945ddd8f18841afd3fd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MTQ2MTY4ZDBhMzE1NGE3NzYzYjhkYzY1MDY5MjQ4OTJhN2ZmNWFiNGVhNDk1NDk1OTQ3YzViODY2MGMyMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZmI5ODZjZDk0YzU3MTZiZTFkM2U5YjI1MTM1NmNjMDcwNzRkMmRjMzljYjBlNWZlZmZmMzk4N2M0ZWNjODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MzdmZTNhOGVhNTk2MTNkYmE2OTNlNjcwZTVmZWUxNzEwMTkyYjdiYWIwMjE2N2VjOTUwMjY4NGYzMGQ4MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MTlkYjUzOGYyZDJlZTdkNDQxYWUyYmJlOTA5MGE4YTk5MGY0MjM3YTNmZTIzOGM0NDFhMGIzNTliYWVhMTIifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/toolDefinitions.ts#L171-L195",
@@ -215,24 +211,12 @@
       "statement": "El ejecutor detallado convierte excepciones de handlers en resultados controlados y clasifica `committed` solo tras una marca explícita, o `indeterminate` tras su marca o error específico; una excepción posterior a la marca de commit sigue siendo `committed`, mientras `no_effect` y `failed_before_commit` permiten retirar el `prepared` y volver a intentar.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L210-L230",
-          "version": "repo-lines-v1:sha256:d4b352f69164cf73ba404abfd8509b67381d7d19ede3f44805817528119d018b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1N2JmMTM0NmE1MWRjNmJhNjhhOTQxNmNmZDgwOGY2NmQyMWVjOGFiYmQ3NmYwY2M1OGViNmFmNGNjNWQ5MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZWFiZmI5M2E4NjBiY2ZiOWY0ZTg5YWNhMGU0ZTZlNTljNWExNTI0OGIyNmRlMjVkMWFjMThhZjRmYWM5NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MGMxNjU3YWNhYTdhM2UyMDlmOGE0M2UwODA4ZDM3YjkwNTM1ZTUwZmZlODFlM2E5YmYwYTZiZmY1OGIyM2YifQ"
+          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L2127-L2189",
+          "version": "repo-lines-v1:sha256:03ab437f19eb1cd04ca7cb0a6706e712cfa9c785e118e04a181e7b15375bc534:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMmI1NzVjZGJiNTdkMzM2ODQzYjU1M2YwZTRjM2E3NDNiNTY3MWU3NTkzZmMzMDIwNGM2YTRjZTgyOGU3N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YjE0NTQ3ZjE5NDMyNzkwZWE2NDcyM2Y2MWE4NWJmZDFkMTkyMzQ0MDE2ZjQwZTJhZjk4ZTkxNWYxZjA5ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L267-L306",
-          "version": "repo-lines-v1:sha256:b76680160ca3fcc430dba5d1c08ef7d2385097179d1a58f06ab2ca8dcf93676e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMWI3YjI5NDk5N2U5NzdlMDEyMzJmNjgwODQzMTI3ZDAxZjJlMDJkMTEwYmY5ODk1ZWI4ZDQzNTY4MzI4MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MzU4ZTMwOGQ5NmYwYTNlMGI2ZjdiNWY3NzhmZGNkZGY4Y2U4N2VlZWQ2NTRmZjgxOWE4MjdkMzRiNDBjYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZjE1NDIzMjYyZjc1OGFlZDRiNzE3ZDY4MmNjZTg5ZTQyMDQ2ODY2MmUyMzRhOTg4NWRjZTRmMTQ0ZmQwMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlYjY1M2EyYzA1OWExZGZlODAxNGMwOWViZmVlNjY3NTA2NmNjOTJiZWQyZGI0YzdiZjllMjg5M2ExODdiZGMifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L700-L710",
-          "version": "repo-lines-v1:sha256:7efd30b56722acbb3670e9249066fe536af65f2d81791b29da467c9107d438a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NDU1Yzk1ZjlhZTM4ZmRiNDdmNTM0OGY2ZjE4M2I4YjRlMjdiZTA5MzI5YjdhYmJkODNjZTBlNjk4YzE4MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYjVlYzRiMjYwYTY3YjRkM2JlYjc3NTg1NTNjY2MyNzJlYmFiOWM3Y2QxZGE1NDc0MTFiMWE1ZjEzYTk2NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3M2IwZGJlMjE4Yzc4NWI4YWY4MDNhOGJlZDBlZWVmNTc3NmUxNTNkM2FjOTFlMzFiYzlhOTJmNTJlYTIxMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMjZjMzBiMzI0ZDBmOWVjOGYwMjI4YWUzYmZmOWRkZDI4NjIwZDA2YmZhODRkMzMyZjcwYmYzNTVhOGE1MDAifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L731-L783",
-          "version": "repo-lines-v1:sha256:7a8ce74e0c4556d54d102bd03440c0b7090eb31283026c92ed5097ddc1378927:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MzU0OWY0MTk4MTMyNjI1NjMzYzA3YWVhZTZlYzJkYmQ2ZjQwNGEwNjA0N2YyYjVjNzI3Yzc0YzRkYzhhNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMmY0MjUzZDNlYTdlOTBiMzE5NjZiMjlmY2JmNzA5Y2YwMzQxYmNlNmZlMDY2YTE5NjdiYWJjNTBkZjhlYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmY2EzMDg3NWU3NDUwZDg4YWI0MjhjZjA4ZTMwNzI1ZWFhYmVlMWNiNjJlM2EzNDExYTUwNmQ5ZTE5ZGU1MTQifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/toolOperationLedger.ts#L624-L639",
-          "version": "repo-lines-v1:sha256:3d1542ca242704bb0b768168bf8e1a817d735d6b665be023edc6da609d336f57:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDgzYTViOTRhOTQ4NDMyMWE3OTg2YTViZmUwMTg1YWUwMzJiNzcyYWVkMzJkYTNmOGEwMDJhZjM2NGE2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmZGM2YzY5YTFlMzVkYTQwZjlmNzhhNjc1OTkwMjBkZjMyYWVlZjQ2YmUxYjkxZTFjMTk2NDZjZTlhZTcxNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyNjRlZWE3ZTg5MGNjZTA0ZmI5ZjY0OGI3NWJiZWJiZGIzZjM2YmY5MjQ4MjA0ZmI1NDIwNmViNDNiOTU0YmIifQ"
+          "resource": "repo://apps/mobile/agent/toolOperationLedger.ts#L630-L671",
+          "version": "repo-lines-v1:sha256:545b54ac181c67706b61bb8d5e43b53c56ce856317c14906f968240d21789b25:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZDgzYTViOTRhOTQ4NDMyMWE3OTg2YTViZmUwMTg1YWUwMzJiNzcyYWVkMzJkYTNmOGEwMDJhZjM2NGE2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZWFiMDAzZjZjNmU0ZjllNWFiYTk5ZjljNWUwMmQ2Mzg3ZjllYWViNjc0OWVjYmFjMWNiMDA3ZjMwZWM4YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmZGM2YzY5YTFlMzVkYTQwZjlmNzhhNjc1OTkwMjBkZjMyYWVlZjQ2YmUxYjkxZTFjMTk2NDZjZTlhZTcxNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NDQ1MmZkMmNlYzc3N2VkNDY4MjQzMTEyNDc1NGVjMmI4MDdhZDZjMjAxYmRkNWYzZjFlZDI1NWUyMjJlNDgifQ"
         }
       ]
     },
@@ -277,8 +261,8 @@
       "statement": "Una repetición remota debe correlacionarse por `executionId`, proveedor, nombre, argumentos canónicos y ocurrencia, no por `providerCallId`: el coordinador puede unirse a una ejecución `inFlight` o devolver un commit desde memoria o ledger sin repetir el handler; dentro de una continuación, en cambio, la ocurrencia avanza y distingue calls iguales intencionales.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L5034-L5065",
-          "version": "repo-lines-v1:sha256:b720e1496e1eef0139acf8a7abeca98624651fcea32a84072fdfe180af9ddead:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOTYxNmYxMzE4M2I4Y2Y2Yzg0YTZhMGJjMDAxNzA3NDdjN2U2YjU0MzRlZDk1ZGVmZDEyMDFkYjYxZTY5OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzdlM2MwOTQxZDE1NzdjMDM5OGUzYjY3ODRlZjNiM2YwMTI4OGJjZGVjOWE0YmJhMWFiZmFhNzQwYWI2ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYjc0OWYwOTUzZjc2NzlhZGNmZDhiZjljNzdjZWZiM2Q4MzgxNjg3YjM4NmUzZGNkMTRjYjhkMjA3MzJlMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYjVlYmM4Yzk2ZTYwYzFlMGM2NDIxZTY0ZTNkNTRjNmVmMGYwYmEwZmFlM2U4NDgwZDBiZTg2ZjA0ZTM1NjUifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5067-L5094",
+          "version": "repo-lines-v1:sha256:559922e84248f32a3bc4374eec454f67ef89ec3b01c32df479b92eb60dc78b7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZWVjNzVjYzY2YjlmMWM4ZmUzYmRkMTVhNGFhMWQyNTcyOTcyOWEzZmZmN2I5YTNhMGY1YzE3MWNmZjY4MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMzdlM2MwOTQxZDE1NzdjMDM5OGUzYjY3ODRlZjNiM2YwMTI4OGJjZGVjOWE0YmJhMWFiZmFhNzQwYWI2ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MDUwYWIyN2E0NzUyZjI2NTM2MzM1NGJmY2MxOTlkODg4YThjOWFlYjZmYTA5MGM0MWJlNjhhYjcxMWI2ZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYjVlYmM4Yzk2ZTYwYzFlMGM2NDIxZTY0ZTNkNTRjNmVmMGYwYmEwZmFlM2U4NDgwZDBiZTg2ZjA0ZTM1NjUifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolLoop.ts#L195-L203",
@@ -529,10 +513,36 @@
           "version": "repo-lines-v1:sha256:fa964b8ff19ec5c47e1e21b90cc89a148fb65be69ba36453de963ff345238c81:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNWQ5MTU5NzUzYzNkNjhhZDc1OWY1N2IxMWIyMGQxZjQ1NmI0YWQ4NWRiODEyYzRkOTkwZGVkMDNhMjNhMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlZThhN2UyZWRiMDdiNjczYmVmYzdhYzE0NmI1NjgzNWY1YjE2OTQyOGE5YzI5MTdlNDExMzFhZWYwMGY5MTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_29c031f1f81846c0a21b9b002ec4f405",
+      "statement": "Las `local_write` que cambian estado guardan fotos antes y después en un diario de deshacer ligado a `threadId`; se omiten cambios nulos y se deduplican reintentos por identificador. La reversión restaura todos los fragmentos o ninguno, y solo si cada fragmento aún coincide con la foto posterior, para no sobrescribir cambios posteriores; el diario vence a los siete días y conserva como máximo 100 entradas.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L226-L272",
+          "version": "repo-lines-v1:sha256:2295325c7e965ad760bbd9de74d262a2a2179e6f1501d2b83a83bab5e79197df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjY2JlYzFjYTJhM2FmMWExNzEwOGMxNGQ2Mjc0ZjIyMDViYTU3MGM5YmNlNTgzN2U3YWEyMjRjZjk0N2NmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZjczMzE3MGJiZTQxZjBjYmFlNzg3MTNlNmZjMjI4ZTdjMDFjMjRjY2VlZTk4YzExYTdiNDkxNzNhNDFiMzQifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.test.ts#L318-L450",
+          "version": "repo-lines-v1:sha256:4a978323ee62052f357b65b1f385b1b88304b15d9dfe58a3ca1b0e6646d69e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMTRmYzE4MzY2ZWNmNjgwYWZhODVkMTQ5MWNkMGM1ZGM1YTJmMGM4Zjc4ODdkZjFmNDc1NjY4OGY3ZWUyOWRiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyY2EzOWQ3ODY0NzM3MTIyYzY2ZDBiZDUyMDI1Yjc1MDIyZDI1OTdkMjE2OWE3ZDU3YTQzNTk5YTI1NDFjMDU3In0"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L19-L20",
+          "version": "repo-lines-v1:sha256:77c240bc33e0d7a568a0072779e15c51cc99c671f7cb9152384a5043f0522b13:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZiNDFiN2U0YmQwYTU0N2Y0MzRkM2IxYjI3ZmI2ZWQ4MDI4ZDZjNTA4Njg4MWUwNTgyODJhMDViMWZmZTcwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzkwMTNkMzVkZWFkMzMyZGY3NjNkNWRlNzA1NzQwZGQyNDNkYjFjMzJkZGZjNzM0MjEyZmFlN2UzOGFlOTRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDdjY2YwYTAzYzQzYTUzZTJiN2Q0OTU0MjYyZGY5YTc5YWZhNjY2N2YyNjI3MzUzOWU5ODI2ZGVhYzNkNTA1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODMyMGQwMDUzMzlhZTJjZjdiY2MyZTNmNTlmZDdmYmQ3MmQ0ODk3NTgwODlkMGQxNWRhYzA4NTE3ZDFiMmUyMSJ9"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L280-L327",
+          "version": "repo-lines-v1:sha256:2878a3c3e18cb9c836b460342133c677f788c0354f4250324e4d24249afeae14:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZjZkODhiYmE2NDI1YjY5YTNhOTZjMTE2MmEzODNmZmIzZTQzMmI1ZTQ5NWM3OTVkZDdmNjRjYzAzNmMwOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzODZkMTBlMDNjNmQxZTFhNWRkYTY4N2FmODY4ODRmN2RmMjU5YWQ1YzhjZDlmOTFiYzQwNmMxN2Y5ZjhjZDYifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L386-L417",
+          "version": "repo-lines-v1:sha256:524d788fc81492776d5f768d9631a3541d6eb5a5224bfcf8bf8e1c66e8e5cfaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NmZhMmE1MDBhNmY3ZDdmZGM0NWEyYjIxZjUzMWMwOTNlM2Y5NzVkNDcwZGU0OGI3ZDNiNGI5NWU2ZGZiYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-07T21:06:02.321Z"
+    "at": "2026-12-08T19:51:36.183Z"
   }
 }

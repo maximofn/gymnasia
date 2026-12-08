@@ -7,6 +7,12 @@ openwiki_generated: true
 sources:
   - id: openwiki-source-98e300a08b181f278443549a
     resource: repo://apps/mobile/agent/providerConfigurationPersistence.ts
+  - id: openwiki-source-d3be928c369037f29888bc0b
+    resource: repo://apps/mobile/agent/toolExecutor.ts
+  - id: openwiki-source-87b29eb5813e0867475b958b
+    resource: repo://apps/mobile/agent/toolOperationReceipts.ts
+  - id: openwiki-source-acddccd2ac3211eac2efdd6f
+    resource: repo://apps/mobile/agent/toolUndoJournal.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-c369f04b4bd4848feade9def
@@ -49,45 +55,36 @@ sources:
     resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
-generated: { by: "openwiki/0.6.0", at: "2026-11-08T14:36:51.071Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-08T14:36:51.071Z
+    at: 2026-12-08T19:51:36.183Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 ---
-
 
 # Estado local, cachés y copias de seguridad
 
-Gymnasia Mobile es **local-first**: el estado de uso se mantiene en React y se persiste en el dispositivo. No se debe interpretar una exportación como una copia gestionada por la aplicación: contiene datos de salud, actividad y conversaciones, y quien la exporta debe custodiarla como información sensible.
+Gymnasia Mobile es **local-first**: actividad, dieta, mediciones y conversaciones se mantienen localmente. Una exportación puede contener datos de salud y conversaciones; debe tratarse como información sensible. El principio que gobierna arranque y persistencia es **no reemplazar un estado que no se haya podido leer y validar**: un fallo de lectura no equivale a un almacén vacío.
 
-La regla de seguridad central es **no sobrescribir un agregado que no se haya podido leer y validar**. El arranque inspecciona el almacenamiento antes de publicar el estado hidratado; una lectura ambigua o inválida lleva a recuperación, no a reemplazar los datos por el estado inicial.
+## Límites de datos
 
-## Fronteras de datos y propiedad
-
-`LocalStore` es el agregado de actividad, dieta, mediciones, conversaciones, configuraciones no secretas de proveedores y recibos de operaciones de tools. Se guarda bajo la clave con ámbito de entorno `gymnasia.mobile.local.v3`; la serialización elimina las API keys antes de escribirlo. El estado inicial crea un hilo de chat y valores por defecto, pero no debe persistirse como consecuencia de un fallo de lectura.
-
-| Área | Almacenamiento y responsabilidad | Backup y borrado |
+| Clase | Propiedad y destino | Portabilidad y eliminación |
 |---|---|---|
-| Agregado principal | `gymnasia.mobile.local.v3`, su snapshot `gymnasia.mobile.local.last_good.v1` y cuarentena `gymnasia.mobile.local.quarantine.v1`. | El agregado saneado es portable; actividad lo reescribe vaciado y el borrado total lo elimina. |
-| Sesión de entrenamiento | Sesión activa, snapshot de plantilla y borrador son claves independientes y dependientes del agregado. | No son portables; recuperación por descarte y ambos borrados los eliminan. |
-| Proveedores y secretos BYOK | El repositorio de proveedores mantiene un journal; en nativo el journal canónico está en `SecureStore` y el espejo de `AsyncStorage` se sanea sin claves. En web se usa `AsyncStorage`. | Las API keys no viajan en el backup. El borrado de actividad las conserva; el total elimina journal y secretos inventariados. |
-| Preferencias, alimentos y memoria | `user_prefs`, alimentos personales y memoria personal son particiones independientes. La memoria contiene también recibos técnicos. | Son datos portables con sus normalizaciones correspondientes. El borrado de actividad conserva preferencias y alimentos, reescribe la memoria para quitar sus recibos; el total los elimina. |
-| Fotos de medición | En nativo, JPEG en el directorio privado `gymnasia_measurement_media_v1`; no es una clave de `AsyncStorage`. | Pueden incluirse como assets; los dos alcances de borrado limpian el directorio propio nativo. |
-| Caché pública de ejercicios | Los metadatos v4 viven en el almacenamiento de claves; páginas e índices inmutables pueden vivir en el almacenamiento separado de artefactos. No pertenecen al agregado ni al respaldo. | El borrado de actividad la conserva. El total borra metadatos, versiones heredadas y artefactos públicos verificados. |
+| Datos de producto | `LocalStore` contiene rutinas, historial, dieta, mediciones, hilos y mensajes, configuración no secreta de proveedores, recibos de tools y diario de deshacer. Se persiste como `gymnasia.mobile.local.v3`; el snapshot y la cuarentena son claves administradas separadas. | El backup lleva el agregado saneado salvo recibos y diario. El borrado de actividad lo reinicia; el total lo elimina. |
+| Secretos | Las API keys no son autoridad del agregado: su serialización las elimina. La configuración de proveedores tiene su repositorio/journal; en nativo usa almacenamiento seguro y espejo sin claves, y en web `AsyncStorage`. | Nunca entran en el backup. Actividad los conserva; el borrado total elimina configuraciones y secretos inventariados. |
+| Datos independientes | Preferencias, alimentos personales y memoria personal viven en particiones propias. La memoria también conserva recibos y entradas de deshacer para cambios de memoria. | Se exportan como datos de usuario normalizados. Actividad conserva preferencias y alimentos, pero limpia recibos y deshacer de memoria; el total los elimina. |
+| Datos efímeros | La sesión activa, su snapshot de plantilla y su borrador son claves dependientes, no parte de una copia portable. | Recuperación y ambos borrados los descartan. Una importación cierra toda sesión activa. |
+| Medios | En nativo las fotos de medición son JPEG del directorio privado `gymnasia_measurement_media_v1`, no valores de clave. | El backup puede asociarlas como assets; ambos alcances limpian el directorio propio. |
+| Caché pública | Los metadatos de ejercicios y sus artefactos públicos verificados están fuera del agregado. | No se exportan. Actividad los conserva; el borrado total elimina cachés y artefactos, salvo la política firmada anti-retroceso. |
 
-La validación estructural migra contenedores raíz antiguos ausentes a valores vacíos, pero rechaza campos raíz desconocidos, tipos incompatibles, recibos no verificables y proveedores fuera de `openai`, `anthropic`, `google` y `custom_openai`. Los diagnósticos usan rutas generalizadas, por ejemplo `$[unknown]`, para no filtrar valores ni nombres de campo sensibles.
+## Agregado, normalización y commit
 
-## Caché de catálogo: datos públicos fuera del agregado
+El modelo inicial crea un hilo de Coach y valores por defecto. `createActivityResetStore()` conserva ajustes de dieta, selección y configuración de proveedores, pero vacía los datos de actividad, recibos y el diario de deshacer. Antes de escribir `LocalStore`, `serializeStoreForAsyncStorage()` quita las API keys; al hidratar, las credenciales seguras se vuelven a combinar con la configuración no secreta.
 
-La caché de ejercicios es un rendimiento offline, no una fuente de datos del usuario ni una entrada del backup. `createExerciseCatalogService()` mantiene en `EXERCISE_CATALOG_V4_CACHE_KEY` un metadato con manifiesto `active` y, cuando corresponde, `previous`; los artefactos se direccionan por versión y ruta declarada. Al abrir el selector, valida el manifiesto remoto y la primera página antes de activarlo. Si la red falla conserva el catálogo activo cuando existe; si los metadatos o su primera página no son verificables, deja el catálogo `unavailable` con `cache_invalid`, sin afectar la hidratación de `LocalStore`.
+La migración completa contenedores raíz ausentes con colecciones vacías. La validación rechaza campos raíz desconocidos, tipos incompatibles, proveedores fuera de `openai`, `anthropic`, `google` y `custom_openai`, y recibos no verificables. Sus diagnósticos usan rutas generalizadas —por ejemplo, `$[unknown]`— para no exponer nombres o valores sensibles. En contraste, una entrada individual dañada del diario de deshacer se elimina al normalizar: perder la opción de deshacer es preferible a bloquear todo el agregado.
 
-Cada página o índice descargado se acepta solo si su hash de contenido coincide con el descriptor del manifiesto. Al cambiar de almacenamiento, el runtime copia únicamente claves públicas declaradas y verificadas y retira la copia antigua después; al activar una versión no sustituye metadatos durables si su primera página no pudo almacenarse. Conserva como mucho las versiones activa y anterior al podar. Por tanto, no se debe reutilizar esta interfaz como un almacén genérico ni guardar IDs personales, secretos o rutas aportadas por el usuario.
+`useLocalStoreRuntime()` diferencia `update()` de `commit()`. El primero solo actualiza React; el segundo entra en una cola, persiste el siguiente valor y únicamente después lo publica. La cola también permite que una operación de borrado espere los commits previos y evita que una escritura vieja repueble datos eliminados.
 
-`createBoundedCatalogArtifacts()` serializa mutaciones del backend de artefactos, restringe la clave a `sha256:<hash>` más una ruta de página o shard permitida, verifica cada escritura o borrado, y aplica 2 MiB por objeto y 24 MiB para el conjunto. Alcanzar el límite falla la escritura: no expulsa páginas offline existentes. Su `measure()` tampoco crea directorios, migra ni limpia datos.
-
-La pantalla de uso de almacenamiento mide por separado los valores de claves, fotos, base SQLite y artefactos públicos. No lee journals de proveedores, cuarentenas, almacenes heredados ni claves desconocidas; el informe contiene contadores y tamaños, no valores, rutas o errores nativos. Es una observación parcial y no atómica, no un inventario apto para decidir una restauración o un borrado.
-
-## Inicio y recuperación antes de escribir
+### Recuperación conservadora
 
 ```mermaid
 flowchart TD
@@ -97,94 +94,81 @@ flowchart TD
   Inspect -->|"corrupto o recuperable"| Recovery["Pantalla de recuperación"]
   Normalize -->|"falla"| Quarantine["Poner payload en cuarentena"]
   Quarantine --> Recovery
-  Initial --> Providers["Hidratar repositorio de proveedores"]
+  Initial --> Providers["Hidratar proveedores"]
   Normalize --> Providers
-  Providers --> Commit["Commit canónico y snapshot"]
+  Providers --> Commit["Commit y snapshot"]
   Commit --> Ready["isHydrated verdadero"]
   Recovery -->|"restaurar reintentar o descartar"| Inspect
 ```
 
-*La hidratación solo habilita efectos dependientes del almacenamiento después de inspeccionar, normalizar y tratar el resultado de persistencia.*
+*El arranque no habilita el runtime persistente hasta inspeccionar, normalizar y resolver el resultado.*
 
-`runLocalStoreHydration()` es el punto de entrada del arranque. Inspecciona el repositorio con un espejo de desarrollo opcional como fallback; si recibe `recoverable` o `corrupt`, deja `isHydrated` en `false` y muestra `LocalStoreRecoveryScreen`. Si la forma pasa la validación pero `normalizeStore()` falla semánticamente, conserva el payload original en cuarentena y vuelve a la misma ruta. Una excepción no recuperable lleva a la pantalla de fallo de inicio, tampoco a una hidratación parcial.
+`runLocalStoreHydration()` llama a `LocalStoreRecoveryRepository.inspect()` y puede usar el espejo de desarrollo como fallback. Un resultado `recoverable` o `corrupt` mantiene `isHydrated` en falso y muestra recuperación; una excepción de normalización pone en cuarentena el payload original. Solo un almacén realmente ausente permite crear el estado inicial.
 
-`useLocalStoreRuntime()` conserva una referencia al último store y serializa las mutaciones persistentes en una cola. Un `commit()` calcula el siguiente estado, lo persiste primero y solo entonces lo publica; las actualizaciones visuales sin commit permanecen como cambios de React hasta que otra ruta las persista. Esta distinción evita anunciar una modificación durable si `persistLocalStore()` falla.
+El repositorio serializa inspecciones, commits y resoluciones. Un snapshot incorpora versión, fecha, payload y SHA-256, y se acepta solo si hash, JSON y forma siguen siendo válidos. La cuarentena conserva, si está disponible, el payload exacto, su hash y causas saneadas; incluso si no puede persistirse, bloquea la instancia en memoria. Una cuarentena existente sigue bloqueando un primario que parezca válido hasta que el usuario el resuelva explícitamente.
 
-### Contrato del repositorio de recuperación
+Antes de un commit normal, el repositorio relee el primario: rehúsa sobrescribir una cuarentena, un primario inválido o un primario ausente cuando hay snapshot. Tras escribir, relee y compara el texto; solo entonces actualiza el snapshot. Un resultado ambiguo se pone en cuarentena. Si falla exclusivamente la escritura del snapshot, el primario ya puede estar guardado, pero se informa que la protección no se actualizó. Una falta de capacidad como `SQLITE_FULL`, en cambio, propaga el fallo antes de verificar y deja primario y snapshot anteriores para reintentar.
 
-`LocalStoreRecoveryRepository` serializa inspecciones, commits y resolución. Sus resultados distinguen:
+Las salidas son deliberadas:
 
-- **`empty`**: no hay primario, snapshot ni cuarentena utilizable.
-- **`valid`**: el JSON migrado y validado puede normalizarse; la inspección no lo reescribe por sí misma.
-- **`recoverable`**: hay una cuarentena o un primario problemático y puede haber snapshot válido. Una cuarentena existente sigue bloqueando aunque el primario parezca válido en el siguiente arranque.
-- **`corrupt`**: no existe un candidato seguro para continuar; también cubre un fallo al leer el almacenamiento, que no se trata como vacío.
+- **Restaurar** hace commit verificado del snapshot y después elimina cuarentena.
+- **Reintentar** permite aceptar un primario reparado externamente y actualizar el snapshot.
+- **Descartar** elimina la familia administrada y claves de sesión dependientes, crea un estado inicial con la configuración actual de proveedores y conserva las particiones independientes.
+- **Guardar copia dañada** cifra el registro de cuarentena como `local-store-recovery`; no es un backup importable.
 
-Un snapshot contiene versión, fecha, payload y SHA-256. Solo se acepta cuando versión, hash, JSON y forma son válidos. La cuarentena conserva el payload exacto cuando está disponible, su hash y causas saneadas; la creación de cuarentena que no se pueda persistir sigue bloqueando la instancia en memoria.
+## Recibos de tools y diario de deshacer
 
-Antes de un commit normal, el repositorio relee el primario y rechaza escribir sobre una cuarentena, un primario inválido o un primario desaparecido si hay snapshot. Tras escribir, relee y compara el texto exacto y su forma antes de actualizar el snapshot. Si esa comprobación falla, crea cuarentena y lanza un error de commit ambiguo. Si solo falla el snapshot, el primario puede haber quedado guardado, pero se informa que la protección de recuperación no se actualizó.
+Los recibos son una prueba acotada de que una operación identificada por SHA-256 se confirmó: se deduplican por `operationId`, vencen a los siete días y se conservan como máximo 256. La reconciliación solo declara ausente una operación preparada recientemente cuando la ventana y la capacidad del conjunto lo permiten; de otro modo queda indeterminada, para no repetir una escritura ambigua.
 
-Un rechazo de escritura por falta de capacidad, como `SQLITE_FULL`, no se reinterpreta como almacenamiento vacío ni desencadena un descarte. El `commit()` propaga el error antes de la verificación cuando no puede escribir el primario: el runtime no publica esa mutación, y el primario y el snapshot previos permanecen disponibles para un nuevo intento cuando se recupere capacidad. Esto es distinto de una escritura que sí se intentó pero no se pudo verificar, que se pone en cuarentena como ambigua.
+El diario tiene una finalidad distinta. Cada escritura local de Coach que cambia rutinas, comidas o mediciones registra, en el **mismo commit**, fotografías de los fragmentos antes y después, ligadas al hilo y vigentes siete días (máximo 100 entradas). Para deshacer, todos los fragmentos actuales deben coincidir con su foto posterior; ante un conflicto no restaura ninguno. Así una edición posterior de pantalla u otra tool no se pisa. La memoria personal mantiene su diario separado con el mismo criterio.
 
-Las salidas de la pantalla son deliberadamente explícitas:
+```mermaid
+flowchart TD
+  Tool["Tool de escritura de Coach"] --> Commit["Commit local"]
+  Commit --> Receipt["Añadir recibo de operación"]
+  Commit --> Diff["Calcular fragmentos antes y después"]
+  Diff --> Journal["Añadir diario ligado al hilo"]
+  Journal --> Undo["Solicitar deshacer"]
+  Undo --> Match{"Coincide cada después"}
+  Match -->|"sí"| Restore["Restaurar todos los antes"]
+  Match -->|"no"| Conflict["No modificar datos"]
+```
 
-- **Restaurar** repone un snapshot comprobado, lo verifica mediante commit y solo después elimina la cuarentena.
-- **Reintentar** ignora de forma controlada una cuarentena previa para aceptar un primario reparado externamente; si tiene éxito, `resolveCurrent()` actualiza snapshot y elimina la cuarentena.
-- **Descartar** elimina la familia administrada y claves de sesión dependientes, y crea un agregado inicial que conserva la configuración actual de proveedores. Las particiones independientes no se descartan por accidente.
-- **Guardar copia dañada** exporta el registro de cuarentena como documento `local-store-recovery` de esquema 1 cifrado con contraseña. No es un backup de usuario ni una entrada importable. `npm run decrypt:recovery -- --input <archivo.gymnasia> --output <destino.json>` exige rutas distintas, evita sobrescribir el destino y crea el resultado con permisos `0600`.
+*El recibo evita repetir una operación; el diario permite deshacerla sin sobrescribir cambios posteriores.*
+
+Los dos mecanismos no son portables: `buildBackupData()` los omite. Durante una restauración, la aplicación conserva los **recibos locales** para que no se repita una operación ambigua anterior sobre datos restaurados, pero vacía el diario del agregado y el de memoria, porque sus estados “después” describían datos previos a la importación. El borrado de actividad también limpia ambos, tanto en el agregado como en memoria.
 
 ## Copias portables y medios
 
-La exportación actual crea `.gymnasia` con MIME `application/vnd.gymnasia.encrypted`. El sobre cifrado y autenticado es de esquema 3; su plaintext es un ZIP con `manifest.json` de esquema 3 y JPEG opcionales en `media/`. La importación conserva lectores explícitos para ZIP v2 y JSON v1 heredados; una exportación nueva no genera esos formatos.
+Una exportación nueva es `.gymnasia`, MIME `application/vnd.gymnasia.encrypted`: un sobre cifrado y autenticado de esquema 3 que contiene un ZIP con `manifest.json` v3 y JPEG opcionales bajo `media/`. La importación mantiene lectores explícitos para ZIP v2 y JSON v1, pero no vuelve a producir esos formatos. Seleccionar, descifrar y validar prepara `PendingBackupImport`; la escritura empieza solamente tras confirmación. Al cancelar o finalizar, se sobrescriben buffers de medios cuando es posible y se borra la copia temporal nativa.
 
-La selección de un archivo, su descifrado y la validación del manifiesto preparan un `PendingBackupImport`: **no escriben** todavía. La mutación empieza únicamente tras la confirmación. Para v3, se autentica y descifra el sobre antes de verificar el ZIP; al cancelar o terminar se limpian los buffers de medios cuando es posible y se elimina la copia temporal nativa.
+Las `photo_uri` se sustituyen por `null` en el manifiesto. Los JPEG se deduplican por SHA-256, se enlazan a mediciones y se priorizan por fecha reciente. Los límites son 500 enlaces/assets, 5 MiB por foto, 200 MiB de medios, 8 MiB de manifiesto y 220 MiB de paquete. Al leer, se validan aplicación, versión, rutas internas, tamaños, enlaces y hashes; un asset inválido se omite con advertencia sin perder la medición numérica. En nativo las fotos comprobadas se guardan en el directorio propio; en web quedan sin URI persistente.
 
-Antes de empaquetar, las `photo_uri` del manifiesto se sustituyen por `null`. Los bytes JPEG son assets identificados por SHA-256 y los enlaces los asocian a mediciones. La exportación deduplica bytes iguales, prioriza las fotos recientes y conserva la medición numérica cuando un medio falta o se omite. Los límites son 500 assets/enlaces, 5 MiB por foto, 200 MiB de medios, 8 MiB para el manifiesto y 220 MiB de plaintext total.
+La aplicación valida y normaliza estrictamente el agregado importado antes de cambiar React, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado. Luego normaliza preferencias, reemplaza alimentos y memoria, invalida el runtime de memoria y termina la sesión activa. No es una transacción entre React, almacenamiento de claves, archivos de medios y particiones independientes: un error posterior puede dejar cambios ya realizados, por lo que el flujo no promete rollback.
 
-En importación se validan aplicación, versión, rutas internas, enlaces, MIME, tamaños y hashes. Un asset no verificable se descarta con advertencia, sin borrar la medición. En web una foto válida no obtiene URI persistente y queda en `null`; en nativo se guarda tras comprobar hash y retirar metadatos. Las fotos nuevas se recodifican como JPEG, se reducen a un borde máximo de 2048 px, se despojan de EXIF/XMP/IPTC/comentarios y se almacenan en el directorio propio con nombre SHA-256.
+## Borrado verificable y uso de almacenamiento
 
-### Aplicar una restauración
-
-La restauración valida y normaliza estrictamente el agregado antes de modificar el estado de React. Conserva por proveedor la API key local y, para Anthropic, el `workspace_id` local; confirma primero el commit vigente del repositorio de proveedores. Después reemplaza el agregado, normaliza preferencias, reemplaza alimentos y memoria, invalida la caché de la pantalla de memoria y termina cualquier sesión activa para no mezclarla con plantillas importadas. Conserva los recibos de tools del dispositivo actual porque el journal local sobrevive y una operación ambigua anterior no debe repetirse sobre los datos restaurados.
-
-Este flujo **no es atómico** entre React, `AsyncStorage`, `SecureStore` y el directorio de medios. Un fallo puede ocurrir después de que una partición haya cambiado. Por eso, cambios en esta ruta deben mantener la validación previa, el orden de commit del repositorio de proveedores y mensajes que no prometan rollback.
-
-## Preferencias y secretos
-
-Las preferencias se leen como una partición secundaria durante la hidratación y se normalizan antes de publicarse. Un fallo al leer una partición secundaria se comunica como no fatal: no convierte por sí solo el agregado principal en vacío ni autoriza una sobrescritura. Al importar, las reparaciones de preferencias se informan como advertencia.
-
-El agregado persistido no es autoridad para secretos. Durante hidratación, la aplicación combina configuraciones heredadas con credenciales seguras y migra al `ProviderConfigurationRepository`. En nativo, este escribe un journal completo en `SecureStore` y un espejo sin API keys en `AsyncStorage`; un `pending` sobreviviente se revierte al último commit en vez de promocionarse automáticamente. Si el almacén seguro falla, la aplicación puede continuar con los datos principales, pero muestra que las claves no pudieron comprobarse.
-
-## Borrado verificable
-
-Hay dos alcances, declarados en `LOCAL_DATA_MANIFEST` y `LOCAL_SECURE_DATA_MANIFEST`:
-
-- **Borrar actividad y conversaciones** crea un `LocalStore` de reinicio que conserva ajustes de dieta, selección y configuración de proveedores, pero vacía rutinas, historial, dieta por fecha, mediciones, chats y recibos del agregado. Reescribe primario y snapshot con ese valor, elimina cuarentena, sesión y borradores, y limpia los recibos técnicos de memoria y el ledger del agente. En nativo también borra las fotos de progreso del directorio propio. Conserva memoria personal, alimentos, preferencias y cachés.
-- **Borrar todos mis datos** elimina la familia administrada, proveedores y secretos, memoria, preferencias, alimentos, metadatos y cachés de catálogo, trazas, consentimiento, claves heredadas y cualquier clave detectada del namespace activo. También limpia el backend separado de artefactos públicos y, en nativo, fotos y notificaciones. La excepción intencional es `gymnasia.mobile.signed_policy.cache.v1`: una caché pública firmada que se conserva como protección anti-retroceso, no como dato de usuario.
+- **Borrar actividad y conversaciones** reescribe el agregado y su snapshot con un reinicio de actividad, elimina cuarentena, sesiones y borradores, limpia recibos y diarios de memoria y el ledger del agente, y elimina fotos propias en nativo. Conserva preferencias, alimentos, memoria personal y cachés.
+- **Borrar todos mis datos** elimina la familia administrada, configuración y secretos de proveedores, memoria, preferencias, alimentos, trazas, consentimiento, cachés y claves heredadas del namespace. También limpia el backend separado de artefactos públicos, fotos y notificaciones nativas. Conserva intencionalmente `gymnasia.mobile.signed_policy.cache.v1`, caché pública firmada de protección anti-retroceso, no dato de usuario.
 
 ```mermaid
 flowchart TD
   Request["Confirmar alcance"] --> Drain["Esperar cola de persistencia"]
   Drain --> Build["Construir tareas desde manifiesto"]
-  Build --> Delete["Borrar cada destino"]
-  Delete --> Verify["Verificar ausencia o reescritura"]
-  Verify -->|"todos correctos"| Complete["Informe complete y reinicio runtime"]
-  Verify -->|"fallo timeout o dato presente"| Incomplete["Informe incomplete y reinicio runtime"]
+  Build --> Delete["Borrar o reescribir cada destino"]
+  Delete --> Verify["Verificar ausencia o valor esperado"]
+  Verify -->|"correcto"| Complete["Informe complete y reinicio"]
+  Verify -->|"fallo"| Incomplete["Informe incomplete y reinicio"]
 ```
 
-*Cada destino se considera completado solo tras su verificación; el informe permite reintentar los que fallaron.*
+*Un destino solo cuenta como eliminado tras su verificación; los fallidos quedan identificados para reintento.*
 
-Antes de crear tareas, `performDataDeletion()` entra en la cola de persistencia para esperar operaciones anteriores. Así una escritura antigua no puede repoblar después el agregado o el espejo de desarrollo. Cada tarea tiene fase `delete` y `verify`, ambas con timeout de 5 segundos; se ejecutan en paralelo y un fallo no cancela las demás. El resultado es `complete` o `incomplete`, con destinos completados y fallos clasificados como borrado, verificación o timeout. Tras el informe se reinicia el runtime para que referencias de React no restauren datos ya eliminados. En nativo también se cancelan y descartan las notificaciones.
+Cada tarea tiene fases `delete` y `verify`, timeout de cinco segundos y ejecución paralela: un fallo no cancela las demás. El informe es `complete` o `incomplete`, con destino y etapa del fallo; después se reinicia el runtime para que referencias de React no reintroduzcan datos. Ningún borrado local puede revocar archivos exportados, datos fuera del directorio propio, registros del sistema o información enviada antes a un proveedor externo.
 
-El borrado local no puede revocar copias ya exportadas, archivos fuera del directorio que pertenece a la aplicación, permisos o canales del sistema, registros del sistema operativo ni datos que se hubieran enviado antes a un proveedor externo.
+`measureStorageUsage()` es diagnóstico parcial, no inventario de recuperación: cuenta valores conocidos, fotos, SQLite y artefactos públicos por separado, sin leer journals de proveedores, cuarentenas, almacenes heredados ni claves desconocidas. El informe expone tamaños y contadores, no valores, rutas ni errores nativos.
 
-## Pruebas y guía para cambios seguros
+## Pruebas y cambios seguros
 
-Las pruebas relevantes son:
+Las pruebas de recuperación cubren migración idempotente, rutas sin secretos, cuarentena byte a byte, snapshots con hash, bloqueos persistentes, commits ambiguos, restauración, descarte selectivo y `SQLITE_FULL`. `storage-recovery.e2e.mjs` verifica en web que JSON roto no se sobrescribe ni llama a proveedores, puede exportarse cifrado y permite reintentar, restaurar snapshot o descartar selectivamente. Las pruebas de modelo fijan el saneamiento de API keys y el reinicio de actividad; las de backup cubren paquetes, hashes, límites y medios.
 
-- `persistence/localStoreRecovery.test.ts`: migración idempotente, diagnósticos sin secretos, cuarentena byte a byte, snapshot con hash, bloqueo durable, commits ambiguos, restauración y descarte selectivo; también simula `SQLITE_FULL` para comprobar que no borra ni sustituye el primario o el snapshot y que el commit puede reintentarse al volver a haber capacidad.
-- `storage/localDataDeletion.test.ts`: éxito solo tras borrar y verificar, continuidad ante fallos, timeout reintentable, propiedades con órdenes arbitrarios y correspondencia entre manifiesto e inventario de privacidad.
-- `catalogs/exerciseCatalogRuntime.test.ts` y `platform/catalogArtifactStorage.test.ts`: activación que conserva una versión comprobada si la nueva falla, migración de artefactos sin tocar claves privadas, poda de versiones y presupuesto concurrente que no expulsa páginas offline.
-- `backup/backupFormat.test.ts` y `backup/portableEncryption.test.ts`: ZIP v3, entrada v2/v1, hashes y límites de medios, JPEG, manipulación del sobre y autenticación.
-- `scripts/storage-recovery.e2e.mjs`: en web verifica que recuperación no sobrescriba JSON roto, no contacte proveedores, exporte cuarentena cifrada y permita reintentar o restaurar un snapshot.
-
-Al añadir una partición persistida, decidir primero si es parte del agregado, un dato independiente, caché, estado efímero o secreto. Después definir validación/migración, su comportamiento de recuperación, ambos alcances de borrado y si debe ser portable. No añadir un campo raíz al agregado sin actualizar el validador: por diseño, los campos raíz desconocidos bloquean la escritura para proteger datos de una versión no compatible.
+Al añadir persistencia, decidir primero si es dato de producto, secreto, caché pública, dato efímero o copia portable. Después definir validación y migración, recuperación, ambos manifiestos de borrado, inclusión en backup y pruebas. No añadir un campo raíz de `LocalStore` sin actualizar el validador: por diseño, un campo desconocido bloquea escritura para proteger datos de una versión incompatible.

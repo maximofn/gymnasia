@@ -1,11 +1,10 @@
 ---
-type: referencia de runtime
-title: Runtime del agente Coach y observabilidad
-description: Ciclo de turno de Coach, límites de tools, reintentos e instrumentación local segura. Distingue los contratos locales probados del comportamiento o disponibilidad de proveedores remotos.
-tags: [agent, runtime, observability, telemetry, privacy, mobile]
+type: "Referencia"
+title: "Runtime del agente Coach y observabilidad"
+openwiki_generated: true
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-07T21:06:02.321Z
+    at: 2026-12-08T19:51:36.183Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -55,22 +54,27 @@ sources:
     resource: repo://apps/mobile/agent/toolOperationReceipts.test.ts
   - id: openwiki-source-87b29eb5813e0867475b958b
     resource: repo://apps/mobile/agent/toolOperationReceipts.ts
+  - id: openwiki-source-0ea620d98c44f5ba5ee07b16
+    resource: repo://apps/mobile/agent/toolUndoJournal.test.ts
+  - id: openwiki-source-acddccd2ac3211eac2efdd6f
+    resource: repo://apps/mobile/agent/toolUndoJournal.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 ---
+
 
 # Runtime del agente Coach y observabilidad
 
-Coach es un turno local-first: `sendMessage` selecciona política y contexto, llama al proveedor, hace continuaciones para tools y finalmente persiste o sustituye el borrador. Esta página documenta los contratos que hay que conservar al modificar ese loop. Para configuración y transporte, véanse [Configuración de proveedores](provider-configuration.md) y [Streaming de proveedores](provider-streaming.md). Para el diagnóstico general del dispositivo, privacidad del exportador de trazas y degradación fuera del loop, véase [Comportamiento operativo, trazas y degradación](../operations/runtime-behavior.md).
+Coach es un turno **local-first**: `sendMessage` fija política y seguridad, elige el contexto, solicita al proveedor y, si éste pide tools, continúa localmente el protocolo hasta producir una respuesta o un error controlado. Esta página describe los contratos locales que deben conservarse. No demuestra disponibilidad, latencia, coste, tokens reales ni conducta de un proveedor remoto. Para transporte y credenciales, véanse [Configuración de proveedores](provider-configuration.md) y [Streaming de proveedores](provider-streaming.md); para persistencia general y exportación de trazas, [Comportamiento operativo, trazas y degradación](../operations/runtime-behavior.md).
 
-## Turno de Coach: fronteras que no se deben mover
+## Frontera del turno
 
-`sendMessage` adquiere un solo `AgentPolicyLease` profundamente congelado antes de clasificar la entrada y mantiene su `PolicyContext` en el borrador y en respuestas locales. La entrada `high` o `critical` evita por completo la ruta del proveedor; en `elevated` solo se puede consultar al evaluador remoto con consentimiento para ese proveedor. Ese evaluador tiene un timeout de diez segundos y cualquier fallo conserva la decisión determinista base. La decisión también condiciona la salida en streaming.
+Antes de clasificar la entrada, `sendMessage` adquiere un único `AgentPolicyLease` para el límite `new-conversation` o `turn`. El lease está profundamente congelado y une prompt, política sanitaria, `PolicyContext` y estado de política. En canal local procede del bundle; en otros canales procede de una resolución firmada y rechaza una política sanitaria fusionada que no cumple el contrato. El mismo contexto se guarda con el borrador y con las respuestas locales.
 
-Antes de pedir al proveedor, la ruta elimina divulgaciones locales y retiene los últimos 20 mensajes para todos los proveedores. Google recibe esa misma selección y cambia su presupuesto de intercambios de 10 a 20; sus límites de bytes siguen pudiendo recortar historia antigua o rechazar la petición antes de red. La memoria personal no se añade al prompt: se expone únicamente por tools.
+La entrada se clasifica determinísticamente. Si es `high` o `critical`, se añade una intervención local y no se inicia la llamada de chat. Con `elevated`, puede pedirse una segunda evaluación al proveedor **solo** si existe consentimiento para ese proveedor; vence a los diez segundos y un timeout, JSON inválido o fallo conserva la decisión base. La evaluación remota eleva, pero no reduce, el riesgo determinista.
 
 ```mermaid
 sequenceDiagram
@@ -81,7 +85,7 @@ sequenceDiagram
     participant Guard as Tool guard
     participant Effects as Effect coordinator
     UI->>App: user turn
-    App->>Safety: classify input
+    App->>Safety: acquire lease and classify input
     alt high or critical
         Safety-->>App: local intervention
         App-->>UI: no provider request
@@ -97,19 +101,27 @@ sequenceDiagram
     end
 ```
 
-*Un lease y un `executionId` abarcan el turno; el proveedor no se contacta cuando el riesgo bloquea la entrada.*
+*Un lease y un `executionId` abarcan el turno; el bloqueo sanitario evita contactar al proveedor.*
 
-La UI inserta un borrador `is_streaming` antes de la llamada. `createStreamDraftFlusher` limita sus repintados a una ventana de 40 ms; al reintentar se vacían contenido, razonamiento y gate, pero no cambia el `executionId` (`userMessage.id`). Hay hasta tres intentos: solo errores reconocibles de red, timeout, sobrecarga o 429/503/529 esperan 2 y luego 4 segundos; una respuesta vacía consume el siguiente intento sin espera. Un error terminal convierte el borrador en `technical_error`. Un cambio aquí no debe suponer que deshacer la UI deshace un efecto de tool ya comprometido.
+## Contexto, privacidad y streaming
 
-El gate de contenido no publica una frase hasta que termina en puntuación o salto de línea y esa porción pasa la clasificación determinista de salida. Con una entrada `elevated` acumula toda la salida hasta el final; en todos los casos, si la salida final activa una regla, sustituye la respuesta por la intervención local. El razonamiento se acumula por separado; este gate protege el contenido visible de la respuesta, no es un mecanismo de autorización de tools.
+Antes de la red se excluyen los mensajes de divulgación local y se toman los últimos 20 mensajes con `selectCoachContext`, para todos los proveedores. Google recibe esa misma selección y eleva su límite de intercambios a 20, aunque su presupuesto de bytes aún puede podar intercambios antiguos o rechazar localmente una solicitud cuyo intercambio activo no cabe.
 
-## Rondas, orden y repetición de tools
+La memoria personal es deliberadamente una frontera de tools: el system prompt viene exclusivamente de `systemPromptSelection.content` y no se lee el almacén de memoria para construirlo. Su saneador solo normaliza la forma persistida; no es un filtro de autorización y conserva las claves literalmente porque las lecturas las comparan por igualdad exacta.
 
-Los loops de OpenAI, Anthropic, Google y OpenAI compatible asignan `occurrence` por nombre y argumentos JSON canónicos **antes** de iniciar ejecución. El historial que reenvían incluye los resultados anteriores en orden. OpenAI y Google además detectan IDs nativos repetidos; esos IDs sirven al protocolo, pero no son la identidad durable de una escritura.
+La UI inserta un borrador `is_streaming` antes de llamar al proveedor. `createStreamDraftFlusher` agrupa repintados en 40 ms. El gate sanitario publica únicamente segmentos acabados en puntuación o salto de línea que pasan la clasificación de salida; para una entrada no libre retiene el texto hasta terminar. Si la respuesta final activa una regla, se sustituye por la intervención local y se retiran pensamiento y tarjetas de ejercicios.
+
+La llamada principal tiene como máximo tres intentos. Solo firmas transitorias de red, timeout, sobrecarga o 429/503/529 esperan 2 y 4 segundos antes de reintentar; un resultado vacío consume el intento siguiente sin espera. Cada reintento vacía contenido, pensamiento, tarjetas y gate, pero conserva el `executionId` igual a `userMessage.id`. El fallo final transforma el borrador en `technical_error`.
+
+## Rondas y tools
+
+`AGENT_TOOL_DEFINITIONS` centraliza nombre, esquema y efecto `read`, `local_write` o `external_write`; de ahí se derivan los catálogos de OpenAI, Anthropic y Google. Antes de invocar un handler, `executeGuardedTool` vuelve a clasificar `nombre + argumentos`, lo combina con el riesgo de entrada y bloquea tanto herramientas desconocidas como las no permitidas. Con riesgo `elevated` solo deja lecturas no restringidas; con `high` o `critical`, ninguna.
+
+Las rutas OpenAI, Anthropic, Google y OpenAI compatible asignan `occurrence` por nombre y argumentos JSON canónicos antes de iniciar el lote. Reenvían los resultados anteriores conservando orden. Los IDs nativos sirven para el protocolo y para detectar repeticiones en los adaptadores que lo soportan, pero no identifican durablemente una escritura.
 
 ```mermaid
 flowchart TD
-    Start["turn from provider"] --> Asked{"requests tools"}
+    Start["provider turn"] --> Asked{"requests tools"}
     Asked -->|no| Final["return final response"]
     Asked -->|yes below limit| Execute["assign occurrences and execute batch"]
     Execute --> Next["request next turn"]
@@ -121,46 +133,48 @@ flowchart TD
     Valid -->|no| LimitError["ToolRoundLimitError"]
 ```
 
-*Diez rondas pueden ejecutar tools; las calls pendientes de la siguiente no se ejecutan y habilitan una única llamada de cierre.*
+*Diez rondas pueden ejecutar tools; una call pendiente recibe resultado sintético y solo queda una llamada de cierre sin tools.*
 
-El límite es `MAX_TOOL_ROUNDS = 10`. Al agotarlo, la call pendiente recibe `ROUND_LIMIT_TOOL_RESULT` y se solicita un cierre con tools prohibidas. Un cierre que falle, quede truncado o vuelva a pedir tools produce `ToolRoundLimitError`; no se debe reutilizar texto intermedio de rondas como respuesta final.
+`MAX_TOOL_ROUNDS` es 10. Si aún hay calls, no se ejecutan: reciben `ROUND_LIMIT_TOOL_RESULT` y se realiza una única llamada de cierre con tools prohibidas. Un cierre que falle, quede truncado o solicite otra tool produce `ToolRoundLimitError`; no se reutiliza texto intermedio como respuesta final.
 
-Una lectura conocida con la misma huella se ejecuta como máximo dos veces por loop. Desde la ocurrencia 2 retorna el error recuperable `repeated_tool_call` sin invocar el ejecutor. El corte no se aplica a escrituras: su seguridad procede del ledger. `executeToolBatch` conserva el orden de resultados, permite hasta cuatro lecturas conocidas contiguas en paralelo y trata escrituras y nombres desconocidos como barreras secuenciales. Ante un fallo fatal deja de iniciar lecturas, espera las activas y propaga el primer error según el orden del proveedor.
+Una lectura conocida con la misma huella se ejecuta como máximo dos veces por loop; desde la ocurrencia 2 devuelve `repeated_tool_call` sin invocar el ejecutor. Las escrituras no se cortan por esta regla: las protege el ledger. `executeToolBatch` preserva el orden de salida, permite hasta cuatro lecturas conocidas consecutivas en paralelo y trata escrituras y nombres desconocidos como barreras secuenciales. Ante un fallo fatal deja de iniciar lecturas, espera las activas y propaga el primer error en orden del proveedor.
 
-## Autorización y efectos: no reintentar una mutación a ciegas
+## Idempotencia, commit y reconciliación
 
-`AGENT_TOOL_DEFINITIONS` es la fuente de nombre, esquema y efecto (`read`, `local_write` o `external_write`) que deriva los catálogos para los protocolos OpenAI, Anthropic y Google. `executeGuardedTool` vuelve a clasificar `nombre + argumentos` además de la entrada inicial: una tool desconocida o incompatible devuelve un resultado controlado antes del handler. Con riesgo `elevated` se permiten solo lecturas no restringidas; con `high` o `critical`, ninguna.
+La identidad de una escritura es un SHA-256 de versión, `executionId`, proveedor, nombre, argumentos canónicos y `occurrence`; excluye `providerCallId`. Así, una repetición remota equivalente puede unirse a una ejecución `inFlight`, devolver un commit de memoria o repetir el resultado del ledger sin ejecutar el handler. En una continuación, por contraste, la ocurrencia avanza y distingue calls iguales intencionales.
 
-La identidad de una escritura combina versión, `executionId`, proveedor, nombre, argumentos canónicos y `occurrence`; excluye `providerCallId`. Por tanto, un reintento remoto equivalente puede unirse a `inFlight` o reproducir un commit desde memoria o ledger, sin repetir el handler, mientras dos calls iguales intencionales dentro de una continuación reciben ocurrencias distintas. Para una escritura nueva el coordinador persiste y relee `prepared` antes del handler. El handler debe marcar el commit inmediatamente después del efecto irreversible. Si no se puede demostrar el estado, el resultado queda `indeterminate` y no autoriza repetir la mutación.
+Para una escritura nueva, el coordinador consulta el dominio, persiste y relee `prepared`, y solo entonces invoca el handler. El ejecutor detallado convierte excepciones en resultados controlados: solo `markEffectCommitted` produce `committed`; una marca o error indeterminado produce `indeterminate`. Una excepción después de marcar commit sigue siendo `committed`; `no_effect` y `failed_before_commit` descartan `prepared` para permitir otro intento. Si no puede probarse el estado, se conserva o devuelve `indeterminate` y no se repite el efecto a ciegas. Esto no ofrece rollback general ni atomicidad del almacenamiento subyacente.
 
-El ledger persistente conserva `prepared`, `committed` e `indeterminate`, verifica cada escritura y falla cerrado si no puede leerlo correctamente. Limita el historial a 256 entradas: los commits expiran a los siete días, mientras lo no resuelto no expira ni se expulsa para abrir espacio. Los recibos de dominio mínimos (`operationId`, `toolName`, `committedAt`) tienen el mismo límite y caducidad; su ausencia solo prueba ausencia de efecto cuando no pudieron caducar ni ser expulsados.
+El ledger persistente conserva `prepared`, `committed` e `indeterminate`, verifica escritura y falla cerrado ante lectura corrupta o no disponible. Retiene hasta 256 entradas: los commits caducan a los siete días y pueden expulsarse; las no resueltas no caducan ni se expulsan para abrir espacio. Los recibos de dominio mínimos (`operationId`, `toolName`, `committedAt`) usan el mismo límite y TTL. La ausencia de un recibo solo prueba ausencia de efecto si, desde `preparedAt`, no pudo caducar ni ser expulsado.
 
-Tras hidratar el almacenamiento se reconcilian una vez las operaciones no resueltas sin invocar handlers: confirmar un recibo o el estado de dominio permite memorizar el commit, una ausencia demostrada permite descartarlo y la duda permanece `indeterminate` con aviso. No hay rollback general.
+Tras hidratar el almacenamiento, la app ejecuta una reconciliación de no resueltas una vez. Sin volver a invocar handlers, confirma y memoriza lo que reconoce el dominio, descarta una ausencia demostrada y conserva lo ambiguo como `indeterminate`, mostrando un aviso. Para Google, las continuaciones son locales y sin estado remoto: se reconstruyen desde `GoogleStep`, con `store: false` y sin `previous_interaction_id`; un turno persistido debe estar terminado y validado, con firmas de pensamiento y correspondencia completa entre calls y resultados. IDs no vacíos contradictorios o IDs de tool repetidos abortan antes de otro efecto.
 
-Las continuaciones de Google también son locales y sin estado remoto: se reconstruyen con `GoogleStep`, `store: false` y sin `previous_interaction_id`. Solo persiste un turno terminado que valida firmas de pensamiento, IDs de calls no repetidos y un resultado correspondiente para cada call; una call pendiente o un historial corrupto no se restaura como trabajo ejecutable. En el loop, un ID de interacción no vacío contradictorio o un ID de tool repetido aborta antes de ejecutar otro efecto.
+## Historial de deshacer local
 
-## Instrumentación del loop
+Las `local_write` que cambian el almacén principal añaden, en la misma actualización, una foto de los fragmentos antes y después; la memoria personal mantiene su diario en su propio almacén y lo guarda con la misma escritura. Una operación sin cambio o un reintento con el mismo `operationId` no añade otra entrada. Cada entrada pertenece a un `threadId`, dura siete días y el diario conserva como máximo 100 entradas recientes.
 
-La instrumentación se activa solamente en `requestProviderToolChat` cuando no es `fakeMode` y se recibe `toolLoopDiagnostics`. Envuelve cada petición al proveedor sin modificar su payload; al finalizar emite `round` y `loop_finished`. Cada `round` contiene proveedor, número de ronda, si es cierre, longitud y número de mensajes del contexto enviado, duración del proveedor, tokens que éste informe y el resultado de cada call. El evento final agrega rondas, calls, fallos, tokens disponibles, tamaño final y duración.
+El mecanismo de reversión es optimista y todo-o-nada: puede restaurar medidas de un día, una comida, una rutina o la memoria personal solo si cada fragmento aún coincide exactamente con la foto posterior. Si el usuario u otra tool cambió cualquiera, no restaura nada. Esto permite deshacer cambios recientes no contiguos sobre datos distintos sin pisar una corrección posterior. El código revisado aporta el diario y las funciones de reversión; no debe confundirse con deshacer efectos `external_write` ni con revertir una llamada ya comprometida al proveedor.
 
-La atribución de una call a su resultado es deliberadamente diferida: se guarda al recibir el turno del proveedor y se resuelve contra el contexto de la petición siguiente. Por ello, si el loop termina antes de que exista esa petición, la call queda como `unanswered`; una pendiente cortada por el límite es `not_executed`. No cambie ese orden sin cambiar a la vez el modelo de medición y sus pruebas.
+## Instrumentación local sin contenido sensible
 
-Las métricas contienen solo números, nombres canónicos de tools, efecto, si los argumentos pudieron analizarse, códigos de error fijos y conteos de problemas. No incluyen argumentos, resultados, texto de usuario o modelo, IDs del proveedor ni nombres inventados; estos últimos se convierten en `unknown`. Los sinks de `ToolLoopDiagnostics` y `ToolBatchDiagnostics` son de mejor esfuerzo: una excepción al emitir no cambia el chat ni el lote. La app reenvía estos eventos a `pushTrace`, que es almacenamiento local y no una frontera automática de saneamiento; mantenga el esquema acotado al añadir dimensiones.
+La medición del loop se activa en `requestProviderToolChat` solo fuera de `fakeMode` y cuando recibe `toolLoopDiagnostics`. Envuelve cada solicitud sin modificar el payload y emite `round` y `loop_finished`. Los eventos contienen proveedor, ronda, cierre, tamaño y número de mensajes del contexto, duración, tokens si el proveedor los informa y un resumen por call; el final agrega rondas, calls, fallos, tokens, tamaño final y duración.
 
-No hay integración de LangSmith en los símbolos revisados para este loop. Por ello no existe aquí una observación, correlación ni hipótesis de runs de LangSmith; no se deben inferir entradas, salidas, coste o comportamiento remoto desde estas trazas locales. Cualquier extracción agregada es evidencia volátil para investigar un caso, no una estadística de flota.
+La atribución de una call se aplaza hasta el contexto de la solicitud siguiente: sin esa solicitud queda `unanswered`; una call sustituida al alcanzar el límite queda `not_executed`. Las métricas solo contienen números, nombres canónicos, efecto, si los argumentos pudieron parsearse, códigos fijos y conteos. No incluyen contenido de usuario o modelo, argumentos, resultados, IDs de proveedor, excepciones crudas ni nombres inventados, que se normalizan a `unknown`. Los sinks de loop y lote son de mejor esfuerzo: una excepción al emitir no altera el chat ni el lote.
 
-## Cambio seguro y validación
+La app remite estos eventos a `pushTrace`, un buffer local persistido que no sanea automáticamente `data`. Por ello, al extender eventos se debe conservar el esquema acotado y nunca introducir contenido, argumentos o resultados. No hay integración de LangSmith en este loop: las trazas locales no prueban runs, coste, entradas, salidas ni comportamiento remoto.
 
-1. Mantenga estable el `executionId`, la canonicalización y la asignación previa de `occurrence`; no sustituya la identidad durable por un ID del proveedor.
-2. Conserve la llamada de cierre y su prohibición de tools al modificar el máximo de rondas o un protocolo de proveedor.
-3. No aumente concurrencia ni convierta escrituras en trabajo paralelo para resolver latencia; preserve barreras, orden y espera de operaciones activas.
-4. Si añade una tool con efecto, defina efecto/esquema, autorización sanitaria, marca de commit y reconciliación antes de exponerla al modelo.
-5. Si amplía métricas, no registre contenido, argumentos, resultados, IDs remotos o excepciones crudas; preserve que medir no altere la petición.
+## Cambio seguro y pruebas focalizadas
+
+1. Mantenga estable `executionId`, canonicalización y asignación previa de `occurrence`; no sustituya la identidad durable por un ID remoto.
+2. Preserve la llamada de cierre sin tools al cambiar máximos, protocolos o streaming.
+3. No aumente la concurrencia ni paralelice escrituras para reducir latencia.
+4. Al añadir una tool con efectos, defina esquema, efecto, autorización sanitaria, marca de commit, recibo/reconciliación y, si es local, su foto de deshacer.
+5. No añada a trazas texto, argumentos, resultados, IDs remotos ni excepciones crudas.
 
 Ejecute desde la raíz el conjunto focalizado:
 
 ```bash
-npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/coachContext.test.ts apps/mobile/agent/healthSafety.test.ts apps/mobile/agent/providerToolClient.metrics.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts apps/mobile/agent/toolBatchDiagnostics.test.ts apps/mobile/agent/toolLoopMetrics.test.ts apps/mobile/agent/toolExecutor.test.ts apps/mobile/agent/toolOperationLedger.test.ts
+npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/agentPolicyRuntime.test.ts apps/mobile/agent/healthSafety.test.ts apps/mobile/agent/personalData.contract.test.ts apps/mobile/agent/providerToolClient.metrics.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts apps/mobile/agent/toolBatchDiagnostics.test.ts apps/mobile/agent/toolLoopMetrics.test.ts apps/mobile/agent/toolExecutor.test.ts apps/mobile/agent/toolOperationLedger.test.ts apps/mobile/agent/toolOperationReceipts.test.ts apps/mobile/agent/toolUndoJournal.test.ts
 ```
 
-Estas pruebas son contratos locales con proveedores falsos. No prueban disponibilidad, latencia, coste, tokens ni frecuencia en producción; para el procedimiento de triage y el manejo del volcado vuelva a [Comportamiento operativo, trazas y degradación](../operations/runtime-behavior.md).
+Son contratos locales con proveedores falsos; no sustituyen pruebas de disponibilidad ni observación de producción.

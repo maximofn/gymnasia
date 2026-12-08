@@ -10,6 +10,8 @@ sources:
     resource: repo://apps/mobile/backup/backupFormat.test.ts
   - id: openwiki-source-e0b23d15e51e3e1d52dd696a
     resource: repo://apps/mobile/backup/backupFormat.ts
+  - id: openwiki-source-c13b295e970a1149f0f40cbd
+    resource: repo://apps/mobile/backup/measurementMedia.ts
   - id: openwiki-source-cb3899d51b4f7908c2bcca38
     resource: repo://apps/mobile/backup/portableEncryption.test.ts
   - id: openwiki-source-8756ebcba5040e69bc188ab4
@@ -30,10 +32,10 @@ sources:
     resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
-generated: { by: "openwiki/0.6.0", at: "2026-10-28T14:36:27.740Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-10-28T14:36:27.740Z
+    at: 2026-12-08T19:51:36.183Z
 ---
 
 # Cifrado portátil y recuperación
@@ -95,11 +97,17 @@ En web, el sobre se construye como `Blob` y se descarga; en nativo se escribe po
 
 El selector acepta MIME específico, ZIP, JSON, texto y genérico porque los gestores de archivos no garantizan el MIME. Primero lee solo el prefijo: si es `GYMENC03`, conserva temporalmente el origen, pide contraseña y aplica `decryptPortablePayload`. Si no, carga como máximo 220 MiB: una firma ZIP se interpreta **solo** como manifiesto v2 y lo demás se analiza **solo** como payload JSON v1. Así un ZIP v3 sin cifrar no es una entrada normal compatible.
 
-Una entrada v3 se descifra y verifica antes de convertirse en `PendingBackupImport`; el plaintext se pone a cero después de analizarlo. Para ZIP v2 se vuelve a leer y verificar al confirmar. Cancelar la contraseña o la confirmación borra la copia temporal nativa y limpia los buffers pendientes cuando pueden sobrescribirse.
+Una entrada v3 se descifra y verifica antes de convertirse en `PendingBackupImport`; el plaintext se pone a cero después de analizarlo. Para ZIP v2 se vuelve a leer y verificar al confirmar. Cancelar la contraseña o la confirmación borra la copia temporal nativa y sobrescribe los buffers pendientes que conserva la app cuando es posible.
 
 La comprobación ZIP limita la descompresión a entradas permitidas: valida identidad de Gymnasia y versión esperada, mediciones con IDs únicos, lista de medios, rutas exactas `media/<sha256>.jpg`, MIME JPEG, tamaños y presupuesto, hashes, enlaces sin ambigüedad y causas de omisión conocidas. Solo incorpora un JPEG cuyo tamaño y SHA-256 coinciden y cuya estructura es válida; un medio fallido queda fuera, con `photo_uri: null`, sin invalidar sus datos numéricos. En web no hay URI propia persistente para restaurar la foto; también queda en `null`. El JSON v1 conserva sus URI como ruta de migración y trata de normalizarlas en el dispositivo receptor.
 
-La confirmación anuncia que sustituirá todos los datos y que no se puede deshacer. Al aplicarla, la app normaliza estrictamente el agregado antes de publicar el reemplazo, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige que el commit de configuración de proveedores siga vigente. Después normaliza preferencias, reemplaza alimentos y memoria, invalida la caché de memoria, cierra la sesión activa y realiza una barrida oportunista de fotos huérfanas. La restauración cruza React, `AsyncStorage`, `SecureStore` y el sistema de archivos: **no es una transacción atómica**; los cambios deben preservar validación previa y comunicar fallos parciales, no prometer rollback.
+### Qué se comprueba antes de escribir, y qué no es atómico
+
+La confirmación no significa que toda la restauración sea una transacción. Antes de que exista una importación pendiente, v3 ya autenticó el sobre y verificó el ZIP; v1 validó su payload y v2 validó al menos su manifiesto. Al confirmar, v2 vuelve a leer y verificar el paquete completo. **Pero** durante la aplicación se escriben primero los JPEG válidos en el medio local y solo después se construye el agregado, se ejecuta `normalizeStore` en modo `strict` y se confirma la configuración de proveedores. Por tanto, una foto puede haberse creado aunque una validación o un commit posterior haga fallar la restauración; la barrida de huérfanos es oportunista, no un rollback de errores.
+
+Una vez que el store importado pasa la normalización estricta, la app conserva las API keys locales y el `workspace_id` local de Anthropic al fusionar proveedores, y exige que el commit de esa configuración siga vigente. Publica el reemplazo del `LocalStore`, normaliza preferencias, reemplaza alimentos y memoria personal e invalida su caché. Conserva los recibos locales de operaciones del agente para no repetir una operación ambigua, pero vacía `toolUndoJournal`: sus snapshots describen el estado anterior y no pueden deshacer sobre datos restaurados. Por último cierra la sesión activa y barre fotos huérfanas.
+
+Estas operaciones cruzan React, el runtime persistente basado en `AsyncStorage`, `SecureStore`, el almacenamiento de memoria/alimentos y el sistema de archivos: **no son atómicas entre sí**. Un fallo después de un paso ya realizado no activa rollback coordinado; el código limpia buffers y temporales de importación en `finally` y muestra el error, pero un cambio seguro debe conservar la validación previa, hacer explícitos los efectos parciales y no prometer reversión completa.
 
 ## Contrato interoperable del sobre v3
 
