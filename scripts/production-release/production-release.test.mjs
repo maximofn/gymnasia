@@ -338,6 +338,9 @@ function artifactInput(overrides = {}) {
     httpMimeType: "application/zip",
     detectedMimeType: "application/zip",
     publishedFilename: "gymnasia.aab",
+    nativeLibraries: [
+      { path: "base/lib/arm64-v8a/libhermes.so", abi: "arm64-v8a", minLoadAlignment: 16384, problems: [] },
+    ],
     ...overrides,
   };
 }
@@ -538,4 +541,20 @@ test("parsea manifest y huellas de las herramientas Android", () => {
   assert.equal(extractCertificateDigest("Signer #1 certificate SHA-256 digest: AABB"), "AABB");
   assert.equal(extractCertificateDigest("SHA256: AA:BB"), "AA:BB");
   assert.equal(normalizeCertificateDigest("aa:bb"), "AABB");
+});
+
+test("la evaluación del artefacto rechaza librerías nativas incompatibles con 16 KB", () => {
+  const misaligned = evaluateArtifactCandidate(artifactInput({
+    nativeLibraries: [{
+      path: "base/lib/arm64-v8a/libold.so",
+      abi: "arm64-v8a",
+      minLoadAlignment: 4096,
+      problems: ["segmento LOAD alineado a 4096 bytes"],
+    }],
+  })).violations;
+  assert.ok(misaligned.some(({ code, message }) => code === "native-alignment" && message.includes("libold.so")));
+  for (const nativeLibraries of [[], undefined]) {
+    assert.ok(evaluateArtifactCandidate(artifactInput({ nativeLibraries })).violations
+      .some(({ code }) => code === "native-alignment-missing"));
+  }
 });
