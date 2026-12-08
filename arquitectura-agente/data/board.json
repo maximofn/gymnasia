@@ -388,6 +388,16 @@
           ]
         },
         {
+          "id": "GYM-285",
+          "title": "Activar la reducción de código (R8) para corregir el aviso de Play sobre optimización DEX",
+          "state": "todo",
+          "summary": "Play avisa de que el código Android de la 1.67.0 apenas está optimizado (ofuscación al 1 %) y pide corregirlo antes de febrero de 2027: activar R8 en las builds de release, subir el fichero de mapeo y probar en un móvil que nada se rompe.",
+          "dependsOn": [],
+          "related": [
+            "GYM-283"
+          ]
+        },
+        {
           "id": "GYM-225",
           "title": "Verificar que la promoción a Production no puede saltarse los gates de pruebas",
           "state": "done",
@@ -905,7 +915,7 @@
         {
           "id": "GYM-260",
           "title": "Deshacer por el chat los cambios que Coach hace en los datos del usuario",
-          "state": "backlog",
+          "state": "in_progress",
           "baseline": "missing",
           "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario le pida por el chat deshacer un peso mal anotado o una memoria sobrescrita.",
           "dependsOn": [],
@@ -3680,7 +3690,8 @@
         "GYM-200",
         "GYM-201",
         "GYM-257",
-        "GYM-283"
+        "GYM-283",
+        "GYM-285"
       ]
     },
     {
