@@ -9,6 +9,8 @@ import {
   evaluateProductionVersionChange,
   evaluateSourceCandidate,
   extractCertificateDigest,
+  AAB_R8_MAPPING_ENTRY,
+  archiveListingHasR8Mapping,
   extractNotificationSoundsFromArchiveListing,
   extractNotificationSoundsFromCompiledResources,
   extractVerifiedNotificationSoundsFromAab,
@@ -331,6 +333,7 @@ function artifactInput(overrides = {}) {
     certificateSha256: policy.android.uploadCertificateSha256,
     archiveListing: [
       "BUNDLE-METADATA/ base/manifest/AndroidManifest.xml",
+      `  1024  2026-12-08 10:00   ${AAB_R8_MAPPING_ENTRY}`,
       ...notificationSounds.map((sound) => `base/res/raw/${sound}`),
     ].join("\n"),
     size: policy.artifacts.aab.minBytes,
@@ -359,6 +362,24 @@ test("la evidencia APK de GitHub admite revisores de Play, pero nunca un destino
 
 test("acepta un AAB de Production con fuente, snapshot y firma coherentes", () => {
   assert.deepEqual(evaluateArtifactCandidate(artifactInput()).violations, []);
+});
+
+test("rechaza un AAB compilado sin el mapeo de R8, pero no lo exige al APK", () => {
+  const withoutMapping = [
+    "BUNDLE-METADATA/ base/manifest/AndroidManifest.xml",
+    ...notificationSounds.map((sound) => `base/res/raw/${sound}`),
+  ].join("\n");
+  const violations = evaluateArtifactCandidate(artifactInput({ archiveListing: withoutMapping })).violations;
+  assert.deepEqual(violations.map(({ code }) => code), ["aab-r8-mapping"]);
+
+  // Un nombre parecido o en otra carpeta no cuenta como mapeo.
+  for (const impostor of [
+    `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map.bak`,
+    `base/${AAB_R8_MAPPING_ENTRY}`,
+  ]) {
+    assert.equal(archiveListingHasR8Mapping(`${withoutMapping}\n  10  2026-12-08 10:00   ${impostor}`), false, impostor);
+  }
+  assert.equal(archiveListingHasR8Mapping(`${withoutMapping}\n  10  2026-12-08 10:00   ${AAB_R8_MAPPING_ENTRY}`), true);
 });
 
 test("rechaza AAB vacío, permiso prohibido, snapshot ausente y firma distinta", () => {
