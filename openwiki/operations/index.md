@@ -1,6 +1,6 @@
 # Archivos
 
-- [Configuración nativa, permisos y cuota Android](android-permissions.md) - Contrato entre la configuración Expo, el prebuild Android y el artefacto instalado. Describe los permisos publicables, la cuota nativa compartida de AsyncStorage y las validaciones que detectan deriva antes de distribuir una actualización.
+- [Configuración nativa, permisos y cuota Android](android-permissions.md) - Contrato entre la configuración Expo, el prebuild Android y los artefactos APK/AAB de Production. Explica los permisos publicables, la cuota nativa de AsyncStorage, la alineación de librerías y los controles que detectan deriva en cada frontera.
 - [Build, release y estrategia de pruebas](build-release-and-testing.md) - Comandos verificables, capas de validación, E2E y automatización CI para cambios móviles, catálogos, políticas y releases Android. Distingue los controles locales, de CI, de artefacto y de dispositivo.
 - [Automatización de OpenWiki](openwiki-automation.md) - Runner privado de GitHub Actions que actualiza la documentación de Gymnasia, conserva estados sensibles cifrados y genera un informe diario saneado. Describe sus límites operativos, ciclo de vida y pruebas de contrato.
 - [Gobernanza de prompts y política](prompt-policy-governance.md) - Explica cómo se generan, validan, firman y promocionan las instrucciones del agente y la política sanitaria, incluida la coherencia con copias integradas y las puertas técnicas que evitan la deriva.

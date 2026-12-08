@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bdc20b0589367d934ba75d046a08e19e39963950b400378874e2293ecf716bb4",
+  "pageVersion": "sha256:b7c202da04d61af13fdece1fe13380130a6077ca8cac132b9b7c8130ca9e08db",
   "claims": [
     {
       "id": "claim_f591ee85856647d6bdb6f14c8b44822c",
@@ -364,7 +364,7 @@
     },
     {
       "id": "claim_9ce04cee5b734842bbcd93e0cf3092b1",
-      "statement": "Para un cambio transversal en la aplicación móvil, el manifiesto expone como base el typecheck del workspace, `npm test` y `npm run check:mobile-boundaries`; la última comprobación analiza el código fuente clasificado por la política y detecta imports no resolubles, dependencias entre capas prohibidas, accesos que no usan entradas públicas, excepciones heredadas obsoletas y ciclos, mientras que `npm test` encadena las pruebas deterministas móviles, del dev store y de fronteras.",
+      "statement": "Para un cambio transversal en la aplicación móvil, la base de validación es el typecheck del workspace, `npm test` y `npm run check:mobile-boundaries`; `npm test` encadena las pruebas deterministas móviles, del dev store y de fronteras. La última comprobación recorre las fuentes clasificadas por la política y, mediante el AST de TypeScript, detecta módulos sin capa, imports locales no resolubles, dependencias de capa o accesos a entradas públicas no permitidos, APIs externas prohibidas, excepciones heredadas obsoletas y ciclos; también inspecciona reexports, `import()` dinámicos y `require()` con especificador literal.",
       "evidence": [
         {
           "resource": "repo://apps/mobile/package.json#L15-L16",
@@ -383,8 +383,12 @@
           "version": "repo-lines-v1:sha256:c3028dc67e863e35f21ac3dd5f3d56c89950acda51ba959c4702599e7c9e688c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZGU0ZmIxNGFlN2UyMmMwNzE4N2ViOWZhMmM4YTE4OTljNDM4N2YyYjY1ZTgxYWVlOTBmZTE3NDBkMjJjMGFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNDk4YzhlOTgwYWIzZGQyNDg2MzI5YjM3Y2FkODM2NjNlMTk4MGI0NWI1NDJlYmY4OTM4YzIxMTkwYzY2MWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZGViOGNlNmY0MzU5ZWY4ZTdiM2M3YmMxMTBlMzAzMzU0NjM1YjA5MTYxNjg1YTcwMGQzNWM3ZGFkYzUyMjY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NDAyMmEyNjY1YTA2OWU0YWYzMjZlYTUyZGFmZjU5NzU2NTAxOGExZWUyMDJiOTUzYzE2ODY2YjUwZWEyMTI5In0"
         },
         {
+          "resource": "repo://scripts/mobile-boundaries/check.mjs#L54-L91",
+          "version": "repo-lines-v1:sha256:963313c8edd8c24897d38e3ea23638f071e65f00e1163600029d636ded6c3e39:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyODBjMjBhMTcyMzRmMzYxNzU1MjgwYjYwMmRlZjc1OTRkYjNkYWYwMzY2YTQzNTQ1ZTE3OWJjMjIxMWE3MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZTVlMzIxNTg2ZWY5NGJkOTdkZjhhMTcxZTM0MGYzNGNlZDc4ZjkwN2ZlY2M3MWQyMGJjZmI1NTE4ZjdjN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4OWM3MjljYzI0ZmVkMjJiYWY4N2JmNGE4NmRhOGM2OTRiYWNiOGY1NWFlM2M1MzdmMTM2MTY4NDMzMDJkOGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NWRmMWQ5NjM0YWNjZmQzYWRkOTAwZDc4MTE5ZmU5MDFiYTBlYzJlNjEzMzY5YjBiYmU5ZTdlNzQ2ZGE4ZTEifQ"
+        },
+        {
           "resource": "repo://scripts/mobile-boundaries/policy.json#L2-L65",
-          "version": "repo-lines-v1:sha256:1a894a03157253c1044d37c5b6a724a0a9911662704f37f7d6dca5fc20073fec:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZWE1ODY1YWQ5ZWQ0M2UzZmQ1NWRlY2JhMTk2NDQwYmQxMWRkY2RhYTk2N2FlNWM0NTUwZTg0NGFkODUwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjFlN2U0OWYxNTE1OTQ3YjA0MDA5ZWExN2ZiNGI0ZTUwMjFiOWE1YTA4MWVhMTE5YTdiOWIzM2QzMGYwNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "version": "repo-lines-v1:sha256:74b42a026f9f9382ba5746433d67d73fa7663c960eccc833577c4ebcf9d89a98:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZWE1ODY1YWQ5ZWQ0M2UzZmQ1NWRlY2JhMTk2NDQwYmQxMWRkY2RhYTk2N2FlNWM0NTUwZTg0NGFkODUwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjFlN2U0OWYxNTE1OTQ3YjA0MDA5ZWExN2ZiNGI0ZTUwMjFiOWE1YTA4MWVhMTE5YTdiOWIzM2QzMGYwNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -516,15 +520,15 @@
     },
     {
       "id": "claim_4b71ba116b074adaaa2d41912bdc3bdf",
-      "statement": "La política de fronteras de móvil clasifica `bootstrap`, `app`, controladores, pantallas, plataforma, shell, UI, agente y dominios en capas; permite únicamente las dependencias dirigidas declaradas y exige entradas públicas para los cruces. El analizador también informa módulos o imports locales no resolubles, APIs externas prohibidas por capa, excepciones heredadas sin uso y ciclos locales.",
+      "statement": "La política de fronteras de móvil clasifica `bootstrap`, `app`, controladores, pantallas, plataforma, shell, UI, agente y dominios en capas. Cada dependencia local entre capas debe estar autorizada en la dirección de la capa origen y, si el destino declara `publicEntries`, usar una de esas entradas; en particular, `bootstrap` solo puede depender de `app`, `platform` y `shell` solo de `shared`, y las restricciones externas prohíben React Native y Expo en controladores y React en plataforma. El analizador informa módulos o imports locales no resolubles, APIs externas prohibidas por capa, excepciones heredadas sin uso y ciclos locales.",
       "evidence": [
         {
           "resource": "repo://scripts/mobile-boundaries/check.mjs#L185-L288",
           "version": "repo-lines-v1:sha256:c3028dc67e863e35f21ac3dd5f3d56c89950acda51ba959c4702599e7c9e688c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZGU0ZmIxNGFlN2UyMmMwNzE4N2ViOWZhMmM4YTE4OTljNDM4N2YyYjY1ZTgxYWVlOTBmZTE3NDBkMjJjMGFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNDk4YzhlOTgwYWIzZGQyNDg2MzI5YjM3Y2FkODM2NjNlMTk4MGI0NWI1NDJlYmY4OTM4YzIxMTkwYzY2MWJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZGViOGNlNmY0MzU5ZWY4ZTdiM2M3YmMxMTBlMzAzMzU0NjM1YjA5MTYxNjg1YTcwMGQzNWM3ZGFkYzUyMjY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NDAyMmEyNjY1YTA2OWU0YWYzMjZlYTUyZGFmZjU5NzU2NTAxOGExZWUyMDJiOTUzYzE2ODY2YjUwZWEyMTI5In0"
         },
         {
-          "resource": "repo://scripts/mobile-boundaries/policy.json#L2-L65",
-          "version": "repo-lines-v1:sha256:1a894a03157253c1044d37c5b6a724a0a9911662704f37f7d6dca5fc20073fec:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZWE1ODY1YWQ5ZWQ0M2UzZmQ1NWRlY2JhMTk2NDQwYmQxMWRkY2RhYTk2N2FlNWM0NTUwZTg0NGFkODUwOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjFlN2U0OWYxNTE1OTQ3YjA0MDA5ZWExN2ZiNGI0ZTUwMjFiOWE1YTA4MWVhMTE5YTdiOWIzM2QzMGYwNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://scripts/mobile-boundaries/policy.json#L13-L65",
+          "version": "repo-lines-v1:sha256:87d6aa9b18dea1b38930a3d8a49904f4d4c7d3ad97e2058538aa1cfd7d5851fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZWViZjk1MDI0NjI3YjM5YzY2NGNjZTliZTI5YzQ2MWUwOGRlOWM3MDZlMjY1ZTQ3ZDg1MzI2NjQ1OGNmODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNjFlN2U0OWYxNTE1OTQ3YjA0MDA5ZWExN2ZiNGI0ZTUwMjFiOWE1YTA4MWVhMTE5YTdiOWIzM2QzMGYwNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjN2E1MjdlMzNhOTEyMjRkYTZlMDgxMGViMDM0ODI5MzZlYzI2MzZiNjZmMmYyOTI2YzgxNWU0NTg0ZGNiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -577,6 +581,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-07T21:06:02.321Z"
+    "at": "2026-12-08T19:51:36.183Z"
   }
 }

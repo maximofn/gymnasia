@@ -379,12 +379,22 @@
         {
           "id": "GYM-283",
           "title": "Revisar el aviso de Play sobre dispositivos con páginas de 16 KB",
-          "state": "in_progress",
+          "state": "done",
           "summary": "Confirmar a qué versión se refiere el aviso de Play sobre páginas de memoria de 16 KB (la 1.64.0 ya tiene sus librerías nativas alineadas) y añadir una comprobación automática al verificar el AAB.",
           "dependsOn": [],
           "related": [
             "GYM-257",
             "GYM-226"
+          ]
+        },
+        {
+          "id": "GYM-285",
+          "title": "Activar la reducción de código (R8) para corregir el aviso de Play sobre optimización DEX",
+          "state": "todo",
+          "summary": "Play avisa de que el código Android de la 1.67.0 apenas está optimizado (ofuscación al 1 %) y pide corregirlo antes de febrero de 2027: activar R8 en las builds de release, subir el fichero de mapeo y probar en un móvil que nada se rompe.",
+          "dependsOn": [],
+          "related": [
+            "GYM-283"
           ]
         },
         {
@@ -3680,7 +3690,8 @@
         "GYM-200",
         "GYM-201",
         "GYM-257",
-        "GYM-283"
+        "GYM-283",
+        "GYM-285"
       ]
     },
     {

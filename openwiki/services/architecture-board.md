@@ -3,9 +3,6 @@ type: referencia de servicio
 title: Tablero de arquitectura y sincronización con Linear
 description: Especifica el espejo estático y versionado de Linear, su contrato editorial, conciliación asistida y publicación. Distingue el plan del tablero de los componentes ejecutables de Gymnasia.
 tags: [linear, static-site, planning, github-actions]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-07T21:06:02.321Z
 sources:
   - id: openwiki-source-95db82d22801961ce58f4a00
     resource: repo://.claude/skills/linear-tickets/scripts/linear.py

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a0abe9e063471f312d30afb6dc9457afb1edd9e3d8e21b80f97f9e9a0b283f8",
+  "pageVersion": "sha256:9fa824ae41e30be60491744d614fab1db71b8ab5372e7bae4994cd93bb1e7852",
   "claims": [
     {
       "id": "claim_1d4d762ab7864a9e8244128e8ce1357f",
@@ -216,7 +216,7 @@
         },
         {
           "resource": "repo://scripts/production-release/verify-artifact.mjs",
-          "version": "repo-file-v1:sha256:7b5516b16c7a65b1dee44c5f9e904bf1cbd05aea8e7f835cb434d513b8c4aaf1"
+          "version": "repo-file-v1:sha256:ca75988496c8760164041a594e39c42776281903c33bd951f1410c93c49e38ab"
         }
       ]
     },
@@ -246,11 +246,15 @@
     },
     {
       "id": "claim_4e6a43bba3ff452492bce59368da7a8c",
-      "statement": "Cada evidencia V2 de artefacto incluye resultado, commit y hash de evidencia de fuente, perfil, intento y toolchain local, metadatos de AAB o APK, snapshot de política, herramientas y violaciones; `verify-artifact.mjs` escribe la evidencia incluso si hay violaciones y luego falla la ejecución.",
+      "statement": "Después de completar la inspección y evaluación, cada evidencia `ProductionArtifactEvidenceV2` incluye resultado, commit y hash de evidencia de fuente, perfil, intento y toolchain local, metadatos de AAB o APK, snapshot de política, herramientas y violaciones; `verify-artifact.mjs` la escribe antes de fallar por violaciones, pero un error anterior de lectura o inspección puede impedir generar evidencia.",
       "evidence": [
         {
-          "resource": "repo://scripts/production-release/verify-artifact.mjs#L149-L227",
-          "version": "repo-lines-v1:sha256:9627c6855876b1c0ed6b039da268cc03a46282d4658dcf2cfc8469f82127da74:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2I5Mjc1MTIyZDJmYzViNTU2YTVmZjM4YzdkN2NhNTVhNGY4ZTliZGI1MDU4Y2M2NWNjYmVhYTNkNmI1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZGRmMWE3ODZiZDQwZGJhZGRkODI0OTk0NTgxZmQxYjBkNGViYmU1NmFjY2M0NTExMGI2ZjYzOGUwMTNkYWYifQ"
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L171-L257",
+          "version": "repo-lines-v1:sha256:649ff75ca986e94be56c732a62279bc89b9fe64e7bf3c43479c404345b5d04d5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2I5Mjc1MTIyZDJmYzViNTU2YTVmZjM4YzdkN2NhNTVhNGY4ZTliZGI1MDU4Y2M2NWNjYmVhYTNkNmI1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZGRmMWE3ODZiZDQwZGJhZGRkODI0OTk0NTgxZmQxYjBkNGViYmU1NmFjY2M0NTExMGI2ZjYzOGUwMTNkYWYifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L77-L102",
+          "version": "repo-lines-v1:sha256:c216e6736c10f3a6bf22e6ff347dfc694bfc370e8542a34fd5353a1acf7445f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNThhZTI0NWI0YWVkNjE0YTZhMzI3YjMzNTc4OTYyNDlkYzI0YWQyZDk0ZmNhMzk2Mzk1MGViMDMzYTJiYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzN2E4ZmM4Y2UwODMzYjhjZDllN2I2ZmI0NDllYTNkZjljODI3ODY2MzYzNzAwNGQ1OWEwZTA5OTMyZTViNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhOTI2MzYwOTZlOWIzYzEwNGQ0NWQ2MWY0Njg4NTg4NWM0YTkyM2Q3NWRlYWFmM2VmNjQ0MjY0NzMyOGFhMzkifQ"
         }
       ]
     },
@@ -349,6 +353,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-04T15:49:26.600Z"
+    "at": "2026-12-08T19:51:36.183Z"
   }
 }
