@@ -27,7 +27,18 @@ import {
   type ToolOperationExecutionOutcome,
 } from "./toolOperationLedger";
 import { appendToolOperationReceipt, hasToolOperationReceipt, type ToolOperationReceipt } from "./toolOperationReceipts";
-import { appendToolUndoEntry, diffUndoableStore, type ToolUndoEntry } from "./toolUndoJournal";
+import {
+  appendToolUndoEntry,
+  describeToolUndoEntry,
+  diffUndoableStore,
+  listThreadUndoEntries,
+  removeToolUndoEntry,
+  revertToolUndoEntry,
+  toolUndoEntryStillApplies,
+  type ToolUndoEntry,
+  type ToolUndoSlice,
+} from "./toolUndoJournal";
+import type { PersonalDataUndoOutcome } from "./personalData";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
@@ -200,6 +211,14 @@ export type ToolExecutorDependencies = {
    * Opcional porque los tests no tienen sistema de ficheros; si falta, la
    * limpieza de huérfanos del siguiente arranque la recoge.
    */
+  /** Memoria e historial de deshacer de la memoria, para list_recent_changes. */
+  loadPersonalDataUndoJournal?: () => Promise<{ fields: PersonalDataField[]; journal: ToolUndoEntry[] }>;
+  /** Deshace en una sola escritura un cambio de Coach en la memoria. */
+  undoPersonalDataChange?: (input: {
+    entryId: string;
+    threadId: string;
+    operationId?: string;
+  }) => Promise<PersonalDataUndoOutcome>;
   releaseMeasurementPhoto?: (
     photoUri: string | null,
     remainingPhotoUris: ReadonlyArray<string | null>,
@@ -219,6 +238,9 @@ export type ToolHandler = (
   dependencies: ToolExecutorDependencies,
 ) => Promise<string | ToolResult>;
 
+const UNDO_TOOL_NAME = "undo_change";
+const RECENT_CHANGES_LIMIT = 20;
+
 function undoEntryId(context: ToolExecutionContext, now: number): string {
   return context.operationId ?? `undo_${now}_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -235,7 +257,8 @@ function withUndoJournal(
 ): (previous: ToolStore) => ToolStore {
   const threadId = context.threadId;
   const toolName = context.toolName;
-  if (!threadId || !toolName || agentToolEffect(toolName) !== "local_write") return updater;
+  // undo_change no se apunta: deshacer lo deshecho («rehacer») queda fuera.
+  if (!threadId || !toolName || toolName === UNDO_TOOL_NAME || agentToolEffect(toolName) !== "local_write") return updater;
   const now = (context.now ?? Date.now)();
   const id = undoEntryId(context, now);
   return (previous) => {
@@ -2071,6 +2094,177 @@ const removeRoutineExercise: ToolHandler = async (args, context) => {
   return routineExerciseResult(outcome, routineId, context, "No se quitó el ejercicio. Corrige los problemas indicados antes de volver a intentarlo.");
 };
 
+function sliceLabel(slice: ToolUndoSlice): string {
+  switch (slice.kind) {
+    case "measurement_day":
+      return `las medidas del ${slice.date}`;
+    case "diet_meal":
+      return `${slice.after[0]?.title ?? slice.before[0]?.title ?? slice.category} del ${slice.date}`;
+    case "routine": {
+      const routine = (slice.after ?? slice.before) as { name?: string } | null;
+      return `la rutina «${routine?.name ?? "sin nombre"}»`;
+    }
+    case "personal_data":
+      return "la memoria personal";
+  }
+}
+
+const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
+  if (!context.threadId) {
+    return toolFailure("unavailable", "No se puede consultar el historial de cambios fuera de una conversación.", "stop_turn");
+  }
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos del usuario.", "stop_turn");
+  const now = (context.now ?? Date.now)();
+  const personal = await dependencies.loadPersonalDataUndoJournal?.() ?? { fields: [], journal: [] };
+  const entries = [
+    ...listThreadUndoEntries(context.store.toolUndoJournal, context.threadId, now),
+    ...listThreadUndoEntries(personal.journal, context.threadId, now),
+  ].sort((left, right) => right.committedAt - left.committedAt);
+  if (entries.length === 0) {
+    return JSON.stringify({
+      cambios: [],
+      mensaje: "No hay cambios tuyos que deshacer en esta conversación. Solo se guardan los de los últimos 7 días hechos desde aquí.",
+    });
+  }
+  const shown = entries.slice(0, RECENT_CHANGES_LIMIT);
+  return JSON.stringify({
+    cambios: shown.map((entry) => ({
+      change_id: entry.id,
+      herramienta: entry.toolName,
+      hecho_en: new Date(entry.committedAt).toISOString(),
+      resumen: describeToolUndoEntry(entry),
+      estado: toolUndoEntryStillApplies(context.store!, personal.fields, entry) ? "se_puede_deshacer" : "cambiado_despues",
+    })),
+    ...(entries.length > shown.length ? { mas_antiguos_sin_mostrar: entries.length - shown.length } : {}),
+  });
+};
+
+function undoneOutput(entry: ToolUndoEntry, lostPhotos = 0): string {
+  return JSON.stringify({
+    status: "undone",
+    written: true,
+    change_id: entry.id,
+    deshecho: describeToolUndoEntry(entry),
+    ...(lostPhotos > 0
+      ? { fotos_no_recuperadas: lostPhotos, nota: "La medida ha vuelto, pero sin su foto: al borrarla se borró también el archivo." }
+      : {}),
+  });
+}
+
+function undoConflict(slices: readonly ToolUndoSlice[]): ToolResult {
+  return toolFailure(
+    "changed_since",
+    `No se ha deshecho nada: después de ese cambio se modificó ${slices.map(sliceLabel).join(" y ")} (desde la app o con otro cambio tuyo). ` +
+      "Explícaselo al usuario. Si hay un cambio tuyo más reciente sobre el mismo dato, puede deshacerse antes ese.",
+    "choose_alternative",
+    { status: "changed_since", written: false },
+  );
+}
+
+const undoChange: ToolHandler = async (args, context, dependencies) => {
+  const entryId = typeof args.change_id === "string" ? args.change_id.trim() : "";
+  if (!entryId) return toolFailure("invalid_change", "Falta change_id. Obtenlo con list_recent_changes. No se ha cambiado nada.", "correct_arguments");
+  const threadId = context.threadId;
+  if (!threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
+  if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se deshizo nada.", "stop_turn");
+  const now = (context.now ?? Date.now)();
+
+  type UndoOutcome =
+    | { kind: "replayed" }
+    | { kind: "elsewhere" }
+    | { kind: "in_session"; name: string }
+    | { kind: "conflict"; slices: ToolUndoSlice[] }
+    | { kind: "photo_only"; dates: string[] }
+    | { kind: "undone"; entry: ToolUndoEntry; lostPhotos: number };
+  let outcome: UndoOutcome = { kind: "elsewhere" };
+  await commitToolStore(context, (previous) => {
+    if (context.operationId && hasToolOperationReceipt(previous.toolOperationReceipts, context.operationId, UNDO_TOOL_NAME, now)) {
+      outcome = { kind: "replayed" };
+      return previous;
+    }
+    const entry = listThreadUndoEntries(previous.toolUndoJournal, threadId, now)
+      .find((candidate) => candidate.id === entryId);
+    if (!entry) {
+      outcome = { kind: "elsewhere" };
+      return previous;
+    }
+    const activeTemplateId = context.getActiveWorkoutTemplateId?.() ?? null;
+    const activeSlice = entry.slices.find((slice) => slice.kind === "routine" && slice.routineId === activeTemplateId);
+    if (activeTemplateId && activeSlice) {
+      const routine = previous.templates.find((template) => template.id === activeTemplateId);
+      outcome = { kind: "in_session", name: routine?.name ?? "en curso" };
+      return previous;
+    }
+    const result = revertToolUndoEntry(previous, entry);
+    if (!result.ok) {
+      outcome = result.reason === "conflict"
+        ? { kind: "conflict", slices: result.conflicts.map((conflict) => conflict.slice) }
+        : { kind: "photo_only", dates: result.dates };
+      return previous;
+    }
+    outcome = { kind: "undone", entry, lostPhotos: result.lostPhotos };
+    return {
+      ...result.store,
+      toolUndoJournal: removeToolUndoEntry(previous.toolUndoJournal, entry.id, now),
+      toolOperationReceipts: appendToolOperationReceipt(previous.toolOperationReceipts, context.operationId, UNDO_TOOL_NAME, now),
+    };
+  });
+  const final = outcome as UndoOutcome;
+  switch (final.kind) {
+    case "replayed":
+      context.markEffectCommitted?.();
+      return ALREADY_APPLIED_OUTPUT;
+    case "undone":
+      context.markEffectCommitted?.();
+      return undoneOutput(final.entry, final.lostPhotos);
+    case "in_session":
+      return routineInSession(final.name);
+    case "conflict":
+      return undoConflict(final.slices);
+    case "photo_only":
+      return toolFailure(
+        "unrecoverable",
+        `No se ha deshecho nada: la medida del ${final.dates.join(" y del ")} solo tenía una foto, y el archivo se borró al borrarla. Explícaselo al usuario.`,
+        "choose_alternative",
+        { status: "unrecoverable", written: false },
+      );
+    case "elsewhere":
+      break;
+  }
+
+  // No está en el almacén principal: puede ser un cambio de la memoria personal.
+  let personal: PersonalDataUndoOutcome = { kind: "missing" };
+  if (dependencies.undoPersonalDataChange) {
+    try {
+      personal = await dependencies.undoPersonalDataChange({
+        entryId,
+        threadId,
+        ...(context.operationId ? { operationId: context.operationId } : {}),
+      });
+    } catch {
+      throw new ToolOperationIndeterminateError();
+    }
+  }
+  switch (personal.kind) {
+    case "replayed":
+      context.markEffectCommitted?.();
+      return ALREADY_APPLIED_OUTPUT;
+    case "undone":
+      context.markEffectCommitted?.();
+      return undoneOutput(personal.entry);
+    case "conflict":
+      return undoConflict(personal.entry.slices);
+    case "missing":
+      return toolFailure(
+        "not_found",
+        "No hay ningún cambio con ese change_id en esta conversación: puede que ya se deshiciera, que tenga más de 7 días o que se hiciera desde otra conversación. " +
+          "Vuelve a llamar a list_recent_changes. No se ha cambiado nada.",
+        "choose_alternative",
+        { status: "not_found", written: false },
+      );
+  }
+};
+
 const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => {
   const draft = sanitizeFeedbackDraft({
     kind: "feature",
@@ -2115,6 +2309,8 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   add_routine_exercise: addRoutineExercise,
   update_routine_exercise: updateRoutineExercise,
   remove_routine_exercise: removeRoutineExercise,
+  list_recent_changes: listRecentChanges,
+  undo_change: undoChange,
   create_feature_issue: createFeatureIssue,
 });
 

@@ -333,8 +333,43 @@ export function removeToolUndoEntry(journal: unknown, entryId: string, now: numb
 export type ToolUndoConflict = { slice: ToolUndoSlice };
 
 export type ToolUndoResult<S> =
-  | { ok: true; store: S }
-  | { ok: false; conflicts: ToolUndoConflict[] };
+  /** `lostPhotos`: medidas recuperadas sin su foto, porque al borrarlas se borró el fichero. */
+  | { ok: true; store: S; lostPhotos: number }
+  | { ok: false; reason: "conflict"; conflicts: ToolUndoConflict[] }
+  /** Medidas que solo tenían foto: sin ella quedarían vacías y no se pueden recuperar. */
+  | { ok: false; reason: "photo_only"; dates: string[] };
+
+const MEASUREMENT_META_KEYS = new Set(["id", "measured_on", "measured_at", "photo_uri"]);
+
+function hasMeasurementValues(measurement: Record<string, unknown>): boolean {
+  return Object.entries(measurement).some(([key, value]) => (
+    !MEASUREMENT_META_KEYS.has(key) && value !== null && value !== undefined
+  ));
+}
+
+/**
+ * Medidas que el cambio borró y tenían foto. Al borrar una medida, la app borra
+ * también su fichero de foto, así que al deshacer vuelven sin ella.
+ */
+function deletedMeasurementsWithPhoto(slice: Extract<ToolUndoSlice, { kind: "measurement_day" }>): UndoMeasurement[] {
+  const remaining = new Set(slice.after.map((measurement) => measurement.id));
+  return slice.before.filter((measurement) => (
+    !remaining.has(measurement.id)
+    && typeof (measurement as { photo_uri?: unknown }).photo_uri === "string"
+  ));
+}
+
+function withoutLostPhotos(slice: ToolUndoSlice): ToolUndoSlice {
+  if (slice.kind !== "measurement_day") return slice;
+  const lost = new Set(deletedMeasurementsWithPhoto(slice).map((measurement) => measurement.id));
+  if (lost.size === 0) return slice;
+  return {
+    ...slice,
+    before: slice.before.map((measurement) => (
+      lost.has(measurement.id) ? { ...measurement, photo_uri: null } : measurement
+    )),
+  };
+}
 
 function currentSliceMatchesAfter(store: UndoableStore, slice: ToolUndoSlice): boolean {
   switch (slice.kind) {
@@ -395,10 +430,18 @@ export function revertToolUndoEntry<S extends UndoableStore>(
   const conflicts = entry.slices
     .filter((slice) => !currentSliceMatchesAfter(store, slice))
     .map((slice) => ({ slice }));
-  if (conflicts.length > 0) return { ok: false, conflicts };
+  if (conflicts.length > 0) return { ok: false, reason: "conflict", conflicts };
+  const measurementSlices = entry.slices.filter(
+    (slice): slice is Extract<ToolUndoSlice, { kind: "measurement_day" }> => slice.kind === "measurement_day",
+  );
+  const photoOnly = measurementSlices.filter((slice) => deletedMeasurementsWithPhoto(slice)
+    .some((measurement) => !hasMeasurementValues(measurement as unknown as Record<string, unknown>)));
+  if (photoOnly.length > 0) return { ok: false, reason: "photo_only", dates: photoOnly.map((slice) => slice.date) };
+  const lostPhotos = measurementSlices
+    .reduce((total, slice) => total + deletedMeasurementsWithPhoto(slice).length, 0);
   // Al revés que se aplicaron, por si una entrada tocara dos veces lo mismo.
-  const restored = [...entry.slices].reverse().reduce(restoreSlice, store);
-  return { ok: true, store: restored };
+  const restored = [...entry.slices].reverse().map(withoutLostPhotos).reduce(restoreSlice, store);
+  return { ok: true, store: restored, lostPhotos };
 }
 
 /** Lo mismo para la memoria personal, que vive en su propio almacén. */
@@ -415,4 +458,105 @@ export function revertPersonalDataUndoEntry(
     .map((slice) => ({ slice }));
   if (conflicts.length > 0) return { ok: false, conflicts };
   return { ok: true, fields: clone(slices[0].before) };
+}
+
+// ---------------------------------------------------------------------------
+// Descripción legible, para que Coach identifique el cambio que pide el usuario
+// ---------------------------------------------------------------------------
+
+type DescribedItem = { id: string; title?: string; grams?: number };
+type DescribedRoutine = { name?: string; exercises?: Array<{ id: string; name?: string | null }> };
+
+function gramsText(item: DescribedItem): string {
+  return typeof item.grams === "number" ? ` (${item.grams} g)` : "";
+}
+
+function itemName(item: DescribedItem): string {
+  return item.title?.trim() || "alimento sin nombre";
+}
+
+function describeMeasurementSlice(slice: Extract<ToolUndoSlice, { kind: "measurement_day" }>): string {
+  if (slice.before.length === 0) return `Registró medidas el ${slice.date}.`;
+  if (slice.after.length === 0) return `Borró las medidas del ${slice.date}.`;
+  return `Cambió las medidas del ${slice.date}.`;
+}
+
+function describeMealSlice(slice: Extract<ToolUndoSlice, { kind: "diet_meal" }>): string {
+  const before = slice.before.flatMap((meal) => meal.items as DescribedItem[]);
+  const after = slice.after.flatMap((meal) => meal.items as DescribedItem[]);
+  const beforeIds = new Map(before.map((item) => [item.id, item]));
+  const afterIds = new Map(after.map((item) => [item.id, item]));
+  const parts: string[] = [];
+  const added = after.filter((item) => !beforeIds.has(item.id));
+  const removed = before.filter((item) => !afterIds.has(item.id));
+  const changed = after.filter((item) => {
+    const previous = beforeIds.get(item.id);
+    return previous && previous.grams !== item.grams;
+  });
+  if (added.length > 0) parts.push(`añadió ${added.map((item) => `${itemName(item)}${gramsText(item)}`).join(", ")}`);
+  if (removed.length > 0) parts.push(`quitó ${removed.map((item) => `${itemName(item)}${gramsText(item)}`).join(", ")}`);
+  if (changed.length > 0) {
+    parts.push(`cambió ${changed.map((item) => `${itemName(item)} de ${beforeIds.get(item.id)!.grams} a ${item.grams} g`).join(", ")}`);
+  }
+  const meal = slice.after[0]?.title ?? slice.before[0]?.title ?? slice.category;
+  return `${meal} del ${slice.date}: ${parts.join("; ") || "cambió la comida"}.`;
+}
+
+function describeRoutineSlice(slice: Extract<ToolUndoSlice, { kind: "routine" }>): string {
+  const before = slice.before as DescribedRoutine | null;
+  const after = slice.after as DescribedRoutine | null;
+  if (!before) return `Creó la rutina «${after?.name ?? "sin nombre"}».`;
+  if (!after) return `Borró la rutina «${before.name ?? "sin nombre"}».`;
+  const beforeNames = new Map((before.exercises ?? []).map((exercise) => [exercise.id, exercise.name ?? "sin nombre"]));
+  const afterNames = new Map((after.exercises ?? []).map((exercise) => [exercise.id, exercise.name ?? "sin nombre"]));
+  const added = [...afterNames].filter(([id]) => !beforeNames.has(id)).map(([, name]) => name);
+  const removed = [...beforeNames].filter(([id]) => !afterNames.has(id)).map(([, name]) => name);
+  const parts: string[] = [];
+  if (before.name !== after.name) parts.push(`la renombró de «${before.name}» a «${after.name}»`);
+  if (added.length > 0) parts.push(`añadió ${added.join(", ")}`);
+  if (removed.length > 0) parts.push(`quitó ${removed.join(", ")}`);
+  if (parts.length === 0) parts.push("cambió ejercicios o series");
+  return `Rutina «${after.name ?? before.name ?? "sin nombre"}»: ${parts.join("; ")}.`;
+}
+
+function describePersonalDataSlice(slice: Extract<ToolUndoSlice, { kind: "personal_data" }>): string {
+  const before = new Map(slice.before.map((field) => [field.key, field]));
+  const after = new Map(slice.after.map((field) => [field.key, field]));
+  const added = [...after.keys()].filter((key) => !before.has(key));
+  const removed = [...before.keys()].filter((key) => !after.has(key));
+  const changed = [...after.keys()].filter((key) => before.has(key) && !sameValue(before.get(key), after.get(key)));
+  const parts: string[] = [];
+  if (added.length > 0) parts.push(`añadió ${added.map((key) => `«${key}»`).join(", ")}`);
+  if (removed.length > 0) parts.push(`quitó ${removed.map((key) => `«${key}»`).join(", ")}`);
+  if (changed.length > 0) parts.push(`cambió ${changed.map((key) => `«${key}»`).join(", ")}`);
+  return `Memoria personal: ${parts.join("; ") || "reordenó los campos"}.`;
+}
+
+/** Una frase por trozo tocado, en el lenguaje del usuario. */
+export function describeToolUndoEntry(entry: ToolUndoEntry): string[] {
+  return entry.slices.map((slice) => {
+    switch (slice.kind) {
+      case "measurement_day":
+        return describeMeasurementSlice(slice);
+      case "diet_meal":
+        return describeMealSlice(slice);
+      case "routine":
+        return describeRoutineSlice(slice);
+      case "personal_data":
+        return describePersonalDataSlice(slice);
+    }
+  });
+}
+
+/** Si el cambio aún se puede deshacer tal como están ahora los datos. */
+export function toolUndoEntryStillApplies(
+  store: UndoableStore,
+  personalFields: readonly UndoPersonalDataField[],
+  entry: ToolUndoEntry,
+): boolean {
+  return entry.slices.every((slice) => (
+    slice.kind === "personal_data"
+      ? sameValue(personalFields, slice.after)
+      : currentSliceMatchesAfter(store, slice)
+  ));
 }

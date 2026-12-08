@@ -2,7 +2,12 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import { catalogRef, linkedCatalog } from "../catalogs/types";
-import { buildPersonalDataStore, parsePersonalDataStore, type PersonalDataStore } from "./personalData";
+import {
+  applyPersonalDataUndo,
+  buildPersonalDataStore,
+  parsePersonalDataStore,
+  type PersonalDataStore,
+} from "./personalData";
 import { AGENT_TOOL_DEFINITIONS } from "./toolDefinitions";
 import {
   createDetailedAgentToolExecutor,
@@ -117,7 +122,7 @@ function initialPersonalData(): PersonalDataStore {
   }), NOW);
 }
 
-type RunOptions = { thread?: string | null; operationId?: string };
+type RunOptions = { thread?: string | null; operationId?: string; activeTemplateId?: string | null };
 
 function harness() {
   let store = initialStore();
@@ -134,6 +139,13 @@ function harness() {
         update: undo ? { mode: "record", ...undo } : { mode: "keep" },
         now: clock,
       });
+    },
+    loadPersonalDataUndoJournal: async () => ({ fields: personal.fields, journal: personal.toolUndoJournal }),
+    // Igual que App.tsx: una sola escritura del almacén de la memoria.
+    undoPersonalDataChange: async (input) => {
+      const result = applyPersonalDataUndo(personal, { ...input, now: clock });
+      personal = result.store;
+      return result.outcome;
     },
     loadMeasurements: async () => store.measurements,
     createId: (prefix) => `${prefix}_${++ids}`,
@@ -152,6 +164,7 @@ function harness() {
       operationId: options.operationId ?? (++operations).toString(16).padStart(8, "0").padEnd(64, "b"),
       threadId: options.thread === null ? undefined : options.thread ?? THREAD,
       now: () => clock,
+      getActiveWorkoutTemplateId: () => options.activeTemplateId ?? null,
     });
     return outcome;
   };
@@ -273,8 +286,9 @@ const SCENARIOS: Scenario[] = [
 
 describe("historial de deshacer: contrato del catálogo", () => {
   it("cada tool con efectos locales tiene al menos un caso que demuestra su deshacer", () => {
+    // undo_change no se apunta a sí mismo: no hay «rehacer».
     const localWrites = AGENT_TOOL_DEFINITIONS
-      .filter((tool) => tool.effect === "local_write")
+      .filter((tool) => tool.effect === "local_write" && tool.name !== "undo_change")
       .map((tool) => tool.name)
       .sort();
     expect([...new Set(SCENARIOS.map((scenario) => scenario.tool))].sort()).toEqual(localWrites);
@@ -536,5 +550,144 @@ describe("historial de deshacer: propiedad", () => {
       }
       expect(userState(h)).toBe(before);
     }), { numRuns: 60 });
+  });
+});
+
+describe("list_recent_changes y undo_change", () => {
+  const list = async (h: Harness, thread?: string) => JSON.parse((await h.run("list_recent_changes", {}, { thread })).output);
+
+  it("sin cambios, lo dice en vez de devolver una lista muda", async () => {
+    const h = harness();
+    const result = await list(h);
+    expect(result.cambios).toEqual([]);
+    expect(result.mensaje).toMatch(/No hay cambios tuyos/);
+  });
+
+  it("lista los cambios de la conversación, del más reciente al más antiguo, con un resumen legible", async () => {
+    const h = harness();
+    await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } });
+    h.advance(1_000);
+    await h.run("add_meal_food", { date: "2026-11-20", meal: "Comida", data: JSON.stringify({ ...riceRef, grams: 60 }) });
+    h.advance(1_000);
+    await h.run("save_personal_data", { personal_data: JSON.stringify([{ key: "objetivo", description: "", value: "fuerza" }]) });
+    const { cambios } = await list(h);
+    expect(cambios.map((change: { herramienta: string }) => change.herramienta)).toEqual([
+      "save_personal_data",
+      "add_meal_food",
+      "write_measurement",
+    ]);
+    expect(cambios[0].resumen).toEqual(["Memoria personal: quitó «lesion»; cambió «objetivo»."]);
+    expect(cambios[1].resumen).toEqual(["Comida del 2026-11-20: añadió Arroz blanco (60 g)."]);
+    expect(cambios[2].resumen).toEqual(["Registró medidas el 2026-11-22."]);
+    expect(cambios.every((change: { estado: string }) => change.estado === "se_puede_deshacer")).toBe(true);
+    expect((await list(h, "thread_b")).cambios).toEqual([]);
+  });
+
+  it("deshace una medida, la retira de la lista y no se apunta a sí mismo", async () => {
+    const h = harness();
+    const before = userState(h);
+    await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
+    const operationId = "d".repeat(64);
+    const outcome = await h.run("undo_change", { change_id: changeId }, { operationId });
+    expect(outcome.status).toBe("committed");
+    expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone", deshecho: ["Registró medidas el 2026-11-22."] });
+    expect(userState(h)).toBe(before);
+    expect((await list(h)).cambios).toEqual([]);
+    expect(h.store.toolOperationReceipts).toContainEqual(expect.objectContaining({ operationId, toolName: "undo_change" }));
+
+    // Un reintento de la misma llamada no vuelve a tocar nada.
+    const replay = await h.run("undo_change", { change_id: changeId }, { operationId });
+    expect(JSON.parse(replay.output)).toMatchObject({ status: "already_applied" });
+    expect(userState(h)).toBe(before);
+  });
+
+  it("deshace un cambio de la memoria personal en su propio almacén", async () => {
+    const h = harness();
+    await h.run("save_personal_data", { personal_data: "[]" });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
+    const operationId = "f".repeat(64);
+    const outcome = await h.run("undo_change", { change_id: changeId }, { operationId });
+    expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone" });
+    expect(h.personal.fields).toEqual(initialPersonalData().fields);
+    expect(h.personal.toolUndoJournal).toEqual([]);
+    expect(h.personal.toolOperationReceipts).toContainEqual(expect.objectContaining({ operationId, toolName: "undo_change" }));
+    const replay = await h.run("undo_change", { change_id: changeId }, { operationId });
+    expect(JSON.parse(replay.output)).toMatchObject({ status: "already_applied" });
+  });
+
+  it("si el dato cambió después, lo marca en la lista y no toca nada al deshacer", async () => {
+    const h = harness();
+    await h.run("add_meal_food", { date: "2026-11-21", meal: "Cena", data: JSON.stringify({ ...riceRef, grams: 120 }) });
+    const day = h.store.dietByDate["2026-11-21"];
+    h.store = {
+      ...h.store,
+      dietByDate: { ...h.store.dietByDate, "2026-11-21": { ...day, meals: day.meals.map((meal) => ({ ...meal, items: meal.items.map((item) => ({ ...item, grams: 90 })) })) } },
+    };
+    const [change] = (await list(h)).cambios;
+    expect(change.estado).toBe("cambiado_despues");
+    const snapshot = userState(h);
+    const outcome = await h.run("undo_change", { change_id: change.change_id });
+    expect(outcome.isError).toBe(true);
+    expect(outcome.status).toBe("no_effect");
+    expect(outcome.output).toMatch(/Cena del 2026-11-21/);
+    expect(userState(h)).toBe(snapshot);
+    expect((await list(h)).cambios).toHaveLength(1);
+  });
+
+  it("no deshace cambios de otra conversación ni identificadores inventados", async () => {
+    const h = harness();
+    await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: "thread_b" });
+    const [{ change_id: changeId }] = (await list(h, "thread_b")).cambios;
+    const snapshot = userState(h);
+    for (const id of [changeId, "inventado"]) {
+      const outcome = await h.run("undo_change", { change_id: id });
+      expect(outcome.isError).toBe(true);
+      expect(outcome.output).toMatch(/list_recent_changes/);
+    }
+    expect(userState(h)).toBe(snapshot);
+  });
+
+  it("no deshace un cambio sobre la rutina que se está entrenando", async () => {
+    const h = harness();
+    const routineId = await createRoutine(h);
+    await h.run("update_routine", { routine_id: routineId, data: { name: "Espalda B" } });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
+    const outcome = await h.run("undo_change", { change_id: changeId }, { activeTemplateId: routineId });
+    expect(outcome.isError).toBe(true);
+    expect(h.store.templates[0].name).toBe("Espalda B");
+    const done = await h.run("undo_change", { change_id: changeId });
+    expect(done.isError).not.toBe(true);
+    expect(h.store.templates[0].name).toBe("Espalda");
+  });
+
+  it("recupera una medida borrada sin su foto, y lo dice", async () => {
+    const h = harness();
+    h.store = { ...h.store, measurements: h.store.measurements.map((measurement) => ({ ...measurement, photo_uri: "file:///fotos/m_20.jpg" })) };
+    await h.run("delete_measurement", { date: "2026-11-20" });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
+    const outcome = JSON.parse((await h.run("undo_change", { change_id: changeId })).output);
+    expect(outcome).toMatchObject({ status: "undone", fotos_no_recuperadas: 1 });
+    expect(h.store.measurements).toEqual([expect.objectContaining({ id: "m_20", weight_kg: 80, photo_uri: null })]);
+  });
+
+  it("una medida que solo tenía foto no se puede recuperar", async () => {
+    const h = harness();
+    h.store = {
+      ...h.store,
+      measurements: [{
+        ...h.store.measurements[0],
+        weight_kg: null,
+        body_fat_pct: null,
+        waist_cm: null,
+        photo_uri: "file:///fotos/m_20.jpg",
+      }],
+    };
+    await h.run("delete_measurement", { date: "2026-11-20" });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
+    const outcome = await h.run("undo_change", { change_id: changeId });
+    expect(outcome.isError).toBe(true);
+    expect(outcome.output).toMatch(/solo tenía una foto/);
+    expect(h.store.measurements).toEqual([]);
   });
 });

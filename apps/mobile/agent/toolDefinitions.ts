@@ -798,6 +798,35 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     },
   },
   {
+    name: "list_recent_changes",
+    effect: "read",
+    description:
+      "Lista los cambios que has hecho tú (Coach) en los datos del usuario desde esta conversación durante los últimos 7 días y que aún se pueden deshacer: " +
+      "medidas, alimentos y comidas, rutinas y memoria personal. Del más reciente al más antiguo, cada uno con su change_id y un resumen. " +
+      "Úsala cuando el usuario pida deshacer, revertir o anular algo que hiciste («deshaz lo último», «quita el peso que acabas de apuntar»). " +
+      "No incluye los cambios que el usuario hizo desde la app ni los de otras conversaciones. " +
+      "estado 'cambiado_despues' significa que ese dato se modificó luego y no se puede deshacer tal cual.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "undo_change",
+    effect: "local_write",
+    description:
+      "Deshace un cambio que hiciste en los datos del usuario y deja ese dato exactamente como estaba antes. " +
+      "Úsala solo cuando el usuario pida deshacer o revertir algo que hiciste, nunca por iniciativa propia. " +
+      "Antes llama a list_recent_changes para obtener el change_id; si no está claro a qué cambio se refiere, pregunta al usuario. " +
+      "«Lo último» es el primer cambio de la lista. Si el dato se modificó después, no se toca nada: explícaselo al usuario. " +
+      "No se puede rehacer lo deshecho; si el usuario cambia de idea, vuelve a hacer el cambio con la herramienta correspondiente.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        change_id: stringProperty("change_id devuelto por list_recent_changes."),
+      },
+      required: ["change_id"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "create_feature_issue",
     effect: "external_write",
     description:
