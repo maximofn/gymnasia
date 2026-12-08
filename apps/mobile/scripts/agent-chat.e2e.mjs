@@ -1168,6 +1168,24 @@ async function runAgentChatE2E(
     { storeKey: STORE_KEY },
     { timeout: STEP_TIMEOUT_MS },
   );
+  // El historial para deshacer queda ligado a la conversación desde la que se pidió.
+  const undoState = await page.evaluate((storeKey) => {
+    const saved = JSON.parse(window.localStorage.getItem(storeKey) ?? "{}");
+    const entry = saved.toolUndoJournal?.find((item) => item.toolName === "write_measurement");
+    return {
+      entry,
+      threadIds: (saved.threads ?? []).map((thread) => thread.id),
+    };
+  }, STORE_KEY);
+  assert(undoState.entry, `${provider} debe apuntar la medición en el historial para deshacer.`);
+  assert(
+    undoState.threadIds.includes(undoState.entry.threadId),
+    `${provider} debe ligar la entrada de deshacer a una conversación existente.`,
+  );
+  assert.deepEqual(
+    undoState.entry.slices.map((slice) => [slice.kind, slice.date, slice.before.length, slice.after.length]),
+    [["measurement_day", "2024-04-11", 0, 1]],
+  );
 
   logStep(`${provider}: creando una rutina tipada y comprobando su persistencia canónica`);
   await page.locator('[data-testid="chat-input"]').fill(

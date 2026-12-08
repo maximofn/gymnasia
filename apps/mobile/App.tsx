@@ -48,9 +48,11 @@ import {
   personalDataStoreReceiptsAreValid,
   sanitizePersonalDataFields,
   type PersonalDataField,
+  type PersonalDataUndoUpdate,
 } from "./agent/personalData";
 import {
   createDetailedAgentToolExecutor,
+  type PersonalDataUndoRecord,
   type ToolExecutionContext,
   type ToolStore,
 } from "./agent/toolExecutor";
@@ -628,6 +630,8 @@ type ChatProviderCallOptions = StreamingHandlers & {
   exerciseCatalogAvailability?: CatalogSearchAvailability;
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"];
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"];
+  /** Conversación del mensaje: los cambios de Coach solo se deshacen desde ella. */
+  threadId?: string;
   executionId?: string;
   healthDecision?: HealthSafetyDecision;
   healthPolicy?: HealthSafetyRuntimePolicy;
@@ -1019,12 +1023,28 @@ async function updatePersonalDataStore(
   return run;
 }
 
-async function savePersonalData(fields: unknown, operationId?: string): Promise<void> {
+async function savePersonalData(
+  fields: unknown,
+  operationId?: string,
+  undo?: PersonalDataUndoRecord | PersonalDataUndoUpdate,
+): Promise<void> {
+  const update: PersonalDataUndoUpdate = !undo
+    ? { mode: "keep" }
+    : "mode" in undo
+      ? undo
+      : { mode: "record", ...undo };
   await updatePersonalDataStore((current) => buildPersonalDataStore(
     fields,
     current.toolOperationReceipts,
     operationId,
+    { current, update },
   ));
+}
+
+// La pantalla Memoria guarda el array entero. Vaciarla es «Borrar memoria»: el
+// historial de deshacer guarda copias de los campos y no debe sobrevivirle.
+function savePersonalDataFromSettings(fields: readonly PersonalDataField[]): Promise<void> {
+  return savePersonalData(fields, undefined, fields.length === 0 ? { mode: "clear" } : { mode: "keep" });
 }
 
 async function clearPersonalDataOperationReceipts(): Promise<void> {
@@ -1043,7 +1063,7 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
       throw new Error("No se pudo conservar la memoria personal durante el borrado.");
     }
     const current = parsePersonalDataStore(currentRaw);
-    const raw = JSON.stringify({ ...current, toolOperationReceipts: [] });
+    const raw = JSON.stringify({ ...current, toolOperationReceipts: [], toolUndoJournal: [] });
     await AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw);
     if (await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY) !== raw) {
       throw new Error("No se pudo verificar el borrado de recibos de la memoria.");
@@ -1195,6 +1215,7 @@ function createToolExecutionContext(
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
+  threadId?: string,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1213,6 +1234,7 @@ function createToolExecutionContext(
     resolveExerciseCatalogIds,
     getExerciseCatalogAvailability,
     getActiveWorkoutTemplateId,
+    threadId,
   };
 }
 
@@ -1231,6 +1253,7 @@ async function executeChatTool(
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
+  threadId?: string,
 ) {
   return executeAgentTool(
     name,
@@ -1248,6 +1271,7 @@ async function executeChatTool(
       resolveExerciseCatalogIds,
       getExerciseCatalogAvailability,
       getActiveWorkoutTemplateId,
+      threadId,
     ),
   );
 }
@@ -1467,6 +1491,9 @@ function buildBackupData(data: BackupExportData): BackupExportData {
   const sanitizedStore = sanitizeDevStoreValue(data.store);
   const {
     toolOperationReceipts: _toolOperationReceipts,
+    // Copias de datos ya cambiados y ligadas a conversaciones de este móvil:
+    // no tienen sentido en otro dispositivo ni sobre datos restaurados.
+    toolUndoJournal: _toolUndoJournal,
     ...backupStore
   } = sanitizedStore;
   return {
@@ -1717,6 +1744,7 @@ async function callProviderChatAPIWithTools(
           options?.resolveExerciseCatalogIds,
           options?.getExerciseCatalogAvailability,
           options?.getActiveWorkoutTemplateId,
+          options?.threadId,
         );
       },
       reconcileToolOperation,
@@ -2797,7 +2825,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const memorySettingsRuntime = useMemorySettingsRuntime({
     active: settingsTab === "memory",
     load: loadPersonalData,
-    save: savePersonalData,
+    save: savePersonalDataFromSettings,
     confirmClear: (onConfirm) => {
       Alert.alert("Borrar memoria", "¿Seguro que quieres eliminar todos los datos personales?", [
         { text: "Cancelar", style: "cancel" },
@@ -5047,6 +5075,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             resolveExerciseCatalogIds: exerciseCatalogRuntime.actions.resolveIds,
             getExerciseCatalogAvailability: exerciseCatalogRuntime.actions.currentAvailability,
             getActiveWorkoutTemplateId: () => activeWorkoutSessionRef.current?.template_id ?? null,
+            threadId,
             executionId: userMessage.id,
             healthDecision,
             healthPolicy: healthSelection.policy,
@@ -5554,6 +5583,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         // a la importación. Conservarlos impide que una operación anterior y
         // ambigua se repita automáticamente sobre los datos restaurados.
         toolOperationReceipts: storeRef.current.toolOperationReceipts,
+        // Las fotos del historial describen los datos de antes de importar: se
+        // vacía para que deshacer no pueda resucitarlos sobre los restaurados.
+        toolUndoJournal: [],
         keys: providerCommit.snapshot.keys,
         chatProvider:
           providerCommit.snapshot.keys.find((item) => item.is_active)?.provider
@@ -5583,7 +5615,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             return normalizePersonalFood(rawEntry as unknown as FoodRepoEntry);
           })
         : []);
-      await savePersonalData(sanitizePersonalDataFields(data.personalData));
+      await savePersonalData(sanitizePersonalDataFields(data.personalData), undefined, { mode: "clear" });
       // La pestaña Memoria solo lee del disco si aún no ha cargado, y persiste su
       // array entero en cada onBlur. Sin este reset, un estado cargado antes de
       // importar volcaría los campos previos encima de los restaurados.
@@ -8532,8 +8564,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         delete: clearPersonalDataOperationReceipts,
         verify: async () => {
           const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-          return raw === null
-            || parsePersonalDataStore(raw).toolOperationReceipts.length === 0;
+          if (raw === null) return true;
+          const stored = parsePersonalDataStore(raw);
+          return stored.toolOperationReceipts.length === 0 && stored.toolUndoJournal.length === 0;
         },
       });
     } else {
