@@ -96,9 +96,6 @@ sources:
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-07T21:06:02.321Z
 ---
 
 

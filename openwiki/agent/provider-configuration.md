@@ -1,10 +1,4 @@
 ---
-okf:
-  version: 1
-  kind: code-wiki
-  status: grounded
-  requirement: RQ-01
-  scope: Configuración BYOK, persistencia y verificación de proveedores de IA móviles
 type: concepto de configuración
 title: Configuración BYOK de proveedores
 description: Contratos de configuración, credenciales, verificación, descubrimiento y transporte BYOK para OpenAI, Anthropic, Google y servidores compatibles con OpenAI en la aplicación móvil.
@@ -17,7 +11,7 @@ related:
   - ../services/anthropic-proxy.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-08T14:36:51.071Z
+    at: 2026-12-08T19:51:36.183Z
 sources:
   - id: openwiki-source-88e87a6a49f8c4bba044cff2
     resource: repo://apps/anthropic_proxy/README.md
