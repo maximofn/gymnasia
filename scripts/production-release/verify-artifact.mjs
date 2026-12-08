@@ -16,6 +16,7 @@ import {
   repositoryRoot,
 } from "./production-release.mjs";
 import { assertLocalBuildMetadata, assertVersionCodeProgression } from "./local-build.mjs";
+import { inspectNativeLibraryAlignment, PAGE_SIZE_BYTES } from "./native-alignment.mjs";
 
 function parseArguments(argv) {
   const options = {};
@@ -107,6 +108,7 @@ function fileSha256(path) {
 
 function inspectArtifact(options, policy, artifact) {
   const archiveListing = run("unzip", ["-l", artifact]);
+  const nativeLibraries = inspectNativeLibraryAlignment(readFileSync(artifact), options.kind);
   const appConfig = extractJsonFromArchive(
     artifact,
     options.kind === "aab" ? ["base/assets/app.config"] : ["assets/app.config", "base/assets/app.config"],
@@ -140,6 +142,7 @@ function inspectArtifact(options, policy, artifact) {
       appConfig,
       manifestXml,
       certificateOutput,
+      nativeLibraries,
       notificationSounds: extractVerifiedNotificationSoundsFromAab(
         archiveListing,
         (path) => readArchiveEntry(artifact, path),
@@ -156,6 +159,7 @@ function inspectArtifact(options, policy, artifact) {
     appConfig,
     manifestXml,
     certificateOutput,
+    nativeLibraries,
     notificationSounds: extractNotificationSoundsFromCompiledResources(
       resourceTable,
       expectedNotificationSounds(),
@@ -189,6 +193,7 @@ function main() {
     certificateSha256,
     archiveListing: inspection.archiveListing,
     notificationSounds: inspection.notificationSounds,
+    nativeLibraries: inspection.nativeLibraries,
     size,
     sha256,
     httpMimeType,
@@ -222,6 +227,13 @@ function main() {
       certificateSha256,
       permissions: manifest.permissions,
       notificationSounds: evaluated.notificationSounds,
+      nativeLibraryAlignment: {
+        pageSizeBytes: PAGE_SIZE_BYTES,
+        checked: inspection.nativeLibraries.length,
+        minLoadAlignment: inspection.nativeLibraries.length
+          ? Math.min(...inspection.nativeLibraries.map((library) => library.minLoadAlignment))
+          : null,
+      },
     },
     policySnapshot: {
       candidate: snapshot.candidate,

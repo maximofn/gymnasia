@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeAlignmentViolations } from "./native-alignment.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -402,6 +403,7 @@ export function evaluateArtifactCandidate({
   certificateSha256,
   archiveListing,
   notificationSounds: inspectedNotificationSounds,
+  nativeLibraries,
   size,
   sha256,
   httpMimeType,
@@ -514,6 +516,8 @@ export function evaluateArtifactCandidate({
       message: `Sonidos nativos inesperados: faltan [${missingNotificationSounds.join(", ")}], sobran [${unexpectedNotificationSounds.join(", ")}].`,
     });
   }
+
+  violations.push(...nativeAlignmentViolations(nativeLibraries));
 
   if (manifest.packageName !== policy.android.packageName) {
     violations.push({ code: "package", message: `Package inesperado: ${manifest.packageName || "(vacío)"}.` });
