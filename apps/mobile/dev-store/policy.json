@@ -22,7 +22,8 @@
     "keys",
     "chatProvider",
     "foodAIProvider",
-    "toolOperationReceipts"
+    "toolOperationReceipts",
+    "toolUndoJournal"
   ],
   "requiredRootFields": [
     "templates",

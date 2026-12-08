@@ -25,6 +25,12 @@ import {
   normalizeToolOperationReceipts,
   type ToolOperationReceipt,
 } from "./toolOperationReceipts";
+import {
+  appendToolUndoEntry,
+  diffPersonalData,
+  normalizeToolUndoJournal,
+  type ToolUndoEntry,
+} from "./toolUndoJournal";
 
 export type PersonalDataField = {
   key: string;
@@ -36,6 +42,11 @@ export type PersonalDataStore = {
   schemaVersion: 2;
   fields: PersonalDataField[];
   toolOperationReceipts: ToolOperationReceipt[];
+  /**
+   * Historial para deshacer los cambios que Coach hizo en la memoria. Vive aquí,
+   * y no en el almacén principal, para guardarse en la misma escritura.
+   */
+  toolUndoJournal: ToolUndoEntry[];
 };
 
 function coerceText(value: unknown): string | null {
@@ -86,8 +97,8 @@ export function countDiscardedPersonalDataFields(input: unknown): number {
   return total - sanitizePersonalDataFields(input).length;
 }
 
-export function parsePersonalDataStore(raw: string | null): PersonalDataStore {
-  if (!raw) return { schemaVersion: 2, fields: [], toolOperationReceipts: [] };
+export function parsePersonalDataStore(raw: string | null, now = Date.now()): PersonalDataStore {
+  if (!raw) return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (Array.isArray(parsed)) {
@@ -95,14 +106,15 @@ export function parsePersonalDataStore(raw: string | null): PersonalDataStore {
         schemaVersion: 2,
         fields: sanitizePersonalDataFields(parsed),
         toolOperationReceipts: [],
+        toolUndoJournal: [],
       };
     }
     if (!parsed || typeof parsed !== "object") {
-      return { schemaVersion: 2, fields: [], toolOperationReceipts: [] };
+      return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
     }
     const candidate = parsed as Record<string, unknown>;
     if (candidate.schemaVersion !== 2) {
-      return { schemaVersion: 2, fields: [], toolOperationReceipts: [] };
+      return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
     }
     return {
       schemaVersion: 2,
@@ -110,9 +122,10 @@ export function parsePersonalDataStore(raw: string | null): PersonalDataStore {
       toolOperationReceipts: normalizeToolOperationReceipts(
         candidate.toolOperationReceipts,
       ),
+      toolUndoJournal: normalizeToolUndoJournal(candidate.toolUndoJournal, now),
     };
   } catch {
-    return { schemaVersion: 2, fields: [], toolOperationReceipts: [] };
+    return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
   }
 }
 
@@ -130,14 +143,25 @@ export function personalDataStoreReceiptsAreValid(raw: string): boolean {
   }
 }
 
+export type PersonalDataUndoUpdate =
+  /** Escritura de Coach: se apunta el antes y el después. */
+  | { mode: "record"; id: string; toolName: string; threadId: string; committedAt: number }
+  /** Borrado de toda la memoria o importación: el historial no debe sobrevivir. */
+  | { mode: "clear" }
+  /** Edición desde la pantalla: el historial se conserva y detectará el conflicto. */
+  | { mode: "keep" };
+
 export function buildPersonalDataStore(
   fields: unknown,
   currentReceipts: unknown,
   operationId?: string,
+  journal?: { current: PersonalDataStore; update: PersonalDataUndoUpdate; now?: number },
 ): PersonalDataStore {
+  const nextFields = sanitizePersonalDataFields(fields);
   return {
     schemaVersion: 2,
-    fields: sanitizePersonalDataFields(fields),
+    fields: nextFields,
+    toolUndoJournal: nextPersonalDataUndoJournal(nextFields, journal),
     toolOperationReceipts: operationId
       ? appendToolOperationReceipt(
           currentReceipts,
@@ -146,4 +170,26 @@ export function buildPersonalDataStore(
         )
       : normalizeToolOperationReceipts(currentReceipts),
   };
+}
+
+function nextPersonalDataUndoJournal(
+  nextFields: PersonalDataField[],
+  journal: { current: PersonalDataStore; update: PersonalDataUndoUpdate; now?: number } | undefined,
+): ToolUndoEntry[] {
+  if (!journal) return [];
+  const now = journal.now ?? Date.now();
+  const { current, update } = journal;
+  if (update.mode === "clear") return [];
+  if (update.mode === "keep") return normalizeToolUndoJournal(current.toolUndoJournal, now);
+  return appendToolUndoEntry(
+    current.toolUndoJournal,
+    {
+      id: update.id,
+      toolName: update.toolName,
+      threadId: update.threadId,
+      committedAt: update.committedAt,
+      slices: diffPersonalData(current.fields, nextFields),
+    },
+    now,
+  );
 }

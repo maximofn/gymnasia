@@ -16,6 +16,7 @@ describe("almacén versionado de memoria personal", () => {
       schemaVersion: 2,
       fields,
       toolOperationReceipts: [],
+      toolUndoJournal: [],
     });
   });
 

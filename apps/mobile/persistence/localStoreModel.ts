@@ -55,6 +55,10 @@ import {
   normalizeToolOperationReceipts,
   type ToolOperationReceipt,
 } from "../agent/toolOperationReceipts";
+import {
+  normalizeToolUndoJournal,
+  type ToolUndoEntry,
+} from "../agent/toolUndoJournal";
 
 export const MAX_WORKOUT_HISTORY_ITEMS = 180;
 
@@ -70,6 +74,8 @@ export type LocalStore = {
   chatProvider?: Provider;
   foodAIProvider?: Provider;
   toolOperationReceipts: ToolOperationReceipt[];
+  /** Antes/después de cada cambio de Coach, para deshacerlo desde su conversación. */
+  toolUndoJournal: ToolUndoEntry[];
 };
 
 export type LocalStoreModelRuntime = {
@@ -119,6 +125,7 @@ export function createInitialStore(
     },
     keys: createDefaultProviderConfigurations(),
     toolOperationReceipts: [],
+    toolUndoJournal: [],
   };
 }
 
@@ -134,6 +141,7 @@ export function createActivityResetStore(
     chatProvider: store.chatProvider,
     foodAIProvider: store.foodAIProvider,
     toolOperationReceipts: [],
+    toolUndoJournal: [],
   };
 }
 
@@ -280,5 +288,6 @@ export function normalizeStore(
     chatProvider,
     foodAIProvider,
     toolOperationReceipts: normalizeToolOperationReceipts(raw.toolOperationReceipts),
+    toolUndoJournal: normalizeToolUndoJournal(raw.toolUndoJournal, runtime.now()),
   };
 }

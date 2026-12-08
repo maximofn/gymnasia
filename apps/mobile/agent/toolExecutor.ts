@@ -27,6 +27,7 @@ import {
   type ToolOperationExecutionOutcome,
 } from "./toolOperationLedger";
 import { appendToolOperationReceipt, hasToolOperationReceipt, type ToolOperationReceipt } from "./toolOperationReceipts";
+import { appendToolUndoEntry, diffUndoableStore, type ToolUndoEntry } from "./toolUndoJournal";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
@@ -116,6 +117,8 @@ export type ToolStore = {
   /** Historial de sesiones terminadas; opcional para almacenes antiguos y tests. */
   workoutHistory?: WorkoutSessionSummary[];
   toolOperationReceipts?: ToolOperationReceipt[];
+  /** Fotos de antes/después de cada cambio de Coach, para poder deshacerlo. */
+  toolUndoJournal?: ToolUndoEntry[];
 };
 
 export type ToolFoodRepoEntry = FoodCatalogEntry;
@@ -148,6 +151,15 @@ export type ToolExecutionContext = {
    */
   getActiveWorkoutTemplateId?: () => string | null;
   operationId?: string;
+  /**
+   * Conversación desde la que Coach llama a la tool. Sin ella, el cambio no se
+   * apunta en el historial de deshacer: solo esa conversación podría deshacerlo.
+   */
+  threadId?: string;
+  /** Reloj inyectable para los tests; por defecto, `Date.now`. */
+  now?: () => number;
+  /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
+  toolName?: string;
   markEffectCommitted?: () => void;
   markEffectIndeterminate?: () => void;
 };
@@ -161,7 +173,15 @@ import {
 
 export type ToolExecutorDependencies = {
   loadPersonalData: () => Promise<PersonalDataField[]>;
-  savePersonalData: (fields: PersonalDataField[], operationId?: string) => Promise<void>;
+  /**
+   * Guarda la memoria entera. Con `undo`, apunta además en el historial de
+   * deshacer de la memoria el antes y el después, en la misma escritura.
+   */
+  savePersonalData: (
+    fields: PersonalDataField[],
+    operationId?: string,
+    undo?: PersonalDataUndoRecord,
+  ) => Promise<void>;
   loadMeasurements: () => Promise<ToolMeasurement[]>;
   createId: (prefix: string) => string;
   getExerciseImageUrl: (exercise: ToolExerciseRepoEntry, sex: "male" | "female") => string;
@@ -186,11 +206,59 @@ export type ToolExecutorDependencies = {
   ) => void;
 };
 
+export type PersonalDataUndoRecord = {
+  id: string;
+  toolName: string;
+  threadId: string;
+  committedAt: number;
+};
+
 export type ToolHandler = (
   args: Record<string, unknown>,
   context: ToolExecutionContext,
   dependencies: ToolExecutorDependencies,
 ) => Promise<string | ToolResult>;
+
+function undoEntryId(context: ToolExecutionContext, now: number): string {
+  return context.operationId ?? `undo_${now}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Apunta en el historial de deshacer lo que cambió la escritura, dentro del
+ * mismo commit que el cambio: nunca queda un cambio sin su foto ni una foto de
+ * un cambio que no llegó a guardarse. Un reintento que no cambia nada (recibo
+ * ya presente) no añade ninguna entrada.
+ */
+function withUndoJournal(
+  context: ToolExecutionContext,
+  updater: (previous: ToolStore) => ToolStore,
+): (previous: ToolStore) => ToolStore {
+  const threadId = context.threadId;
+  const toolName = context.toolName;
+  if (!threadId || !toolName || agentToolEffect(toolName) !== "local_write") return updater;
+  const now = (context.now ?? Date.now)();
+  const id = undoEntryId(context, now);
+  return (previous) => {
+    const next = updater(previous);
+    if (next === previous) return next;
+    const slices = diffUndoableStore(previous, next);
+    if (slices.length === 0) return next;
+    return {
+      ...next,
+      toolUndoJournal: appendToolUndoEntry(
+        previous.toolUndoJournal,
+        { id, toolName, threadId, committedAt: now, slices },
+        now,
+      ),
+    };
+  };
+}
+
+function personalDataUndoRecord(context: ToolExecutionContext): PersonalDataUndoRecord | undefined {
+  if (!context.threadId || !context.toolName) return undefined;
+  const now = (context.now ?? Date.now)();
+  return { id: undoEntryId(context, now), toolName: context.toolName, threadId: context.threadId, committedAt: now };
+}
 
 async function commitToolStore(
   context: ToolExecutionContext,
@@ -198,7 +266,7 @@ async function commitToolStore(
 ): Promise<void> {
   if (!context.commitStore) return;
   try {
-    await context.commitStore(updater);
+    await context.commitStore(withUndoJournal(context, updater));
   } catch {
     throw new ToolOperationIndeterminateError();
   }
@@ -323,8 +391,11 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   }
   const fields = sanitizePersonalDataFields(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  const undo = personalDataUndoRecord(_context);
   try {
-    if (_context.operationId) {
+    if (undo) {
+      await dependencies.savePersonalData(fields, _context.operationId, undo);
+    } else if (_context.operationId) {
       await dependencies.savePersonalData(fields, _context.operationId);
     } else {
       await dependencies.savePersonalData(fields);
@@ -2077,6 +2148,7 @@ export function createDetailedAgentToolExecutor(dependencies: ToolExecutorDepend
         args,
         {
           ...context,
+          toolName: name,
           markEffectCommitted: () => {
             effectCommitted = true;
             context.markEffectCommitted?.();

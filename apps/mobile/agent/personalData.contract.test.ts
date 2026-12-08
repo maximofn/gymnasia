@@ -48,7 +48,8 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(appSource).toContain("return parsePersonalDataStore(raw).fields;");
     expect(appSource).toContain("buildPersonalDataStore(");
     expect(appSource).toContain(
-      "await savePersonalData(sanitizePersonalDataFields(data.personalData));",
+      // La importación vacía además el historial de deshacer de la memoria.
+      'await savePersonalData(sanitizePersonalDataFields(data.personalData), undefined, { mode: "clear" });',
     );
     expect(appSource).not.toContain("Array.isArray(data.personalData)");
   });
@@ -65,10 +66,13 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
       "function buildBackupData(data: BackupExportData): BackupExportData {",
     );
     expect(body).toContain("toolOperationReceipts: _toolOperationReceipts");
+    expect(body).toContain("toolUndoJournal: _toolUndoJournal");
     expect(body).toContain("store: backupStore as LocalStore");
     expect(body).toContain("personalData: data.personalData");
     expect(appSource).toContain(
       "toolOperationReceipts: storeRef.current.toolOperationReceipts",
     );
+    // Las fotos del historial describen los datos de antes de importar.
+    expect(appSource).toContain("toolUndoJournal: [],\n        keys: providerCommit.snapshot.keys,");
   });
 });
