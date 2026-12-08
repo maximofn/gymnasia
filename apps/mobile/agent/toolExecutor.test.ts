@@ -136,6 +136,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     foodsRepo: foods,
     exercisesRepo: exercises,
     commitStore: async (updater) => { store = updater(store); },
+    threadId: "thread_dispatch",
   });
   return { output, store, savedFields, submittedDrafts };
 }
@@ -350,6 +351,17 @@ const dispatchScenarios: Record<string, {
     verify: ({ output, store }) => {
       expect(JSON.parse(output)).toMatchObject({ error: "not_found", status: "not_found", written: false });
       expect(store.templates).toEqual([]);
+    },
+  },
+  list_recent_changes: {
+    args: {},
+    verify: ({ output }) => { expect(JSON.parse(output).cambios).toEqual([]); },
+  },
+  undo_change: {
+    args: { change_id: "change_missing" },
+    verify: ({ output, store }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "not_found", status: "not_found", written: false });
+      expect(store.measurements).toHaveLength(1);
     },
   },
   create_feature_issue: {

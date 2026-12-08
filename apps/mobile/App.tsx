@@ -43,13 +43,16 @@ import { pushTrace, pushAppStartTrace, clearTraces, getTraces } from "./trace";
 import { agentToolEffect, agentToolRestrictedOnElevatedHealthRisk } from "./agent/toolDefinitions";
 import { toolFailure, ToolTurnError } from "./agent/toolErrors";
 import {
+  applyPersonalDataUndo,
   buildPersonalDataStore,
   parsePersonalDataStore,
   personalDataStoreReceiptsAreValid,
   sanitizePersonalDataFields,
   type PersonalDataField,
+  type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
+import type { ToolUndoEntry } from "./agent/toolUndoJournal";
 import {
   createDetailedAgentToolExecutor,
   type PersonalDataUndoRecord,
@@ -1041,6 +1044,32 @@ async function savePersonalData(
   ));
 }
 
+async function loadPersonalDataUndoJournal(): Promise<{
+  fields: PersonalDataField[];
+  journal: ToolUndoEntry[];
+}> {
+  try {
+    const stored = parsePersonalDataStore(await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY));
+    return { fields: stored.fields, journal: stored.toolUndoJournal };
+  } catch {
+    return { fields: [], journal: [] };
+  }
+}
+
+async function undoPersonalDataChange(input: {
+  entryId: string;
+  threadId: string;
+  operationId?: string;
+}): Promise<PersonalDataUndoOutcome> {
+  let outcome: PersonalDataUndoOutcome = { kind: "missing" };
+  await updatePersonalDataStore((current) => {
+    const result = applyPersonalDataUndo(current, input);
+    outcome = result.outcome;
+    return result.store;
+  });
+  return outcome;
+}
+
 // La pantalla Memoria guarda el array entero. Vaciarla es «Borrar memoria»: el
 // historial de deshacer guarda copias de los campos y no debe sobrevivirle.
 function savePersonalDataFromSettings(fields: readonly PersonalDataField[]): Promise<void> {
@@ -1089,7 +1118,71 @@ const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   copy_meal: "La comida ya se había copiado o movido.",
   clear_meal: "La comida ya se había vaciado.",
   create_routine: "La rutina ya se había creado.",
+  undo_change: "El cambio ya se había deshecho.",
 };
+
+async function reconcileFromPersonalDataStore(
+  operationId: string,
+  toolName: string,
+  context: ToolOperationReconciliationContext,
+): Promise<ToolOperationReconciliationOutcome> {
+  try {
+    const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
+    if (!raw) {
+      return context.source === "fresh"
+        || (context.preparedAt !== undefined
+          && canProveToolOperationReceiptAbsent([], context.preparedAt))
+        ? { status: "not_committed" }
+        : { status: "indeterminate" };
+    }
+    if (!personalDataStoreReceiptsAreValid(raw)) {
+      return { status: "indeterminate" };
+    }
+    const store = parsePersonalDataStore(raw);
+    if (hasToolOperationReceipt(store.toolOperationReceipts, operationId, toolName)) {
+      return { status: "committed", output: RECONCILED_TOOL_OUTPUTS[toolName] };
+    }
+    return context.source === "fresh"
+      || (context.preparedAt !== undefined
+        && canProveToolOperationReceiptAbsent(
+          store.toolOperationReceipts,
+          context.preparedAt,
+        ))
+      ? { status: "not_committed" }
+      : { status: "indeterminate" };
+  } catch {
+    return { status: "indeterminate" };
+  }
+}
+
+async function reconcileFromMainStore(
+  operationId: string,
+  toolName: string,
+  context: ToolOperationReconciliationContext,
+): Promise<ToolOperationReconciliationOutcome> {
+  try {
+    const inspection = await localStoreRecoveryRepository.inspect();
+    if (inspection.status === "empty") {
+      return context.source === "fresh"
+        || (context.preparedAt !== undefined
+          && canProveToolOperationReceiptAbsent([], context.preparedAt))
+        ? { status: "not_committed" }
+        : { status: "indeterminate" };
+    }
+    if (inspection.status !== "valid") return { status: "indeterminate" };
+    const receipts = inspection.candidate.value.toolOperationReceipts;
+    if (hasToolOperationReceipt(receipts, operationId, toolName)) {
+      return { status: "committed", output: RECONCILED_TOOL_OUTPUTS[toolName] };
+    }
+    return context.source === "fresh"
+      || (context.preparedAt !== undefined
+        && canProveToolOperationReceiptAbsent(receipts, context.preparedAt))
+      ? { status: "not_committed" }
+      : { status: "indeterminate" };
+  } catch {
+    return { status: "indeterminate" };
+  }
+}
 
 async function reconcileToolOperation(
   operationId: string,
@@ -1118,58 +1211,25 @@ async function reconcileToolOperation(
   }
 
   if (toolName === "save_personal_data") {
-    try {
-      const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-      if (!raw) {
-        return context.source === "fresh"
-          || (context.preparedAt !== undefined
-            && canProveToolOperationReceiptAbsent([], context.preparedAt))
-          ? { status: "not_committed" }
-          : { status: "indeterminate" };
-      }
-      if (!personalDataStoreReceiptsAreValid(raw)) {
-        return { status: "indeterminate" };
-      }
-      const store = parsePersonalDataStore(raw);
-      if (hasToolOperationReceipt(store.toolOperationReceipts, operationId, toolName)) {
-        return { status: "committed", output: RECONCILED_TOOL_OUTPUTS[toolName] };
-      }
-      return context.source === "fresh"
-        || (context.preparedAt !== undefined
-          && canProveToolOperationReceiptAbsent(
-            store.toolOperationReceipts,
-            context.preparedAt,
-          ))
-        ? { status: "not_committed" }
-        : { status: "indeterminate" };
-    } catch {
-      return { status: "indeterminate" };
-    }
+    return reconcileFromPersonalDataStore(operationId, toolName, context);
+  }
+
+  // Un deshacer guarda su recibo en el almacén del dato que restauró: la
+  // memoria personal o el almacén principal. Basta con encontrarlo en uno.
+  if (toolName === "undo_change") {
+    const [personal, main] = await Promise.all([
+      reconcileFromPersonalDataStore(operationId, toolName, context),
+      reconcileFromMainStore(operationId, toolName, context),
+    ]);
+    if (personal.status === "committed") return personal;
+    if (main.status === "committed") return main;
+    return personal.status === "not_committed" && main.status === "not_committed"
+      ? { status: "not_committed" }
+      : { status: "indeterminate" };
   }
 
   if (Object.hasOwn(RECONCILED_TOOL_OUTPUTS, toolName)) {
-    try {
-      const inspection = await localStoreRecoveryRepository.inspect();
-      if (inspection.status === "empty") {
-        return context.source === "fresh"
-          || (context.preparedAt !== undefined
-            && canProveToolOperationReceiptAbsent([], context.preparedAt))
-          ? { status: "not_committed" }
-          : { status: "indeterminate" };
-      }
-      if (inspection.status !== "valid") return { status: "indeterminate" };
-      const receipts = inspection.candidate.value.toolOperationReceipts;
-      if (hasToolOperationReceipt(receipts, operationId, toolName)) {
-        return { status: "committed", output: RECONCILED_TOOL_OUTPUTS[toolName] };
-      }
-      return context.source === "fresh"
-        || (context.preparedAt !== undefined
-          && canProveToolOperationReceiptAbsent(receipts, context.preparedAt))
-        ? { status: "not_committed" }
-        : { status: "indeterminate" };
-    } catch {
-      return { status: "indeterminate" };
-    }
+    return reconcileFromMainStore(operationId, toolName, context);
   }
 
   return { status: "indeterminate" };
@@ -1193,6 +1253,8 @@ async function loadMeasurementsFromStorage(): Promise<Measurement[]> {
 const executeAgentTool = createDetailedAgentToolExecutor({
   loadPersonalData,
   savePersonalData,
+  loadPersonalDataUndoJournal,
+  undoPersonalDataChange,
   loadMeasurements: async () => loadMeasurementsFromStorage(),
   createId: uid,
   getExerciseImageUrl: (exercise, gender) => (
