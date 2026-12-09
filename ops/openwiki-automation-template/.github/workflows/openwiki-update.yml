@@ -523,6 +523,13 @@ jobs:
             > "$RUNNER_TEMP/openwiki-personal.log" 2>&1
           exit_code="$?"
           set -e
+          # Only counts for the fixed source groups leave the private log.
+          summary="$(
+            grep -oE '^- (Linear y repositorios|Investigación técnica enfocada): [a-z-]+; [0-9]+ raw file\(s\)$' \
+              "$RUNNER_TEMP/openwiki-personal.log" | tr '\n' ' ' || true
+          )"
+          pages="$(find "$HOME/.openwiki/wiki" -type f -name '*.md' 2> /dev/null | wc -l | tr -d ' ' || true)"
+          echo "::notice title=Personal Brain sources::${summary:-no ingestion summary} | wiki pages: $pages"
           if [ "$exit_code" -eq 0 ]; then
             echo "result=success" >> "$GITHUB_OUTPUT"
           else
