@@ -2110,6 +2110,143 @@ async function runWorkoutDetailE2E(page, baseUrl) {
   logStep("Detalle de entrenos: la cifra de Coach coincide con el historial");
 }
 
+/**
+ * GYM-260 (ticket para deshacer por el chat los cambios de Coach): con un OpenAI
+ * falso, Coach apunta un peso y el usuario pide deshacerlo. Cubre el camino feliz,
+ * que lo deshecho no vuelve al recargar, el conflicto con un cambio posterior y que
+ * otra conversación ni ve ni puede deshacer los cambios de esta.
+ *
+ * El change_id no se fija en la prueba: el proveedor falso lo saca del resultado de
+ * list_recent_changes, igual que haría el modelo.
+ */
+async function runUndoChangesE2E(page, baseUrl) {
+  const today = localDateKeyOffset(0);
+  const results = [];
+  let script = [];
+  let answer = "";
+  let round = 0;
+
+  await page.addInitScript(({ storeKey, seed }) => {
+    if (window.sessionStorage.getItem("undo-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+    window.sessionStorage.setItem("undo-seeded", "1");
+  }, { storeKey: STORE_KEY, seed: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    const body = route.request().postDataJSON();
+    round += 1;
+    const last = body.input.at(-1);
+    if (last?.type === "function_call_output") {
+      let output = last.output;
+      try { output = JSON.parse(last.output); } catch { /* algunas tools responden con texto */ }
+      results.push(output);
+    }
+    const step = script.shift();
+    const call = typeof step === "function" ? step(results.at(-1)) : step;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`undo_${round}`, call ? [{
+        type: "function_call", id: `fc_undo_${round}`, call_id: `call_undo_${round}`,
+        name: call.name, arguments: JSON.stringify(call.args ?? {}), status: "completed",
+      }] : [], call ? "" : answer),
+    });
+  });
+
+  const ask = async (text, reply, steps) => {
+    results.length = 0;
+    script = [...steps];
+    answer = reply;
+    await page.locator('[data-testid="chat-input"]').fill(text);
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: reply })
+      .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    await page.waitForFunction(({ key, expected }) => Object.values(
+      JSON.parse(localStorage.getItem(key) ?? "{}").messagesByThread ?? {},
+    ).flat().some((message) => message.content === expected && !message.is_streaming),
+    { key: STORE_KEY, expected: reply }, { timeout: STEP_TIMEOUT_MS });
+    assert.equal(script.length, 0, "Coach debe haber ejecutado todos los pasos previstos.");
+    assert.equal(results.length, steps.length, "Cada llamada a una tool debe devolver su resultado.");
+  };
+  const write = (data) => ({ name: "write_measurement", args: { date: today, data } });
+  const list = { name: "list_recent_changes" };
+  const waitForStore = (weight, changes) => page.waitForFunction(({ key, date, weight, changes }) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const measurement = (saved.measurements ?? []).find((item) => item.measured_on === date);
+    return (measurement?.weight_kg ?? null) === weight && (saved.toolUndoJournal ?? []).length === changes;
+  }, { key: STORE_KEY, date: today, weight, changes }, { timeout: STEP_TIMEOUT_MS });
+  const openChat = () => page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+
+  logStep("Deshacer: Coach apunta un peso y el usuario pide deshacerlo");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  await ask("Apunta que hoy peso 75,5 kg", "Peso apuntado.", [write({ weight_kg: 75.5 })]);
+  await waitForStore(75.5, 1);
+  await ask("Deshazlo", "Deshecho.", [
+    list,
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
+  ]);
+  assert.equal(results[0].cambios.length, 1);
+  assert.equal(results[0].cambios[0].estado, "se_puede_deshacer");
+  assert.equal(results[0].cambios[0].herramienta, "write_measurement");
+  assert.equal(results[1].status, "undone");
+  await waitForStore(null, 0);
+
+  logStep("Deshacer: lo deshecho no vuelve al recargar");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="nav-tab-measures"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForStore(null, 0);
+  assert.equal(await page.getByText("75.5 kg", { exact: false }).count(), 0,
+    "Medidas no debe mostrar el peso deshecho.");
+
+  logStep("Deshacer: un cambio posterior sobre el mismo dato impide deshacer el anterior");
+  await openChat();
+  await ask("Apunta 80 kg", "Apuntados 80.", [write({ weight_kg: 80 })]);
+  await ask("Mejor 81 kg", "Apuntados 81.", [write({ weight_kg: 81 })]);
+  await waitForStore(81, 2);
+  let olderChangeId = "";
+  await ask("Deshaz el primero", "No puedo deshacer ese.", [
+    list,
+    (listed) => {
+      olderChangeId = listed.cambios[1].change_id;
+      return { name: "undo_change", args: { change_id: olderChangeId } };
+    },
+  ]);
+  assert.deepEqual(results[0].cambios.map((change) => change.estado),
+    ["se_puede_deshacer", "cambiado_despues"]);
+  assert(JSON.stringify(results[1]).includes("changed_since"), "El conflicto debe llegar a Coach.");
+  await waitForStore(81, 2);
+
+  logStep("Deshacer: deshaciendo en orden se recupera el dato anterior");
+  await ask("Pues deshaz el último", "Vuelve a 80.", [
+    list,
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
+  ]);
+  assert.equal(results[1].status, "undone");
+  await waitForStore(80, 1);
+
+  // Con OpenAI, cada arranque de la app abre una conversación nueva.
+  logStep("Deshacer: otra conversación no ve ni deshace los cambios de esta");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  await ask("Deshaz lo último", "No tengo nada que deshacer.", [
+    list,
+    { name: "undo_change", args: { change_id: olderChangeId } },
+  ]);
+  assert.deepEqual(results[0].cambios, []);
+  assert(JSON.stringify(results[1]).includes("not_found"), "El cambio de otra conversación no existe para esta.");
+  await waitForStore(80, 1);
+  logStep("Deshacer: los cinco recorridos han terminado correctamente");
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -2151,6 +2288,21 @@ async function main() {
         await run(page, server.baseUrl);
       } catch (error) {
         const screenshotPath = `/tmp/agent-chat-e2e-${name}-failure.png`;
+        await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
+        console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
+        throw error;
+      } finally {
+        await context.close().catch(() => {});
+      }
+    }
+    {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => console.error(`[agent-e2e][undo][page] ${error.message}`));
+      try {
+        await runUndoChangesE2E(page, server.baseUrl);
+      } catch (error) {
+        const screenshotPath = "/tmp/agent-chat-e2e-undo-failure.png";
         await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
         console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
         throw error;
