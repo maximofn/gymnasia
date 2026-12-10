@@ -58,7 +58,7 @@ export type ToolUndoEntry = {
   /** El operationId de la tool call cuando lo hay; si no, uno generado. */
   id: string;
   toolName: string;
-  /** Conversación en la que Coach hizo el cambio: solo ella puede deshacerlo. */
+  /** Conversación en la que Coach hizo el cambio. */
   threadId: string;
   committedAt: number;
   slices: ToolUndoSlice[];
