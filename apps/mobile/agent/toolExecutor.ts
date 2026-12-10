@@ -54,6 +54,7 @@ import {
 import {
   deleteMeasurementById,
   formatMeasurementIssues,
+  localDateKey,
   measurementDuplicateDates,
   parseMeasurementToolPatch,
   upsertMeasurementByDate,
@@ -73,6 +74,7 @@ import {
   validatePeriod,
   type PeriodReadError,
 } from "./periodReads";
+import { buildDietSettingsReading } from "./dietSettingsRead";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
   buildWorkoutTemplateRevision,
@@ -126,6 +128,8 @@ export type ToolStore = {
   templates: ToolWorkoutTemplate[];
   dietByDate: Record<string, ToolDietDay>;
   measurements: ToolMeasurement[];
+  /** Ajustes de dieta tal como están guardados; opcional para almacenes antiguos y tests. */
+  dietSettings?: unknown;
   /** Historial de sesiones terminadas; opcional para almacenes antiguos y tests. */
   workoutHistory?: WorkoutSessionSummary[];
   toolOperationReceipts?: ToolOperationReceipt[];
@@ -641,7 +645,16 @@ const readDietPeriod: ToolHandler = async (args, context) => {
   );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de dieta.", "stop_turn");
-  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, { includeFoods }));
+  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, {
+    includeFoods,
+    today: localDateKey(new Date((context.now ?? Date.now)())),
+  }));
+};
+
+const readDietSettings: ToolHandler = async (_args, context, dependencies) => {
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los ajustes de dieta.", "stop_turn");
+  // El peso se relee: Coach puede haberlo registrado en este mismo turno.
+  return JSON.stringify(buildDietSettingsReading(context.store.dietSettings, await dependencies.loadMeasurements()));
 };
 
 const readWorkoutHistory: ToolHandler = async (args, context) => {
@@ -2300,6 +2313,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   read_meal_foods: readMealFoods,
   read_measurements_period: readMeasurementsPeriod,
   read_diet_period: readDietPeriod,
+  read_diet_settings: readDietSettings,
   read_workout_history: readWorkoutHistory,
   search_foods: searchFoods,
   add_meal_food: addMealFood,

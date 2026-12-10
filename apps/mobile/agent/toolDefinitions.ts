@@ -369,6 +369,20 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     },
   },
   {
+    name: "read_diet_settings",
+    effect: "read",
+    restrictedOnElevatedHealthRisk: true,
+    description:
+      "Lee los objetivos de dieta que el usuario ha configurado en la app: objetivo (definición, mantenimiento o volumen), " +
+      "calorías diarias y gramos diarios de cada macro, ya calculados por la app. " +
+      "Úsala siempre que haya que valorar si el usuario come suficiente, demasiado o cuánto le falta (calorías, proteína, carbohidratos o grasa), " +
+      "y compara con su objetivo en vez de con una referencia general: di cuánto come, cuál es su objetivo y la diferencia en cifras. " +
+      "Lo comido se lee aparte con read_diet_period: compara el objetivo con su media_por_dia_sin_hoy, " +
+      "que excluye el día a medias, o con media_por_dia_registrado si no aparece. " +
+      "Lo que figure en sin_configurar no lo ha puesto el usuario: dilo, no lo inventes ni lo trates como 0.",
+    inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
+  },
+  {
     name: "read_workout_history",
     effect: "read",
     description:

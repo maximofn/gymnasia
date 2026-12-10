@@ -2249,6 +2249,80 @@ async function runUndoChangesE2E(page, baseUrl) {
   logStep("Deshacer: los cinco recorridos han terminado correctamente");
 }
 
+/**
+ * GYM-282 (ticket para dar a Coach una tool que lea los ajustes de dieta): el
+ * objetivo que recibe Coach es el que se configura en Ajustes y se ve en Dieta.
+ */
+async function runDietSettingsE2E(page, baseUrl) {
+  const providerRounds = [];
+  const store = createSeedStore("openai");
+  Object.assign(store.dietSettings, { sex: "male", height_cm: "178", birth_date: "1990-04-12" });
+  const yesterday = localDateKeyOffset(1);
+  store.measurements = [{
+    id: "m_weight", measured_on: yesterday, measured_at: `${yesterday}T12:00:00.000Z`, weight_kg: 78.9,
+    body_fat_pct: null, photo_uri: null, neck_cm: null, chest_cm: null, waist_cm: null, hips_cm: null,
+    biceps_cm: null, quadriceps_cm: null, calf_cm: null, height_cm: null,
+  }];
+  store.dietByDate = { [yesterday]: { day_date: yesterday, meals: [{ id: "meal", title: "Comida", items: [{
+    id: "item", title: "Pollo", grams: 300, calories_kcal: 495, protein_g: 93, carbs_g: 0, fat_g: 10.8,
+  }] }] } };
+  await page.addInitScript(({ storeKey, seed }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+  }, { storeKey: STORE_KEY, seed: store });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  const answer = "Tu objetivo son 157,8 g de proteína y ayer tomaste 93 g.";
+  await page.route("**/v1/responses*", async (route) => {
+    providerRounds.push(route.request().postDataJSON());
+    const round = providerRounds.length;
+    const call = round === 1
+      ? ["read_diet_settings", {}]
+      : round === 2 ? ["read_diet_period", { from: yesterday, to: yesterday }] : null;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`diet_settings_${round}`, call ? [{
+        type: "function_call", id: `fc_diet_settings_${round}`, call_id: `call_diet_settings_${round}`,
+        name: call[0], arguments: JSON.stringify(call[1]), status: "completed",
+      }] : [], call ? "" : answer),
+    });
+  });
+
+  logStep("Ajustes de dieta: configurando 2 g/kg de proteína en la app");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-settings").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("settings-tab-diet").scrollIntoViewIfNeeded();
+  await page.getByTestId("settings-tab-diet").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-macro-mode-protein_by_weight").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-plan-protein-gkg-input").fill("2");
+  await page.getByTestId("save-diet-plan").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-plan-save-result").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+
+  logStep("Ajustes de dieta: preguntando a Coach por la proteína");
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("chat-input").fill("¿Estoy comiendo suficiente proteína?");
+  await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: answer })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  const [settings, period] = providerRounds.at(-1).input
+    .filter((item) => item?.type === "function_call_output")
+    .map((item) => JSON.parse(item.output));
+  assert.equal(settings.macros_diarios.proteina.gramos, 157.8);
+  assert.equal(settings.macros_diarios.proteina.gramos_por_kg, 2);
+  assert.deepEqual(settings.peso_usado, { kg: 78.9, fecha: yesterday });
+  assert.equal(period.resumen.media_por_dia_registrado.proteina_g, 93);
+  assert.doesNotMatch(JSON.stringify(settings), /178|1990-04-12|male/, "Sexo, altura y nacimiento no salen del dispositivo.");
+
+  logStep("Ajustes de dieta: comparando con la pantalla de Dieta");
+  await page.getByTestId("nav-tab-diet").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText(`0/${settings.macros_diarios.proteina.gramos}g`, { exact: true })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  logStep("Ajustes de dieta: Coach recibe el mismo objetivo que muestra la app");
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -2282,7 +2356,7 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E]]) {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E]]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));

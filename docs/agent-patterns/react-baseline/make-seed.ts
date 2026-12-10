@@ -116,7 +116,7 @@ dietByDate[day(0)] = { day_date: day(0), meals: [
 
 const dietSettings = {
   goal: "cut", activity_level: "intermediate", sex: "male", height_cm: "178", birth_date: "1990-04-12",
-  daily_calories: "2300", macro_mode: "gkg",
+  daily_calories: "2300", macro_mode: "protein_by_weight",
   manual_macro_calories: { carbs: "", protein: "", fat: "" },
   protein_grams_per_kg: "2", carbs_grams_per_kg: "3", fat_grams_per_kg: "0.9",
 };
