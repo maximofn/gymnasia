@@ -47,11 +47,13 @@ import {
   buildPersonalDataStore,
   parsePersonalDataStore,
   personalDataStoreReceiptsAreValid,
+  plainPersonalDataFields,
   sanitizePersonalDataFields,
   type PersonalDataField,
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
+import { createPersonalDataRepository } from "./agent/personalDataRepository";
 import type { ToolUndoEntry } from "./agent/toolUndoJournal";
 import {
   createDetailedAgentToolExecutor,
@@ -992,13 +994,22 @@ function getExerciseImageUrl(entry: ExerciseRepoEntry, gender: "male" | "female"
   return exerciseCatalogImageUri(entry, gender);
 }
 
-// Sanea al leer, sin escribir: esta función corre desde tres handlers de tools
-// en mitad del streaming y desde la exportación de backups, y una escritura ahí
-// competiría con commitMemoryField.
+const personalDataRepository = createPersonalDataRepository({
+  read: () => AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY),
+  write: (raw) => AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw),
+});
+
+const MEMORY_EDITOR_STORAGE = {
+  load: async () => (await personalDataRepository.read()).fields,
+  mutate: personalDataRepository.mutate,
+  subscribe: personalDataRepository.subscribe,
+};
+
+// Lee sin escribir y sin los metadatos internos: de aquí salen los datos que ven
+// las tools y los que se exportan en las copias de seguridad.
 async function loadPersonalData(): Promise<PersonalDataField[]> {
   try {
-    const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-    return parsePersonalDataStore(raw).fields;
+    return plainPersonalDataFields((await personalDataRepository.read()).fields);
   } catch {
     return [];
   }
@@ -1006,26 +1017,6 @@ async function loadPersonalData(): Promise<PersonalDataField[]> {
 
 // Acepta unknown a propósito: el backup importado llega sin validar y no debe
 // fingir que ya tiene la forma correcta.
-let personalDataWriteQueue: Promise<void> = Promise.resolve();
-
-async function updatePersonalDataStore(
-  update: (current: ReturnType<typeof parsePersonalDataStore>) => ReturnType<typeof parsePersonalDataStore>,
-): Promise<void> {
-  const run = personalDataWriteQueue.then(async () => {
-    const currentRaw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-    if (currentRaw !== null && !personalDataStoreReceiptsAreValid(currentRaw)) {
-      throw new ToolOperationIndeterminateError();
-    }
-    const current = parsePersonalDataStore(currentRaw);
-    const raw = JSON.stringify(update(current));
-    await AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw);
-    const verified = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-    if (verified !== raw) throw new ToolOperationIndeterminateError();
-  });
-  personalDataWriteQueue = run.catch(() => undefined);
-  return run;
-}
-
 async function savePersonalData(
   fields: unknown,
   operationId?: string,
@@ -1036,7 +1027,7 @@ async function savePersonalData(
     : "mode" in undo
       ? undo
       : { mode: "record", ...undo };
-  await updatePersonalDataStore((current) => buildPersonalDataStore(
+  await personalDataRepository.update((current) => buildPersonalDataStore(
     fields,
     current.toolOperationReceipts,
     operationId,
@@ -1049,8 +1040,8 @@ async function loadPersonalDataUndoJournal(): Promise<{
   journal: ToolUndoEntry[];
 }> {
   try {
-    const stored = parsePersonalDataStore(await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY));
-    return { fields: stored.fields, journal: stored.toolUndoJournal };
+    const stored = await personalDataRepository.read();
+    return { fields: plainPersonalDataFields(stored.fields), journal: stored.toolUndoJournal };
   } catch {
     return { fields: [], journal: [] };
   }
@@ -1061,7 +1052,7 @@ async function undoPersonalDataChange(input: {
   operationId?: string;
 }): Promise<PersonalDataUndoOutcome> {
   let outcome: PersonalDataUndoOutcome = { kind: "missing" };
-  await updatePersonalDataStore((current) => {
+  await personalDataRepository.update((current) => {
     const result = applyPersonalDataUndo(current, input);
     outcome = result.outcome;
     return result.store;
@@ -1069,14 +1060,8 @@ async function undoPersonalDataChange(input: {
   return outcome;
 }
 
-// La pantalla Memoria guarda el array entero. Vaciarla es «Borrar memoria»: el
-// historial de deshacer guarda copias de los campos y no debe sobrevivirle.
-function savePersonalDataFromSettings(fields: readonly PersonalDataField[]): Promise<void> {
-  return savePersonalData(fields, undefined, fields.length === 0 ? { mode: "clear" } : { mode: "keep" });
-}
-
 async function clearPersonalDataOperationReceipts(): Promise<void> {
-  const run = personalDataWriteQueue.then(async () => {
+  return personalDataRepository.exclusive(async () => {
     const currentRaw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
     if (currentRaw === null) return;
     const parsed = JSON.parse(currentRaw) as unknown;
@@ -1097,8 +1082,6 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
       throw new Error("No se pudo verificar el borrado de recibos de la memoria.");
     }
   });
-  personalDataWriteQueue = run.catch(() => undefined);
-  return run;
 }
 
 const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
@@ -2884,9 +2867,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     },
   });
   const memorySettingsRuntime = useMemorySettingsRuntime({
-    active: settingsTab === "memory",
-    load: loadPersonalData,
-    save: savePersonalDataFromSettings,
+    active: tab === "settings" && settingsTab === "memory",
+    storage: MEMORY_EDITOR_STORAGE,
     confirmClear: (onConfirm) => {
       Alert.alert("Borrar memoria", "¿Seguro que quieres eliminar todos los datos personales?", [
         { text: "Cancelar", style: "cancel" },
@@ -5677,9 +5659,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           })
         : []);
       await savePersonalData(sanitizePersonalDataFields(data.personalData), undefined, { mode: "clear" });
-      // La pestaña Memoria solo lee del disco si aún no ha cargado, y persiste su
-      // array entero en cada onBlur. Sin este reset, un estado cargado antes de
-      // importar volcaría los campos previos encima de los restaurados.
+      // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
 
       // El snapshot de sesión activa no se incluye en el backup; cerramos cualquier

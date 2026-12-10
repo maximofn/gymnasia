@@ -7,6 +7,7 @@ import {
   applyPersonalDataUndo,
   buildPersonalDataStore,
   parsePersonalDataStore,
+  plainPersonalDataFields,
   type PersonalDataStore,
 } from "./personalData";
 import { AGENT_TOOL_DEFINITIONS } from "./toolDefinitions";
@@ -195,7 +196,7 @@ function userState(h: Harness): string {
     templates: h.store.templates,
     dietByDate: h.store.dietByDate,
     measurements: [...h.store.measurements].sort((left, right) => left.id.localeCompare(right.id)),
-    personal: h.personal.fields,
+    personal: plainPersonalDataFields(h.personal.fields),
   });
 }
 
@@ -204,7 +205,7 @@ function undo(h: Harness, entry: ToolUndoEntry): boolean {
   if (entry.slices.every((slice) => slice.kind === "personal_data")) {
     const result = revertPersonalDataUndoEntry(h.personal.fields, entry);
     if (!result.ok) return false;
-    h.personal = { ...h.personal, fields: result.fields };
+    h.personal = buildPersonalDataStore(result.fields, [], undefined, { current: h.personal, update: { mode: "keep" }, now: h.now });
     return true;
   }
   const result = revertToolUndoEntry(h.store, entry);
@@ -361,7 +362,7 @@ describe("historial de deshacer: cada tool vuelve exactamente al estado previo",
     await h.run("save_personal_data", { personal_data: JSON.stringify([{ key: "objetivo", description: "", value: "x" }]) });
     expect(h.personal.fields.map((field) => field.key)).toEqual(["objetivo"]);
     expect(undo(h, h.entries()[0])).toBe(true);
-    expect(h.personal.fields).toEqual(initialPersonalData().fields);
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual(plainPersonalDataFields(initialPersonalData().fields));
   });
 });
 
@@ -424,8 +425,17 @@ describe("historial de deshacer: conflictos", () => {
     const h = harness();
     await h.run("save_personal_data", { personal_data: "[]" });
     const entry = h.entries()[0];
-    h.personal = { ...h.personal, fields: [{ key: "nuevo", description: "", value: "a mano" }] };
-    expect(revertPersonalDataUndoEntry(h.personal.fields, entry)).toMatchObject({ ok: false });
+    expect(revertPersonalDataUndoEntry([{ key: "lesion", description: "", value: "a mano" }], entry)).toMatchObject({ ok: false });
+  });
+
+  it("un campo ajeno editado después se conserva y no impide deshacer", async () => {
+    const h = harness();
+    const [objetivo, lesion] = plainPersonalDataFields(h.personal.fields);
+    await h.run("save_personal_data", { personal_data: JSON.stringify([{ ...objetivo, value: "ganar fuerza" }]) });
+    const entry = h.entries()[0];
+    const nuevo = { key: "nuevo", description: "", value: "a mano" };
+    expect(revertPersonalDataUndoEntry([{ ...objetivo, value: "ganar fuerza" }, nuevo], entry))
+      .toEqual({ ok: true, fields: [objetivo, lesion, nuevo] });
   });
 
   it("es todo o nada: un trozo en conflicto impide restaurar los demás", async () => {
@@ -647,7 +657,7 @@ describe("list_recent_changes y undo_change", () => {
     const operationId = "f".repeat(64);
     const outcome = await h.run("undo_change", { change_id: changeId }, { operationId });
     expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone" });
-    expect(h.personal.fields).toEqual(initialPersonalData().fields);
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual(plainPersonalDataFields(initialPersonalData().fields));
     expect(h.personal.toolUndoJournal).toEqual([]);
     expect(h.personal.toolOperationReceipts).toContainEqual(expect.objectContaining({ operationId, toolName: "undo_change" }));
     const replay = await h.run("undo_change", { change_id: changeId }, { operationId });
@@ -676,7 +686,7 @@ describe("list_recent_changes y undo_change", () => {
   it("deshace cambios hechos en otra conversación, en los datos y en la memoria", async () => {
     const h = harness();
     const before = userState(h);
-    const fields = h.personal.fields;
+    const fields = plainPersonalDataFields(h.personal.fields);
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: "thread_b" });
     h.advance(1_000);
     await h.run("save_personal_data", { personal_data: "[]" }, { thread: "thread_b" });
@@ -685,7 +695,7 @@ describe("list_recent_changes y undo_change", () => {
       expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone" });
     }
     expect(userState(h)).toBe(before);
-    expect(h.personal.fields).toEqual(fields);
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual(fields);
     expect((await list(h)).cambios).toEqual([]);
   });
 

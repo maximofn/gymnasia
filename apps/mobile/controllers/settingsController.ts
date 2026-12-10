@@ -3,12 +3,18 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type Dispatch,
   type SetStateAction,
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
 import type { PersonalDataField } from "../agent/personalData";
+import {
+  createMemoryEditor,
+  type MemoryEditorState,
+  type MemoryEditorStorage,
+} from "./memorySettingsEditor";
 import type {
   OpenAIReasoningEffort,
   Provider,
@@ -832,130 +838,62 @@ export function useDataSettingsController(
   return useMemo(() => ({ model, actions, back }), [actions, back, model]);
 }
 
-export type MemorySettingsModel = {
-  fields: ReadonlyArray<PersonalDataField>;
-  newKey: string;
-  newDescription: string;
-  newValue: string;
-};
+export type MemorySettingsModel = MemoryEditorState;
 
 export type MemorySettingsActions = {
-  updateField(index: number, field: keyof PersonalDataField, value: string): void;
-  commitField(): void;
-  deleteField(index: number): void;
-  changeNewKey(value: string): void;
-  changeNewDescription(value: string): void;
-  changeNewValue(value: string): void;
+  editField(id: string, property: keyof PersonalDataField, value: string): void;
+  commitField(id: string): void;
+  keepDraft(id: string): void;
+  discardDraft(id: string): void;
+  deleteField(id: string): void;
+  changeNewField(property: keyof PersonalDataField, value: string): void;
   addField(): void;
   clearAll(): void;
 };
 
-export type MemorySettingsControllerInput = MemorySettingsModel & MemorySettingsActions;
-
-export function useMemorySettingsController(
-  input: MemorySettingsControllerInput,
-): ScreenController<MemorySettingsModel, MemorySettingsActions> {
-  const inputRef = useRef(input);
-  inputRef.current = input;
-  const model = useMemo<MemorySettingsModel>(() => ({
-    fields: input.fields,
-    newKey: input.newKey,
-    newDescription: input.newDescription,
-    newValue: input.newValue,
-  }), [input.fields, input.newDescription, input.newKey, input.newValue]);
-  const actions = useMemo<MemorySettingsActions>(() => ({
-    updateField: (index, field, value) => inputRef.current.updateField(index, field, value),
-    commitField: () => inputRef.current.commitField(),
-    deleteField: (index) => inputRef.current.deleteField(index),
-    changeNewKey: (value) => inputRef.current.changeNewKey(value),
-    changeNewDescription: (value) => inputRef.current.changeNewDescription(value),
-    changeNewValue: (value) => inputRef.current.changeNewValue(value),
-    addField: () => inputRef.current.addField(),
-    clearAll: () => inputRef.current.clearAll(),
-  }), []);
-  const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
-  return useMemo(() => ({ model, actions, back }), [actions, back, model]);
-}
-
 export function useMemorySettingsRuntime(input: {
   active: boolean;
-  load(): Promise<PersonalDataField[]>;
-  save(fields: readonly PersonalDataField[]): Promise<void>;
+  storage: MemoryEditorStorage & { subscribe(listener: () => void): () => void };
   confirmClear(onConfirm: () => void): void;
 }): {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
-  const [fields, setFields] = useState<PersonalDataField[]>([]);
-  const [newKey, setNewKey] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newValue, setNewValue] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  const inputRef = useRef(input);
-  inputRef.current = input;
+  const { active, storage } = input;
+  const confirmClearRef = useRef(input.confirmClear);
+  confirmClearRef.current = input.confirmClear;
+  const editor = useMemo(() => createMemoryEditor(storage), [storage]);
+  const model = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+
+  useEffect(() => storage.subscribe(() => { void editor.refresh(); }), [editor, storage]);
 
   useEffect(() => {
-    if (!input.active || loaded) return;
-    void input.load().then((loadedFields) => {
-      setFields(loadedFields);
-      setLoaded(true);
-    });
-  }, [input.active, input.load, loaded]);
+    if (!active) return;
+    void editor.refresh();
+    // Al salir de la pestaña el campo con foco puede no llegar a perderlo.
+    return () => { void editor.commitAll(); };
+  }, [active, editor]);
 
-  async function saveFields(nextFields: PersonalDataField[]): Promise<void> {
-    setFields(nextFields);
-    await inputRef.current.save(nextFields);
-  }
-
-  const controller = useMemorySettingsController({
-    fields,
-    newKey,
-    newDescription,
-    newValue,
-    updateField: (index, field, value) => {
-      setFields((previous) => previous.map((item, itemIndex) => (
-        itemIndex === index ? { ...item, [field]: value } : item
-      )));
-    },
-    commitField: () => {
-      void inputRef.current.save(fields);
-    },
-    deleteField: (index) => {
-      void saveFields(fields.filter((_, itemIndex) => itemIndex !== index));
-    },
-    changeNewKey: setNewKey,
-    changeNewDescription: setNewDescription,
-    changeNewValue: setNewValue,
-    addField: () => {
-      if (!newKey.trim()) return;
-      void (async () => {
-        await saveFields([
-          ...fields,
-          {
-            key: newKey.trim(),
-            description: newDescription.trim(),
-            value: newValue.trim(),
-          },
-        ]);
-        setNewKey("");
-        setNewDescription("");
-        setNewValue("");
-      })();
-    },
-    clearAll: () => {
-      inputRef.current.confirmClear(() => {
-        void saveFields([]);
-      });
-    },
-  });
+  const actions = useMemo<MemorySettingsActions>(() => ({
+    editField: editor.editField,
+    commitField: (id) => { void editor.commitField(id); },
+    keepDraft: (id) => { void editor.keepDraft(id); },
+    discardDraft: editor.discardDraft,
+    deleteField: (id) => { void editor.deleteField(id); },
+    changeNewField: editor.changeNewField,
+    addField: () => { void editor.addField(); },
+    clearAll: () => confirmClearRef.current(() => { void editor.clearAll(); }),
+  }), [editor]);
+  const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
+  const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);
 
   return useMemo(() => ({
     controller,
     invalidate: () => {
-      setFields([]);
-      setLoaded(false);
+      editor.reset();
+      void editor.refresh();
     },
-  }), [controller]);
+  }), [controller, editor]);
 }
 
 export type DietSettingsModel = {

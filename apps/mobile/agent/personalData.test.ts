@@ -14,7 +14,8 @@ describe("almacén versionado de memoria personal", () => {
     const fields = [{ key: "Objetivo", description: "", value: "Fuerza" }];
     expect(parsePersonalDataStore(JSON.stringify(fields))).toEqual({
       schemaVersion: 2,
-      fields,
+      revision: 1,
+      fields: [{ ...fields[0], id: "field_1", revision: 1 }],
       toolOperationReceipts: [],
       toolUndoJournal: [],
     });

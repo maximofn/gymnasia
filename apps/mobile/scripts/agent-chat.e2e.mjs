@@ -2249,6 +2249,128 @@ async function runUndoChangesE2E(page, baseUrl) {
   logStep("Deshacer: los cinco recorridos han terminado correctamente");
 }
 
+// GYM-151 (ticket para evitar pérdidas por escrituras concurrentes de la memoria
+// personal): la pantalla Memoria y Coach no pueden pisarse los datos.
+async function runPersonalMemoryE2E(page, baseUrl) {
+  const field = (key, value) => ({ key, description: "", value });
+  let pendingSave = null;
+  let releaseProvider = Promise.resolve();
+  let round = 0;
+
+  await page.addInitScript(({ storeKey, seed, memoryKey, memory }) => {
+    if (window.sessionStorage.getItem("memory-seeded") !== "1") {
+      window.localStorage.clear();
+      window.localStorage.setItem(storeKey, JSON.stringify(seed));
+      // Formato antiguo: un array sin identificadores.
+      window.localStorage.setItem(memoryKey, JSON.stringify(memory));
+      window.sessionStorage.setItem("memory-seeded", "1");
+    }
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function patched(key, value) {
+      if (key === memoryKey && window.__failMemoryWrites) throw new Error("disco lleno");
+      return setItem.call(this, key, value);
+    };
+  }, {
+    storeKey: STORE_KEY,
+    seed: createSeedStore("openai"),
+    memoryKey: PERSONAL_DATA_KEY,
+    memory: [field("nombre", "Ana"), field("objetivo", "fuerza")],
+  });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    await releaseProvider;
+    round += 1;
+    const fields = pendingSave;
+    pendingSave = null;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`memory_${round}`, fields ? [{
+        type: "function_call", id: `fc_memory_${round}`, call_id: `call_memory_${round}`,
+        name: "save_personal_data", arguments: JSON.stringify({ personal_data: JSON.stringify(fields) }),
+        status: "completed",
+      }] : [], fields ? "" : "Anotado."),
+    });
+  });
+
+  const coachSaves = async (fields) => {
+    pendingSave = fields;
+    await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="chat-input"]').fill("Recuérdalo");
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  };
+  const openMemory = async () => {
+    await page.locator('[data-testid="nav-tab-settings"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="settings-tab-memory"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="memory-field-key-0"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  };
+  const value = (index) => page.locator(`[data-testid="memory-field-value-${index}"]`);
+  const edit = async (index, text) => {
+    await value(index).fill(text);
+    await value(index).blur();
+  };
+  const waitForMemory = (expected) => page.waitForFunction(({ key, expected }) => {
+    const { fields = [] } = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return JSON.stringify(fields.map((item) => [item.key, item.value])) === JSON.stringify(expected);
+  }, { key: PERSONAL_DATA_KEY, expected }, { timeout: STEP_TIMEOUT_MS });
+
+  logStep("Memoria: Coach añade un dato con la pantalla ya cargada y editar otro no lo borra");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await coachSaves([field("nombre", "Ana"), field("objetivo", "fuerza"), field("lesión", "rodilla")]);
+  await waitForMemory([["nombre", "Ana"], ["objetivo", "fuerza"], ["lesión", "rodilla"]]);
+  await openMemory();
+  assert.equal(await value(2).inputValue(), "rodilla", "la pantalla debe mostrar lo que guardó Coach");
+  await edit(1, "resistencia");
+  await waitForMemory([["nombre", "Ana"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+
+  logStep("Memoria: Coach cambia el mismo dato que se está editando");
+  let release;
+  releaseProvider = new Promise((resolve) => { release = resolve; });
+  await coachSaves([field("nombre", "Ada"), field("objetivo", "resistencia"), field("lesión", "rodilla")]);
+  await openMemory();
+  await value(0).fill("Eva");
+  release();
+  await page.locator('[data-testid="memory-field-conflict-0"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(await value(0).inputValue(), "Eva", "el borrador no se pisa");
+  await waitForMemory([["nombre", "Ada"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+  await page.locator('[data-testid="memory-field-keep-0"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForMemory([["nombre", "Eva"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+
+  logStep("Memoria: un guardado que falla se avisa y se puede reintentar");
+  await page.evaluate(() => { window.__failMemoryWrites = true; });
+  await edit(2, "hombro");
+  await page.locator('[data-testid="memory-field-issue-2"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(await value(2).inputValue(), "hombro");
+  await page.evaluate(() => { window.__failMemoryWrites = false; });
+  await page.locator('[data-testid="memory-field-retry-2"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForMemory([["nombre", "Eva"], ["objetivo", "resistencia"], ["lesión", "hombro"]]);
+
+  logStep("Memoria: añadir, rechazar un nombre repetido, borrar y recargar");
+  const newKey = page.locator('[data-testid="memory-new-key"]');
+  await newKey.fill("nombre");
+  await page.locator('[data-testid="memory-add"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText("Ya hay un dato con ese nombre", { exact: false }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await newKey.fill("edad");
+  await page.locator('[data-testid="memory-new-value"]').fill("30");
+  await page.locator('[data-testid="memory-add"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="memory-field-value-3"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="memory-field-delete-1"]').click({ timeout: STEP_TIMEOUT_MS });
+  const final = [["nombre", "Eva"], ["lesión", "hombro"], ["edad", "30"]];
+  await waitForMemory(final);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await waitForMemory(final);
+  assert.equal(await value(2).inputValue(), "30");
+}
+
 /**
  * GYM-282 (ticket para dar a Coach una tool que lea los ajustes de dieta): el
  * objetivo que recibe Coach es el que se configura en Ajustes y se ve en Dieta.
@@ -2356,7 +2478,7 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E]]) {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E]]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));

@@ -443,19 +443,55 @@ export function revertToolUndoEntry<S extends UndoableStore>(
 }
 
 /** Lo mismo para la memoria personal, que vive en su propio almacén. */
+function plainFields(fields: readonly UndoPersonalDataField[]): UndoPersonalDataField[] {
+  return fields.map(({ key, description, value }) => ({ key, description, value }));
+}
+
+function fieldsByKey(fields: readonly UndoPersonalDataField[]): Map<string, UndoPersonalDataField> | null {
+  const map = new Map(fields.map((field) => [field.key, field]));
+  // Con nombres repetidos no se sabe qué campo es cuál.
+  return map.size === fields.length ? map : null;
+}
+
+/** Deshace solo los campos que tocó el cambio; `null` si alguno ya es distinto. */
+function revertPersonalDataSlice(
+  current: UndoPersonalDataField[],
+  slice: Extract<ToolUndoSlice, { kind: "personal_data" }>,
+): UndoPersonalDataField[] | null {
+  if (sameValue(current, slice.after)) return clone(slice.before);
+  const before = fieldsByKey(slice.before);
+  const after = fieldsByKey(slice.after);
+  const now = fieldsByKey(current);
+  if (!before || !after || !now) return null;
+  const touched = [...new Set([...before.keys(), ...after.keys()])]
+    .filter((key) => !sameValue(before.get(key) ?? null, after.get(key) ?? null));
+  if (touched.length === 0) return null;
+  if (touched.some((key) => !sameValue(now.get(key) ?? null, after.get(key) ?? null))) return null;
+  const touchedKeys = new Set(touched);
+  const fields = current.flatMap((field) => {
+    if (!touchedKeys.has(field.key)) return [field];
+    const previous = before.get(field.key);
+    return previous ? [previous] : [];
+  });
+  // Lo que el cambio había quitado vuelve a su posición original.
+  slice.before.forEach((field, index) => {
+    if (touchedKeys.has(field.key) && !now.has(field.key)) fields.splice(index, 0, field);
+  });
+  return clone(fields);
+}
+
 export function revertPersonalDataUndoEntry(
   current: readonly UndoPersonalDataField[],
   entry: ToolUndoEntry,
 ): { ok: true; fields: UndoPersonalDataField[] } | { ok: false; conflicts: ToolUndoConflict[] } {
-  const slices = entry.slices.filter(
-    (slice): slice is Extract<ToolUndoSlice, { kind: "personal_data" }> => slice.kind === "personal_data",
-  );
-  if (slices.length === 0) return { ok: true, fields: clone([...current]) };
-  const conflicts = slices
-    .filter((slice) => !sameValue(current, slice.after))
-    .map((slice) => ({ slice }));
-  if (conflicts.length > 0) return { ok: false, conflicts };
-  return { ok: true, fields: clone(slices[0].before) };
+  let fields = plainFields(current);
+  for (const slice of entry.slices) {
+    if (slice.kind !== "personal_data") continue;
+    const reverted = revertPersonalDataSlice(fields, slice);
+    if (!reverted) return { ok: false, conflicts: [{ slice }] };
+    fields = reverted;
+  }
+  return { ok: true, fields };
 }
 
 // ---------------------------------------------------------------------------
@@ -552,9 +588,8 @@ export function toolUndoEntryStillApplies(
   personalFields: readonly UndoPersonalDataField[],
   entry: ToolUndoEntry,
 ): boolean {
-  return entry.slices.every((slice) => (
-    slice.kind === "personal_data"
-      ? sameValue(personalFields, slice.after)
-      : currentSliceMatchesAfter(store, slice)
-  ));
+  return revertPersonalDataUndoEntry(personalFields, entry).ok
+    && entry.slices.every((slice) => (
+      slice.kind === "personal_data" || currentSliceMatchesAfter(store, slice)
+    ));
 }
