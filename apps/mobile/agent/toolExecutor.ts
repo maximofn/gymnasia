@@ -31,7 +31,7 @@ import {
   appendToolUndoEntry,
   describeToolUndoEntry,
   diffUndoableStore,
-  listThreadUndoEntries,
+  listUndoEntries,
   removeToolUndoEntry,
   revertToolUndoEntry,
   toolUndoEntryStillApplies,
@@ -165,7 +165,7 @@ export type ToolExecutionContext = {
   operationId?: string;
   /**
    * Conversación desde la que Coach llama a la tool. Sin ella, el cambio no se
-   * apunta en el historial de deshacer: solo esa conversación podría deshacerlo.
+   * apunta en el historial de deshacer.
    */
   threadId?: string;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
@@ -217,7 +217,6 @@ export type ToolExecutorDependencies = {
   /** Deshace en una sola escritura un cambio de Coach en la memoria. */
   undoPersonalDataChange?: (input: {
     entryId: string;
-    threadId: string;
     operationId?: string;
   }) => Promise<PersonalDataUndoOutcome>;
   releaseMeasurementPhoto?: (
@@ -2127,13 +2126,13 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
   const now = (context.now ?? Date.now)();
   const personal = await dependencies.loadPersonalDataUndoJournal?.() ?? { fields: [], journal: [] };
   const entries = [
-    ...listThreadUndoEntries(context.store.toolUndoJournal, context.threadId, now),
-    ...listThreadUndoEntries(personal.journal, context.threadId, now),
+    ...listUndoEntries(context.store.toolUndoJournal, now),
+    ...listUndoEntries(personal.journal, now),
   ].sort((left, right) => right.committedAt - left.committedAt);
   if (entries.length === 0) {
     return JSON.stringify({
       cambios: [],
-      mensaje: "No hay cambios tuyos que deshacer en esta conversación. Solo se guardan los de los últimos 7 días hechos desde aquí.",
+      mensaje: "No hay cambios tuyos que deshacer. Solo se guardan los de los últimos 7 días.",
     });
   }
   const shown = entries.slice(0, RECENT_CHANGES_LIMIT);
@@ -2142,6 +2141,7 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
       change_id: entry.id,
       herramienta: entry.toolName,
       hecho_en: new Date(entry.committedAt).toISOString(),
+      en_esta_conversacion: entry.threadId === context.threadId,
       resumen: describeToolUndoEntry(entry),
       estado: toolUndoEntryStillApplies(context.store!, personal.fields, entry) ? "se_puede_deshacer" : "cambiado_despues",
     })),
@@ -2174,8 +2174,7 @@ function undoConflict(slices: readonly ToolUndoSlice[]): ToolResult {
 const undoChange: ToolHandler = async (args, context, dependencies) => {
   const entryId = typeof args.change_id === "string" ? args.change_id.trim() : "";
   if (!entryId) return toolFailure("invalid_change", "Falta change_id. Obtenlo con list_recent_changes. No se ha cambiado nada.", "correct_arguments");
-  const threadId = context.threadId;
-  if (!threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
+  if (!context.threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
   if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se deshizo nada.", "stop_turn");
   const now = (context.now ?? Date.now)();
 
@@ -2192,7 +2191,7 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
       outcome = { kind: "replayed" };
       return previous;
     }
-    const entry = listThreadUndoEntries(previous.toolUndoJournal, threadId, now)
+    const entry = listUndoEntries(previous.toolUndoJournal, now)
       .find((candidate) => candidate.id === entryId);
     if (!entry) {
       outcome = { kind: "elsewhere" };
@@ -2248,7 +2247,6 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
     try {
       personal = await dependencies.undoPersonalDataChange({
         entryId,
-        threadId,
         ...(context.operationId ? { operationId: context.operationId } : {}),
       });
     } catch {
@@ -2267,7 +2265,7 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
     case "missing":
       return toolFailure(
         "not_found",
-        "No hay ningún cambio con ese change_id en esta conversación: puede que ya se deshiciera, que tenga más de 7 días o que se hiciera desde otra conversación. " +
+        "No hay ningún cambio con ese change_id: puede que ya se deshiciera o que tenga más de 7 días. " +
           "Vuelve a llamar a list_recent_changes. No se ha cambiado nada.",
         "choose_alternative",
         { status: "not_found", written: false },

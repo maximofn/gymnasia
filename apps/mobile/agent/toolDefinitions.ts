@@ -810,10 +810,10 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "list_recent_changes",
     effect: "read",
     description:
-      "Lista los cambios que has hecho tú (Coach) en los datos del usuario desde esta conversación durante los últimos 7 días y que aún se pueden deshacer: " +
+      "Lista los cambios que has hecho tú (Coach) en los datos del usuario durante los últimos 7 días, también en conversaciones anteriores, y que aún se pueden deshacer: " +
       "medidas, alimentos y comidas, rutinas y memoria personal. Del más reciente al más antiguo, cada uno con su change_id y un resumen. " +
       "Úsala cuando el usuario pida deshacer, revertir o anular algo que hiciste («deshaz lo último», «quita el peso que acabas de apuntar»). " +
-      "No incluye los cambios que el usuario hizo desde la app ni los de otras conversaciones. " +
+      "en_esta_conversacion indica si el cambio se hizo en esta conversación o en otra anterior. No incluye los cambios que el usuario hizo desde la app. " +
       "estado 'cambiado_despues' significa que ese dato se modificó luego y no se puede deshacer tal cual.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },

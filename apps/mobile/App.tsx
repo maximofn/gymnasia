@@ -1058,7 +1058,6 @@ async function loadPersonalDataUndoJournal(): Promise<{
 
 async function undoPersonalDataChange(input: {
   entryId: string;
-  threadId: string;
   operationId?: string;
 }): Promise<PersonalDataUndoOutcome> {
   let outcome: PersonalDataUndoOutcome = { kind: "missing" };
