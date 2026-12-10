@@ -2016,6 +2016,101 @@ async function runPeriodReadsE2E(page, baseUrl) {
 }
 
 /**
+ * GYM-278 (ticket para exponer a Coach el detalle de ejercicios de los
+ * entrenos): con un OpenAI falso, Coach corrige un argumento inválido, recibe el
+ * progreso de un ejercicio y la cifra coincide con la pantalla de historial.
+ */
+async function runWorkoutDetailE2E(page, baseUrl) {
+  const providerRounds = [];
+  const workout = (id, daysAgo, kg) => {
+    const series = Array.from({ length: 4 }, () => ({
+      type: "normal", reps: 8, weight_kg: kg, rest_seconds: 90,
+      tempo_contraction: null, tempo_pause: null, tempo_relaxation: null,
+      completed: true, sub_series: [],
+    }));
+    return {
+      id,
+      template_id: "tpl_push",
+      template_name: "Empuje",
+      finished_at: `${localDateKeyOffset(daysAgo)}T12:00:00.000Z`,
+      elapsed_seconds: 3300,
+      completion_status: "completed",
+      summary_schema_version: 2,
+      calculation_version: 2,
+      can_recalculate: true,
+      prescription_snapshot: {
+        schema_version: 1,
+        execution_schema_version: 1,
+        weight_unit: "kg",
+        exercises: [{ name: "Press banca", series }],
+      },
+      completed_effort_count: 4,
+      total_effort_count: 4,
+      effort_breakdown: { completed_primary: 4, completed_sub_series: 0, total_primary: 4, total_sub_series: 0 },
+      estimated_calories: 300,
+      total_volume_kg: 32 * kg,
+      total_reps: 32,
+    };
+  };
+  const store = createSeedStore("openai");
+  store.workoutHistory = [workout("w_new", 6, 70), workout("w_old", 27, 65)];
+  await page.addInitScript(({ storeKey, seed }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+  }, { storeKey: STORE_KEY, seed: store });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  const range = { from: localDateKeyOffset(28), to: localDateKeyOffset(0) };
+  await page.route("**/v1/responses*", async (route) => {
+    providerRounds.push(route.request().postDataJSON());
+    const round = providerRounds.length;
+    const args = round === 1 ? { ...range, exercise: 5 } : round === 2 ? { ...range, exercise: "press de banca" } : null;
+    const output = args ? [{
+      type: "function_call", id: `fc_workout_${round}`, call_id: `call_workout_${round}`,
+      name: "read_workout_history", arguments: JSON.stringify(args), status: "completed",
+    }] : [];
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`workout_${round}`, output, args ? "" : "Has pasado de 65 a 70 kg."),
+    });
+  });
+
+  logStep("Detalle de entrenos: preguntando por el progreso en press banca");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("chat-input").fill("¿Cuánto he subido en press banca en las últimas 4 semanas?");
+  await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid^="chat-message-assistant-"]')
+    .filter({ hasText: "Has pasado de 65 a 70 kg." })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+
+  const outputs = providerRounds.at(-1).input
+    .filter((item) => item?.type === "function_call_output")
+    .map((item) => JSON.parse(item.output));
+  assert.equal(outputs.length, 2);
+  assert.equal(outputs[0].error, "invalid_tool_arguments", "Un filtro que no es texto debe poder corregirse.");
+  const { progreso } = outputs[1].ejercicios[0];
+  assert.equal(progreso.primero.kg, 65);
+  assert.equal(progreso.ultimo.kg, 70);
+  assert.equal(progreso.diferencia_kg, 5);
+
+  logStep("Detalle de entrenos: comparando con la pantalla de historial");
+  await page.getByTestId("nav-tab-training").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("training-open-global-history").click({ timeout: STEP_TIMEOUT_MS });
+  for (const [id, kg] of [["w_new", progreso.ultimo.kg], ["w_old", progreso.primero.kg]]) {
+    await page.getByTestId(`training-global-history-${id}`).click({ timeout: STEP_TIMEOUT_MS });
+    const detail = await page.getByTestId("training-history-prescription").innerText({ timeout: STEP_TIMEOUT_MS });
+    assert.match(detail, /Press banca/);
+    assert.ok(detail.includes(`${kg} kg`), `El historial debe mostrar ${kg} kg.`);
+    await page.getByTestId("training-history-detail-back").click({ timeout: STEP_TIMEOUT_MS });
+  }
+  logStep("Detalle de entrenos: la cifra de Coach coincide con el historial");
+}
+
+/**
  * GYM-260 (ticket para deshacer por el chat los cambios de Coach): con un OpenAI
  * falso, Coach apunta un peso y el usuario pide deshacerlo. Cubre el camino feliz,
  * que lo deshecho no vuelve al recargar, el conflicto con un cambio posterior y que
@@ -2185,14 +2280,14 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E]]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
-      page.on("pageerror", (error) => console.error(`[agent-e2e][period-reads][page] ${error.message}`));
+      page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));
       try {
-        await runPeriodReadsE2E(page, server.baseUrl);
+        await run(page, server.baseUrl);
       } catch (error) {
-        const screenshotPath = "/tmp/agent-chat-e2e-period-reads-failure.png";
+        const screenshotPath = `/tmp/agent-chat-e2e-${name}-failure.png`;
         await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
         console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
         throw error;

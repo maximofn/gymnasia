@@ -1,6 +1,6 @@
 ---
-version: 2026-11-v11
-effective_date: 2026-11-23
+version: 2026-12-v12
+effective_date: 2026-12-10
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -170,7 +170,7 @@ catalogue does not make that request. When sent, the request includes:
   When you ask about a period, they may include at once up to a year of measurements,
   daily calories and macros for up to three months (food details for up to two weeks)
   and the workouts you have completed over up to a year, with their date, routine,
-  duration and volume;
+  duration and volume, and the exercise details (sets, reps and loads);
 - in the food estimator, **the images you provide**, encoded within the request.
 - for Anthropic, the workspace identifier, only when you configured one because the key
   type requires it.

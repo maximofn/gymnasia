@@ -1,6 +1,6 @@
 ---
-version: 2026-11-v11
-effective_date: 2026-11-23
+version: 2026-12-v12
+effective_date: 2026-12-10
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -178,7 +178,8 @@ envía, la petición incluye:
   o tus rutinas. Cuando preguntas por un periodo, pueden incluir de una vez las
   medidas de hasta un año, las calorías y macros por día de hasta tres meses (el
   detalle de alimentos, de hasta dos semanas) y los entrenamientos que has hecho en
-  hasta un año, con su fecha, rutina, duración y volumen;
+  hasta un año, con su fecha, rutina, duración y volumen, y el detalle de los
+  ejercicios (series, repeticiones y cargas);
 - en el estimador de comida, **las imágenes que le proporcionas**, codificadas dentro
   de la petición.
 - para Anthropic, el identificador del workspace, únicamente si lo has configurado
