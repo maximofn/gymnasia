@@ -1121,6 +1121,21 @@ describe("lecturas por periodo (GYM-270)", () => {
     });
   });
 
+  it("read_workout_history valida el filtro por ejercicio y el tope del detalle completo (GYM-278)", async () => {
+    const store = createEmptyStore();
+    const year = { from: "2026-01-01", to: "2026-12-31" };
+    const badType = await execute("read_workout_history", { ...year, exercise: 5 }, { store });
+    expect(JSON.parse(badType.output)).toMatchObject({ error: "invalid_tool_arguments" });
+    const tooLong = await execute("read_workout_history", { ...year, include_exercises: true }, { store });
+    expect(JSON.parse(tooLong.output)).toMatchObject({ error: "period_too_long", recovery: "correct_arguments", max_days: 31 });
+    // Filtrar por ejercicio admite el año entero aunque se pida también el detalle.
+    const filtered = await execute("read_workout_history", { ...year, exercise: "press banca", include_exercises: true }, { store });
+    expect(JSON.parse(filtered.output)).toMatchObject({ ejercicio_buscado: "press banca", ejercicios: [] });
+    // Un filtro vacío equivale a no filtrar.
+    const plain = await execute("read_workout_history", { ...year, exercise: " " }, { store });
+    expect(plain.output).toBe((await execute("read_workout_history", year, { store })).output);
+  });
+
   it("no inventa datos si no hay almacén", async () => {
     const outcome = await execute("read_diet_period", { from: "2026-11-01", to: "2026-11-02" });
     expect(JSON.parse(outcome.output)).toMatchObject({ error: "storage_unavailable", recovery: "stop_turn" });

@@ -65,6 +65,7 @@ import type { WorkoutSessionSummary } from "../training/workoutHistory";
 import {
   buildDietPeriod,
   buildMeasurementPeriod,
+  buildWorkoutExercisePeriod,
   buildWorkoutPeriod,
   isCalendarDateKey,
   PERIOD_READ_MAX_DAYS,
@@ -645,10 +646,19 @@ const readDietPeriod: ToolHandler = async (args, context) => {
 };
 
 const readWorkoutHistory: ToolHandler = async (args, context) => {
-  const period = validatePeriod(args.from, args.to, PERIOD_READ_MAX_DAYS.workouts);
+  const exercise = typeof args.exercise === "string" ? args.exercise.trim() : "";
+  const includeExercises = !exercise && args.include_exercises === true;
+  const period = validatePeriod(
+    args.from,
+    args.to,
+    includeExercises ? PERIOD_READ_MAX_DAYS.workoutsWithExercises : PERIOD_READ_MAX_DAYS.workouts,
+  );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder al historial de entrenamientos.", "stop_turn");
-  return periodOutput(buildWorkoutPeriod(context.store.workoutHistory ?? [], period.value));
+  const history = context.store.workoutHistory ?? [];
+  return periodOutput(exercise
+    ? buildWorkoutExercisePeriod(history, period.value, exercise)
+    : buildWorkoutPeriod(history, period.value, { includeExercises }));
 };
 
 type MealFoodInputFailure = {

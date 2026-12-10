@@ -375,12 +375,21 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
       "Lee los entrenamientos que el usuario ha realizado en un periodo (from y to incluidos, máximo 366 días). " +
       "Devuelve cada sesión con fecha, rutina, duración, si se completó o quedó parcial, series hechas, volumen y repeticiones, " +
       "y un resumen con el número de sesiones y de días entrenados. " +
+      "Para el progreso, los kilos, la mejor serie o el volumen de un ejercicio, pasa exercise: devuelve sus series por sesión y el progreso ya calculado; " +
+      "usa esas cifras en vez de calcularlas tú. " +
       "Usa esta herramienta para preguntas sobre entrenamientos hechos; read_routines solo devuelve las rutinas planificadas.",
     inputSchema: {
       type: "object",
       properties: {
         from: stringProperty("Primer día del periodo, en formato YYYY-MM-DD."),
         to: stringProperty("Último día del periodo, en formato YYYY-MM-DD."),
+        exercise: stringProperty(
+          "Nombre del ejercicio, por ejemplo 'press banca' (opcional). Devuelve solo los ejercicios cuyo nombre contiene esas palabras; si ninguno encaja, devuelve los nombres que sí hay.",
+        ),
+        include_exercises: {
+          type: "boolean",
+          description: "Si es true, incluye todos los ejercicios y series de cada sesión. Úsalo solo si necesitas saber qué se hizo en el entreno (máximo 31 días).",
+        },
       },
       required: ["from", "to"],
       additionalProperties: false,
