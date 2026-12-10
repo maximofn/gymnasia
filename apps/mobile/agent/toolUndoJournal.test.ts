@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import { catalogRef, linkedCatalog } from "../catalogs/types";
+import { createInitialStore, normalizeStore, type LocalStore } from "../persistence/localStoreModel";
 import {
   applyPersonalDataUndo,
   buildPersonalDataStore,
@@ -212,6 +213,21 @@ function undo(h: Harness, entry: ToolUndoEntry): boolean {
   return true;
 }
 
+/** Lo que hace la app al arrancar: leer lo guardado y normalizarlo. */
+function reloaded(store: ToolStore): ToolStore {
+  const saved = JSON.parse(JSON.stringify({ ...createInitialStore(), ...store })) as LocalStore;
+  let ids = 0;
+  return normalizeStore(saved, {}, {
+    now: () => NOW,
+    createId: (prefix: string) => `${prefix}_reload_${++ids}`,
+  }) as unknown as ToolStore;
+}
+
+function restartApp(h: Harness): void {
+  h.store = reloaded(h.store);
+  h.personal = parsePersonalDataStore(JSON.stringify(h.personal), h.now);
+}
+
 async function createRoutine(h: Harness): Promise<string> {
   const outcome = await h.run("create_routine", {
     data: {
@@ -311,6 +327,26 @@ describe("historial de deshacer: cada tool vuelve exactamente al estado previo",
     expect(entry).toMatchObject({ toolName: scenario.tool, threadId: THREAD, committedAt: NOW });
     expect(undo(h, entry)).toBe(true);
     expect(userState(h)).toBe(before);
+  });
+
+  // Al arrancar, la app completa los datos guardados (por ejemplo, `image_uri: null`
+  // en cada alimento). Eso no es un cambio del usuario y no puede impedir deshacer.
+  it.each(SCENARIOS.map((scenario) => [`${scenario.tool}: ${scenario.label}`, scenario] as const))("tras cerrar y abrir la app, %s", async (_name, scenario) => {
+    const fresh = harness();
+    const freshArgs = scenario.setup ? await scenario.setup(fresh) : scenario.args!;
+    const copy = harness();
+    copy.store = fresh.store;
+    copy.personal = fresh.personal;
+    restartApp(copy);
+    const before = userState(copy);
+    await fresh.run(scenario.tool, freshArgs);
+    restartApp(fresh);
+    const [change] = JSON.parse((await fresh.run("list_recent_changes", {}, { thread: "thread_nuevo" })).output).cambios;
+    expect(change.estado).toBe("se_puede_deshacer");
+    const undone = await fresh.run("undo_change", { change_id: change.change_id }, { thread: "thread_nuevo" });
+    expect(JSON.parse(undone.output)).toMatchObject({ status: "undone" });
+    restartApp(fresh);
+    expect(userState(fresh)).toBe(before);
   });
 
   it("deshacer la medida sobrescrita recupera los valores anteriores sin borrar el día", async () => {
