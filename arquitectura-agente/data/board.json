@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-08",
+    "updated": "2026-12-10",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1001,7 +1001,7 @@
         {
           "id": "GYM-278",
           "title": "Exponer a Coach el detalle de ejercicios de los entrenos",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no puede decir cuánto ha subido un ejercicio: el historial solo da el volumen por sesión, no los ejercicios ni los kilos.",
           "dependsOn": [],
