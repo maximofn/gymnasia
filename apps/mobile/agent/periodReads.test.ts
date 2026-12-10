@@ -208,8 +208,28 @@ describe("buildDietPeriod", () => {
     expect(JSON.stringify(result.dias.filter((day) => day.sin_registro))).not.toContain("calorias");
   });
 
+  it("da aparte la media sin hoy, que puede estar a medias (GYM-282)", () => {
+    const days = {
+      "2026-11-01": dietDay("2026-11-01", [[2000, 100, 200, 60]]),
+      "2026-11-02": dietDay("2026-11-02", [[1800, 90, 180, 50]]),
+      "2026-11-03": dietDay("2026-11-03", [[300, 20, 30, 5]]),
+    };
+    const summary = (today?: string, from = "2026-11-01") =>
+      buildDietPeriod(days, period(from, "2026-11-03"), { today }).resumen;
+    expect(summary("2026-11-03")).toMatchObject({
+      total: { calorias_kcal: 4100 },
+      media_por_dia_registrado: { proteina_g: 70 },
+      media_por_dia_sin_hoy: { calorias_kcal: 1900, proteina_g: 95, carbohidratos_g: 190, grasa_g: 55 },
+    });
+    // Sin hoy en el periodo, o si hoy es lo único registrado, no hay nada que separar.
+    for (const result of [summary(), summary("2026-11-04"), summary("2026-11-03", "2026-11-03")]) {
+      expect(result).not.toHaveProperty("media_por_dia_sin_hoy");
+    }
+  });
+
   it("devuelve media nula cuando no hay ningún día registrado", () => {
-    const result = buildDietPeriod({}, period("2026-11-01", "2026-11-03"));
+    const result = buildDietPeriod({}, period("2026-11-01", "2026-11-03"), { today: "2026-11-03" });
+    expect(result.resumen).not.toHaveProperty("media_por_dia_sin_hoy");
     expect(result.resumen.media_por_dia_registrado).toBeNull();
     expect(result.dias.every((day) => day.sin_registro)).toBe(true);
   });

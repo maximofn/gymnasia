@@ -209,6 +209,10 @@ const dispatchScenarios: Record<string, {
       expect(result.resumen.media_por_dia_registrado.calorias_kcal).toBe(130);
     },
   },
+  read_diet_settings: {
+    args: {},
+    verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ configurado: false }); },
+  },
   read_workout_history: {
     args: { from: "2026-09-01", to: "2026-09-30" },
     verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ sesiones: [], resumen: { sesiones: 0 } }); },

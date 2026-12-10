@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v12
+version: 2026-12-v13
 effective_date: 2026-12-10
 locale: es
 lang: es
@@ -175,7 +175,9 @@ envía, la petición incluye:
   a diez intercambios en Google;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
-  o tus rutinas. Cuando preguntas por un periodo, pueden incluir de una vez las
+  o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,
+  las calorías diarias y el reparto de macros que hayas configurado, con tu último peso
+  registrado. Cuando preguntas por un periodo, pueden incluir de una vez las
   medidas de hasta un año, las calorías y macros por día de hasta tres meses (el
   detalle de alimentos, de hasta dos semanas) y los entrenamientos que has hecho en
   hasta un año, con su fecha, rutina, duración y volumen, y el detalle de los

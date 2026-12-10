@@ -289,6 +289,8 @@ export type DietPeriodResult = {
     dias_sin_registro: number;
     total: NutritionTotals;
     media_por_dia_registrado: NutritionTotals | null;
+    /** Solo si hoy tiene registro y hay más días: hoy puede estar a medias y baja la media. */
+    media_por_dia_sin_hoy?: NutritionTotals;
   };
   nota: string;
 };
@@ -320,7 +322,7 @@ function roundTotals(totals: RawNutritionTotals): NutritionTotals {
 export function buildDietPeriod(
   dietByDate: Readonly<Record<string, DietDay | undefined>>,
   period: ValidatedPeriod,
-  options: { includeFoods?: boolean } = {},
+  options: { includeFoods?: boolean; today?: string } = {},
 ): DietPeriodResult {
   const total: RawNutritionTotals = {
     calorias_kcal: 0,
@@ -329,6 +331,7 @@ export function buildDietPeriod(
     grasa_g: 0,
   };
   let recordedDays = 0;
+  let todayTotals: RawNutritionTotals | null = null;
   const dias: DietPeriodDay[] = enumeratePeriodDates(period).map((date) => {
     const day = Object.hasOwn(dietByDate, date) ? dietByDate[date] : undefined;
     if (!isDietDayRecorded(day)) return { fecha: date, sin_registro: true };
@@ -338,6 +341,7 @@ export function buildDietPeriod(
     total.proteina_g += raw.proteina_g;
     total.carbohidratos_g += raw.carbohidratos_g;
     total.grasa_g += raw.grasa_g;
+    if (date === options.today) todayTotals = raw;
     return {
       fecha: date,
       sin_registro: false,
@@ -363,6 +367,8 @@ export function buildDietPeriod(
     };
   });
 
+  // TypeScript no ve la asignación hecha dentro de `map`.
+  const todayRaw = todayTotals as RawNutritionTotals | null;
   return {
     from: period.from,
     to: period.to,
@@ -380,6 +386,16 @@ export function buildDietPeriod(
             carbohidratos_g: total.carbohidratos_g / recordedDays,
             grasa_g: total.grasa_g / recordedDays,
           }),
+      ...(todayRaw && recordedDays > 1
+        ? {
+            media_por_dia_sin_hoy: roundTotals({
+              calorias_kcal: (total.calorias_kcal - todayRaw.calorias_kcal) / (recordedDays - 1),
+              proteina_g: (total.proteina_g - todayRaw.proteina_g) / (recordedDays - 1),
+              carbohidratos_g: (total.carbohidratos_g - todayRaw.carbohidratos_g) / (recordedDays - 1),
+              grasa_g: (total.grasa_g - todayRaw.grasa_g) / (recordedDays - 1),
+            }),
+          }
+        : {}),
     },
     nota:
       "Los días con sin_registro: true no tienen nada apuntado: no significa que el usuario no comiera. " +
