@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "2026.12.3",
+  "version": "2026.12.4",
   "critical": false,
   "minClientProtocol": 1,
   "requiredTools": [
     "create_feature_issue",
+    "delete_personal_data",
     "list_personal_data_keys",
     "read_field_description",
     "read_field_value",

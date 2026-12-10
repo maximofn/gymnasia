@@ -2,11 +2,17 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  applyPersonalDataDeletion,
+  applyPersonalDataUndo,
+  applyPersonalDataUpsert,
   buildPersonalDataStore,
   countDiscardedPersonalDataFields,
   parsePersonalDataStore,
   personalDataStoreReceiptsAreValid,
+  plainPersonalDataFields,
   sanitizePersonalDataFields,
+  sanitizePersonalDataPatches,
+  type PersonalDataField,
 } from "./personalData";
 
 describe("almacén versionado de memoria personal", () => {
@@ -46,6 +52,98 @@ describe("almacén versionado de memoria personal", () => {
       toolOperationReceipts: [{ operationId: "corto" }],
     }))).toBe(false);
     expect(personalDataStoreReceiptsAreValid(JSON.stringify([]))).toBe(true);
+  });
+});
+
+describe("Coach guarda y borra dato a dato", () => {
+  const field = (key: string, value: string, description = "para qué sirve"): PersonalDataField => ({ key, description, value });
+  const store = (...fields: PersonalDataField[]) => parsePersonalDataStore(JSON.stringify(fields));
+  const keep = { update: { mode: "keep" as const } };
+  const upsert = (current: ReturnType<typeof store>, input: unknown) => (
+    plainPersonalDataFields(applyPersonalDataUpsert(current, sanitizePersonalDataPatches(input), keep).fields)
+  );
+
+  it("lo que no manda se conserva, incluida la lista vacía", () => {
+    const current = store(field("nombre", "Ana"), field("edad", "30"));
+    expect(upsert(current, [field("lesión", "rodilla")])).toEqual([
+      field("nombre", "Ana"), field("edad", "30"), field("lesión", "rodilla"),
+    ]);
+    expect(upsert(current, [])).toEqual([field("nombre", "Ana"), field("edad", "30")]);
+  });
+
+  it("actualizar sin descripción o sin valor conserva los que había", () => {
+    const current = store(field("edad", "30", "Años"));
+    expect(upsert(current, [{ key: "edad", value: 31 }])).toEqual([field("edad", "31", "Años")]);
+    expect(upsert(current, [{ key: "edad", description: " ", value: "31" }])).toEqual([field("edad", "31", "Años")]);
+    expect(upsert(current, [{ key: "edad", description: "Edad actual" }])).toEqual([field("edad", "30", "Edad actual")]);
+  });
+
+  it("reconoce el mismo nombre escrito de otra forma, pero no funde nombres parecidos", () => {
+    const current = store(field("Día", "lunes"));
+    expect(upsert(current, [{ key: " Di\u0301a ", value: "martes" }])).toEqual([field("Día", "martes")]);
+    expect(upsert(current, [field("día", "martes")])).toEqual([field("Día", "lunes"), field("día", "martes")]);
+  });
+
+  it("si repite un dato en la misma llamada, vale el último", () => {
+    expect(upsert(store(), [field("edad", "30"), field("edad", "31")])).toEqual([field("edad", "31")]);
+  });
+
+  it("borra solo el dato que nombra", () => {
+    const current = store(field("nombre", "Ana"), field("edad", "30"));
+    const { store: next, outcome } = applyPersonalDataDeletion(current, "edad", keep);
+    expect(outcome).toBe("deleted");
+    expect(plainPersonalDataFields(next.fields)).toEqual([field("nombre", "Ana")]);
+    expect(applyPersonalDataDeletion(current, "Edad", keep)).toEqual({ store: current, outcome: "missing" });
+  });
+
+  it("reintentar una operación ya aplicada no pisa lo que el usuario cambió después", () => {
+    const operation = { ...keep, operationId: "a".repeat(64) };
+    const saved = applyPersonalDataUpsert(store(field("edad", "30")), [{ key: "edad", value: "31" }], operation);
+    const edited = { ...saved, fields: saved.fields.map((item) => ({ ...item, value: "32" })) };
+    expect(applyPersonalDataUpsert(edited, [{ key: "edad", value: "31" }], operation)).toBe(edited);
+
+    const remove = { ...keep, operationId: "b".repeat(64) };
+    const deleted = applyPersonalDataDeletion(saved, "edad", remove).store;
+    expect(deleted.toolOperationReceipts).toContainEqual(expect.objectContaining({ toolName: "delete_personal_data" }));
+    const recreated = applyPersonalDataUpsert(deleted, [{ key: "edad", value: "40" }], keep);
+    expect(applyPersonalDataDeletion(recreated, "edad", remove)).toEqual({ store: recreated, outcome: "replayed" });
+  });
+
+  it("borrar el último dato se puede deshacer", () => {
+    const current = store(field("nombre", "Ana"));
+    const now = Date.now();
+    const { store: empty } = applyPersonalDataDeletion(current, "nombre", {
+      update: { mode: "record", id: "op", toolName: "delete_personal_data", threadId: "t", committedAt: now }, now,
+    });
+    expect(empty.fields).toEqual([]);
+    const undone = applyPersonalDataUndo(empty, { entryId: "op", now });
+    expect(undone.outcome.kind).toBe("undone");
+    expect(plainPersonalDataFields(undone.store.fields)).toEqual([field("nombre", "Ana")]);
+  });
+
+  it("propiedad: ningún guardado hace desaparecer un dato y ningún borrado toca otro", () => {
+    const name = fc.constantFrom("a", "b", "c", "d", "Día", " Di\u0301a ");
+    const item = fc.record({ key: name, value: fc.string({ maxLength: 3 }) });
+    const step = fc.oneof(
+      fc.record({ type: fc.constant("save" as const), items: fc.array(item, { maxLength: 4 }) }),
+      fc.record({ type: fc.constant("delete" as const), key: name }),
+    );
+    const same = (left: string, right: string) => left.trim().normalize("NFC") === right.trim().normalize("NFC");
+    fc.assert(fc.property(fc.array(item, { maxLength: 5 }), fc.array(step, { maxLength: 15 }), (initial, steps) => {
+      let current = store(...initial.map(({ key, value }) => field(key, value)));
+      for (const action of steps) {
+        const before = current.fields;
+        current = action.type === "save"
+          ? applyPersonalDataUpsert(current, action.items, keep)
+          : applyPersonalDataDeletion(current, action.key, keep).store;
+        const named = action.type === "save" ? action.items.map((entry) => entry.key) : [action.key];
+        for (const previous of before) {
+          const touched = named.some((key) => same(key, previous.key));
+          if (!touched) expect(current.fields).toContainEqual(previous);
+          else if (action.type === "save") expect(current.fields.map((entry) => entry.id)).toContain(previous.id);
+        }
+      }
+    }), { numRuns: 200 });
   });
 });
 

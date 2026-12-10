@@ -106,9 +106,30 @@ export function sanitizePersonalDataFields(input: unknown): PersonalDataField[] 
 }
 
 /**
- * Cuántos elementos se descartaron al sanear. Se usa para avisar al modelo:
- * `save_personal_data` reescribe el array entero, así que un descarte
- * silencioso le haría creer que guardó un campo que no existe.
+ * Lo que Coach quiere guardar de un dato. Lo que no manda queda ausente, para
+ * conservar lo que ya hubiera en vez de vaciarlo.
+ */
+export type PersonalDataPatch = { key: string; description?: string; value?: string };
+
+export function sanitizePersonalDataPatches(input: unknown): PersonalDataPatch[] {
+  return (Array.isArray(input) ? input : []).flatMap((entry) => (
+    sanitizePersonalDataFields([entry]).map(({ key }) => {
+      const candidate = entry as Record<string, unknown>;
+      const description = coerceText(candidate.description);
+      const value = coerceText(candidate.value);
+      return {
+        key,
+        // Una descripción en blanco no aporta nada y dejaría el dato sin explicar.
+        ...(description?.trim() ? { description } : {}),
+        ...(value === null ? {} : { value }),
+      };
+    })
+  ));
+}
+
+/**
+ * Cuántos elementos se descartaron al sanear. Se usa para avisar al modelo: un
+ * descarte silencioso le haría creer que guardó un campo que no existe.
  */
 export function countDiscardedPersonalDataFields(input: unknown): number {
   const total = Array.isArray(input) ? input.length : 0;
@@ -320,11 +341,16 @@ export type PersonalDataUndoUpdate =
   /** Edición desde la pantalla: el historial se conserva y detectará el conflicto. */
   | { mode: "keep" };
 
+const SAVE_TOOL_NAME = "save_personal_data";
+const DELETE_TOOL_NAME = "delete_personal_data";
+
+/** Sustituye la memoria entera. Coach no la usa: escribe dato a dato. */
 export function buildPersonalDataStore(
   fields: unknown,
   currentReceipts: unknown,
   operationId?: string,
   journal?: { current: PersonalDataStore; update: PersonalDataUndoUpdate; now?: number },
+  toolName = SAVE_TOOL_NAME,
 ): PersonalDataStore {
   const nextFields = sanitizePersonalDataFields(fields);
   return {
@@ -335,9 +361,67 @@ export function buildPersonalDataStore(
       ? appendToolOperationReceipt(
           currentReceipts,
           operationId,
-          "save_personal_data",
+          toolName,
         )
       : normalizeToolOperationReceipts(currentReceipts),
+  };
+}
+
+type PersonalDataToolWrite = { operationId?: string; update: PersonalDataUndoUpdate; now?: number };
+
+/** Nombre exacto primero; si no existe, el mismo con otra forma Unicode o espacios. */
+function matchesKey(fields: readonly PersonalDataField[], key: string): (field: PersonalDataField) => boolean {
+  return fields.some((field) => field.key === key)
+    ? (field) => field.key === key
+    : (field) => comparableKey(field.key) === comparableKey(key);
+}
+
+/**
+ * Añade o actualiza los datos que manda Coach. Los que no menciona se conservan,
+ * y uno ya guardado mantiene el nombre con el que se guardó.
+ */
+export function applyPersonalDataUpsert(
+  current: PersonalDataStore,
+  patches: readonly PersonalDataPatch[],
+  { operationId, update, now = Date.now() }: PersonalDataToolWrite,
+): PersonalDataStore {
+  if (operationId && hasToolOperationReceipt(current.toolOperationReceipts, operationId, SAVE_TOOL_NAME, now)) {
+    return current;
+  }
+  const fields = plainPersonalDataFields(current.fields);
+  for (const patch of patches) {
+    const index = fields.findIndex(matchesKey(fields, patch.key));
+    const previous = fields[index];
+    const next = {
+      key: previous?.key ?? patch.key,
+      description: patch.description ?? previous?.description ?? "",
+      value: patch.value ?? previous?.value ?? "",
+    };
+    if (previous) fields[index] = next;
+    else fields.push(next);
+  }
+  return buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
+}
+
+export type PersonalDataDeletionOutcome = "deleted" | "replayed" | "missing";
+
+/** Borra solo el dato que nombra Coach. Si no existe, devuelve el mismo almacén. */
+export function applyPersonalDataDeletion(
+  current: PersonalDataStore,
+  key: string,
+  { operationId, update, now = Date.now() }: PersonalDataToolWrite,
+): { store: PersonalDataStore; outcome: PersonalDataDeletionOutcome } {
+  if (operationId && hasToolOperationReceipt(current.toolOperationReceipts, operationId, DELETE_TOOL_NAME, now)) {
+    return { store: current, outcome: "replayed" };
+  }
+  const matches = matchesKey(current.fields, key);
+  const fields = current.fields.filter((field) => !matches(field));
+  if (fields.length === current.fields.length) return { store: current, outcome: "missing" };
+  return {
+    store: buildPersonalDataStore(
+      fields, current.toolOperationReceipts, operationId, { current, update, now }, DELETE_TOOL_NAME,
+    ),
+    outcome: "deleted",
   };
 }
 

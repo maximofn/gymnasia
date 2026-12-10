@@ -43,13 +43,17 @@ import { pushTrace, pushAppStartTrace, clearTraces, getTraces } from "./trace";
 import { agentToolEffect, agentToolRestrictedOnElevatedHealthRisk } from "./agent/toolDefinitions";
 import { toolFailure, ToolTurnError } from "./agent/toolErrors";
 import {
+  applyPersonalDataDeletion,
   applyPersonalDataUndo,
+  applyPersonalDataUpsert,
   buildPersonalDataStore,
   parsePersonalDataStore,
   personalDataStoreReceiptsAreValid,
   plainPersonalDataFields,
   sanitizePersonalDataFields,
+  type PersonalDataDeletionOutcome,
   type PersonalDataField,
+  type PersonalDataPatch,
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
@@ -1015,24 +1019,46 @@ async function loadPersonalData(): Promise<PersonalDataField[]> {
   }
 }
 
-// Acepta unknown a propósito: el backup importado llega sin validar y no debe
-// fingir que ya tiene la forma correcta.
-async function savePersonalData(
-  fields: unknown,
-  operationId?: string,
-  undo?: PersonalDataUndoRecord | PersonalDataUndoUpdate,
-): Promise<void> {
-  const update: PersonalDataUndoUpdate = !undo
-    ? { mode: "keep" }
-    : "mode" in undo
-      ? undo
-      : { mode: "record", ...undo };
+// Sustituye la memoria por la de una copia importada. Acepta unknown a propósito:
+// la copia llega sin validar y no debe fingir que ya tiene la forma correcta.
+async function replacePersonalData(fields: unknown): Promise<void> {
   await personalDataRepository.update((current) => buildPersonalDataStore(
     fields,
     current.toolOperationReceipts,
-    operationId,
-    { current, update },
+    undefined,
+    // El historial de deshacer hablaría de la memoria anterior: se vacía.
+    { current, update: { mode: "clear" } },
   ));
+}
+
+function personalDataUndoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
+  return undo ? { mode: "record", ...undo } : { mode: "keep" };
+}
+
+async function savePersonalData(
+  patches: PersonalDataPatch[],
+  operationId?: string,
+  undo?: PersonalDataUndoRecord,
+): Promise<void> {
+  await personalDataRepository.update((current) => applyPersonalDataUpsert(
+    current, patches, { operationId, update: personalDataUndoUpdate(undo) },
+  ));
+}
+
+async function deletePersonalData(
+  key: string,
+  operationId?: string,
+  undo?: PersonalDataUndoRecord,
+): Promise<PersonalDataDeletionOutcome> {
+  let outcome: PersonalDataDeletionOutcome = "missing";
+  await personalDataRepository.update((current) => {
+    const result = applyPersonalDataDeletion(
+      current, key, { operationId, update: personalDataUndoUpdate(undo) },
+    );
+    outcome = result.outcome;
+    return result.store;
+  });
+  return outcome;
 }
 
 async function loadPersonalDataUndoJournal(): Promise<{
@@ -1086,6 +1112,7 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
 
 const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   save_personal_data: "Los datos personales ya se habían guardado.",
+  delete_personal_data: "El dato personal ya se había borrado.",
   write_measurement: "Las medidas ya se habían guardado.",
   delete_measurement: "La medición ya se había borrado.",
   update_routine: "La rutina ya se había modificado.",
@@ -1192,7 +1219,7 @@ async function reconcileToolOperation(
     return { status: "indeterminate" };
   }
 
-  if (toolName === "save_personal_data") {
+  if (toolName === "save_personal_data" || toolName === "delete_personal_data") {
     return reconcileFromPersonalDataStore(operationId, toolName, context);
   }
 
@@ -1235,6 +1262,7 @@ async function loadMeasurementsFromStorage(): Promise<Measurement[]> {
 const executeAgentTool = createDetailedAgentToolExecutor({
   loadPersonalData,
   savePersonalData,
+  deletePersonalData,
   loadPersonalDataUndoJournal,
   undoPersonalDataChange,
   loadMeasurements: async () => loadMeasurementsFromStorage(),
@@ -5658,7 +5686,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             return normalizePersonalFood(rawEntry as unknown as FoodRepoEntry);
           })
         : []);
-      await savePersonalData(sanitizePersonalDataFields(data.personalData), undefined, { mode: "clear" });
+      await replacePersonalData(sanitizePersonalDataFields(data.personalData));
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
 
