@@ -311,15 +311,13 @@ export function appendToolUndoEntry(
   );
 }
 
-/** Cambios de una conversación que aún se pueden deshacer, del más reciente al más antiguo. */
-export function listThreadUndoEntries(
-  journal: unknown,
-  threadId: string,
-  now: number,
-): ToolUndoEntry[] {
-  return normalizeToolUndoJournal(journal, now)
-    .filter((entry) => entry.threadId === threadId)
-    .reverse();
+/**
+ * Cambios que aún se pueden deshacer, de cualquier conversación y del más reciente
+ * al más antiguo. No se filtra por conversación porque la app suele abrir una nueva
+ * en cada arranque: filtrando, cerrar la app impediría deshacer nada de lo anterior.
+ */
+export function listUndoEntries(journal: unknown, now: number): ToolUndoEntry[] {
+  return normalizeToolUndoJournal(journal, now).reverse();
 }
 
 export function removeToolUndoEntry(journal: unknown, entryId: string, now: number): ToolUndoEntry[] {

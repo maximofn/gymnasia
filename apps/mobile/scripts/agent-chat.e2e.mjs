@@ -2114,7 +2114,7 @@ async function runWorkoutDetailE2E(page, baseUrl) {
  * GYM-260 (ticket para deshacer por el chat los cambios de Coach): con un OpenAI
  * falso, Coach apunta un peso y el usuario pide deshacerlo. Cubre el camino feliz,
  * que lo deshecho no vuelve al recargar, el conflicto con un cambio posterior y que
- * otra conversación ni ve ni puede deshacer los cambios de esta.
+ * una conversación nueva puede deshacer los cambios de una anterior.
  *
  * El change_id no se fija en la prueba: el proveedor falso lo saca del resultado de
  * list_recent_changes, igual que haría el modelo.
@@ -2233,17 +2233,19 @@ async function runUndoChangesE2E(page, baseUrl) {
   assert.equal(results[1].status, "undone");
   await waitForStore(80, 1);
 
-  // Con OpenAI, cada arranque de la app abre una conversación nueva.
-  logStep("Deshacer: otra conversación no ve ni deshace los cambios de esta");
+  // Con OpenAI, cada arranque de la app abre una conversación nueva: si el historial
+  // dependiera de ella, cerrar la app impediría deshacer nada de lo anterior.
+  logStep("Deshacer: una conversación nueva también puede deshacer los cambios anteriores");
   await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
   await openChat();
-  await ask("Deshaz lo último", "No tengo nada que deshacer.", [
+  await ask("Deshaz lo último", "Deshecho, aunque era de antes.", [
     list,
-    { name: "undo_change", args: { change_id: olderChangeId } },
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
   ]);
-  assert.deepEqual(results[0].cambios, []);
-  assert(JSON.stringify(results[1]).includes("not_found"), "El cambio de otra conversación no existe para esta.");
-  await waitForStore(80, 1);
+  assert.deepEqual(results[0].cambios.map((change) => [change.change_id, change.en_esta_conversacion]),
+    [[olderChangeId, false]]);
+  assert.equal(results[1].status, "undone");
+  await waitForStore(null, 0);
   logStep("Deshacer: los cinco recorridos han terminado correctamente");
 }
 

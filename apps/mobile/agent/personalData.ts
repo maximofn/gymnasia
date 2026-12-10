@@ -206,18 +206,17 @@ export type PersonalDataUndoOutcome =
 /**
  * Deshace un cambio de Coach en la memoria, en una sola escritura: restaura los
  * campos, retira la entrada del historial y apunta el recibo de la operación.
- * Solo la conversación que hizo el cambio puede deshacerlo.
  */
 export function applyPersonalDataUndo(
   current: PersonalDataStore,
-  input: { entryId: string; threadId: string; operationId?: string; now?: number },
+  input: { entryId: string; operationId?: string; now?: number },
 ): { store: PersonalDataStore; outcome: PersonalDataUndoOutcome } {
   const now = input.now ?? Date.now();
   if (input.operationId && hasToolOperationReceipt(current.toolOperationReceipts, input.operationId, "undo_change", now)) {
     return { store: current, outcome: { kind: "replayed" } };
   }
   const entry = normalizeToolUndoJournal(current.toolUndoJournal, now)
-    .find((candidate) => candidate.id === input.entryId && candidate.threadId === input.threadId);
+    .find((candidate) => candidate.id === input.entryId);
   if (!entry) return { store: current, outcome: { kind: "missing" } };
   const reverted = revertPersonalDataUndoEntry(current.fields, entry);
   if (!reverted.ok) return { store: current, outcome: { kind: "conflict", entry } };

@@ -22,7 +22,7 @@ import {
   TOOL_UNDO_TTL_MS,
   appendToolUndoEntry,
   canonicalJson,
-  listThreadUndoEntries,
+  listUndoEntries,
   normalizeToolUndoJournal,
   revertPersonalDataUndoEntry,
   revertToolUndoEntry,
@@ -179,8 +179,8 @@ function harness() {
     /** Todas las entradas de la conversación, de la más reciente a la más antigua. */
     entries(): ToolUndoEntry[] {
       return [
-        ...listThreadUndoEntries(store.toolUndoJournal, THREAD, clock),
-        ...listThreadUndoEntries(personal.toolUndoJournal, THREAD, clock),
+        ...listUndoEntries(store.toolUndoJournal, clock),
+        ...listUndoEntries(personal.toolUndoJournal, clock),
       ].sort((left, right) => right.committedAt - left.committedAt);
     },
   };
@@ -355,11 +355,10 @@ describe("historial de deshacer: cuándo se apunta un cambio", () => {
     expect(h.entries()[0].id).toBe(operationId);
   });
 
-  it("cada conversación solo ve sus propios cambios", async () => {
+  it("apunta desde qué conversación se hizo cada cambio", async () => {
     const h = harness();
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: "thread_b" });
-    expect(h.entries()).toEqual([]);
-    expect(listThreadUndoEntries(h.store.toolUndoJournal, "thread_b", h.now)).toHaveLength(1);
+    expect(h.entries().map((item) => item.threadId)).toEqual(["thread_b"]);
   });
 
   it("la memoria guarda su historial en su propio almacén", async () => {
@@ -450,7 +449,7 @@ describe("historial de deshacer: retención", () => {
   it("caduca a los siete días", () => {
     const journal = [entry("viejo", NOW - TOOL_UNDO_TTL_MS), entry("vigente", NOW - TOOL_UNDO_TTL_MS + 1)];
     expect(normalizeToolUndoJournal(journal, NOW).map((item) => item.id)).toEqual(["vigente"]);
-    expect(listThreadUndoEntries(journal, THREAD, NOW).map((item) => item.id)).toEqual(["vigente"]);
+    expect(listUndoEntries(journal, NOW).map((item) => item.id)).toEqual(["vigente"]);
   });
 
   it("conserva como mucho las entradas más recientes", () => {
@@ -563,7 +562,7 @@ describe("list_recent_changes y undo_change", () => {
     expect(result.mensaje).toMatch(/No hay cambios tuyos/);
   });
 
-  it("lista los cambios de la conversación, del más reciente al más antiguo, con un resumen legible", async () => {
+  it("lista los cambios, del más reciente al más antiguo, con un resumen legible", async () => {
     const h = harness();
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } });
     h.advance(1_000);
@@ -580,7 +579,10 @@ describe("list_recent_changes y undo_change", () => {
     expect(cambios[1].resumen).toEqual(["Comida del 2026-11-20: añadió Arroz blanco (60 g)."]);
     expect(cambios[2].resumen).toEqual(["Registró medidas el 2026-11-22."]);
     expect(cambios.every((change: { estado: string }) => change.estado === "se_puede_deshacer")).toBe(true);
-    expect((await list(h, "thread_b")).cambios).toEqual([]);
+    expect(cambios.every((change: { en_esta_conversacion: boolean }) => change.en_esta_conversacion)).toBe(true);
+    const desdeOtra = (await list(h, "thread_b")).cambios;
+    expect(desdeOtra).toHaveLength(3);
+    expect(desdeOtra.some((change: { en_esta_conversacion: boolean }) => change.en_esta_conversacion)).toBe(false);
   });
 
   it("deshace una medida, la retira de la lista y no se apunta a sí mismo", async () => {
@@ -635,11 +637,29 @@ describe("list_recent_changes y undo_change", () => {
     expect((await list(h)).cambios).toHaveLength(1);
   });
 
-  it("no deshace cambios de otra conversación ni identificadores inventados", async () => {
+  it("deshace cambios hechos en otra conversación, en los datos y en la memoria", async () => {
     const h = harness();
+    const before = userState(h);
+    const fields = h.personal.fields;
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: "thread_b" });
-    const [{ change_id: changeId }] = (await list(h, "thread_b")).cambios;
+    h.advance(1_000);
+    await h.run("save_personal_data", { personal_data: "[]" }, { thread: "thread_b" });
+    for (const { change_id: changeId } of (await list(h)).cambios) {
+      const outcome = await h.run("undo_change", { change_id: changeId });
+      expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone" });
+    }
+    expect(userState(h)).toBe(before);
+    expect(h.personal.fields).toEqual(fields);
+    expect((await list(h)).cambios).toEqual([]);
+  });
+
+  it("no deshace identificadores inventados ni cambios caducados", async () => {
+    const h = harness();
+    await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } });
+    const [{ change_id: changeId }] = (await list(h)).cambios;
     const snapshot = userState(h);
+    h.advance(TOOL_UNDO_TTL_MS);
+    expect((await list(h)).cambios).toEqual([]);
     for (const id of [changeId, "inventado"]) {
       const outcome = await h.run("undo_change", { change_id: id });
       expect(outcome.isError).toBe(true);
