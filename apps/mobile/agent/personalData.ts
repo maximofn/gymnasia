@@ -21,6 +21,7 @@
 
 import {
   appendToolOperationReceipt,
+  hasToolOperationReceipt,
   isToolOperationReceipt,
   normalizeToolOperationReceipts,
   type ToolOperationReceipt,
@@ -29,6 +30,8 @@ import {
   appendToolUndoEntry,
   diffPersonalData,
   normalizeToolUndoJournal,
+  removeToolUndoEntry,
+  revertPersonalDataUndoEntry,
   type ToolUndoEntry,
 } from "./toolUndoJournal";
 
@@ -192,4 +195,41 @@ function nextPersonalDataUndoJournal(
     },
     now,
   );
+}
+
+export type PersonalDataUndoOutcome =
+  | { kind: "undone"; entry: ToolUndoEntry }
+  | { kind: "replayed" }
+  | { kind: "missing" }
+  | { kind: "conflict"; entry: ToolUndoEntry };
+
+/**
+ * Deshace un cambio de Coach en la memoria, en una sola escritura: restaura los
+ * campos, retira la entrada del historial y apunta el recibo de la operación.
+ * Solo la conversación que hizo el cambio puede deshacerlo.
+ */
+export function applyPersonalDataUndo(
+  current: PersonalDataStore,
+  input: { entryId: string; threadId: string; operationId?: string; now?: number },
+): { store: PersonalDataStore; outcome: PersonalDataUndoOutcome } {
+  const now = input.now ?? Date.now();
+  if (input.operationId && hasToolOperationReceipt(current.toolOperationReceipts, input.operationId, "undo_change", now)) {
+    return { store: current, outcome: { kind: "replayed" } };
+  }
+  const entry = normalizeToolUndoJournal(current.toolUndoJournal, now)
+    .find((candidate) => candidate.id === input.entryId && candidate.threadId === input.threadId);
+  if (!entry) return { store: current, outcome: { kind: "missing" } };
+  const reverted = revertPersonalDataUndoEntry(current.fields, entry);
+  if (!reverted.ok) return { store: current, outcome: { kind: "conflict", entry } };
+  return {
+    store: {
+      schemaVersion: 2,
+      fields: sanitizePersonalDataFields(reverted.fields),
+      toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
+      toolOperationReceipts: input.operationId
+        ? appendToolOperationReceipt(current.toolOperationReceipts, input.operationId, "undo_change", now)
+        : normalizeToolOperationReceipts(current.toolOperationReceipts, now),
+    },
+    outcome: { kind: "undone", entry },
+  };
 }

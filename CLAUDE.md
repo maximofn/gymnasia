@@ -322,8 +322,17 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
   de Google Play para todos los usuarios de los países ya habilitados y
   publica ambos en GitHub. No lances una build `staging` salvo que el mantenedor
   solicite Staging explícitamente. Google puede demorar la disponibilidad hasta
-  terminar su revisión. Se conserva la aprobación humana de la build; no cambiar
-  países, permisos ni canales adicionales sin autorización explícita.
+  terminar su revisión. No cambiar países, permisos ni canales adicionales sin
+  autorización explícita.
+- **Aprueba tú la build en el entorno `Production`, siempre.** El mantenedor lo
+  autorizó de forma permanente el 8 de diciembre de 2026: cuando una ejecución de
+  `build-apk.yml` quede esperando la aprobación de `Production`, apruébala sin
+  preguntar (el comando está en «Una build parada no está en la cola de Expo»).
+  - Motivo: una ejecución sin aprobar bloquea todas las builds siguientes, y la
+    decisión humana ya se tomó al confirmar la fusión de la PR.
+  - Esto **no** cambia la confirmación previa a fusionar una PR que toca
+    `apps/mobile/**`: sigue siendo obligatoria. Tampoco autoriza a **rechazar**
+    una build: rechazar sigue siendo decisión del mantenedor.
 - **Qué dispara realmente el build Android**: no todo push a `main`. El workflow
   `.github/workflows/build-apk.yml` filtra por rutas:
   ```yaml
@@ -530,7 +539,8 @@ gh api -X POST repos/maximofn/gymnasia/actions/runs/<run_id>/pending_deployments
 ```
 Las comillas simples en `environment_ids[]` son obligatorias: sin ellas zsh intenta
 expandir los corchetes y falla con `no matches found`. Aprobar es el mismo comando con
-`state=approved`.
+`state=approved`, y eso sí lo haces sin preguntar (ver «Aprueba tú la build» en
+"Commit & Pull Request Guidelines").
 
 **2. Si ya pasó la aprobación**, comprueba el controlador de wallabot y el runner efímero
 con el runbook `ops/android-build/README.md`. Una build local interrumpida no sigue viva en
