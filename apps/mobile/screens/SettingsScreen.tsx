@@ -1533,52 +1533,67 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
         Datos personales que el coach recuerda entre conversaciones. Puedes editarlos o dejar que el coach los guarde cuando le compartas información. El coach los consulta cuando los necesita: nunca se envían como instrucciones del sistema ni modifican su comportamiento.
       </Text>
       {model.fields.map((field, index) => (
-        <View key={`mem_${index}`} style={{ borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgApp, borderRadius: mobileTheme.radius.md, padding: 10, gap: 8 }}>
+        <View key={field.id} style={{ borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgApp, borderRadius: mobileTheme.radius.md, padding: 10, gap: 8 }}>
           <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
             <TextInput
               style={{ flex: 1, minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, color: mobileTheme.color.textPrimary, paddingHorizontal: 10, fontSize: 13, fontWeight: "700" }}
               testID={`memory-field-key-${index}`}
               value={field.key}
-              onChangeText={(text) => actions.updateField(index, "key", text)}
-              onBlur={actions.commitField}
+              onChangeText={(text) => actions.editField(field.id, "key", text)}
+              onBlur={() => actions.commitField(field.id)}
               placeholder="Campo"
               placeholderTextColor={mobileTheme.color.textSecondary}
             />
-            <Pressable onPress={() => actions.deleteField(index)} style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: "rgba(255,77,79,0.15)", alignItems: "center", justifyContent: "center" }}>
+            <Pressable onPress={() => actions.deleteField(field.id)} testID={`memory-field-delete-${index}`} accessibilityRole="button" accessibilityLabel={`Borrar ${field.key || "campo"}`} style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: "rgba(255,77,79,0.15)", alignItems: "center", justifyContent: "center" }}>
               <Feather name="trash-2" size={13} color="#FF4D4F" />
             </Pressable>
           </View>
           <TextInput
             style={{ minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, color: mobileTheme.color.textSecondary, paddingHorizontal: 10, fontSize: 12 }}
             value={field.description}
-            onChangeText={(text) => actions.updateField(index, "description", text)}
-            onBlur={actions.commitField}
+            onChangeText={(text) => actions.editField(field.id, "description", text)}
+            onBlur={() => actions.commitField(field.id)}
             placeholder="Descripción (para qué sirve este campo)"
             placeholderTextColor={mobileTheme.color.textSecondary}
           />
           <TextInput
             style={{ minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, color: mobileTheme.color.textPrimary, paddingHorizontal: 10, fontSize: 13 }}
+            testID={`memory-field-value-${index}`}
             value={field.value}
-            onChangeText={(text) => actions.updateField(index, "value", text)}
-            onBlur={actions.commitField}
+            onChangeText={(text) => actions.editField(field.id, "value", text)}
+            onBlur={() => actions.commitField(field.id)}
             placeholder="Valor"
             placeholderTextColor={mobileTheme.color.textSecondary}
           />
+          <MemoryFieldNotice field={field} index={index} actions={actions} />
         </View>
       ))}
       <View style={{ borderTopWidth: 1, borderTopColor: mobileTheme.color.borderSubtle, paddingTop: 12, gap: 8 }}>
         <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, fontWeight: "600" }}>Añadir campo</Text>
-        <MemoryInput value={model.newKey} onChangeText={actions.changeNewKey} placeholder="Campo (ej: Nombre)" bold />
-        <MemoryInput value={model.newDescription} onChangeText={actions.changeNewDescription} placeholder="Descripción (ej: Nombre real del usuario)" secondary />
-        <MemoryInput value={model.newValue} onChangeText={actions.changeNewValue} placeholder="Valor (ej: Juan)" />
+        <MemoryInput value={model.newField.key} onChangeText={(text) => actions.changeNewField("key", text)} placeholder="Campo (ej: Nombre)" bold testID="memory-new-key" />
+        <MemoryInput value={model.newField.description} onChangeText={(text) => actions.changeNewField("description", text)} placeholder="Descripción (ej: Nombre real del usuario)" secondary />
+        <MemoryInput value={model.newField.value} onChangeText={(text) => actions.changeNewField("value", text)} placeholder="Valor (ej: Juan)" testID="memory-new-value" />
+        {model.addIssue ? (
+          <Text accessibilityLiveRegion="polite" style={{ color: "#FFB0B0", fontSize: 12 }}>
+            {model.addIssue === "duplicate_key"
+              ? "Ya hay un dato con ese nombre. Edítalo o usa otro nombre."
+              : "No se ha podido guardar. Vuelve a pulsar Añadir."}
+          </Text>
+        ) : null}
         <Pressable
+          testID="memory-add"
           onPress={actions.addField}
-          disabled={!model.newKey.trim()}
-          style={{ height: 44, borderRadius: mobileTheme.radius.md, backgroundColor: model.newKey.trim() ? mobileTheme.color.brandPrimary : "#2F3440", alignItems: "center", justifyContent: "center", opacity: model.newKey.trim() ? 1 : 0.5 }}
+          disabled={!model.newField.key.trim()}
+          style={{ height: 44, borderRadius: mobileTheme.radius.md, backgroundColor: model.newField.key.trim() ? mobileTheme.color.brandPrimary : "#2F3440", alignItems: "center", justifyContent: "center", opacity: model.newField.key.trim() ? 1 : 0.5 }}
         >
-          <Text style={{ color: model.newKey.trim() ? "#06090D" : "#9AA2AE", fontWeight: "700" }}>Añadir</Text>
+          <Text style={{ color: model.newField.key.trim() ? "#06090D" : "#9AA2AE", fontWeight: "700" }}>Añadir</Text>
         </Pressable>
       </View>
+      {model.deleteFailed ? (
+        <Text accessibilityLiveRegion="polite" style={{ color: "#FFB0B0", fontSize: 12 }}>
+          No se ha podido borrar. Vuelve a intentarlo.
+        </Text>
+      ) : null}
       {model.fields.length > 0 ? (
         <Pressable onPress={actions.clearAll} style={{ marginTop: 4, height: 44, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: "rgba(255,100,100,0.4)", alignItems: "center", justifyContent: "center" }}>
           <Text style={{ color: "#ffb5b5", fontWeight: "700" }}>Borrar toda la memoria</Text>
@@ -1588,22 +1603,94 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
   );
 });
 
+const MEMORY_FIELD_ISSUES = {
+  failed: "No se ha podido guardar. Tu cambio sigue aquí.",
+  duplicate_key: "Ya hay otro dato con ese nombre. Elige uno distinto.",
+  invalid_key: "El dato necesita un nombre.",
+} as const;
+
+function MemoryFieldNotice({
+  field,
+  index,
+  actions,
+}: {
+  field: MemorySettingsModel["fields"][number];
+  index: number;
+  actions: Readonly<MemorySettingsActions>;
+}) {
+  if (field.status === "saved") {
+    return <Text testID={`memory-field-saved-${index}`} style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>Guardado</Text>;
+  }
+  if (field.status === "conflict") {
+    return (
+      <View testID={`memory-field-conflict-${index}`} accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+        <Text style={{ color: "#FFB0B0", fontSize: 12, lineHeight: 18 }}>
+          {field.saved
+            ? `Este dato ha cambiado mientras lo editabas. Ahora guarda «${field.saved.key}: ${field.saved.value || "sin valor"}».`
+            : "Este dato se ha borrado mientras lo editabas."}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <MemoryNoticeButton
+            testID={`memory-field-keep-${index}`}
+            label={field.saved ? "Guardar lo mío" : "Conservarlo"}
+            onPress={() => actions.keepDraft(field.id)}
+          />
+          <MemoryNoticeButton
+            testID={`memory-field-discard-${index}`}
+            label={field.saved ? "Dejar el guardado" : "Dejarlo borrado"}
+            onPress={() => actions.discardDraft(field.id)}
+          />
+        </View>
+      </View>
+    );
+  }
+  if (field.status !== "failed" && field.status !== "duplicate_key" && field.status !== "invalid_key") return null;
+  return (
+    <View testID={`memory-field-issue-${index}`} accessibilityLiveRegion="polite" style={{ gap: 8 }}>
+      <Text style={{ color: "#FFB0B0", fontSize: 12 }}>{MEMORY_FIELD_ISSUES[field.status]}</Text>
+      {field.status === "failed" ? (
+        <MemoryNoticeButton
+          testID={`memory-field-retry-${index}`}
+          label="Reintentar"
+          onPress={() => actions.commitField(field.id)}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function MemoryNoticeButton({ label, testID, onPress }: { label: string; testID: string; onPress(): void }) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, alignItems: "center", justifyContent: "center" }}
+    >
+      <Text style={{ color: mobileTheme.color.textPrimary, fontSize: 13, fontWeight: "700" }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function MemoryInput({
   value,
   onChangeText,
   placeholder,
   bold = false,
   secondary = false,
+  testID,
 }: {
   value: string;
   onChangeText(value: string): void;
   placeholder: string;
   bold?: boolean;
   secondary?: boolean;
+  testID?: string;
 }) {
   return (
     <TextField
       style={{ minHeight: 40, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgApp, color: secondary ? mobileTheme.color.textSecondary : mobileTheme.color.textPrimary, paddingHorizontal: 10, fontSize: secondary ? 12 : 13, fontWeight: bold ? "700" : undefined }}
+      testID={testID}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}

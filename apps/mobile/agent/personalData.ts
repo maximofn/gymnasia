@@ -41,9 +41,24 @@ export type PersonalDataField = {
   value: string;
 };
 
+/**
+ * Campo tal como vive en el almacén. El `id` no cambia al renombrar la `key`, y
+ * la `revision` cambia cada vez que cambia el contenido: con ambos, la pantalla
+ * sabe si el dato que está editando sigue siendo el que cargó.
+ */
+export type StoredPersonalDataField = PersonalDataField & {
+  id: string;
+  revision: number;
+};
+
 export type PersonalDataStore = {
+  // `revision` y los `id` son añadidos compatibles: un lector anterior los
+  // ignora y un almacén sin ellos los recibe al leerse, así que la versión del
+  // esquema no cambia.
   schemaVersion: 2;
-  fields: PersonalDataField[];
+  /** Contador que solo crece; de él salen los `id` y las revisiones. */
+  revision: number;
+  fields: StoredPersonalDataField[];
   toolOperationReceipts: ToolOperationReceipt[];
   /**
    * Historial para deshacer los cambios que Coach hizo en la memoria. Vive aquí,
@@ -100,36 +115,187 @@ export function countDiscardedPersonalDataFields(input: unknown): number {
   return total - sanitizePersonalDataFields(input).length;
 }
 
+/** Solo lo que ven Coach, las copias de seguridad y el historial. */
+export function plainPersonalDataFields(fields: readonly PersonalDataField[]): PersonalDataField[] {
+  return fields.map(({ key, description, value }) => ({ key, description, value }));
+}
+
+export function samePersonalDataField(left: PersonalDataField, right: PersonalDataField): boolean {
+  return left.key === right.key && left.description === right.description && left.value === right.value;
+}
+
+function isRevision(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+function fieldId(revision: number): string {
+  return `field_${revision}`;
+}
+
+/**
+ * Da identidad a los campos leídos. Determinista: leer dos veces el mismo
+ * almacén antiguo produce los mismos `id`, aunque todavía no se haya reescrito.
+ */
+function identifyStoredFields(
+  input: unknown,
+  storedRevision: unknown,
+): { fields: StoredPersonalDataField[]; revision: number } {
+  const entries = (Array.isArray(input) ? input : []).flatMap((entry) => (
+    sanitizePersonalDataFields([entry]).map((field) => ({
+      field,
+      id: (entry as Record<string, unknown>).id,
+      revision: (entry as Record<string, unknown>).revision,
+    }))
+  ));
+  let revision = isRevision(storedRevision) ? storedRevision : 0;
+  for (const entry of entries) {
+    if (isRevision(entry.revision)) revision = Math.max(revision, entry.revision);
+    const idNumber = typeof entry.id === "string" ? Number(/^field_(\d+)$/.exec(entry.id)?.[1]) : NaN;
+    if (isRevision(idNumber)) revision = Math.max(revision, idNumber);
+  }
+  const usedIds = new Set<string>();
+  const fields = entries.map((entry) => {
+    if (typeof entry.id === "string" && entry.id && !usedIds.has(entry.id) && isRevision(entry.revision)) {
+      usedIds.add(entry.id);
+      return { ...entry.field, id: entry.id, revision: entry.revision };
+    }
+    revision += 1;
+    usedIds.add(fieldId(revision));
+    return { ...entry.field, id: fieldId(revision), revision };
+  });
+  return { fields, revision };
+}
+
+function emptyPersonalDataStore(): PersonalDataStore {
+  return { schemaVersion: 2, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+}
+
 export function parsePersonalDataStore(raw: string | null, now = Date.now()): PersonalDataStore {
-  if (!raw) return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+  if (!raw) return emptyPersonalDataStore();
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (Array.isArray(parsed)) {
-      return {
-        schemaVersion: 2,
-        fields: sanitizePersonalDataFields(parsed),
-        toolOperationReceipts: [],
-        toolUndoJournal: [],
-      };
+      return { ...emptyPersonalDataStore(), ...identifyStoredFields(parsed, 0) };
     }
-    if (!parsed || typeof parsed !== "object") {
-      return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
-    }
+    if (!parsed || typeof parsed !== "object") return emptyPersonalDataStore();
     const candidate = parsed as Record<string, unknown>;
-    if (candidate.schemaVersion !== 2) {
-      return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
-    }
+    if (candidate.schemaVersion !== 2) return emptyPersonalDataStore();
     return {
       schemaVersion: 2,
-      fields: sanitizePersonalDataFields(candidate.fields),
+      ...identifyStoredFields(candidate.fields, candidate.revision),
       toolOperationReceipts: normalizeToolOperationReceipts(
         candidate.toolOperationReceipts,
       ),
       toolUndoJournal: normalizeToolUndoJournal(candidate.toolUndoJournal, now),
     };
   } catch {
-    return { schemaVersion: 2, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+    return emptyPersonalDataStore();
   }
+}
+
+/**
+ * Sustituye los campos conservando la identidad de los que siguen: mismo nombre,
+ * mismo `id`; y misma revisión si su contenido no ha cambiado.
+ */
+function replaceStoredFields(
+  current: Pick<PersonalDataStore, "fields" | "revision">,
+  nextFields: readonly PersonalDataField[],
+): { fields: StoredPersonalDataField[]; revision: number } {
+  let revision = current.revision;
+  const available = [...current.fields];
+  const fields = nextFields.map((field) => {
+    const plain = { key: field.key, description: field.description, value: field.value };
+    const index = available.findIndex((candidate) => candidate.key === field.key);
+    if (index === -1) {
+      revision += 1;
+      return { ...plain, id: fieldId(revision), revision };
+    }
+    const [previous] = available.splice(index, 1);
+    if (samePersonalDataField(previous, plain)) return previous;
+    revision += 1;
+    return { ...plain, id: previous.id, revision };
+  });
+  return { fields, revision };
+}
+
+export type PersonalDataMutation =
+  | { type: "create"; field: PersonalDataField }
+  /** Solo se aplica si el campo sigue como lo vio quien lo edita. */
+  | { type: "update"; id: string; expectedRevision: number; field: PersonalDataField }
+  | { type: "delete"; id: string }
+  | { type: "clear" };
+
+export type PersonalDataMutationOutcome =
+  /** `field` es el campo resultante; falta al borrar. */
+  | { status: "applied"; field?: StoredPersonalDataField }
+  /** El campo cambió (o se borró, `current: null`) desde que se cargó. */
+  | { status: "conflict"; current: StoredPersonalDataField | null }
+  | { status: "duplicate_key" }
+  | { status: "invalid_key" };
+
+// Solo iguala formas Unicode y espacios de los extremos: «Peso» y «peso» pueden
+// ser dos recuerdos distintos y no se funden por parecido.
+function comparableKey(key: string): string {
+  return key.trim().normalize("NFC");
+}
+
+/**
+ * Aplica una edición de la pantalla sobre el último estado guardado, tocando un
+ * único campo. Si no hay nada que escribir devuelve el mismo almacén.
+ */
+export function applyPersonalDataMutation(
+  current: PersonalDataStore,
+  mutation: PersonalDataMutation,
+  now = Date.now(),
+): { store: PersonalDataStore; outcome: PersonalDataMutationOutcome } {
+  const write = (fields: StoredPersonalDataField[], revision: number): PersonalDataStore => ({
+    ...current,
+    revision,
+    fields,
+    // Una memoria vaciada no debe sobrevivir en las copias del historial.
+    toolUndoJournal: fields.length === 0 ? [] : normalizeToolUndoJournal(current.toolUndoJournal, now),
+    toolOperationReceipts: normalizeToolOperationReceipts(current.toolOperationReceipts, now),
+  });
+  const keyTaken = (key: string, exceptId?: string): boolean => current.fields.some((field) => (
+    field.id !== exceptId && comparableKey(field.key) === comparableKey(key)
+  ));
+
+  if (mutation.type === "clear") {
+    return { store: write([], current.revision), outcome: { status: "applied" } };
+  }
+  if (mutation.type === "delete") {
+    const fields = current.fields.filter((field) => field.id !== mutation.id);
+    if (fields.length === current.fields.length) return { store: current, outcome: { status: "applied" } };
+    return { store: write(fields, current.revision), outcome: { status: "applied" } };
+  }
+
+  const { key, description, value } = mutation.field;
+  if (key.trim().length === 0) return { store: current, outcome: { status: "invalid_key" } };
+  const revision = current.revision + 1;
+
+  if (mutation.type === "create") {
+    if (keyTaken(key)) return { store: current, outcome: { status: "duplicate_key" } };
+    const field = { key, description, value, id: fieldId(revision), revision };
+    return { store: write([...current.fields, field], revision), outcome: { status: "applied", field } };
+  }
+
+  const existing = current.fields.find((field) => field.id === mutation.id);
+  if (!existing) return { store: current, outcome: { status: "conflict", current: null } };
+  if (samePersonalDataField(existing, mutation.field)) {
+    return { store: current, outcome: { status: "applied", field: existing } };
+  }
+  if (existing.revision !== mutation.expectedRevision) {
+    return { store: current, outcome: { status: "conflict", current: existing } };
+  }
+  // Los duplicados heredados se pueden seguir editando; solo se impide crear otro.
+  if (key !== existing.key && keyTaken(key, existing.id)) {
+    return { store: current, outcome: { status: "duplicate_key" } };
+  }
+  const field = { key, description, value, id: existing.id, revision };
+  return {
+    store: write(current.fields.map((item) => (item.id === field.id ? field : item)), revision),
+    outcome: { status: "applied", field },
+  };
 }
 
 export function personalDataStoreReceiptsAreValid(raw: string): boolean {
@@ -163,7 +329,7 @@ export function buildPersonalDataStore(
   const nextFields = sanitizePersonalDataFields(fields);
   return {
     schemaVersion: 2,
-    fields: nextFields,
+    ...replaceStoredFields(journal?.current ?? { fields: [], revision: 0 }, nextFields),
     toolUndoJournal: nextPersonalDataUndoJournal(nextFields, journal),
     toolOperationReceipts: operationId
       ? appendToolOperationReceipt(
@@ -191,7 +357,7 @@ function nextPersonalDataUndoJournal(
       toolName: update.toolName,
       threadId: update.threadId,
       committedAt: update.committedAt,
-      slices: diffPersonalData(current.fields, nextFields),
+      slices: diffPersonalData(plainPersonalDataFields(current.fields), nextFields),
     },
     now,
   );
@@ -223,7 +389,7 @@ export function applyPersonalDataUndo(
   return {
     store: {
       schemaVersion: 2,
-      fields: sanitizePersonalDataFields(reverted.fields),
+      ...replaceStoredFields(current, sanitizePersonalDataFields(reverted.fields)),
       toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
       toolOperationReceipts: input.operationId
         ? appendToolOperationReceipt(current.toolOperationReceipts, input.operationId, "undo_change", now)

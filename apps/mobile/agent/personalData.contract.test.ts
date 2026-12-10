@@ -45,7 +45,11 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
   });
 
   it("las fronteras del almacén pasan por la sanitización", () => {
-    expect(appSource).toContain("return parsePersonalDataStore(raw).fields;");
+    expect(appSource).toContain("return plainPersonalDataFields((await personalDataRepository.read()).fields);");
+    // Nadie escribe la memoria por su cuenta: solo el repositorio y el borrado
+    // de recibos, que usa su misma cola.
+    expect(appSource.match(/AsyncStorage\.setItem\(PERSONAL_DATA_STORAGE_KEY/g)).toHaveLength(2);
+    expect(appSource).toContain("return personalDataRepository.exclusive(");
     expect(appSource).toContain("buildPersonalDataStore(");
     expect(appSource).toContain(
       // La importación vacía además el historial de deshacer de la memoria.
