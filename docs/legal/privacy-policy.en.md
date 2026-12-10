@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v12
+version: 2026-12-v13
 effective_date: 2026-12-10
 locale: en
 lang: en
@@ -167,6 +167,8 @@ catalogue does not make that request. When sent, the request includes:
   session history, limited to ten exchanges on Google;
 - the results of the tools the assistant uses at your request, which may include your
   weight, your body fat percentage, your measurements, the day's meals or your routines.
+  If you ask whether your diet matches your plan, also the goal, daily calories and
+  macro split you have configured, along with your latest recorded weight.
   When you ask about a period, they may include at once up to a year of measurements,
   daily calories and macros for up to three months (food details for up to two weeks)
   and the workouts you have completed over up to a year, with their date, routine,
