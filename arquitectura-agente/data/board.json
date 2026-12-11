@@ -1179,7 +1179,7 @@
         {
           "id": "GYM-151",
           "title": "Evitar pérdidas por escrituras concurrentes de la memoria personal",
-          "state": "todo",
+          "state": "done",
           "summary": "Sustituir las sobrescrituras del array completo por mutaciones granulares con IDs y revisiones, combinando cambios distintos y mostrando conflictos reales entre la UI y el agente.",
           "dependsOn": [],
           "related": [
@@ -1242,7 +1242,7 @@
         {
           "id": "GYM-279",
           "title": "Que guardar un dato personal nunca borre los demás",
-          "state": "backlog",
+          "state": "done",
           "baseline": "partial",
           "summary": "Hoy guardar un dato personal sustituye la memoria entera por lo que envía el modelo; si solo manda el dato nuevo, borra en silencio el resto.",
           "dependsOn": [],
