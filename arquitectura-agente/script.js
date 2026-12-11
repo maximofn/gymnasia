@@ -246,34 +246,7 @@
       header.append(el("h3", "roadmap-phase-title", phase.title));
       item.append(header);
 
-      const chips = el("div", "roadmap-tickets");
-      for (const id of phase.tickets) {
-        const chip = el("a", `roadmap-ticket state-${nodeState(id)}`);
-        chip.href = linearUrl(id);
-        chip.rel = "noopener";
-        chip.append(el("span", "dot"));
-        chip.append(el("span", "roadmap-ticket-id", id));
-        chip.append(el("span", "roadmap-ticket-title", nodeTitle(id)));
-
-        // El punto de partida es lo que decide si un ticket cuesta una tarde o
-        // una semana. Aquí se etiqueta como "código", no como "hecho": en una
-        // lista de pendientes, un "✅ Hecho" se lee como ticket cerrado y todos
-        // estos siguen abiertos (les faltan tests y artículo).
-        const baselineId = state.tickets.get(id)?.baseline;
-        const base = baselineId ? baselineInfo(baselineId) : null;
-        if (base) {
-          chip.append(
-            el(
-              "span",
-              `roadmap-ticket-base base-${base.id}`,
-              `${base.icon} ${ROADMAP_BASELINE_LABEL[base.id] ?? base.label}`,
-            ),
-          );
-        }
-
-        chips.append(chip);
-      }
-      item.append(chips);
+      item.append(roadmapChips(phase.tickets));
 
       if (phase.why) item.append(el("p", "roadmap-why", phase.why));
 
@@ -438,6 +411,59 @@
     return row;
   }
 
+  // Un chip por ticket: estado, identifier, título y punto de partida. Lo usan
+  // el orden recomendado y el orden de trabajo de cada épica.
+  function roadmapChips(ids) {
+    const chips = el("div", "roadmap-tickets");
+    for (const id of ids) {
+      const chip = el("a", `roadmap-ticket state-${nodeState(id)}`);
+      chip.href = linearUrl(id);
+      chip.rel = "noopener";
+      chip.append(el("span", "dot"));
+      chip.append(el("span", "roadmap-ticket-id", id));
+      chip.append(el("span", "roadmap-ticket-title", nodeTitle(id)));
+
+      // El punto de partida es lo que decide si un ticket cuesta una tarde o
+      // una semana. Aquí se etiqueta como "código", no como "hecho": en una
+      // lista de pendientes, un "✅ Hecho" se lee como ticket cerrado y todos
+      // estos siguen abiertos (les faltan tests y artículo).
+      const baselineId = state.tickets.get(id)?.baseline;
+      const base = baselineId ? baselineInfo(baselineId) : null;
+      if (base) {
+        chip.append(
+          el(
+            "span",
+            `roadmap-ticket-base base-${base.id}`,
+            `${base.icon} ${ROADMAP_BASELINE_LABEL[base.id] ?? base.label}`,
+          ),
+        );
+      }
+
+      chips.append(chip);
+    }
+    return chips;
+  }
+
+  // Orden de trabajo de una épica: los mismos pasos numerados que las fases del
+  // orden recomendado, pero dentro de la tarjeta de la épica.
+  function epicOrder(steps) {
+    const box = el("div", "epic-order");
+    box.append(el("h3", "epic-order-title", "Orden de trabajo"));
+    const list = el("ol", "roadmap-phases");
+    steps.forEach((step, index) => {
+      const item = el("li", "roadmap-phase");
+      const header = el("div", "roadmap-phase-head");
+      header.append(el("span", "roadmap-step", String(index + 1)));
+      header.append(el("h4", "roadmap-phase-title", step.title));
+      item.append(header);
+      item.append(roadmapChips(step.tickets));
+      if (step.why) item.append(el("p", "roadmap-why", step.why));
+      list.append(item);
+    });
+    box.append(list);
+    return box;
+  }
+
   // ------------------------------------------------------------- vista épicas
 
   // Una épica está terminada cuando todos sus tickets están cerrados (hechos o
@@ -502,6 +528,7 @@
       });
 
       if (group.summary) head.append(el("p", "epic-summary", group.summary));
+      if (group.order?.length) head.append(epicOrder(group.order));
 
       // El progreso se calcula sobre la épica entera, no sobre lo filtrado:
       // si no, filtrar por "Done" mostraría siempre 100%.

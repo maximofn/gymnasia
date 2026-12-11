@@ -96,6 +96,24 @@ async function run() {
       assert.equal(await heading.count(), 1, `no se ve el título de la épica ${epic.id}`);
     }
 
+    // --- Orden de trabajo dentro de las épicas que lo declaran --------------
+    for (const epic of epics.filter((e) => e.order?.length)) {
+      const card = page
+        .locator("#view-epics > .epic")
+        .filter({ has: page.locator(".epic-title-row .ticket-id", { hasText: new RegExp(`^${epic.id}$`) }) });
+      assert.equal(
+        await card.locator(".epic-order .roadmap-step").count(),
+        epic.order.length,
+        `${epic.id}: el orden de trabajo no muestra todos sus pasos`,
+      );
+      assert.deepEqual(
+        await card.locator(".epic-order .roadmap-ticket-id").allInnerTexts(),
+        epic.order.flatMap((step) => step.tickets),
+        `${epic.id}: los tickets del orden de trabajo no coinciden con el JSON`,
+      );
+    }
+    logStep("Orden de trabajo de las épicas renderizado");
+
     const progressText = await page.locator(".epic .progress-text").first().innerText();
     assert.match(progressText, /^\d+\/\d+ · \d+%$/, "la barra de progreso no muestra el ratio");
 
@@ -132,12 +150,12 @@ async function run() {
       "el orden recomendado no se muestra",
     );
     assert.equal(
-      await page.locator(".roadmap-phase").count(),
+      await page.locator(".roadmap .roadmap-phase").count(),
       expectedPhases.length,
       "el número de fases visibles no cuadra con lo pendiente",
     );
 
-    const roadmapIds = await page.locator(".roadmap-ticket-id").allInnerTexts();
+    const roadmapIds = await page.locator(".roadmap .roadmap-ticket-id").allInnerTexts();
     const closedShown = roadmapIds.filter((id) => closed.has(id));
     assert.deepEqual(closedShown, [], `el orden muestra tickets ya cerrados: ${closedShown}`);
 
@@ -149,7 +167,7 @@ async function run() {
 
     // La numeración es la de las fases visibles: sin huecos aunque se cierre una entera.
     assert.deepEqual(
-      await page.locator(".roadmap-step").allInnerTexts(),
+      await page.locator(".roadmap .roadmap-step").allInnerTexts(),
       expectedPhases.map((_, i) => String(i + 1)),
       "la numeración de fases tiene huecos",
     );
@@ -176,7 +194,7 @@ async function run() {
     );
 
     await page.click(".roadmap .roadmap-head");
-    await page.locator(".roadmap-phases").waitFor({ state: "hidden", timeout: STEP_TIMEOUT_MS });
+    await page.locator(".roadmap .roadmap-phases").waitFor({ state: "hidden", timeout: STEP_TIMEOUT_MS });
     assert.equal(
       await page.locator(".roadmap .toggle-caret").getAttribute("aria-expanded"),
       "false",
@@ -193,17 +211,17 @@ async function run() {
     await page.reload();
     await page.waitForSelector("body[data-ready=true]", { timeout: STEP_TIMEOUT_MS });
     assert.equal(
-      await page.locator(".roadmap-phases").isVisible(),
+      await page.locator(".roadmap .roadmap-phases").isVisible(),
       false,
       "el orden recomendado se despliega solo al recargar",
     );
 
     await page.click(".roadmap .roadmap-head");
-    await page.locator(".roadmap-phases").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    await page.locator(".roadmap .roadmap-phases").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
     await page.reload();
     await page.waitForSelector("body[data-ready=true]", { timeout: STEP_TIMEOUT_MS });
     assert.equal(
-      await page.locator(".roadmap-phases").isVisible(),
+      await page.locator(".roadmap .roadmap-phases").isVisible(),
       true,
       "al desplegar y recargar debe seguir desplegado",
     );

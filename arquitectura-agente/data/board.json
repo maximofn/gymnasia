@@ -1113,6 +1113,67 @@
       "title": "Memoria del agente",
       "state": "backlog",
       "summary": "Una sola memoria con tipos (estable, puntual, preferencia e instrucción), enlazada a las conversaciones originales, con escritura segura, búsqueda en conversaciones anteriores, consolidación que propone y el usuario aprueba, y evaluación antes y después.",
+      "order": [
+        {
+          "title": "Cerrar la escritura segura y la memoria dañada",
+          "tickets": [
+            "GYM-151",
+            "GYM-279",
+            "GYM-152"
+          ],
+          "why": "El código de guardar y borrar dato a dato ya está en main; falta la PR #581 con las nuevas instrucciones de Coach, pendiente de aprobación. La recuperación de la memoria dañada está en la PR #586."
+        },
+        {
+          "title": "Medir primero",
+          "tickets": [
+            "GYM-286"
+          ],
+          "why": "Línea base de cómo usa Coach la memoria, contra la que se compara cada cambio posterior."
+        },
+        {
+          "title": "Formato del dato y control del origen",
+          "tickets": [
+            "GYM-268",
+            "GYM-269"
+          ],
+          "why": "Primero que Coach sepa la fecha de hoy; después una sola memoria con tipos, fechas, origen, enlace al mensaje y vigencia, con el código decidiendo quién puede escribir cada tipo."
+        },
+        {
+          "title": "Memoria siempre presente e instrucciones nuevas",
+          "tickets": [
+            "GYM-267"
+          ],
+          "why": "La memoria entra en cada petición y las instrucciones explican para qué sirve en vez de dar pasos fijos. Toca prompts/: necesita la aprobación del mantenedor."
+        },
+        {
+          "title": "Memoria episódica",
+          "tickets": [
+            "GYM-287"
+          ],
+          "why": "Buscar en conversaciones anteriores y leer el mensaje del que salió cada dato."
+        },
+        {
+          "title": "Preguntar en el chat",
+          "tickets": [
+            "GYM-288"
+          ],
+          "why": "Preguntas con botones y texto libre. Puede hacerse en paralelo con los pasos 3 a 5."
+        },
+        {
+          "title": "Consolidación",
+          "tickets": [
+            "GYM-289"
+          ],
+          "why": "Con la app abierta, propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria."
+        },
+        {
+          "title": "Entrevista inicial",
+          "tickets": [
+            "GYM-255"
+          ],
+          "why": "Construye el perfil del usuario antes de planificar, apoyándose en todo lo anterior."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1182,7 +1243,7 @@
           "id": "GYM-279",
           "title": "Que guardar un dato personal nunca borre los demás",
           "state": "backlog",
-          "baseline": "missing",
+          "baseline": "partial",
           "summary": "Hoy guardar un dato personal sustituye la memoria entera por lo que envía el modelo; si solo manda el dato nuevo, borra en silencio el resto.",
           "dependsOn": [],
           "related": [
