@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-10",
+    "updated": "2026-12-11",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -915,7 +915,7 @@
         {
           "id": "GYM-260",
           "title": "Deshacer por el chat los cambios que Coach hace en los datos del usuario",
-          "state": "in_progress",
+          "state": "done",
           "baseline": "missing",
           "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario le pida por el chat deshacer un peso mal anotado o una memoria sobrescrita.",
           "dependsOn": [],
