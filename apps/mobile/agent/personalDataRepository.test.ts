@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   applyPersonalDataUpsert,
+  PersonalDataUnavailableError,
   buildPersonalDataStore,
   parsePersonalDataStore,
   plainPersonalDataFields,
@@ -15,12 +16,18 @@ const field = (key: string, value = "v"): PersonalDataField => ({ key, descripti
 function setup(initial: unknown = [field("nombre", "Ana"), field("objetivo", "fuerza")]) {
   let raw: string | null = initial === null ? null : JSON.stringify(initial);
   const state = { failing: false };
+  let saved: string | null = null;
   const storage = {
     read: vi.fn(async () => raw),
     write: vi.fn(async (next: string) => {
       if (state.failing) throw new Error("fallo");
       raw = next;
     }),
+    original: {
+      read: vi.fn(async () => saved),
+      write: vi.fn(async (next: string) => { saved = next; }),
+      remove: vi.fn(async () => { saved = null; }),
+    },
   };
   return {
     state,
@@ -28,6 +35,8 @@ function setup(initial: unknown = [field("nombre", "Ana"), field("objetivo", "fu
     repository: createPersonalDataRepository(storage),
     plain: () => plainPersonalDataFields(parsePersonalDataStore(raw).fields),
     raw: () => raw,
+    setRaw: (next: string) => { raw = next; },
+    original: () => (saved === null ? null : JSON.parse(saved) as { rawPayload: string; issues: unknown[] }),
   };
 }
 
@@ -228,5 +237,116 @@ describe("repositorio", () => {
         }
       }
     }), { numRuns: 60 });
+  });
+});
+
+describe("memoria dañada", () => {
+  const damaged = JSON.stringify([field("nombre", "Ana"), null, field("objetivo", "fuerza")]);
+  const broken = () => {
+    const context = setup();
+    context.setRaw(damaged);
+    return context;
+  };
+  const checksum = async (repository: ReturnType<typeof setup>["repository"]) => (await repository.inspect()).damage!.checksum!;
+
+  it("ni se lee como vacía ni se escribe encima", async () => {
+    const { repository, storage, raw } = broken();
+    await expect(repository.read()).rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    await expect(repository.mutate({ type: "create", field: field("x") })).rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    await expect(repository.mutate({ type: "clear" })).rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    await expect(repository.update((current) => applyPersonalDataUpsert(current, [field("x")], { update: { mode: "keep" } })))
+      .rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    expect(raw()).toBe(damaged);
+    expect(storage.write).not.toHaveBeenCalled();
+    expect(await repository.inspect()).toMatchObject({
+      store: null, hasOriginal: false,
+      damage: { kind: "damaged", fields: [field("nombre", "Ana"), field("objetivo", "fuerza")], issues: [{ path: "fields[1]" }] },
+    });
+  });
+
+  it("un fallo al leer tampoco parece una memoria vacía", async () => {
+    const { repository, storage } = setup();
+    storage.read.mockRejectedValueOnce(new Error("disco"));
+    await expect(repository.read()).rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    storage.read.mockRejectedValueOnce(new Error("disco"));
+    expect((await repository.inspect()).damage).toMatchObject({ kind: "unreadable", checksum: null });
+    storage.read.mockRejectedValueOnce(new Error("disco"));
+    await expect(repository.replace((current) => ({ ...current }))).rejects.toBeInstanceOf(PersonalDataUnavailableError);
+    expect(storage.write).not.toHaveBeenCalled();
+  });
+
+  it("recuperar conserva los datos sanos y guarda antes el original idéntico", async () => {
+    const { repository, plain, original } = broken();
+    const listener = vi.fn();
+    repository.subscribe(listener);
+    await repository.resolveDamage("recover", await checksum(repository));
+    expect(plain()).toEqual([field("nombre", "Ana"), field("objetivo", "fuerza")]);
+    expect(original()?.rawPayload).toBe(damaged);
+    expect(JSON.stringify(original()?.issues)).not.toContain("Ana");
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(await repository.inspect()).toMatchObject({ damage: null, hasOriginal: true });
+    expect(await repository.exportOriginal()).toMatchObject({ rawPayload: damaged });
+    await repository.deleteOriginal();
+    expect((await repository.inspect()).hasOriginal).toBe(false);
+    await expect(repository.exportOriginal()).rejects.toThrow();
+  });
+
+  it("empezar de cero también guarda el original", async () => {
+    const { repository, plain, original } = broken();
+    await repository.resolveDamage("discard", await checksum(repository));
+    expect(plain()).toEqual([]);
+    expect(original()?.rawPayload).toBe(damaged);
+  });
+
+  it("si no se puede guardar el original, no cambia nada", async () => {
+    const { repository, storage, raw } = broken();
+    const seen = await checksum(repository);
+    storage.original.write.mockRejectedValueOnce(new Error("sin espacio"));
+    await expect(repository.resolveDamage("discard", seen)).rejects.toThrow();
+    storage.original.write.mockResolvedValueOnce(undefined); // Dice que sí, pero no lo guarda.
+    await expect(repository.resolveDamage("recover", seen)).rejects.toThrow("No se pudo guardar una copia");
+    expect(raw()).toBe(damaged);
+  });
+
+  it("no resuelve algo distinto de lo que vio el usuario", async () => {
+    const { repository, setRaw, raw } = broken();
+    const seen = await checksum(repository);
+    setRaw("{otro daño");
+    await expect(repository.resolveDamage("discard", seen)).rejects.toThrow("ha cambiado");
+    setRaw(JSON.stringify([field("sana")]));
+    await expect(repository.resolveDamage("discard", seen)).rejects.toThrow("ha cambiado");
+    expect(raw()).toContain("sana");
+  });
+
+  it("una versión posterior se conserva y no ofrece recuperación parcial", async () => {
+    const { repository, setRaw, raw } = broken();
+    const future = JSON.stringify({ schemaVersion: 3, fields: [field("nombre")] });
+    setRaw(future);
+    const { damage } = await repository.inspect();
+    expect(damage).toMatchObject({ kind: "future", fields: [] });
+    await expect(repository.resolveDamage("recover", damage!.checksum!)).rejects.toThrow();
+    expect(raw()).toBe(future);
+  });
+
+  it("importar una copia la sustituye, pero guarda el original", async () => {
+    const { repository, plain, original } = broken();
+    await repository.replace((current) => buildPersonalDataStore([field("nuevo")], current.toolOperationReceipts));
+    expect(plain()).toEqual([field("nuevo")]);
+    expect(original()?.rawPayload).toBe(damaged);
+  });
+
+  it("propiedad: ningún cambio normal toca un original ilegible, sea cual sea", async () => {
+    await fc.assert(fc.asyncProperty(fc.oneof(fc.string(), fc.json()), async (content) => {
+      const { repository, setRaw, raw, original } = setup();
+      setRaw(content);
+      const { damage } = await repository.inspect();
+      if (!damage) return;
+      await repository.mutate({ type: "create", field: field("x") }).catch(() => undefined);
+      await repository.mutate({ type: "clear" }).catch(() => undefined);
+      expect(raw()).toBe(content);
+      await repository.resolveDamage("discard", damage.checksum!);
+      expect(original()?.rawPayload).toBe(content);
+      expect((await repository.inspect()).damage).toBeNull();
+    }), { numRuns: 150 });
   });
 });

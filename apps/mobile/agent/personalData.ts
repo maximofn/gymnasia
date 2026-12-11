@@ -191,6 +191,125 @@ function emptyPersonalDataStore(): PersonalDataStore {
   return { schemaVersion: 2, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
 }
 
+/** Solo dónde y qué falla: nunca el contenido, que es personal. */
+export type PersonalDataIssue = {
+  path: string;
+  code:
+    | "invalid_json"
+    | "invalid_root"
+    | "unknown_version"
+    | "invalid_fields"
+    | "invalid_field"
+    | "missing_key"
+    | "invalid_text"
+    | "invalid_receipts";
+};
+
+export type PersonalDataInspection =
+  | { status: "empty" | "ready"; store: PersonalDataStore }
+  /** Se conserva intacta hasta que el usuario decida. `fields` son los datos sanos. */
+  | { status: "damaged"; issues: PersonalDataIssue[]; fields: PersonalDataField[]; version: number | null }
+  /** La escribió una versión posterior de la app: no está rota, pero no se entiende. */
+  | { status: "future"; version: number };
+
+/** La memoria existe, pero no se puede usar. Garantiza que no se ha escrito nada. */
+export class PersonalDataUnavailableError extends Error {
+  constructor() {
+    super("La memoria del coach no se puede leer. No se ha cambiado nada.");
+    this.name = "PersonalDataUnavailableError";
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * Separa los datos sanos de los que no lo son. El formato antiguo (`legacy`)
+ * admitía números y descripciones ausentes, que se convierten sin perder nada;
+ * el actual siempre escribe los tres textos.
+ */
+export function inspectPersonalDataFields(
+  input: unknown,
+  legacy: boolean,
+): { fields: PersonalDataField[]; issues: PersonalDataIssue[] } {
+  if (!Array.isArray(input)) return { fields: [], issues: [{ path: "fields", code: "invalid_fields" }] };
+  const fields: PersonalDataField[] = [];
+  const issues: PersonalDataIssue[] = [];
+  const text = (value: unknown): string | null => {
+    if (!legacy) return typeof value === "string" ? value : null;
+    return value === undefined || value === null ? "" : coerceText(value);
+  };
+  input.forEach((entry: unknown, index) => {
+    const path = `fields[${index}]`;
+    if (!isRecord(entry)) {
+      issues.push({ path, code: "invalid_field" });
+      return;
+    }
+    const key = text(entry.key);
+    const description = text(entry.description);
+    const value = text(entry.value);
+    if (key === null || key.trim().length === 0) issues.push({ path: `${path}.key`, code: "missing_key" });
+    else if (description === null) issues.push({ path: `${path}.description`, code: "invalid_text" });
+    else if (value === null) issues.push({ path: `${path}.value`, code: "invalid_text" });
+    else fields.push({ key, description, value });
+  });
+  return { fields, issues };
+}
+
+/**
+ * Distingue una memoria vacía de una que no se puede leer. Basta un dato mal
+ * formado para darla por dañada: guardar encima lo borraría sin avisar.
+ */
+export function inspectPersonalDataStore(raw: string | null, now = Date.now()): PersonalDataInspection {
+  if (raw === null) return { status: "empty", store: emptyPersonalDataStore() };
+  const damaged = (
+    issues: PersonalDataIssue[], fields: PersonalDataField[] = [], version: number | null = null,
+  ): PersonalDataInspection => ({ status: "damaged", issues, fields, version });
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return damaged([{ path: "$", code: "invalid_json" }]);
+  }
+  if (Array.isArray(parsed)) {
+    const { fields, issues } = inspectPersonalDataFields(parsed, true);
+    return issues.length > 0
+      ? damaged(issues, fields, 1)
+      : { status: "ready", store: parsePersonalDataStore(raw, now) };
+  }
+  if (!isRecord(parsed)) return damaged([{ path: "$", code: "invalid_root" }]);
+  const version = parsed.schemaVersion;
+  if (version !== 2) {
+    return typeof version === "number" && version > 2
+      ? { status: "future", version }
+      : damaged([{ path: "schemaVersion", code: "unknown_version" }]);
+  }
+  const { fields, issues } = inspectPersonalDataFields(parsed.fields, false);
+  const receipts = parsed.toolOperationReceipts;
+  if (!Array.isArray(receipts) || !receipts.every(isToolOperationReceipt)) {
+    issues.push({ path: "toolOperationReceipts", code: "invalid_receipts" });
+  }
+  return issues.length > 0
+    ? damaged(issues, fields, 2)
+    : { status: "ready", store: parsePersonalDataStore(raw, now) };
+}
+
+/**
+ * Punto de partida al sustituir una memoria dañada. Conserva los recibos sanos
+ * para no repetir una escritura de Coach que ya se hizo.
+ */
+export function personalDataStoreAfterDamage(raw: string): PersonalDataStore {
+  const store = emptyPersonalDataStore();
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) return store;
+    return { ...store, toolOperationReceipts: normalizeToolOperationReceipts(parsed.toolOperationReceipts) };
+  } catch {
+    return store;
+  }
+}
+
 export function parsePersonalDataStore(raw: string | null, now = Date.now()): PersonalDataStore {
   if (!raw) return emptyPersonalDataStore();
   try {
@@ -317,20 +436,6 @@ export function applyPersonalDataMutation(
     store: write(current.fields.map((item) => (item.id === field.id ? field : item)), revision),
     outcome: { status: "applied", field },
   };
-}
-
-export function personalDataStoreReceiptsAreValid(raw: string): boolean {
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (Array.isArray(parsed)) return true;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
-    const candidate = parsed as Record<string, unknown>;
-    return candidate.schemaVersion === 2
-      && Array.isArray(candidate.toolOperationReceipts)
-      && candidate.toolOperationReceipts.every(isToolOperationReceipt);
-  } catch {
-    return false;
-  }
 }
 
 export type PersonalDataUndoUpdate =

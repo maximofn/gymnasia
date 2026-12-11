@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v13
-effective_date: 2026-12-10
+version: 2026-12-v14
+effective_date: 2026-12-11
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -100,7 +100,10 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
 - **Copias locales de recuperación**: la aplicación conserva una única copia verificada
   del estado principal. Si encuentra datos que no puede leer con seguridad, mantiene el
   payload original en cuarentena para no sobrescribirlo. Ambas copias permanecen solo en
-  el dispositivo y se sustituyen o eliminan al completar la recuperación.
+  el dispositivo y se sustituyen o eliminan al completar la recuperación. Si lo que no
+  se puede leer es la memoria del asistente, se guarda una copia del original antes de
+  recuperarla, vaciarla o sustituirla. Esa copia se conserva hasta que la borres en
+  Configuración → Memoria, donde también puedes exportarla cifrada con una contraseña.
 - **Control de operaciones del asistente**: antes de una escritura, la app deja una marca
   técnica local. En los datos del dispositivo guarda otra marca junto con el dato cuando
   la escritura termina; para una propuesta consulta al servicio de incidencias con el
@@ -418,7 +421,9 @@ regresión de seguridad.
 reintento se elimina la cuarentena. Si eliges descartar los datos dañados, se eliminan el
 estado principal, su snapshot de recuperación y la sesión de entrenamiento dependiente;
 se conservan las particiones que siguen siendo legibles, como la memoria del asistente,
-los alimentos personales, las preferencias y las claves seguras.
+los alimentos personales, las preferencias y las claves seguras. La copia de una memoria
+del asistente dañada se borra con su propio botón, en Configuración → Memoria, o con
+"Borrar todos mis datos"; "Borrar actividad y conversaciones" la conserva.
 
 Los ficheros de copia de seguridad exportados, las fotografías de la galería, los
 permisos y canales de notificación del sistema, los registros que mantenga el sistema

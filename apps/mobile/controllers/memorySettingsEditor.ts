@@ -14,6 +14,7 @@ import {
   type PersonalDataMutationOutcome,
   type StoredPersonalDataField,
 } from "../agent/personalData";
+import type { PersonalDataDamage, PersonalDataState } from "../agent/personalDataRepository";
 
 export type MemoryFieldStatus =
   | "idle"
@@ -40,11 +41,19 @@ export type MemoryEditorState = {
   addIssue: MemoryAddIssue;
   /** Falló borrar un campo o vaciar la memoria. */
   deleteFailed: boolean;
+  /** La memoria no se puede leer: la pantalla ofrece recuperarla. */
+  damage: PersonalDataDamage | null;
+  /** Queda guardada la copia de un original dañado ya resuelto. */
+  hasOriginal: boolean;
+  recoveryBusy: boolean;
+  recoveryError: string | null;
 };
 
 export type MemoryEditorStorage = {
-  load(): Promise<readonly StoredPersonalDataField[]>;
+  inspect(): Promise<PersonalDataState>;
   mutate(mutation: PersonalDataMutation): Promise<PersonalDataMutationOutcome>;
+  resolveDamage(action: "recover" | "discard", checksum: string): Promise<void>;
+  deleteOriginal(): Promise<void>;
 };
 
 type Draft = {
@@ -66,6 +75,10 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
   let newField = EMPTY_FIELD;
   let addIssue: MemoryAddIssue = null;
   let deleteFailed = false;
+  let damage: PersonalDataDamage | null = null;
+  let hasOriginal = false;
+  let recoveryBusy = false;
+  let recoveryError: string | null = null;
   // Cambia al reiniciar: una lectura o un guardado anteriores ya no cuentan.
   let generation = 0;
   let loadSequence = 0;
@@ -95,6 +108,10 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       newField,
       addIssue,
       deleteFailed,
+      damage,
+      hasOriginal,
+      recoveryBusy,
+      recoveryError,
     };
   }
 
@@ -126,14 +143,13 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
   async function refresh(): Promise<void> {
     const startedIn = generation;
     const sequence = ++loadSequence;
-    let fields: readonly StoredPersonalDataField[];
-    try {
-      fields = await storage.load();
-    } catch {
-      return; // Se conserva lo que ya se mostraba.
-    }
+    const loaded = await storage.inspect();
     // Una lectura lenta no debe pisar a otra más reciente.
-    if (startedIn === generation && sequence === loadSequence) receive(fields);
+    if (startedIn !== generation || sequence !== loadSequence) return;
+    damage = loaded.damage;
+    hasOriginal = loaded.hasOriginal;
+    if (loaded.store) receive(loaded.store.fields);
+    else emit(); // Los borradores se conservan por si vuelve a poder leerse.
   }
 
   // De uno en uno: dos guardados del mismo campo seguidos no chocan entre sí.
@@ -195,7 +211,33 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
     await refresh();
   }
 
+  function recovering(work: (startedIn: number) => Promise<void>): Promise<void> {
+    if (recoveryBusy) return Promise.resolve();
+    return enqueue(async (startedIn) => {
+      recoveryBusy = true;
+      recoveryError = null;
+      emit();
+      try {
+        await work(startedIn);
+      } catch (error) {
+        if (startedIn === generation) {
+          recoveryError = error instanceof Error ? error.message : "No se pudo completar. Vuelve a intentarlo.";
+        }
+      }
+      recoveryBusy = false;
+      emit();
+      await refresh();
+    });
+  }
+
   return {
+    retry: () => recovering(refresh),
+    resolveDamage: (action: "recover" | "discard") => recovering(async () => {
+      if (!damage?.checksum) return;
+      await storage.resolveDamage(action, damage.checksum);
+      drafts.clear();
+    }),
+    deleteOriginal: () => recovering(() => storage.deleteOriginal()),
     getState: () => state,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -211,6 +253,10 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       newField = EMPTY_FIELD;
       addIssue = null;
       deleteFailed = false;
+      damage = null;
+      hasOriginal = false;
+      recoveryBusy = false;
+      recoveryError = null;
       emit();
     },
     editField: (id: string, property: keyof PersonalDataField, value: string) => {

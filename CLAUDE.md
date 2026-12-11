@@ -286,6 +286,9 @@ The agent has a deterministic Vitest suite isolated from Expo and provider APIs:
   almacén con tempo, drop-set y un tipo de serie inexistente; comprueba que la app
   arranca sin pantalla de recuperación y que nada se pierde al recargar;
   `TRAIN_SERIES_E2E_SKIP_EXPORT=1` reutiliza `dist/`)
+- memoria del coach dañada E2E: `npm run test:memory-recovery:e2e` (daña la memoria y
+  comprueba el aviso, el bloqueo, la exportación cifrada, la recuperación y las copias;
+  `MEMORY_RECOVERY_E2E_URL` usa un servidor ya levantado)
 - data inventory guard rail: `npm run check:data-inventory`, `npm run test:data-inventory`
 - generated privacy policy: `npm run check:legal`, `npm run test:legal`, `npm run sync:legal`
 - mobile type-check: `npm --workspace apps/mobile exec tsc --noEmit`

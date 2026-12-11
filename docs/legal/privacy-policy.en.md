@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v13
-effective_date: 2026-12-10
+version: 2026-12-v14
+effective_date: 2026-12-11
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -98,7 +98,10 @@ All of the following is stored on your device only:
 - **Local recovery copies**: the app keeps one verified copy of its main state. If it
   finds data that it cannot read safely, it quarantines the original payload instead of
   overwriting it. Both copies remain on the device and are replaced or removed when the
-  recovery is completed.
+  recovery is completed. If the assistant's memory is what cannot be read, a copy of the
+  original is kept before recovering, clearing or replacing it. That copy remains until
+  you delete it under Settings → Memory, where you can also export it encrypted with a
+  password.
 - **Assistant operation control**: before a write, the app leaves a local technical mark.
   For data on the device, it stores another mark with the data when the write finishes;
   for a suggestion, it queries the issue service with the technical identifier described
@@ -398,7 +401,9 @@ data or responses and is retained specifically to protect you from a security ro
 **Storage recovery**: recovering a valid copy or completing a retry removes the
 quarantine. If you discard the damaged data, the main state, its recovery snapshot and
 the dependent training session are removed; partitions that remain readable, such as
-assistant memory, personal foods, preferences and secure keys, are preserved.
+assistant memory, personal foods, preferences and secure keys, are preserved. The copy of
+a damaged assistant memory is deleted with its own button, under Settings → Memory, or
+with "Delete all my data"; "Delete activity and conversations" keeps it.
 
 Exported backup files, photographs in your library, operating-system permissions and
 notification channels, logs kept by the operating system, and Android or browser

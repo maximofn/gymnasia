@@ -54,10 +54,29 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(appSource).toContain(
       'await replacePersonalData(sanitizePersonalDataFields(data.personalData));',
     );
+    // Solo la importación, ya confirmada, puede sustituir una memoria dañada.
+    expect(appSource.match(/personalDataRepository\.replace\(/g)).toHaveLength(1);
     // La importación vacía además el historial de deshacer de la memoria.
     const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown): Promise<void> {");
     expect(replace).toContain('update: { mode: "clear" }');
     expect(appSource).not.toContain("Array.isArray(data.personalData)");
+  });
+
+  it("una copia con la memoria dañada se rechaza antes de cambiar nada", () => {
+    const body = componentFunctionBody(appSource, "  async function applyPendingImport() {");
+    const check = body.indexOf("assertRestorableMemory(data);");
+    expect(check).toBeGreaterThan(-1);
+    for (const write of ["repository.commit(mergedKeys)", "localStoreRuntimeHandle.replace(", "replacePersonalData("]) {
+      expect(body.indexOf(write)).toBeGreaterThan(check);
+    }
+    expect(appSource.match(/assertRestorableMemory\(/g)).toHaveLength(5);
+  });
+
+  it("la memoria dañada no se exporta como vacía", () => {
+    const load = componentFunctionBody(appSource, "async function loadPersonalData(): Promise<PersonalDataField[]> {");
+    expect(load.slice(0, load.indexOf("\n}"))).not.toContain("catch");
+    expect(componentFunctionBody(appSource, "  async function runBackupExport(password: string): Promise<boolean> {"))
+      .toContain("PersonalDataUnavailableError");
   });
 
   it("solo la importación sustituye la memoria entera; Coach guarda y borra dato a dato", () => {
