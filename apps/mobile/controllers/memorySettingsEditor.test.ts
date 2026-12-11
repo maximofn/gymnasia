@@ -10,16 +10,23 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 async function setup() {
   let raw = JSON.stringify([field("nombre", "Ana"), field("objetivo", "fuerza")]);
   const write = vi.fn(async (next: string) => { raw = next; });
-  const repository = createPersonalDataRepository({ read: async () => raw, write });
-  const editor = createMemoryEditor({
-    load: async () => (await repository.read()).fields,
-    mutate: repository.mutate,
+  let original: string | null = null;
+  const repository = createPersonalDataRepository({
+    read: async () => raw,
+    write,
+    original: {
+      read: async () => original,
+      write: async (next) => { original = next; },
+      remove: async () => { original = null; },
+    },
   });
+  const editor = createMemoryEditor(repository);
   repository.subscribe(() => { void editor.refresh(); });
   await editor.refresh();
   return {
     editor,
     write,
+    setRaw: async (next: string) => { raw = next; await editor.refresh(); },
     row: (key: string) => editor.getState().fields.find((item) => item.key === key)!,
     saved: async () => plainPersonalDataFields((await repository.read()).fields),
     /** Coach reescribe la memoria, como hace save_personal_data. */
@@ -155,5 +162,39 @@ describe("pantalla Memoria del coach", () => {
     expect(write).not.toHaveBeenCalled();
     await editor.refresh();
     expect(row("nombre")).toMatchObject({ value: "Ana", status: "idle" });
+  });
+});
+
+describe("memoria dañada en la pantalla", () => {
+  const damaged = JSON.stringify([field("nombre", "Ana"), null]);
+
+  it("avisa y, al recuperar, vuelve al formulario con los datos sanos", async () => {
+    const { editor, setRaw, saved } = await setup();
+    await setRaw(damaged);
+    expect(editor.getState().damage).toMatchObject({ kind: "damaged", fields: [field("nombre", "Ana")] });
+    await editor.resolveDamage("recover");
+    expect(await saved()).toEqual([field("nombre", "Ana")]);
+    expect(editor.getState()).toMatchObject({ damage: null, hasOriginal: true, recoveryBusy: false, recoveryError: null });
+    await editor.deleteOriginal();
+    expect(editor.getState().hasOriginal).toBe(false);
+  });
+
+  it("si falla, lo dice y el daño sigue a la vista", async () => {
+    const { editor, setRaw, write } = await setup();
+    await setRaw(damaged);
+    write.mockRejectedValueOnce(new Error("sin espacio"));
+    await editor.resolveDamage("discard");
+    expect(editor.getState()).toMatchObject({ damage: { kind: "damaged" }, recoveryError: "sin espacio", recoveryBusy: false });
+  });
+
+  it("reintentar recupera el formulario si ya se puede leer, y conserva el borrador", async () => {
+    const { editor, setRaw, row } = await setup();
+    editor.editField(row("nombre").id, "value", "Eva");
+    await setRaw("{");
+    expect(editor.getState().damage).not.toBeNull();
+    await setRaw(JSON.stringify([field("nombre", "Ana"), field("objetivo", "fuerza")]));
+    await editor.retry();
+    expect(editor.getState().damage).toBeNull();
+    expect(row("nombre").value).toBe("Eva");
   });
 });

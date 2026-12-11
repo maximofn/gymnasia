@@ -1,5 +1,6 @@
 import {
   countDiscardedPersonalDataFields,
+  PersonalDataUnavailableError,
   sanitizePersonalDataPatches,
   type PersonalDataDeletionOutcome,
   type PersonalDataField,
@@ -419,6 +420,30 @@ function parseObjectArgument(
   return { value: null, error: missingMessage };
 }
 
+// Nunca debe parecer que no hay nada guardado. Deja seguir el turno: Coach puede
+// ayudar sin la memoria, pero no debe reconstruirla por su cuenta.
+function memoryUnavailable(): ToolResult {
+  return toolFailure(
+    "memory_unavailable",
+    "La memoria del usuario existe, pero no se puede leer: no está vacía. No se ha cambiado nada. "
+      + "No lo reintentes, no supongas qué contenía ni intentes reconstruirla. Sigue ayudando sin ella y dile al usuario "
+      + "que puede recuperarla en Configuración → Memoria.",
+    "choose_alternative",
+  );
+}
+
+async function withPersonalData(
+  dependencies: ToolExecutorDependencies,
+  use: (fields: PersonalDataField[]) => string | ToolResult,
+): Promise<string | ToolResult> {
+  try {
+    return use(await dependencies.loadPersonalData());
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+}
+
 const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   const parsed = parsePersonalDataInput(args.personal_data);
   if (!Array.isArray(parsed)) {
@@ -438,7 +463,8 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
     } else {
       await dependencies.savePersonalData(fields);
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
     throw new ToolOperationIndeterminateError();
   }
   _context.markEffectCommitted?.();
@@ -458,7 +484,8 @@ const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
   let outcome: PersonalDataDeletionOutcome;
   try {
     outcome = await dependencies.deletePersonalData(key, context.operationId, personalDataUndoRecord(context));
-  } catch {
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
     throw new ToolOperationIndeterminateError();
   }
   if (outcome === "missing") {
@@ -470,27 +497,24 @@ const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
     : `Dato "${key}" borrado correctamente. Los demás datos se conservan.`;
 };
 
-const listPersonalDataKeys: ToolHandler = async (_args, _context, dependencies) => {
-  const fields = await dependencies.loadPersonalData();
-  if (fields.length === 0) return "No hay campos guardados.";
-  return JSON.stringify(fields.map((field) => field.key));
-};
+const listPersonalDataKeys: ToolHandler = (_args, _context, dependencies) => withPersonalData(
+  dependencies,
+  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map((field) => field.key))),
+);
 
-const readFieldDescription: ToolHandler = async (args, _context, dependencies) => {
+const readFieldDescription: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.description || "(sin descripcion)";
-};
+});
 
-const readFieldValue: ToolHandler = async (args, _context, dependencies) => {
+const readFieldValue: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.value || "(sin valor)";
-};
+});
 
 const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
   const dateResult = validateMeasurementDate(args.date);
@@ -2168,7 +2192,14 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
   }
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos del usuario.", "stop_turn");
   const now = (context.now ?? Date.now)();
-  const personal = await dependencies.loadPersonalDataUndoJournal?.() ?? { fields: [], journal: [] };
+  let personal: { fields: PersonalDataField[]; journal: ToolUndoEntry[] } = { fields: [], journal: [] };
+  let memoryNotice: { aviso?: string } = {};
+  try {
+    personal = await dependencies.loadPersonalDataUndoJournal?.() ?? personal;
+  } catch (error) {
+    if (!(error instanceof PersonalDataUnavailableError)) throw error;
+    memoryNotice = { aviso: "La memoria del usuario no se puede leer: puede haber cambios suyos que no aparecen aquí." };
+  }
   const entries = [
     ...listUndoEntries(context.store.toolUndoJournal, now),
     ...listUndoEntries(personal.journal, now),
@@ -2177,6 +2208,7 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
     return JSON.stringify({
       cambios: [],
       mensaje: "No hay cambios tuyos que deshacer. Solo se guardan los de los últimos 7 días.",
+      ...memoryNotice,
     });
   }
   const shown = entries.slice(0, RECENT_CHANGES_LIMIT);
@@ -2190,6 +2222,7 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
       estado: toolUndoEntryStillApplies(context.store!, personal.fields, entry) ? "se_puede_deshacer" : "cambiado_despues",
     })),
     ...(entries.length > shown.length ? { mas_antiguos_sin_mostrar: entries.length - shown.length } : {}),
+    ...memoryNotice,
   });
 };
 
@@ -2293,7 +2326,8 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
         entryId,
         ...(context.operationId ? { operationId: context.operationId } : {}),
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
       throw new ToolOperationIndeterminateError();
     }
   }

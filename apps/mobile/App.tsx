@@ -47,8 +47,10 @@ import {
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
   buildPersonalDataStore,
+  inspectPersonalDataFields,
+  inspectPersonalDataStore,
   parsePersonalDataStore,
-  personalDataStoreReceiptsAreValid,
+  PersonalDataUnavailableError,
   plainPersonalDataFields,
   sanitizePersonalDataFields,
   type PersonalDataDeletionOutcome,
@@ -726,6 +728,7 @@ const SESSION_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.training.session.v
 const SESSION_TEMPLATE_SNAPSHOT_KEY = scopedStorageKey("gymnasia.mobile.training.session_template_snapshot.v1");
 const SESSION_TEMPLATE_DRAFT_KEY = scopedStorageKey("gymnasia.mobile.training.session_template_draft.v1");
 const PERSONAL_DATA_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.v1");
+const PERSONAL_DATA_QUARANTINE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.quarantine.v1");
 const USER_PREFS_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.user_prefs.v1");
 const TOOL_OPERATION_LEDGER_STORAGE_KEY = scopedStorageKey(
   "gymnasia.mobile.agent.tool_operations.v1",
@@ -1001,28 +1004,43 @@ function getExerciseImageUrl(entry: ExerciseRepoEntry, gender: "male" | "female"
 const personalDataRepository = createPersonalDataRepository({
   read: () => AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY),
   write: (raw) => AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw),
+  original: {
+    read: () => AsyncStorage.getItem(PERSONAL_DATA_QUARANTINE_KEY),
+    write: (raw) => AsyncStorage.setItem(PERSONAL_DATA_QUARANTINE_KEY, raw),
+    remove: () => AsyncStorage.removeItem(PERSONAL_DATA_QUARANTINE_KEY),
+  },
 });
 
 const MEMORY_EDITOR_STORAGE = {
-  load: async () => (await personalDataRepository.read()).fields,
+  inspect: personalDataRepository.inspect,
   mutate: personalDataRepository.mutate,
+  resolveDamage: personalDataRepository.resolveDamage,
+  deleteOriginal: personalDataRepository.deleteOriginal,
   subscribe: personalDataRepository.subscribe,
 };
 
 // Lee sin escribir y sin los metadatos internos: de aquí salen los datos que ven
-// las tools y los que se exportan en las copias de seguridad.
+// las tools y los que se exportan en las copias de seguridad. Si la memoria está
+// dañada lanza: devolver una lista vacía diría que no hay nada guardado.
 async function loadPersonalData(): Promise<PersonalDataField[]> {
-  try {
-    return plainPersonalDataFields((await personalDataRepository.read()).fields);
-  } catch {
-    return [];
+  return plainPersonalDataFields((await personalDataRepository.read()).fields);
+}
+
+// Una copia anterior puede no traer memoria; si la trae, tiene que estar sana.
+function assertRestorableMemory(data: { personalData?: unknown }): void {
+  if (data.personalData === undefined) return;
+  if (inspectPersonalDataFields(data.personalData, true).issues.length > 0) {
+    throw new Error("La memoria del coach de esta copia está dañada. No se ha cambiado ningún dato.");
   }
 }
+
+const MEMORY_DAMAGED_DELETION_MESSAGE =
+  "La memoria del coach no se puede leer y no se ha tocado. Resuélvela en Configuración → Memoria y vuelve a intentarlo.";
 
 // Sustituye la memoria por la de una copia importada. Acepta unknown a propósito:
 // la copia llega sin validar y no debe fingir que ya tiene la forma correcta.
 async function replacePersonalData(fields: unknown): Promise<void> {
-  await personalDataRepository.update((current) => buildPersonalDataStore(
+  await personalDataRepository.replace((current) => buildPersonalDataStore(
     fields,
     current.toolOperationReceipts,
     undefined,
@@ -1065,12 +1083,8 @@ async function loadPersonalDataUndoJournal(): Promise<{
   fields: PersonalDataField[];
   journal: ToolUndoEntry[];
 }> {
-  try {
-    const stored = await personalDataRepository.read();
-    return { fields: plainPersonalDataFields(stored.fields), journal: stored.toolUndoJournal };
-  } catch {
-    return { fields: [], journal: [] };
-  }
+  const stored = await personalDataRepository.read();
+  return { fields: plainPersonalDataFields(stored.fields), journal: stored.toolUndoJournal };
 }
 
 async function undoPersonalDataChange(input: {
@@ -1090,18 +1104,9 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
   return personalDataRepository.exclusive(async () => {
     const currentRaw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
     if (currentRaw === null) return;
-    const parsed = JSON.parse(currentRaw) as unknown;
-    if (
-      !Array.isArray(parsed)
-      && (
-        !parsed
-        || typeof parsed !== "object"
-        || (parsed as { schemaVersion?: unknown }).schemaVersion !== 2
-      )
-    ) {
-      throw new Error("No se pudo conservar la memoria personal durante el borrado.");
-    }
-    const current = parsePersonalDataStore(currentRaw);
+    const inspection = inspectPersonalDataStore(currentRaw);
+    if (!("store" in inspection)) throw new Error(MEMORY_DAMAGED_DELETION_MESSAGE);
+    const current = inspection.store;
     const raw = JSON.stringify({ ...current, toolOperationReceipts: [], toolUndoJournal: [] });
     await AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw);
     if (await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY) !== raw) {
@@ -1137,17 +1142,20 @@ async function reconcileFromPersonalDataStore(
 ): Promise<ToolOperationReconciliationOutcome> {
   try {
     const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
-    if (!raw) {
+    if (raw === null) {
       return context.source === "fresh"
         || (context.preparedAt !== undefined
           && canProveToolOperationReceiptAbsent([], context.preparedAt))
         ? { status: "not_committed" }
         : { status: "indeterminate" };
     }
-    if (!personalDataStoreReceiptsAreValid(raw)) {
-      return { status: "indeterminate" };
+    const inspection = inspectPersonalDataStore(raw);
+    if (!("store" in inspection)) {
+      // Una operación nueva no ha podido escribir: que siga, y la tool avisará de
+      // que la memoria no se puede leer.
+      return { status: context.source === "fresh" ? "not_committed" : "indeterminate" };
     }
-    const store = parsePersonalDataStore(raw);
+    const { store } = inspection;
     if (hasToolOperationReceipt(store.toolOperationReceipts, operationId, toolName)) {
       return { status: "committed", output: RECONCILED_TOOL_OUTPUTS[toolName] };
     }
@@ -1520,7 +1528,8 @@ type BackupData = {
   store: LocalStore;
   userPrefs?: unknown;
   personalFoods: FoodRepoEntry[];
-  personalData: PersonalDataField[];
+  /** Falta si al crear la copia la memoria estaba dañada. */
+  personalData?: PersonalDataField[];
 };
 type BackupExportData = BackupData & { userPrefs: UserPreferences };
 
@@ -1543,6 +1552,7 @@ type PendingBackupImport =
 
 type PortablePasswordRequest =
   | { kind: "backup-export" }
+  | { kind: "memory-export" }
   | { kind: "backup-import"; asset: PlatformDocumentPickerAsset };
 
 type BackupResultDetail = {
@@ -1615,6 +1625,35 @@ function pendingBackupAppVersion(pending: PendingBackupImport): string {
 function pendingBackupPhotoCount(pending: PendingBackupImport): number {
   if (pending.kind === "v1") return pending.expectedPhotoCount;
   return pending.kind === "v2" ? pending.manifest.media.links.length : pending.parsed.manifest.media.links.length;
+}
+
+async function exportDamagedMemory(password: string): Promise<void> {
+  const payload = {
+    app: "gymnasia",
+    type: "personal-memory-recovery",
+    schemaVersion: 1,
+    appVersion: Constants.expoConfig?.version ?? "0.0.0",
+    exportedAt: new Date().toISOString(),
+    warning: "Archivo sensible: puede contener datos personales y de salud.",
+    recovery: await personalDataRepository.exportOriginal(),
+  };
+  const plaintext = new TextEncoder().encode(JSON.stringify(payload, null, 2));
+  try {
+    const randomSuffix = bytesToFileSuffix(await Crypto.getRandomBytesAsync(8));
+    await encryptAndSharePortablePayload(
+      plaintext,
+      password,
+      recoveryFileName(randomSuffix),
+      "Guardar la memoria original de Gymnasia",
+    );
+  } finally {
+    plaintext.fill(0);
+  }
+}
+
+function pendingBackupData(pending: PendingBackupImport): BackupData {
+  if (pending.kind === "v1") return pending.payload.data;
+  return pending.kind === "v2" ? pending.manifest.data : pending.parsed.manifest.data;
 }
 
 function pendingBackupIsLegacy(pending: PendingBackupImport): boolean {
@@ -2226,6 +2265,15 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const [backupResult, setBackupResult] = useState<BackupResult | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<PendingBackupImport | null>(null);
+  const [pendingImportMemoryDamaged, setPendingImportMemoryDamaged] = useState(false);
+  useEffect(() => {
+    if (!pendingImport) return;
+    let current = true;
+    void personalDataRepository.inspect().then(({ damage }) => {
+      if (current) setPendingImportMemoryDamaged(damage !== null);
+    });
+    return () => { current = false; };
+  }, [pendingImport]);
   const [portablePasswordRequest, setPortablePasswordRequest] = useState<PortablePasswordRequest | null>(null);
   const [portablePasswordError, setPortablePasswordError] = useState<string | null>(null);
   const [dataDeletionScope, setDataDeletionScope] =
@@ -2897,6 +2945,10 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const memorySettingsRuntime = useMemorySettingsRuntime({
     active: tab === "settings" && settingsTab === "memory",
     storage: MEMORY_EDITOR_STORAGE,
+    exportOriginal: () => {
+      setPortablePasswordError(null);
+      setPortablePasswordRequest({ kind: "memory-export" });
+    },
     confirmClear: (onConfirm) => {
       Alert.alert("Borrar memoria", "¿Seguro que quieres eliminar todos los datos personales?", [
         { text: "Cancelar", style: "cancel" },
@@ -5324,7 +5376,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     setBackupResult(null);
     setPortablePasswordError(null);
     try {
-      const personalData = await loadPersonalData();
+      let personalData: PersonalDataField[] | undefined;
+      try {
+        personalData = await loadPersonalData();
+      } catch (error) {
+        // Una memoria vacía en la copia borraría la real al restaurarla: se omite.
+        if (!(error instanceof PersonalDataUnavailableError)) throw error;
+      }
       const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData });
       const candidates: BackupMediaCandidate[] = [];
       const migratedUris = new Map<string, string>();
@@ -5393,10 +5451,15 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       await writeBackupMeta({ lastBackupAt: now });
       setLastBackupAt(now);
       setBackupResult({
-        status: selectedMedia.omissions.length > 0 ? "warning" : "ok",
-        message: selectedMedia.omissions.length > 0
-          ? `Copia creada con ${selectedMedia.links.length} foto(s). ${selectedMedia.omissions.length} foto(s) no pudieron incluirse; las mediciones sí están guardadas.`
-          : `Copia creada con ${selectedMedia.links.length} foto(s). Guárdala en un lugar seguro.`,
+        status: selectedMedia.omissions.length > 0 || !personalData ? "warning" : "ok",
+        message: [
+          selectedMedia.omissions.length > 0
+            ? `Copia creada con ${selectedMedia.links.length} foto(s). ${selectedMedia.omissions.length} foto(s) no pudieron incluirse; las mediciones sí están guardadas.`
+            : `Copia creada con ${selectedMedia.links.length} foto(s). Guárdala en un lugar seguro.`,
+          personalData
+            ? ""
+            : "La memoria del coach NO está en la copia porque no se puede leer. Puedes recuperarla en Configuración → Memoria.",
+        ].filter(Boolean).join(" "),
         details: backupDetailsFromOmissions(selectedMedia.omissions, store.measurements),
       });
       return true;
@@ -5407,6 +5470,20 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         status: "error",
         message,
       });
+      return false;
+    } finally {
+      setBackupBusy(null);
+    }
+  }
+
+  async function runMemoryExport(password: string): Promise<boolean> {
+    setBackupBusy("export");
+    setPortablePasswordError(null);
+    try {
+      await exportDamagedMemory(password);
+      return true;
+    } catch (error) {
+      setPortablePasswordError(error instanceof Error ? error.message : "No se pudo exportar el original.");
       return false;
     } finally {
       setBackupBusy(null);
@@ -5446,6 +5523,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             bytes,
             LEGACY_BACKUP_SCHEMA_VERSION,
           );
+          assertRestorableMemory(manifest.data);
           keepTemporaryCopy = Platform.OS !== "web";
           setPendingImport({
             kind: "v2",
@@ -5456,6 +5534,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         } else {
           const parsed = JSON.parse(new TextDecoder().decode(bytes));
           const payload = parseBackupPayloadV1<BackupData>(parsed);
+          assertRestorableMemory(payload.data);
           const expectedPhotoCount = payload.data.store.measurements.filter(
             (measurement) => !!measurement.photo_uri,
           ).length;
@@ -5497,6 +5576,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           packageBytes,
           measurementPhotoSha256,
         );
+        assertRestorableMemory(parsed.manifest.data);
       } finally {
         packageBytes.fill(0);
       }
@@ -5644,6 +5724,10 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               : "",
         };
       });
+      assertRestorableMemory(data);
+      if (data.personalData !== undefined && (await personalDataRepository.inspect()).damage?.kind === "unreadable") {
+        throw new Error("No se puede acceder a la memoria del coach. No se ha cambiado ningún dato; vuelve a intentarlo.");
+      }
       const providerCommit = await repository.commit(mergedKeys);
       if (providerCommit.status !== "committed") {
         throw new Error("La configuración de proveedores cambió durante la importación.");
@@ -5686,7 +5770,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             return normalizePersonalFood(rawEntry as unknown as FoodRepoEntry);
           })
         : []);
-      await replacePersonalData(sanitizePersonalDataFields(data.personalData));
+      if (data.personalData !== undefined) {
+        await replacePersonalData(sanitizePersonalDataFields(data.personalData));
+      }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
 
@@ -5699,6 +5785,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
       sweepOrphanedMeasurementPhotos(mergedStore.measurements.map((measurement) => measurement.photo_uri));
       const warnings: string[] = [];
+      if (data.personalData === undefined) {
+        warnings.push("La copia no incluía la memoria del coach; se ha conservado la actual.");
+      }
       if (details.length > 0) {
         warnings.push(`${details.length} foto(s) no pudieron recuperarse; sus mediciones numéricas se conservaron.`);
       }
@@ -8533,6 +8622,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       ["gymnasia.mobile.training.session_template_snapshot.v1", "Copia de la rutina activa"],
       ["gymnasia.mobile.training.session_template_draft.v1", "Borrador de la rutina en sesión"],
       ["gymnasia.mobile.personal_data.v1", "Memoria del coach"],
+      ["gymnasia.mobile.personal_data.quarantine.v1", "Copia de la memoria dañada"],
       ["gymnasia.mobile.personal_foods.v1", "Alimentos personales"],
       ["gymnasia.mobile.user_prefs.v1", "Preferencias"],
       ["gymnasia.mobile.health_safety.consent.v1", "Consentimiento de seguridad sanitaria"],
@@ -8559,7 +8649,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     if (failure.id === "secure-store-unavailable") {
       return "No se pudo acceder al llavero seguro para comprobar las credenciales.";
     }
-    if (failure.id === "deletion-inventory") return failure.message;
+    if (failure.id === "deletion-inventory" || failure.message === MEMORY_DAMAGED_DELETION_MESSAGE) {
+      return failure.message;
+    }
     if (failure.stage === "timeout") {
       return "La operación tardó demasiado y no se pudo comprobar.";
     }
@@ -9259,10 +9351,14 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       <PortablePasswordModal
         visible={portablePasswordRequest !== null}
         mode={portablePasswordRequest?.kind === "backup-import" ? "unlock" : "create"}
-        title={portablePasswordRequest?.kind === "backup-import" ? "Desbloquea la copia" : "Protege tu copia"}
+        title={portablePasswordRequest?.kind === "backup-import"
+          ? "Desbloquea la copia"
+          : portablePasswordRequest?.kind === "memory-export" ? "Protege el original" : "Protege tu copia"}
         description={portablePasswordRequest?.kind === "backup-import"
           ? "Escribe la contraseña elegida al crear este archivo."
-          : "Elige una contraseña para cifrar todos los datos y las fotos antes de guardar el archivo."}
+          : portablePasswordRequest?.kind === "memory-export"
+            ? "Elige una contraseña para cifrar el archivo. Puede contener datos personales y de salud."
+            : "Elige una contraseña para cifrar todos los datos y las fotos antes de guardar el archivo."}
         busy={backupBusy !== null}
         error={portablePasswordError}
         onCancel={cancelPortablePasswordRequest}
@@ -9273,7 +9369,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             void unlockBackupForImport(request.asset, password);
             return;
           }
-          void runBackupExport(password).then((exported) => {
+          const exporting = request.kind === "memory-export" ? runMemoryExport(password) : runBackupExport(password);
+          void exporting.then((exported) => {
             if (exported) setPortablePasswordRequest(null);
           });
         }}
@@ -9293,7 +9390,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               })}`
             : ""}${pendingBackupAppVersion(pendingImport)
             ? ` (Gymnasia v${pendingBackupAppVersion(pendingImport)})`
-            : ""}. La copia declara ${pendingBackupPhotoCount(pendingImport)} foto(s).\nEsta acción no se puede deshacer.`}
+            : ""}. La copia declara ${pendingBackupPhotoCount(pendingImport)} foto(s).${pendingImportMemoryDamaged && pendingBackupData(pendingImport).personalData !== undefined
+            ? "\nLa memoria actual del coach está dañada: se guardará el original antes de sustituirla."
+            : ""}\nEsta acción no se puede deshacer.`}
           onConfirm={applyPendingImport}
           onCancel={cancelPendingBackupImport}
         />

@@ -7,8 +7,9 @@ import {
   applyPersonalDataUpsert,
   buildPersonalDataStore,
   countDiscardedPersonalDataFields,
+  inspectPersonalDataStore,
   parsePersonalDataStore,
-  personalDataStoreReceiptsAreValid,
+  personalDataStoreAfterDamage,
   plainPersonalDataFields,
   sanitizePersonalDataFields,
   sanitizePersonalDataPatches,
@@ -46,12 +47,82 @@ describe("almacén versionado de memoria personal", () => {
   });
 
   it("falla cerrado al reconciliar un sobre con recibos malformados", () => {
-    expect(personalDataStoreReceiptsAreValid(JSON.stringify({
+    expect(inspectPersonalDataStore(JSON.stringify({
       schemaVersion: 2,
       fields: [],
       toolOperationReceipts: [{ operationId: "corto" }],
-    }))).toBe(false);
-    expect(personalDataStoreReceiptsAreValid(JSON.stringify([]))).toBe(true);
+    })).status).toBe("damaged");
+    expect(inspectPersonalDataStore(JSON.stringify([])).status).toBe("ready");
+  });
+});
+
+describe("detecta una memoria que no se puede leer", () => {
+  const good = { key: "nombre", description: "", value: "Ana" };
+  const v2 = (fields: unknown, extra: object = {}) => ({ schemaVersion: 2, fields, toolOperationReceipts: [], ...extra });
+  const inspect = (value: unknown) => inspectPersonalDataStore(JSON.stringify(value));
+
+  it("distingue ausente y vacía de dañada", () => {
+    expect(inspectPersonalDataStore(null).status).toBe("empty");
+    expect(inspect([]).status).toBe("ready");
+    expect(inspect(v2([])).status).toBe("ready");
+  });
+
+  it.each([
+    ["texto vacío", "", "$", "invalid_json"],
+    ["JSON cortado", '[{"key":"nombre"', "$", "invalid_json"],
+    ["raíz null", "null", "$", "invalid_root"],
+    ["raíz texto", '"hola"', "$", "invalid_root"],
+    ["sin versión", "{}", "schemaVersion", "unknown_version"],
+    ["fields no es lista", JSON.stringify(v2({})), "fields", "invalid_fields"],
+    ["sin fields", JSON.stringify(v2(undefined)), "fields", "invalid_fields"],
+    ["sin recibos", JSON.stringify({ schemaVersion: 2, fields: [] }), "toolOperationReceipts", "invalid_receipts"],
+  ])("%s", (_name, raw, path, code) => {
+    expect(inspectPersonalDataStore(raw)).toMatchObject({ status: "damaged", issues: [{ path, code }] });
+  });
+
+  it("un solo dato malo basta, y los sanos quedan aparte", () => {
+    const entries = [good, null, "hola", [good], { value: "x" }, { key: " ", description: "", value: "" }, { key: "a", description: "", value: {} }];
+    for (const value of [entries, v2(entries)]) {
+      const result = inspect(value);
+      expect(result).toMatchObject({ status: "damaged", fields: [good] });
+      if (result.status === "damaged") expect(result.issues).toHaveLength(6);
+    }
+  });
+
+  it("el formato antiguo acepta números y descripciones ausentes sin perder nada; el actual no", () => {
+    const old = [{ key: "peso", value: 75 }];
+    const result = inspect(old);
+    expect(result.status === "ready" && plainPersonalDataFields(result.store.fields))
+      .toEqual([{ key: "peso", description: "", value: "75" }]);
+    expect(inspect(v2(old)).status).toBe("damaged");
+  });
+
+  it("una versión posterior no es un daño", () => {
+    expect(inspect(v2([good], { schemaVersion: 3 }))).toEqual({ status: "future", version: 3 });
+  });
+
+  it("al sustituirla conserva los recibos sanos y nada más", () => {
+    const receipt = { operationId: "a".repeat(64), toolName: "save_personal_data", committedAt: Date.now() };
+    expect(personalDataStoreAfterDamage(JSON.stringify(v2("roto", { toolOperationReceipts: [receipt, null] }))))
+      .toMatchObject({ fields: [], toolOperationReceipts: [receipt] });
+    expect(personalDataStoreAfterDamage("{roto").toolOperationReceipts).toEqual([]);
+  });
+
+  it("propiedad: nunca lanza, ni pierde datos sin decirlo, ni cuenta su contenido", () => {
+    const entry = fc.oneof(fc.jsonValue(), fc.record({ key: fc.jsonValue(), description: fc.string(), value: fc.jsonValue() }));
+    const root = fc.oneof(fc.jsonValue(), fc.array(entry), fc.array(entry).map((fields) => v2(fields)));
+    fc.assert(fc.property(fc.oneof(fc.string(), root.map((value) => JSON.stringify(value))), (raw) => {
+      const result = inspectPersonalDataStore(raw);
+      if (result.status === "ready") {
+        const parsed = JSON.parse(raw) as unknown[] | { fields: unknown[] };
+        expect(result.store.fields).toHaveLength((Array.isArray(parsed) ? parsed : parsed.fields).length);
+      } else if (result.status === "damaged") {
+        expect(result.issues.length).toBeGreaterThan(0);
+        for (const issue of result.issues) {
+          expect(issue.path).toMatch(/^(\$|schemaVersion|toolOperationReceipts|fields(\[\d+\](\.(key|description|value))?)?)$/);
+        }
+      }
+    }), { numRuns: 300 });
   });
 });
 

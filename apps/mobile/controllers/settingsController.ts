@@ -849,17 +849,25 @@ export type MemorySettingsActions = {
   changeNewField(property: keyof PersonalDataField, value: string): void;
   addField(): void;
   clearAll(): void;
+  retryRead(): void;
+  resolveDamage(action: "recover" | "discard"): void;
+  /** Pide la contraseña con la que cifrar el archivo. */
+  exportOriginal(): void;
+  deleteOriginal(): void;
 };
 
 export function useMemorySettingsRuntime(input: {
   active: boolean;
   storage: MemoryEditorStorage & { subscribe(listener: () => void): () => void };
   confirmClear(onConfirm: () => void): void;
+  exportOriginal(): void;
 }): {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
   const { active, storage } = input;
+  const exportOriginalRef = useRef(input.exportOriginal);
+  exportOriginalRef.current = input.exportOriginal;
   const confirmClearRef = useRef(input.confirmClear);
   confirmClearRef.current = input.confirmClear;
   const editor = useMemo(() => createMemoryEditor(storage), [storage]);
@@ -883,6 +891,10 @@ export function useMemorySettingsRuntime(input: {
     changeNewField: editor.changeNewField,
     addField: () => { void editor.addField(); },
     clearAll: () => confirmClearRef.current(() => { void editor.clearAll(); }),
+    retryRead: () => { void editor.retry(); },
+    resolveDamage: (action) => { void editor.resolveDamage(action); },
+    exportOriginal: () => exportOriginalRef.current(),
+    deleteOriginal: () => { void editor.deleteOriginal(); },
   }), [editor]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);

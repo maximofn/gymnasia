@@ -1532,6 +1532,133 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
       <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13 }}>
         Datos personales que el coach recuerda entre conversaciones. Puedes editarlos o dejar que el coach los guarde cuando le compartas información. El coach los consulta cuando los necesita: nunca se envían como instrucciones del sistema ni modifican su comportamiento.
       </Text>
+      {model.damage || model.hasOriginal || model.recoveryError ? <MemoryRecovery model={model} actions={actions} /> : null}
+      {model.damage ? null : <MemoryFields model={model} actions={actions} />}
+    </View>
+  );
+});
+
+const MEMORY_DAMAGE_COPY = {
+  damaged: {
+    title: "Tu memoria está dañada",
+    body: "Hay datos que no se pueden leer. No están borrados: los hemos dejado como estaban y ni tú ni el coach podéis cambiarlos hasta que decidas qué hacer.",
+  },
+  future: {
+    title: "Tu memoria es de una versión más reciente",
+    body: "La guardó una versión posterior de Gymnasia. Actualiza la app para volver a usarla. No hemos cambiado nada.",
+  },
+  unreadable: {
+    title: "No se puede acceder a tu memoria",
+    body: "El dispositivo no deja leerla ahora mismo. Tus datos no se han borrado. Vuelve a intentarlo o reinicia la app.",
+  },
+} as const;
+
+const MEMORY_ISSUE_COPY: Record<string, string> = {
+  missing_key: "no tiene nombre",
+  invalid_text: "tiene un contenido que no es texto",
+  invalid_field: "está roto",
+};
+
+function memoryIssueText(issue: { path: string; code: string }): string | null {
+  const index = /^fields\[(\d+)\]/.exec(issue.path)?.[1];
+  return index === undefined ? null : `El dato ${Number(index) + 1} ${MEMORY_ISSUE_COPY[issue.code] ?? "no se puede leer"}.`;
+}
+
+function MemoryRecovery({
+  model,
+  actions,
+}: {
+  model: Readonly<MemorySettingsModel>;
+  actions: Readonly<MemorySettingsActions>;
+}) {
+  const [step, setStep] = useState<"recover" | "discard" | "delete-original" | null>(null);
+  const { damage, recoveryBusy: busy } = model;
+  useEffect(() => { setStep(null); }, [damage?.checksum, model.hasOriginal]);
+
+  const lost = (damage?.issues ?? []).map(memoryIssueText).filter((text): text is string => text !== null);
+  const copy = damage
+    ? MEMORY_DAMAGE_COPY[damage.kind]
+    : { title: "Copia de la memoria dañada", body: "Guardamos el original de cuando tu memoria se dañó. Expórtalo si lo quieres o bórralo cuando ya no lo necesites." };
+  const textStyle = { color: mobileTheme.color.textSecondary, fontSize: 13, lineHeight: 19 };
+  const confirmation = (message: string, label: string, testID: string, onConfirm: () => void) => (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: "#FFB0B0", fontSize: 13, lineHeight: 19 }}>{message}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <MemoryNoticeButton testID={testID} label={label} disabled={busy} onPress={onConfirm} />
+        <MemoryNoticeButton testID="memory-recovery-cancel" label="Cancelar" disabled={busy} onPress={() => setStep(null)} />
+      </View>
+    </View>
+  );
+
+  return (
+    <View
+      testID={damage ? "memory-damaged" : "memory-original"}
+      accessibilityLiveRegion="polite"
+      style={{ borderWidth: 1, borderColor: "rgba(245,185,66,0.36)", backgroundColor: "rgba(245,185,66,0.08)", borderRadius: mobileTheme.radius.md, padding: 12, gap: 10 }}
+    >
+      <Text style={{ color: mobileTheme.color.textPrimary, fontWeight: "700", fontSize: 15 }}>{copy.title}</Text>
+      <Text style={textStyle}>{copy.body}</Text>
+      {model.recoveryError ? (
+        <Text testID="memory-recovery-error" style={{ color: "#FFB0B0", fontSize: 13 }}>{model.recoveryError}</Text>
+      ) : null}
+
+      {step === "recover" && damage ? (
+        <View testID="memory-recovery-preview" style={{ gap: 8 }}>
+          <Text style={{ ...textStyle, fontWeight: "700" }}>Se recuperarán:</Text>
+          {damage.fields.map((field, index) => (
+            <Text key={index} style={{ color: mobileTheme.color.textPrimary, fontSize: 13 }}>
+              {field.key}: {field.value || "sin valor"}
+            </Text>
+          ))}
+          {lost.length > 0 ? <Text style={{ ...textStyle, fontWeight: "700" }}>No se pueden recuperar:</Text> : null}
+          {lost.map((text) => <Text key={text} style={textStyle}>{text}</Text>)}
+          <Text style={textStyle}>Guardaremos una copia del original por si la necesitas.</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <MemoryNoticeButton testID="memory-recover-confirm" label="Recuperar estos datos" disabled={busy} onPress={() => actions.resolveDamage("recover")} />
+            <MemoryNoticeButton testID="memory-recovery-cancel" label="Cancelar" disabled={busy} onPress={() => setStep(null)} />
+          </View>
+        </View>
+      ) : step === "discard" ? confirmation(
+        "La memoria quedará vacía. Guardaremos una copia del original que podrás exportar o borrar.",
+        "Sí, empezar de cero", "memory-discard-confirm", () => actions.resolveDamage("discard"),
+      ) : step === "delete-original" ? confirmation(
+        "La copia se borrará para siempre.",
+        "Sí, borrar la copia", "memory-delete-original-confirm", actions.deleteOriginal,
+      ) : (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {damage && damage.fields.length > 0 ? (
+            <MemoryNoticeButton testID="memory-recover" label="Ver qué se puede recuperar" disabled={busy} onPress={() => setStep("recover")} />
+          ) : null}
+          {damage ? <MemoryNoticeButton testID="memory-retry" label="Reintentar" disabled={busy} onPress={actions.retryRead} /> : null}
+          {damage?.checksum || model.hasOriginal ? (
+            <MemoryNoticeButton
+              testID="memory-export-original"
+              label="Exportar el original"
+              disabled={busy}
+              onPress={actions.exportOriginal}
+            />
+          ) : null}
+          {damage?.checksum ? (
+            <MemoryNoticeButton testID="memory-discard" label="Empezar de cero" disabled={busy} onPress={() => setStep("discard")} />
+          ) : null}
+          {!damage && model.hasOriginal ? (
+            <MemoryNoticeButton testID="memory-delete-original" label="Borrar la copia" disabled={busy} onPress={() => setStep("delete-original")} />
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function MemoryFields({
+  model,
+  actions,
+}: {
+  model: Readonly<MemorySettingsModel>;
+  actions: Readonly<MemorySettingsActions>;
+}) {
+  return (
+    <>
       {model.fields.map((field, index) => (
         <View key={field.id} style={{ borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgApp, borderRadius: mobileTheme.radius.md, padding: 10, gap: 8 }}>
           <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
@@ -1599,9 +1726,9 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
           <Text style={{ color: "#ffb5b5", fontWeight: "700" }}>Borrar toda la memoria</Text>
         </Pressable>
       ) : null}
-    </View>
+    </>
   );
-});
+}
 
 const MEMORY_FIELD_ISSUES = {
   failed: "No se ha podido guardar. Tu cambio sigue aquí.",
@@ -1659,13 +1786,15 @@ function MemoryFieldNotice({
   );
 }
 
-function MemoryNoticeButton({ label, testID, onPress }: { label: string; testID: string; onPress(): void }) {
+function MemoryNoticeButton({ label, testID, disabled = false, onPress }: { label: string; testID: string; disabled?: boolean; onPress(): void }) {
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={{ flexGrow: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, alignItems: "center", justifyContent: "center" }}
+      style={{ opacity: disabled ? 0.5 : 1, flexGrow: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: mobileTheme.radius.md, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, alignItems: "center", justifyContent: "center" }}
     >
       <Text style={{ color: mobileTheme.color.textPrimary, fontSize: 13, fontWeight: "700" }}>{label}</Text>
     </Pressable>

@@ -82,6 +82,7 @@
     "test:train:compound:e2e": "node apps/mobile/scripts/train-compound-execution.e2e.mjs",
     "test:train:history:e2e": "node apps/mobile/scripts/train-history-snapshot.e2e.mjs",
     "test:diet:e2e": "node apps/mobile/scripts/diet-validation.e2e.mjs",
+    "test:memory-recovery:e2e": "node apps/mobile/scripts/memory-recovery.e2e.mjs",
     "test:storage-recovery:e2e": "node apps/mobile/scripts/storage-recovery.e2e.mjs",
     "test:recovery-cli": "node --import tsx --test scripts/decrypt-recovery.test.mjs",
     "test:shell:e2e": "node apps/mobile/scripts/shell-navigation.e2e.mjs",

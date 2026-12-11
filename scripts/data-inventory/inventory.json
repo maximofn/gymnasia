@@ -139,6 +139,16 @@
       "fullDeletion": "delete"
     },
     {
+      "key": "gymnasia.mobile.personal_data.quarantine.v1",
+      "backend": "async-storage",
+      "personal": true,
+      "dataCategory": "health-fitness, personal-info",
+      "purpose": "Copia del original de la memoria del coach cuando no se pudo leer: contenido sin cambios, fecha, versión detectada, SHA-256 y ubicación de los fallos sin su contenido. Se crea justo antes de que el usuario recupere, vacíe o sustituya esa memoria dañada; solo se conserva la última. El usuario puede exportarla cifrada o borrarla desde Configuración, pestaña Memoria. No se incluye en las copias .gymnasia.",
+      "clearedBy": "full-deletion",
+      "activityDeletion": "preserve",
+      "fullDeletion": "delete"
+    },
+    {
       "key": "gymnasia.mobile.personal_foods.v1",
       "backend": "async-storage",
       "personal": true,
