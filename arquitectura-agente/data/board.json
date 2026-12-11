@@ -1014,7 +1014,7 @@
         {
           "id": "GYM-282",
           "title": "Dar a Coach una tool para leer los ajustes de dieta",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no ve el objetivo de proteína ni las calorías que el usuario se ha marcado y usa referencias genéricas: ninguna tool lee los ajustes de dieta.",
           "dependsOn": [],
