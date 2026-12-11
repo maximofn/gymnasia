@@ -35,7 +35,7 @@ sources:
 generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
+    at: 2026-12-11T00:48:00.866Z
 ---
 
 # Cifrado portátil y recuperación

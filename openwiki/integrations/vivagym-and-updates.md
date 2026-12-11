@@ -1,8 +1,11 @@
 ---
 type: integración y entrega móvil
 title: VivaGym, distribución y actualizaciones
-description: Delimita la retirada verificable de VivaGym y del actualizador interno frente a la entrega Android externa. Describe la ruta ejecutable de Google Play Production, la alternativa APK en GitHub y sus evidencias durables.
+description: Delimita la retirada verificable de VivaGym y del actualizador interno frente a la entrega Android externa. Describe la publicación Production en Google Play o como APK en GitHub y la cadena de evidencias que la protege.
 tags: [integrations, vivagym, updates, android, releases]
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -52,30 +55,29 @@ sources:
     resource: repo://scripts/production-release/verify-artifact.mjs
   - id: openwiki-source-ccd3d9e4de4c353ab98fedd2
     resource: repo://scripts/production-release/verify-source.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 ---
 
 # VivaGym, distribución y actualizaciones
 
-Gymnasia separa tres límites que no deben confundirse: VivaGym no forma parte del runtime, las pocas claves históricas solo sobreviven para poder borrarse, y la app no descarga ni instala actualizaciones. La compilación y distribución Android es una transacción externa y auditable. Para el estado local general, véase [Estado local, persistencia y copias](../mobile/local-state-and-backup.md); para permisos y operación, [Permisos Android](../operations/android-permissions.md) y [Build, release y pruebas](../operations/build-release-and-testing.md).
+Gymnasia mantiene tres fronteras separadas: VivaGym no pertenece al runtime; las credenciales históricas solo se conservan como objetivo de borrado; y el cliente no consulta, descarga ni instala actualizaciones. La entrega Android ocurre fuera de la aplicación mediante una transacción durable y auditable. Para el estado local general, véase [Estado local, persistencia y copias](../mobile/local-state-and-backup.md); para permisos y operación, [Permisos Android](../operations/android-permissions.md) y [Build, release y pruebas](../operations/build-release-and-testing.md).
 
-## VivaGym está retirado
+## VivaGym está retirado del runtime
 
-`vivagymRemoval.contract.test.ts` recorre el runtime TypeScript/TSX y rechaza la interfaz, el protocolo MyVitale, el host, rutas de autenticación y QR, además de `react-native-qrcode-svg`. Por ello no existe una pestaña, autenticación, lectura de QR ni tráfico activo hacia VivaGym/MyVitale. La documentación histórica no es una especificación para reactivarlo: una integración futura necesitaría diseñar de nuevo autorización, privacidad, red, almacenamiento, borrado y pruebas positivas.
+El contrato `vivagymRemoval.contract.test.ts` inspecciona los fuentes TypeScript/TSX ejecutables y prohíbe la interfaz, el protocolo MyVitale, el host, las rutas de OAuth y QR, y `react-native-qrcode-svg`. También comprueba que esa dependencia no esté en `apps/mobile/package.json`. Por tanto, no hay pestaña, autenticación, lectura de QR ni tráfico activo hacia VivaGym/MyVitale.
 
-### Residuos de credenciales y borrado verificable
+La documentación o las claves heredadas no son una especificación para reactivarlo. Una integración futura tendría que diseñar y probar de forma explícita autorización, privacidad, red, almacenamiento, borrado y la superficie de usuario; no debe reintroducirse eliminando las aserciones de retirada.
 
-La lista cerrada `RETAINED_LEGACY_SECURE_STORE_KEYS` contiene únicamente `vivagym.email` y `vivagym.password`. El runtime no las lee ni escribe. El manifiesto de borrado las conserva en el borrado de actividad y las incluye en `all-personal`; este último crea destinos de SecureStore que eliminan y comprueban cada clave. Production usa la clave base y Development/Staging la namespecean, por lo que los ámbitos no comparten esas claves heredadas.
+### Credenciales heredadas: conservación pasiva y borrado total
+
+`RETAINED_LEGACY_SECURE_STORE_KEYS` es una lista cerrada con `vivagym.email` y `vivagym.password`. El runtime no las lee ni escribe: `legacySecureStorage.ts` las declara para migración y `LOCAL_SECURE_DATA_MANIFEST` es el único consumidor ejecutable. Se preservan en el borrado de actividad y se eliminan únicamente en el borrado `all-personal`.
 
 ```mermaid
 flowchart TD
     OldInstall["Instalación anterior"] --> SecureStore["SecureStore con claves heredadas"]
     SecureStore --> NormalUse["Uso normal sin VivaGym"]
     SecureStore --> ActivityDelete["Borrado de actividad"]
-    ActivityDelete --> Preserve["Conserva claves"]
+    ActivityDelete --> Preserve["Conserva las claves"]
     SecureStore --> FullDelete["Borrado all-personal"]
     FullDelete --> DeleteVerify["Elimina y verifica cada clave"]
     DeleteVerify --> Outcome["Resultado complete o incomplete"]
@@ -83,24 +85,28 @@ flowchart TD
 
 *Las claves de VivaGym son datos de migración pasivos: solo el borrado personal total intenta eliminarlas.*
 
-El ejecutor procesa destinos en paralelo, con timeout para operación y comprobación. Omite verificar un destino cuyo borrado falló y clasifica incidencias como `delete`, `verify` o `timeout`; solo devuelve `complete` cuando todos los destinos fueron borrados y verificados. Esto permite reintento o recuperación sin comunicar un borrado no comprobado.
+El ejecutor de borrado procesa los destinos en paralelo. Cada operación de borrado y de comprobación tiene timeout; si el borrado falla no intenta verificar ese destino y registra el fallo como `delete`, `verify` o `timeout`. El informe solo es `complete` si todos los destinos se borraron y verificaron, de modo que el llamador puede informar o reintentar un resultado `incomplete` sin declarar un borrado no comprobado.
 
-## No hay actualizador dentro del cliente
+Las claves de almacenamiento normal se adaptan al entorno mediante `scopedStorageKey` y las de SecureStore mediante `scopedSecureStoreKey`; Production usa la clave base y Development/Staging usan un espacio de nombres. Esto evita que los valores heredados de un entorno se confundan con los de otro.
 
-`updateRemoval.contract.test.ts` prohíbe el servicio, estado, UI, navegación y endpoint `/releases/latest` del actualizador anterior. `gymnasia.mobile.lastUpdateCheck` es una marca heredada: se limpia al arrancar y durante el borrado total, no inicia una consulta de versión. Las E2E web complementan el contrato: Production falla si Inicio o Ajustes muestran esos controles o solicitan GitHub Releases, y Development también rechaza VivaGym/MyVitale.
+## No existe actualizador dentro del cliente
 
-`REQUEST_INSTALL_PACKAGES` está bloqueado en `app.json` y en la política de permisos; las pruebas comprueban que ni configuración ni dependencias lo reintroduzcan y el verificador de artefactos vuelve a inspeccionar el manifest fusionado. Una persona puede descargar `gymnasia.apk` externamente, pero Gymnasia no tiene la capacidad de descargar o instalar paquetes.
+`updateRemoval.contract.test.ts` prohíbe en `App.tsx` el servicio, estado, controles, navegación y endpoint `/releases/latest` del actualizador anterior. `gymnasia.mobile.lastUpdateCheck` es solo una marca histórica: el arranque la elimina de AsyncStorage y el manifiesto de borrado total también la incluye; no desencadena una consulta de versión.
 
-La justificación de la política aún dice que Production se actualiza «exclusivamente mediante Google Play». Es una descripción obsoleta: la ruta ejecutable puede publicar un APK para instalación directa en GitHub. No cambia el límite de runtime ni habilita actualización automática.
+La prueba E2E `update-removal.e2e.mjs` exporta la variante web de Production con almacenamiento vacío, vigila el endpoint de GitHub Releases y falla si Inicio o Ajustes muestran los controles retirados o si se produce esa solicitud. Los contratos complementarios impiden que Development conserve el flujo VivaGym/MyVitale.
+
+`REQUEST_INSTALL_PACKAGES` figura en `blockedPermissions` de `app.json` y en la política de permisos. Las comprobaciones de configuración y dependencias, más la inspección del manifest fusionado del artefacto, evitan que una dependencia lo reintroduzca. Una persona puede instalar externamente `gymnasia.apk`, pero la app no puede descargar ni instalar paquetes.
+
+La justificación textual de esa política aún afirma que Production se actualiza «exclusivamente mediante Google Play». Es una nota desactualizada: el flujo ejecutable admite publicar un APK para instalación directa en GitHub. No modifica el límite de runtime ni habilita actualización automática.
 
 ## Entrega Android externa
 
-`.github/workflows/build-apk.yml` construye siempre los dos resultados del mismo candidato: AAB con el perfil `production` y APK con `production-apk`, compartiendo `versionCode`. El destino manual `publication_target` se decide antes de crear la transacción y queda inmutable para sus reanudaciones:
+El workflow `.github/workflows/build-apk.yml` recibe `publication_target` manual (`play`, predeterminado, o `github-apk`) y crea una transacción cuyo destino queda fijado. Para un candidato nuevo compila AAB con el perfil `production` y APK con `production-apk`: el primer perfil reserva el `versionCode` remoto y el segundo lo reutiliza. Una reanudación puede validar o publicar resultados durables existentes en vez de recompilarlos, pero nunca puede cambiar el destino ni sustituir bytes ya validados.
 
-- **`play`** es el predeterminado. Envía por path el AAB ya validado mediante EAS Submit al track **`production`**, con `releaseStatus: completed`; después publica una GitHub Release con `gymnasia.aab`, `gymnasia.apk` y las evidencias.
-- **`github-apk`** no usa EAS Submit, credenciales de Google ni Play. Aun así compila y valida AAB y APK; la release publicada contiene el APK y las evidencias de fuente, AAB y APK, pero no adjunta el AAB ni evidencia de Play.
+- **`play`** envía exclusivamente el AAB validado mediante EAS Submit, al track **`production`** con `releaseStatus: completed`. Después de comprobar el receipt de Google, publica una GitHub Release con `gymnasia.aab`, `gymnasia.apk` y las evidencias.
+- **`github-apk`** no llama a EAS Submit ni requiere credenciales de Google Play. Sigue exigiendo compilar y validar ambos formatos del mismo candidato, pero la Release final publica solo el APK y las evidencias de fuente, AAB y APK; elimina o rechaza AAB y evidencia de Play como assets públicos.
 
-`Play Internal` es el GitHub Environment que protege el job de submission, no el nombre del track. La configuración actual en `eas.json` y `policy.json` usa `production`. El validador acepta `internal`, `alpha` y `production` para poder leer transacciones históricas; esto no convierte los tracks antiguos en destinos de nuevas transacciones.
+`Play Internal` es el GitHub Environment que protege el job de submission, no el track de Play. La configuración de submit y la política actual usan `production`. El lector de transacciones admite `internal`, `alpha` y `production` para validar historial, sin que eso permita crear nuevas transacciones en tracks antiguos.
 
 ```mermaid
 flowchart TD
@@ -119,32 +125,32 @@ flowchart TD
     ApkRelease --> External
 ```
 
-*Los dos destinos exigen ambos binarios validados; solo `play` exige un submission terminado y evidencia de Google Play.*
+*Los dos destinos requieren dos artefactos validados; solo `play` requiere un submission terminado y evidencia de Google Play.*
 
-### Entrada, cola y control manual
+### Entrada, cola y operaciones manuales
 
-El workflow se activa manualmente o por cambios elegibles de `apps/mobile/**` en `main`; excluye scripts, Markdown, `public` y pruebas TypeScript. Solo opera en `maximofn/gymnasia` y `refs/heads/main`. La concurrencia `android-production-release` no cancela ejecuciones en curso.
+El workflow se activa por `workflow_dispatch` o por cambios elegibles bajo `apps/mobile/**` en `main`; excluye scripts, Markdown, `public` y pruebas TypeScript. Solo continúa en `maximofn/gymnasia` y `refs/heads/main`. La concurrencia `android-production-release` no cancela una ejecución ya iniciada.
 
-Se atiende primero la transacción pendiente de menor versión semántica. `target_version`, si se proporciona, debe ser esa transacción: no permite saltar la cola. Las operaciones son:
+El selector atiende la transacción pendiente con menor versión semántica. Si se indica `target_version`, debe ser precisamente esa versión, así que no se puede saltar la cola. Las operaciones son:
 
-- `reconcile`: crea, reanuda o verifica una release publicada;
-- `retry-failed`: requiere una transacción `failed` y un motivo;
-- `supersede-failed`: requiere fallo, motivo y que `main` tenga una versión posterior;
+- `reconcile`: crea, reanuda o verifica una release ya publicada;
+- `retry-failed`: exige una transacción fallida y un motivo;
+- `supersede-failed`: exige fallo, motivo y que `main` declare una versión posterior;
 - `adopt-submission`: asocia el `submission_id` exacto a una intención Play incierta.
 
-Una transacción existente no puede cambiar de destino. Tras una publicación Play o una sustitución, `enqueue-next` puede solicitar la reconciliación de una versión posterior ya presente en `main`; la ruta `github-apk` no encadena otra publicación.
+Una transacción pendiente no admite cambiar `publicationTarget`. Tras una publicación Play satisfactoria o una sustitución, `enqueue-next` puede solicitar la reconciliación de una versión posterior que ya esté en `main`; la rama `github-apk` no encadena otra publicación.
 
 ### Fuente, compilación y cuarentena
 
-`validate-production` genera una única `ProductionSourceEvidenceV2` para ambos artefactos. Comprueba commit, limpieza y versión del checkout, controles remotos, destino de publicación y gates Production; rechaza tanto un gate fallido como una mutación del checkout producida por esos gates. El draft durable conserva esa evidencia, el snapshot y bundle de política, y los inputs de versión. Al reanudar, se restauran en lugar de recalcularse.
+`verify:production-source` produce una única `ProductionSourceEvidenceV2` para ambos perfiles. Comprueba commit, limpieza y versión del checkout, su relación con `main`, controles remotos, destino de publicación y gates de Production. Además captura si los gates mutaron el checkout: un gate fallido o una mutación invalida el candidato. El draft conserva evidencia de fuente, snapshot y bundle de política, y los inputs de versión; en una reanudación los restaura en vez de recalcularlos.
 
-La compilación ocurre únicamente en el job autoalojado `compile-android`, protegido por el environment `Production`, sobre el runner `wallabot` desechable. Se reservan intentos locales separados con hashes de inputs inmutables. `run-local-build.mjs` ejecuta `eas build --local --non-interactive --freeze-credentials`: `production` reserva el `versionCode` con `autoIncrement`, y `production-apk` lo reutiliza con `autoIncrement: false`. No se crean builds EAS cloud. Cada intento registra commit, perfil, toolchain, hash SHA-256 y tamaño; los binarios se transfieren como no confiables a un job independiente y el material temporal se elimina.
+La compilación se permite únicamente en el job autoalojado `compile-android`, sujeto al environment `Production`, en el runner desechable `wallabot`. Antes se reservan intentos locales con hashes de los inputs inmutables. `run-local-build.mjs` ejecuta `eas build --local --non-interactive --freeze-credentials`, registra commit, perfil, toolchain, hash SHA-256 y tamaño, y elimina checkout, material temporal y registro privado al acabar. No se crean builds EAS cloud; los binarios se transfieren como no confiables al job de verificación.
 
-`verify-artifacts` los descarga en `/tmp/quarantine` y valida AAB y APK por separado contra fuente, política y snapshot: configuración embebida, manifest, firma/certificado, permisos, recursos, versión, tamaño, hash y MIME. Tras completar la inspección y evaluación, `verify-artifact.mjs` siempre serializa `ProductionArtifactEvidenceV2` antes de fallar por violaciones: liga el resultado al commit y hash de la evidencia de fuente, perfil, intento local y toolchain, metadatos del binario, snapshot, herramientas y la lista de violaciones. Un error anterior de lectura o inspección puede impedir generar esa evidencia. Ambos resultados deben tener el mismo `versionCode`, y el AAB debe superar el suelo configurado de Play.
+`verify-artifacts` los descarga en `/tmp/quarantine`, asocia cada resultado al intento reservado y verifica AAB y APK por separado. `verify-artifact.mjs` inspecciona configuración embebida, manifest, firma/certificado, permisos, recursos, versión, tamaño, hash y MIME; para AAB también valida con la versión y suma de bundletool fijadas. Escribe `ProductionArtifactEvidenceV2` antes de rechazar violaciones de política, de modo que una inspección completada deja evidencia incluso si falla la evaluación. Un error previo de lectura o inspección puede impedir crearla. Ambos artefactos han de compartir `versionCode`, y el AAB debe superar el suelo configurado de Play.
 
-### Estado durable, Play y publicación
+### Transacción durable, Play y publicación
 
-La transacción V2 tiene patas `aab`, `apk` y `play`. Las binarias evolucionan por `prepared`, `building`, `built`, `validated` o `failed`; Play solo puede prepararse cuando ambas están validadas. Para `github-apk`, la pata Play debe permanecer `prepared`, sin intentos ni submission, y la validación global sucede después de los dos artefactos. Para `play`, la validación global exige submission `FINISHED` y evidencia Play.
+La transacción V2 conserva las patas `aab`, `apk` y `play`. Las patas binarias pasan por `prepared`, `building`, `built`, `validated` o `failed`. La pata Play no puede prepararse hasta que AAB y APK estén validados. Para `github-apk`, Play debe permanecer `prepared`, sin intentos ni submission; la transacción se valida solo después de validar ambos artefactos. Para `play`, el estado global validado requiere un submission `FINISHED` y evidencia Play ligada a él.
 
 ```mermaid
 stateDiagram-v2
@@ -160,21 +166,21 @@ stateDiagram-v2
     failed --> superseded: sustitución autorizada
 ```
 
-*El estado global distingue los artefactos validados de una publicación Play verificada; GitHub APK no puede iniciar transiciones de Play.*
+*La transacción distingue artefactos validados de una publicación Play verificada; `github-apk` no puede iniciar transiciones de Play.*
 
-Antes de contactar EAS, la ruta Play persiste una intención ligada al hash del AAB validado y al `versionCode`, y sube solo ese archivo por `--path`. Conserva el submission ID, espera el estado terminal, verifica con la cuenta de servicio de Google el bundle y track recibidos, y crea evidencia ligada al receipt antes de publicar el draft. Si EAS pudo aceptar la petición sin devolver ID, el estado es `uncertain`: se prohíbe la re-subida automática y se requiere `adopt-submission`. Si un submission conocido termina `ERRORED` o `CANCELED`, un reintento motivado usa su ID sin volver a cargar el AAB.
+Antes de contactar EAS, la ruta Play persiste una intención ligada al hash del AAB validado y al `versionCode`, y sube solo ese archivo por `--path`. Conserva el submission ID, espera un estado terminal y verifica mediante una cuenta de servicio de Google el bundle y track recibidos antes de crear evidencia Play. Si EAS pudo aceptar la solicitud sin devolver ID, se marca `uncertain`: está prohibida la re-subida automática y se requiere `adopt-submission`. Si un submission conocido termina `ERRORED` o `CANCELED`, un reintento motivado reutiliza su ID sin cargar de nuevo el AAB.
 
-La publicación final vuelve a comprobar draft, commit, dos binarios, tamaños, MIME, hashes y la cadena de evidencias. La ruta Play requiere los assets de AAB/APK, evidencia de fuente y de ambos artefactos, evidencia Play, receipt de Google y transacción; la ruta GitHub APK rechaza AAB y evidencia Play como assets publicados, aunque exige las evidencias AAB/APK para probar el candidato común.
+Antes de hacer pública la Release, los validadores vuelven a comprobar draft, commit, tamaños, MIME, hashes y la cadena de evidencias. La ruta Play exige AAB, APK, evidencia de fuente y de ambos artefactos, evidencia Play, receipt de Google y transacción. La ruta GitHub APK exige las dos evidencias de artefacto para probar el candidato común, pero publica solo el APK y prohíbe assets de AAB y Play.
 
 ## Comprobaciones focalizadas
 
 | Cambio o riesgo | Comprobación | Qué acredita |
 | --- | --- | --- |
-| Reaparición de VivaGym, MyVitale, QR o dependencia QR | `npm run test:deterministic` | Ausencia de protocolo/interfaz y uso de claves limitado al borrado. |
-| Reaparición del actualizador | `npm run test:deterministic` | Ausencia de UI, servicio y endpoint, y limpieza de marca heredada. |
-| Superficies o peticiones retiradas | `npm run test:agent:e2e` y `npm run test:update-removal:e2e` | Las variantes no muestran ni solicitan los flujos retirados. |
+| Reaparición de VivaGym, MyVitale, QR o dependencia QR | `npm run test:deterministic` | Ausencia de protocolo e interfaz; lista de claves limitada al borrado. |
+| Reaparición del actualizador | `npm run test:deterministic` | Ausencia de UI, servicio y endpoint, y limpieza de la marca heredada. |
+| Superficie o peticiones del actualizador retirado | `npm run test:update-removal:e2e` | Production no muestra controles ni solicita GitHub Releases. |
 | Permisos Android | `npm run check:android-permissions && npm run test:android-permissions` | Bloqueo de permisos, incluidos los aportados por dependencias. |
 | Fuente y artefactos Production | `npm run verify:production-source` y `npm run verify:production-artifact` | Correspondencia de candidato, política, snapshot y binario. |
-| Recuperación y publicación | `npm run test:production-release` | Cola, transiciones, inputs inmutables, submission por path, incertidumbre y aislamiento de `github-apk`. |
+| Recuperación y publicación | `npm run test:production-release` | Cola, destino inmutable, transiciones, submission por path, incertidumbre y aislamiento de `github-apk`. |
 
-Los tests de `release-transaction.mjs` y `workflow.test.mjs` son el foco al cambiar recuperación o entrega: cubren la selección semver, destino inmutable, la no duplicación de submission incierto, reintentos por ID, assets permitidos y la separación de la ruta manual `github-apk` de credenciales y herramientas de Play.
+Al cambiar recuperación o entrega, el foco son los tests de `release-transaction.mjs`, `publish-github-apk.mjs` y el workflow: cubren selección semver, no duplicar un submission incierto, reintentos por ID, assets permitidos y la separación de la ruta manual `github-apk` de credenciales y herramientas de Play.
