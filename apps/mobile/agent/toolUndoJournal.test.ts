@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogRef, linkedCatalog } from "../catalogs/types";
 import { createInitialStore, normalizeStore, type LocalStore } from "../persistence/localStoreModel";
 import {
+  applyPersonalDataDeletion,
   applyPersonalDataUndo,
+  applyPersonalDataUpsert,
   buildPersonalDataStore,
   parsePersonalDataStore,
   plainPersonalDataFields,
@@ -135,12 +137,17 @@ function harness() {
   const dependencies: ToolExecutorDependencies = {
     loadPersonalData: async () => personal.fields,
     // Igual que App.tsx: misma escritura para la memoria y su historial.
-    savePersonalData: async (fields, operationId, undo) => {
-      personal = buildPersonalDataStore(fields, personal.toolOperationReceipts, operationId, {
-        current: personal,
-        update: undo ? { mode: "record", ...undo } : { mode: "keep" },
-        now: clock,
+    savePersonalData: async (patches, operationId, undo) => {
+      personal = applyPersonalDataUpsert(personal, patches, {
+        operationId, update: undo ? { mode: "record", ...undo } : { mode: "keep" }, now: clock,
       });
+    },
+    deletePersonalData: async (key, operationId, undo) => {
+      const result = applyPersonalDataDeletion(personal, key, {
+        operationId, update: undo ? { mode: "record", ...undo } : { mode: "keep" }, now: clock,
+      });
+      personal = result.store;
+      return result.outcome;
     },
     loadPersonalDataUndoJournal: async () => ({ fields: personal.fields, journal: personal.toolUndoJournal }),
     // Igual que App.tsx: una sola escritura del almacén de la memoria.
@@ -296,9 +303,10 @@ const SCENARIOS: Scenario[] = [
   },
   {
     tool: "save_personal_data",
-    label: "memoria que pierde un campo",
-    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }]) },
+    label: "memoria que cambia un campo y añade otro",
+    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }, { key: "edad", description: "Años", value: 30 }]) },
   },
+  { tool: "delete_personal_data", label: "memoria que pierde un campo", args: { key: "objetivo" } },
 ];
 
 describe("historial de deshacer: contrato del catálogo", () => {
@@ -357,10 +365,13 @@ describe("historial de deshacer: cada tool vuelve exactamente al estado previo",
     expect(h.store.measurements).toEqual([expect.objectContaining({ id: "m_20", weight_kg: 80, body_fat_pct: 18 })]);
   });
 
-  it("deshacer la memoria sobrescrita recupera el campo que se perdió", async () => {
+  it("guardar un dato conserva los demás, y deshacerlo recupera el valor anterior", async () => {
     const h = harness();
     await h.run("save_personal_data", { personal_data: JSON.stringify([{ key: "objetivo", description: "", value: "x" }]) });
-    expect(h.personal.fields.map((field) => field.key)).toEqual(["objetivo"]);
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual([
+      { key: "objetivo", description: "Meta principal", value: "x" },
+      { key: "lesion", description: "Lesiones", value: "rodilla izquierda" },
+    ]);
     expect(undo(h, h.entries()[0])).toBe(true);
     expect(plainPersonalDataFields(h.personal.fields)).toEqual(plainPersonalDataFields(initialPersonalData().fields));
   });
@@ -370,7 +381,7 @@ describe("historial de deshacer: cuándo se apunta un cambio", () => {
   it("sin conversación no se apunta nada", async () => {
     const h = harness();
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: null });
-    await h.run("save_personal_data", { personal_data: "[]" }, { thread: null });
+    await h.run("delete_personal_data", { key: "lesion" }, { thread: null });
     expect(h.store.toolUndoJournal ?? []).toEqual([]);
     expect(h.personal.toolUndoJournal).toEqual([]);
   });
@@ -400,7 +411,7 @@ describe("historial de deshacer: cuándo se apunta un cambio", () => {
 
   it("la memoria guarda su historial en su propio almacén", async () => {
     const h = harness();
-    await h.run("save_personal_data", { personal_data: "[]" });
+    await h.run("delete_personal_data", { key: "lesion" });
     expect(h.store.toolUndoJournal ?? []).toEqual([]);
     expect(h.personal.toolUndoJournal).toHaveLength(1);
   });
@@ -423,7 +434,7 @@ describe("historial de deshacer: conflictos", () => {
 
   it("la memoria editada a mano después tampoco se pisa", async () => {
     const h = harness();
-    await h.run("save_personal_data", { personal_data: "[]" });
+    await h.run("delete_personal_data", { key: "lesion" });
     const entry = h.entries()[0];
     expect(revertPersonalDataUndoEntry([{ key: "lesion", description: "", value: "a mano" }], entry)).toMatchObject({ ok: false });
   });
@@ -434,8 +445,9 @@ describe("historial de deshacer: conflictos", () => {
     await h.run("save_personal_data", { personal_data: JSON.stringify([{ ...objetivo, value: "ganar fuerza" }]) });
     const entry = h.entries()[0];
     const nuevo = { key: "nuevo", description: "", value: "a mano" };
-    expect(revertPersonalDataUndoEntry([{ ...objetivo, value: "ganar fuerza" }, nuevo], entry))
-      .toEqual({ ok: true, fields: [objetivo, lesion, nuevo] });
+    expect(revertPersonalDataUndoEntry([
+      { ...objetivo, value: "ganar fuerza" }, { ...lesion, value: "hombro" }, nuevo,
+    ], entry)).toEqual({ ok: true, fields: [objetivo, { ...lesion, value: "hombro" }, nuevo] });
   });
 
   it("es todo o nada: un trozo en conflicto impide restaurar los demás", async () => {
@@ -570,8 +582,9 @@ describe("historial de deshacer: propiedad", () => {
     fc.record({ tool: fc.constant("clear_meal"), date: fc.constantFrom(...dates), meal: fc.constantFrom(...meals) }),
     fc.record({
       tool: fc.constant("save_personal_data"),
-      values: fc.array(fc.constantFrom("a", "b", "c"), { maxLength: 3 }),
+      values: fc.array(fc.constantFrom("a", "b", "c", "lesion"), { maxLength: 3 }),
     }),
+    fc.record({ tool: fc.constant("delete_personal_data"), key: fc.constantFrom("a", "b", "objetivo", "lesion") }),
   );
 
   it("deshacer en orden inverso cualquier serie de cambios deja el estado inicial", async () => {
@@ -584,6 +597,8 @@ describe("historial de deshacer: propiedad", () => {
           await h.run(step.tool, { date: step.date, meal: step.meal, data: JSON.stringify({ ...riceRef, grams: step.grams }) });
         } else if (step.tool === "write_measurement") {
           await h.run(step.tool, { date: step.date, data: { weight_kg: step.weight } });
+        } else if (step.tool === "delete_personal_data") {
+          await h.run(step.tool, { key: step.key });
         } else if (step.tool === "save_personal_data") {
           await h.run(step.tool, { personal_data: JSON.stringify(step.values.map((value) => ({ key: value, description: "", value }))) });
         } else {
@@ -621,7 +636,7 @@ describe("list_recent_changes y undo_change", () => {
       "add_meal_food",
       "write_measurement",
     ]);
-    expect(cambios[0].resumen).toEqual(["Memoria personal: quitó «lesion»; cambió «objetivo»."]);
+    expect(cambios[0].resumen).toEqual(["Memoria personal: cambió «objetivo»."]);
     expect(cambios[1].resumen).toEqual(["Comida del 2026-11-20: añadió Arroz blanco (60 g)."]);
     expect(cambios[2].resumen).toEqual(["Registró medidas el 2026-11-22."]);
     expect(cambios.every((change: { estado: string }) => change.estado === "se_puede_deshacer")).toBe(true);
@@ -652,7 +667,7 @@ describe("list_recent_changes y undo_change", () => {
 
   it("deshace un cambio de la memoria personal en su propio almacén", async () => {
     const h = harness();
-    await h.run("save_personal_data", { personal_data: "[]" });
+    await h.run("delete_personal_data", { key: "lesion" });
     const [{ change_id: changeId }] = (await list(h)).cambios;
     const operationId = "f".repeat(64);
     const outcome = await h.run("undo_change", { change_id: changeId }, { operationId });
@@ -689,7 +704,7 @@ describe("list_recent_changes y undo_change", () => {
     const fields = plainPersonalDataFields(h.personal.fields);
     await h.run("write_measurement", { date: "2026-11-22", data: { weight_kg: 70 } }, { thread: "thread_b" });
     h.advance(1_000);
-    await h.run("save_personal_data", { personal_data: "[]" }, { thread: "thread_b" });
+    await h.run("delete_personal_data", { key: "lesion" }, { thread: "thread_b" });
     for (const { change_id: changeId } of (await list(h)).cambios) {
       const outcome = await h.run("undo_change", { change_id: changeId });
       expect(JSON.parse(outcome.output)).toMatchObject({ status: "undone" });

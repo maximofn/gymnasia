@@ -2253,7 +2253,7 @@ async function runUndoChangesE2E(page, baseUrl) {
 // personal): la pantalla Memoria y Coach no pueden pisarse los datos.
 async function runPersonalMemoryE2E(page, baseUrl) {
   const field = (key, value) => ({ key, description: "", value });
-  let pendingSave = null;
+  let pendingCall = null;
   let releaseProvider = Promise.resolve();
   let round = 0;
 
@@ -2287,25 +2287,26 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   await page.route("**/v1/responses*", async (route) => {
     await releaseProvider;
     round += 1;
-    const fields = pendingSave;
-    pendingSave = null;
+    const call = pendingCall;
+    pendingCall = null;
     await route.fulfill({
       status: 200,
       headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
-      body: openAIStatelessSSE(`memory_${round}`, fields ? [{
+      body: openAIStatelessSSE(`memory_${round}`, call ? [{
         type: "function_call", id: `fc_memory_${round}`, call_id: `call_memory_${round}`,
-        name: "save_personal_data", arguments: JSON.stringify({ personal_data: JSON.stringify(fields) }),
+        name: call.name, arguments: JSON.stringify(call.args),
         status: "completed",
-      }] : [], fields ? "" : "Anotado."),
+      }] : [], call ? "" : "Anotado."),
     });
   });
 
-  const coachSaves = async (fields) => {
-    pendingSave = fields;
+  const coachCalls = async (name, args) => {
+    pendingCall = { name, args };
     await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
     await page.locator('[data-testid="chat-input"]').fill("Recuérdalo");
     await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
   };
+  const coachSaves = (...fields) => coachCalls("save_personal_data", { personal_data: JSON.stringify(fields) });
   const openMemory = async () => {
     await page.locator('[data-testid="nav-tab-settings"]').click({ timeout: STEP_TIMEOUT_MS });
     await page.locator('[data-testid="settings-tab-memory"]').click({ timeout: STEP_TIMEOUT_MS });
@@ -2324,7 +2325,7 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   logStep("Memoria: Coach añade un dato con la pantalla ya cargada y editar otro no lo borra");
   await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
   await openMemory();
-  await coachSaves([field("nombre", "Ana"), field("objetivo", "fuerza"), field("lesión", "rodilla")]);
+  await coachSaves(field("lesión", "rodilla"));
   await waitForMemory([["nombre", "Ana"], ["objetivo", "fuerza"], ["lesión", "rodilla"]]);
   await openMemory();
   assert.equal(await value(2).inputValue(), "rodilla", "la pantalla debe mostrar lo que guardó Coach");
@@ -2334,7 +2335,7 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   logStep("Memoria: Coach cambia el mismo dato que se está editando");
   let release;
   releaseProvider = new Promise((resolve) => { release = resolve; });
-  await coachSaves([field("nombre", "Ada"), field("objetivo", "resistencia"), field("lesión", "rodilla")]);
+  await coachSaves(field("nombre", "Ada"));
   await openMemory();
   await value(0).fill("Eva");
   release();
@@ -2369,6 +2370,12 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   await openMemory();
   await waitForMemory(final);
   assert.equal(await value(2).inputValue(), "30");
+
+  logStep("Memoria: Coach borra un dato y los demás se conservan");
+  await coachCalls("delete_personal_data", { key: "lesión" });
+  await waitForMemory([["nombre", "Eva"], ["edad", "30"]]);
+  await openMemory();
+  assert.equal(await value(1).inputValue(), "30", "la pantalla debe dejar de mostrar el dato borrado");
 }
 
 /**

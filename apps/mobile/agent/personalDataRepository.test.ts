@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  applyPersonalDataUpsert,
   buildPersonalDataStore,
   parsePersonalDataStore,
   plainPersonalDataFields,
@@ -100,6 +101,19 @@ describe("cambios dato a dato", () => {
       repository.mutate({ type: "update", id: a.id, expectedRevision: a.revision, field: field("nombre", "1") }),
     ]);
     expect(plain()).toEqual([field("nombre", "1"), field("objetivo", "2")]);
+  });
+
+  it("Coach y la pantalla escriben a la vez y no se pierde ningún dato", async () => {
+    const { repository, plain } = setup();
+    const [a] = (await repository.read()).fields;
+    await Promise.all([
+      repository.update((current) => applyPersonalDataUpsert(current, [field("lesión", "rodilla")], { update: { mode: "keep" } })),
+      repository.mutate({ type: "update", id: a.id, expectedRevision: a.revision, field: field("nombre", "Eva") }),
+      repository.mutate({ type: "create", field: field("edad", "30") }),
+    ]);
+    expect(plain()).toEqual([
+      field("nombre", "Eva"), field("objetivo", "fuerza"), field("lesión", "rodilla"), field("edad", "30"),
+    ]);
   });
 
   it("la segunda edición del mismo campo es un conflicto y no escribe nada", async () => {

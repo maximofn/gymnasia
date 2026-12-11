@@ -117,6 +117,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     },
   };
   const savedFields: unknown[] = [];
+  const deletedKeys: string[] = [];
   const submittedDrafts: unknown[] = [];
   const execute = createAgentToolExecutor(createDependencies({
     loadPersonalData: async () => [{
@@ -125,6 +126,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
       value: "Ganar masa",
     }],
     savePersonalData: async (fields) => { savedFields.push(fields); },
+    deletePersonalData: async (key) => { deletedKeys.push(key); return "deleted"; },
     loadMeasurements: async () => [createMeasurement("measurement_existing", "2026-09-01", 72)],
     submitFeedbackIssue: async (draft) => {
       submittedDrafts.push(draft);
@@ -138,7 +140,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     commitStore: async (updater) => { store = updater(store); },
     threadId: "thread_dispatch",
   });
-  return { output, store, savedFields, submittedDrafts };
+  return { output, store, savedFields, deletedKeys, submittedDrafts };
 }
 
 type DispatchResult = Awaited<ReturnType<typeof runDispatchScenario>>;
@@ -150,8 +152,15 @@ const dispatchScenarios: Record<string, {
   save_personal_data: {
     args: { personal_data: JSON.stringify([{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]) },
     verify: ({ output, savedFields }) => {
-      expect(output).toBe("Datos personales guardados correctamente.");
+      expect(output).toBe("Datos personales guardados correctamente. Los demás datos se conservan.");
       expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]]);
+    },
+  },
+  delete_personal_data: {
+    args: { key: "Objetivo" },
+    verify: ({ output, deletedKeys }) => {
+      expect(output).toBe('Dato "Objetivo" borrado correctamente. Los demás datos se conservan.');
+      expect(deletedKeys).toEqual(["Objetivo"]);
     },
   },
   list_personal_data_keys: {
@@ -381,12 +390,25 @@ describe("contrato del despachador", () => {
   it("no convierte JSON ilegible de memoria en un borrado confirmado", async () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
-    for (const personal_data of ["{broken", "null", "{}", '"texto"']) {
+    for (const personal_data of ["{broken", "null", "{}", '"texto"', "[]", '[{"value":"sin nombre"}]']) {
       const outcome = await execute("save_personal_data", { personal_data });
       expect(outcome).toMatchObject({ isError: true, status: "no_effect" });
       expect(JSON.parse(outcome.output)).toMatchObject({ error: "invalid_personal_data", recoverable: true });
     }
     expect(savePersonalData).not.toHaveBeenCalled();
+  });
+  it("borrar un dato que no existe no tiene efecto, y un fallo al guardar queda sin confirmar", async () => {
+    const missing = await createDetailedAgentToolExecutor(createDependencies({
+      deletePersonalData: async () => "missing",
+    }))("delete_personal_data", { key: "Edad" });
+    expect(missing).toMatchObject({ isError: true, status: "no_effect" });
+    expect(JSON.parse(missing.output)).toMatchObject({ error: "not_found", recoverable: true });
+
+    const broken = await createDetailedAgentToolExecutor(createDependencies({
+      deletePersonalData: async () => { throw new Error("disco lleno"); },
+    }))("delete_personal_data", { key: "Edad" });
+    expect(broken.status).toBe("indeterminate");
+    expect(broken.output).not.toContain("correctamente");
   });
   it("rechaza argumentos inválidos antes de lecturas, escrituras o efectos externos", async () => {
     const dependencies = createDependencies({
@@ -725,7 +747,7 @@ describe("ejecutor de tools", () => {
       { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
     ]);
     await expect(execute("save_personal_data", { personal_data: serialized })).resolves.toBe(
-      "Datos personales guardados correctamente.",
+      "Datos personales guardados correctamente. Los demás datos se conservan.",
     );
     expect(savePersonalData).toHaveBeenCalledWith([
       { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
