@@ -507,6 +507,7 @@ h2.section-title::before {
 .epic.is-collapsed .epic-head { border-bottom: 0; }
 
 .epic.is-collapsed .ticket-list { display: none; }
+.epic.is-collapsed .epic-order { display: none; }
 
 .epic-title-row {
   display: flex;
@@ -586,6 +587,30 @@ h2.section-title::before {
   margin: var(--sp-2) 0 var(--sp-3);
   max-width: 820px;
 }
+
+/* Orden de trabajo dentro de la tarjeta de una épica: reutiliza los pasos y los
+   chips del orden recomendado, con un marco propio para separarlo del resumen. */
+.epic-order {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  max-width: 820px;
+}
+
+.epic-order-title {
+  margin: 0 0 var(--sp-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.epic-order .roadmap-phase { padding: var(--sp-3) 0; }
+.epic-order .roadmap-phase:first-child { padding-top: 0; }
+.epic-order .roadmap-phase:last-child { padding-bottom: 0; }
 
 .progress {
   display: flex;
