@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:04068ada03bf0e10f63069218d152699ef4426d5cfd92db6f287329dd16bd1ca",
+  "pageVersion": "sha256:db82e084514906b6db4c70373645679d0e1040c6fc4f0e8cd19a4a45e1819a3a",
   "claims": [
     {
       "id": "claim_bc663f1e35e24138a802a690498f6187",
@@ -516,33 +516,47 @@
     },
     {
       "id": "claim_29c031f1f81846c0a21b9b002ec4f405",
-      "statement": "Las `local_write` que cambian estado guardan fotos antes y después en un diario de deshacer ligado a `threadId`; se omiten cambios nulos y se deduplican reintentos por identificador. La reversión restaura todos los fragmentos o ninguno, y solo si cada fragmento aún coincide con la foto posterior, para no sobrescribir cambios posteriores; el diario vence a los siete días y conserva como máximo 100 entradas.",
+      "statement": "Las `local_write` con cambio guardan fotos antes/después en un diario con `threadId`; omiten cambios nulos y deduplican por identificador, caducan a los siete días y conservan como máximo 100 entradas. Para medidas, comidas y rutinas la reversión es todo-o-nada y exige que todos los fragmentos sigan iguales a su foto posterior. La memoria personal se deshace por claves: si la lista completa no coincide con la foto posterior, puede restaurar solo las claves tocadas que aún coinciden y conservar campos ajenos; claves duplicadas o una clave tocada modificada producen conflicto.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L226-L272",
-          "version": "repo-lines-v1:sha256:2295325c7e965ad760bbd9de74d262a2a2179e6f1501d2b83a83bab5e79197df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjY2JlYzFjYTJhM2FmMWExNzEwOGMxNGQ2Mjc0ZjIyMDViYTU3MGM5YmNlNTgzN2U3YWEyMjRjZjk0N2NmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZjczMzE3MGJiZTQxZjBjYmFlNzg3MTNlNmZjMjI4ZTdjMDFjMjRjY2VlZTk4YzExYTdiNDkxNzNhNDFiMzQifQ"
+          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L252-L280",
+          "version": "repo-lines-v1:sha256:e530f1e66f9786f289ddddf0a212d1bfd4a5eb6f9b86df378b01f0ba41abf18d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjY2JlYzFjYTJhM2FmMWExNzEwOGMxNGQ2Mjc0ZjIyMDViYTU3MGM5YmNlNTgzN2U3YWEyMjRjZjk0N2NmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolUndoJournal.test.ts#L318-L450",
-          "version": "repo-lines-v1:sha256:4a978323ee62052f357b65b1f385b1b88304b15d9dfe58a3ca1b0e6646d69e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMTRmYzE4MzY2ZWNmNjgwYWZhODVkMTQ5MWNkMGM1ZGM1YTJmMGM4Zjc4ODdkZjFmNDc1NjY4OGY3ZWUyOWRiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyY2EzOWQ3ODY0NzM3MTIyYzY2ZDBiZDUyMDI1Yjc1MDIyZDI1OTdkMjE2OWE3ZDU3YTQzNTk5YTI1NDFjMDU3In0"
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.test.ts#L386-L456",
+          "version": "repo-lines-v1:sha256:66bed9422a29875887633b9572a08c8c6cd5afbcc18bb1cf7c34c95184928232:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MGU5YTk1YjdmMmU0ZThlMDRiZmJjYjEzZTRjMGFlMTE2NjQ3NjY4NzJkMTI1N2ViNjMyYTU3ZmZmNDdhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNzVjYzZlYzU4NWVmMGFhMDdkNjg2MjhiMzQ1ZDg0ZGU5ODk0NmY1MDY0ZWEwZTUyNDMxZmVjYzU0ODdjMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NjkzNjIwZjZiNmYxYmFjYzQwMzg1YWM1ZTQwNDk3ODYwNjk5ZjFlYTVhOWZmNDFlZWE5OWQ2NWI3YmM5NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNWVkZmRlMzRiZGJmZjhjMjZlODVkOTA0NzZiMDU0NDVjODYxMzRiNTc4Y2Q5YzViMjc3Y2M1YzdkMTliM2MifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L19-L20",
-          "version": "repo-lines-v1:sha256:77c240bc33e0d7a568a0072779e15c51cc99c671f7cb9152384a5043f0522b13:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZiNDFiN2U0YmQwYTU0N2Y0MzRkM2IxYjI3ZmI2ZWQ4MDI4ZDZjNTA4Njg4MWUwNTgyODJhMDViMWZmZTcwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzkwMTNkMzVkZWFkMzMyZGY3NjNkNWRlNzA1NzQwZGQyNDNkYjFjMzJkZGZjNzM0MjEyZmFlN2UzOGFlOTRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDdjY2YwYTAzYzQzYTUzZTJiN2Q0OTU0MjYyZGY5YTc5YWZhNjY2N2YyNjI3MzUzOWU5ODI2ZGVhYzNkNTA1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODMyMGQwMDUzMzlhZTJjZjdiY2MyZTNmNTlmZDdmYmQ3MmQ0ODk3NTgwODlkMGQxNWRhYzA4NTE3ZDFiMmUyMSJ9"
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L280-L324",
+          "version": "repo-lines-v1:sha256:be67a77dd264add76eef7b453be9de6cc06b0acdbba1dc46de52260eea616317:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNzg3MWVkZWRmMTU3MmEzYTU2NjY1NTM3ODZhYzFjY2EwZjgwYjA1OWU4ZGRlYTYwMDZiNWYyZGMwZjFmYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZjZkODhiYmE2NDI1YjY5YTNhOTZjMTE2MmEzODNmZmIzZTQzMmI1ZTQ5NWM3OTVkZDdmNjRjYzAzNmMwOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMmJmNDgwMjU1M2ZmYmU2ZTNjZDlhOTgxYTdkY2Y0MjM2ODE1NzZlNTNlNzY1MDBjMTgxN2U4MmZlZDMzMGUifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L280-L327",
-          "version": "repo-lines-v1:sha256:2878a3c3e18cb9c836b460342133c677f788c0354f4250324e4d24249afeae14:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZjZkODhiYmE2NDI1YjY5YTNhOTZjMTE2MmEzODNmZmIzZTQzMmI1ZTQ5NWM3OTVkZDdmNjRjYzAzNmMwOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzODZkMTBlMDNjNmQxZTFhNWRkYTY4N2FmODY4ODRmN2RmMjU5YWQ1YzhjZDlmOTFiYzQwNmMxN2Y5ZjhjZDYifQ"
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L372-L442",
+          "version": "repo-lines-v1:sha256:98c651a0836287d3e846d2547841bf541b544904f8d934e5b10627e81310e235:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzY2FmNWQ3NmFjMDdhZjc5ZGZjZWNjYzUzODYwYzQ5MmE2OWFmZDAwYTJjYzA5MTBlZjM2ZjU2ZTc1MTMwNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNzljMTYzOGFjMTE4NTQ0NzFhNTlhYjlkNDgyMjBkYTEyNDgwYjBkMDY3ZGVkYmE4NjEyOTdmMDEwOWNjYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NTU2ZmJiOWE0Y2Q3OTg0ZjA3N2YxMWQyOGNlOTUxMzVkOGFmY2UxMmViNmFkNTQwMWYwYmExZDA1NjgxNTgifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L386-L417",
-          "version": "repo-lines-v1:sha256:524d788fc81492776d5f768d9631a3541d6eb5a5224bfcf8bf8e1c66e8e5cfaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NmZhMmE1MDBhNmY3ZDdmZGM0NWEyYjIxZjUzMWMwOTNlM2Y5NzVkNDcwZGU0OGI3ZDNiNGI5NWU2ZGZiYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L450-L495",
+          "version": "repo-lines-v1:sha256:4b8cb94c57776a70da230a460292e6a47be294d2d7b2cc19a976674131992ff4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZDY1OTQwOWRkZGFlZmUzNjk2NmFlMGU5MjRmZWRlNDVjNzczYmJhMWU4MDg4OGNiMTQ2NmMxNWUwOTc1MTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5OWQzYTViZTFmNzYxNzhjY2ZlZWQyMzJkYTliZjFlZjI5YzU4ZmIwYjFiMzIxNTFiZjg0YTZlYWFkYWM2MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNDIxODIxMjkyMWI2OGYwMGVkMDI2NzgxNDZkZjY4ZjZhNDM3ODQ1YThmMzI0NGNhYmQ2ODcwYTgwNjc2NWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f354ab4f87c84046a33190db6796de48",
+      "statement": "Deshacer una entrada que borró una medición con foto no recupera el fichero: si la medición solo tenía foto se rechaza como `photo_only`; de otro modo se restaura la medición con `photo_uri: null` y se contabiliza la foto perdida.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L340-L369",
+          "version": "repo-lines-v1:sha256:62449acff4cabb6c57bb1e6158a6361bafa9072ee9e6c38c1e78db99dc23ef95:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NDg3YjI0YzYxYWY1YWI1Y2M4MWUxZmE4Y2ZiMTlkZGI2MGE0N2ZmZGU2MTU1OTI3NmQxMDNlZmZlOTI2ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNDg2ZjkwNjJjMzhiZWRhYzFiNzRmMDQ0YmNhNGRmZDZhOTBmZWEzMTE1Mjc2NDgyNWJlMTdiMDFhOTRlN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ZjQ4ZjAzNmJjN2JiOTE3NDM1ZGM3Njg3YTgzM2MyNThmZWJjZjQ0OGIzMjNlNzM1ODQ4OTc4ZjM4MmYzYjUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L419-L443",
+          "version": "repo-lines-v1:sha256:1b4391a3ac33c95ca9b60c3a2726f2b7b713c80dd7ee3a1373a19b2013053379:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwN2VkNDg4MDM3NmY4NmI4OGYyNDc3ZGM2OWQ0OTdhMTdjNjhiMDFhYmI3N2Q1ZjgxYzVjZTYyYzNhNGIxMzMifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-08T19:51:36.183Z"
+    "at": "2026-12-11T00:48:00.866Z"
   }
 }

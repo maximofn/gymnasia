@@ -64,10 +64,10 @@ sources:
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
+    at: 2026-12-11T00:48:00.866Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
 ---
 
 # Arquitectura local-first y fronteras del sistema

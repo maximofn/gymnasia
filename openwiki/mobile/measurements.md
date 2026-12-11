@@ -1,8 +1,8 @@
 ---
 type: concepto
 title: Mediciones y métricas corporales
-description: Contrato, edición, borrado y persistencia local de las mediciones corporales móviles. Cubre la pantalla, el borrador del plan de dieta, las herramientas del agente, los recibos de operación y el tratamiento privado de fotos.
-tags: [mobile, measurements, validation, persistence, diet]
+description: Contrato, edición, borrado y persistencia local de las mediciones corporales móviles. Cubre la pantalla, el borrador del plan de dieta, las herramientas del agente, los recibos de operación, fotos privadas y límites de rendimiento.
+tags: [mobile, measurements, validation, persistence, diet, performance]
 okf:
   version: 1
   kind: code-wiki
@@ -13,6 +13,9 @@ related:
   - ./local-state-and-backup.md
   - ./diet-and-food-estimation.md
   - ../agent/runtime.md
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-404a4ecb653d0577876809d2
     resource: repo://apps/mobile/agent/measurementDeletion.test.ts
@@ -34,19 +37,24 @@ sources:
     resource: repo://apps/mobile/measurements/bodyMetricsDraft.ts
   - id: openwiki-source-7008ede2c23cd79f4d2e7f43
     resource: repo://apps/mobile/measurements/measurementContract.ts
+  - id: openwiki-source-7dacd4a4b2d2ca9aec4bb6a0
+    resource: repo://apps/mobile/measurements/measurementMemoization.contract.test.ts
+  - id: openwiki-source-01fbe074bd1e28c9ffb4a157
+    resource: repo://apps/mobile/measurements/measurementPerformance.ts
   - id: openwiki-source-2738c54d099fb7a1c8c82e19
     resource: repo://apps/mobile/measurements/measurementSummary.test.ts
   - id: openwiki-source-5d5e12ead8a32eca07439b03
     resource: repo://apps/mobile/screens/SettingsScreen.tsx
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+  - id: openwiki-source-ca9d8aba8612e46df10beb95
+    resource: repo://apps/mobile/scripts/measurement-performance.e2e.mjs
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 ---
 
 # Mediciones y métricas corporales
 
-`apps/mobile/measurements/measurementContract.ts` es el límite de dominio del historial. Centraliza la forma almacenada, normalización, mutaciones y proyecciones derivadas; la pantalla Medidas, los ajustes, el borrador del plan de dieta y las herramientas del agente deben pasar por él. Peso y altura no tienen una segunda copia persistida en `dietSettings`.
+`apps/mobile/measurements/measurementContract.ts` es el límite de dominio del historial. Centraliza la forma almacenada, normalización, mutaciones y proyecciones derivadas; la pantalla Medidas, los ajustes, el borrador del plan de dieta y las herramientas del agente deben pasar por él. El plan no crea una copia nueva de peso o altura en `dietSettings`: los edita como borrador y los guarda en la medición de hoy. Como compatibilidad y para cálculos, el runtime aún puede usar un `dietSettings.height_cm` positivo cuando no existe altura medida.
 
 ## Registro e invariantes
 
@@ -102,11 +110,15 @@ En Ajustes, cada registro tiene acciones directas **Editar** y **Eliminar**. El 
 
 Las fotos son datos sensibles y no se deben tratar como una URI durable de galería o cámara. En nativo, una foto nueva se renderiza como JPEG —máximo 2048 px de lado, calidad 0,8—, se le quitan metadatos, se limita a 5 MiB y se guarda en el directorio privado de medios con nombre SHA-256. La misma URI ya propia se vuelve a validar. En web el resultado no es propio, por lo que no ofrece esa garantía de persistencia. Tras hidratar, el runtime intenta migrar URI heredadas al almacén propio; en web avisa que se debe exportar una copia. La limpieza de reemplazos, borrados y huérfanos nunca borra una URI aún referenciada; los fallos de limpieza se dejan para una pasada posterior y no revierten un cambio de medición ya durable.
 
-## Lecturas derivadas y visualización
+## Lecturas derivadas, visualización y presupuesto de trabajo
 
 Los selectores trabajan sobre un historial preparado y ordenado. Para cada métrica el resumen toma el primer valor finito de cada día: los duplicados heredados no hacen que tarjetas, último peso o gráficas dependan del orden de entrada. Las gráficas filtran un intervalo inclusivo de días de calendario y devuelven los puntos en orden cronológico.
 
 El porcentaje de grasa explícito tiene prioridad. Si falta, se estima con cintura, cuello y altura; para `female` también requiere cadera. La estimación devuelve `null` cuando faltan prerrequisitos o las relaciones son inválidas, y acota su resultado a 3–60 con un decimal. Las preferencias de métrica y periodo de gráfico se actualizan fuera de la colección de mediciones.
+
+La frontera de recálculo es `store.measurements`: `prepareMeasurementHistory` se memoriza con esa única dependencia, y el resumen depende del historial preparado, la altura efectiva y el sexo. Las tarjetas y los dos conjuntos de puntos de gráfico se calculan en `useMemo`; no deben reintroducir selectores que vuelvan a ordenar en cada render. El contrato de pruebas exige una ordenación y recorridos lineales sobre el historial preparado, incluso con el máximo de 1.826 registros.
+
+La instrumentación `measurementPerformanceCounters` no forma parte del producto: solo se activa con `EXPO_PUBLIC_MEASUREMENT_PERF_TEST=1`, entorno `development` y web. Expone en `globalThis.__GYMNASIA_MEASUREMENT_WORK__` contadores sin valores de medición. El E2E siembra 1.826 registros y comprueba que ticks del cronómetro, navegación, scroll, chat y cambios fallidos de almacenamiento no recalculen las medidas; también cubre alta, edición, borrado, importación, recuperación y borrado total.
 
 ## Herramientas del agente: privacidad, commit y recibos
 
@@ -143,17 +155,20 @@ sequenceDiagram
 
 Al añadir una métrica, actualice de forma coordinada `MEASUREMENT_METRIC_KEYS`, el esquema de `write_measurement`, sus `clear_fields` y las proyecciones de pantalla. De otro modo el contrato, el agente y la UI aceptarían superficies distintas.
 
-## Pruebas focalizadas
+## Pruebas focalizadas y operación
 
 - `bodyMetricsDraft.test.ts` cubre coma/punto decimal, vacío como ausencia, valores no finitos o no positivos, valores efectivos, parche mínimo y preservación de otras métricas al aplicarlo hoy. Incluye propiedades sobre cadenas arbitrarias y números positivos formateados.
 - `measurementContract.test.ts` cubre calendario y futuro, redondeo y máximo de grasa, migración heredada, parches del agente, duplicados, reemplazo, borrado, límite, resumen, gráficas y estimación.
-- `measurementSummary.test.ts` compara resumen y gráficas con una referencia, permuta historiales y exige una sola ordenación más recorridos lineales del historial preparado. Los contadores de rendimiento no contienen valores de medición.
+- `measurementSummary.test.ts` compara resumen y gráficas con una referencia, permuta historiales y exige una sola ordenación más recorridos lineales del historial preparado. También limita la sonda de rendimiento a desarrollo web con el flag explícito.
+- `measurementMemoization.contract.test.ts` inspecciona que la preparación y el resumen estén memorizados con sus dependencias reales y que tarjetas y gráficas no escapen de `useMemo`.
 - `agent/toolExecutor.test.ts` verifica escritura estructurada, preservación de campos omitidos, borrado explícito, rechazo sin persistir ante dato inválido o día duplicado y resultado indeterminado si falla el almacenamiento.
 - `agent/measurementDeletion.test.ts` cubre el recibo y resultado del borrado, protección ante fecha inexistente, inválida o ambigua, reintento idempotente, liberación de foto y la secuencia para corregir una fecha equivocada.
+- `scripts/measurement-performance.e2e.mjs` es la regresión de integración para el presupuesto de renders y persistencia con un historial al límite.
 
 Para cambios de contrato, borrador o herramienta, ejecute:
 
 ```bash
-npx vitest run --config apps/mobile/vitest.config.mts apps/mobile/measurements/bodyMetricsDraft.test.ts apps/mobile/measurements/measurementContract.test.ts apps/mobile/measurements/measurementSummary.test.ts apps/mobile/agent/toolExecutor.test.ts apps/mobile/agent/measurementDeletion.test.ts
+npx vitest run --config apps/mobile/vitest.config.mts apps/mobile/measurements/bodyMetricsDraft.test.ts apps/mobile/measurements/measurementContract.test.ts apps/mobile/measurements/measurementSummary.test.ts apps/mobile/measurements/measurementMemoization.contract.test.ts apps/mobile/agent/toolExecutor.test.ts apps/mobile/agent/measurementDeletion.test.ts
 npx tsc --noEmit -p apps/mobile/tsconfig.json
+npm run test:measurements:performance:e2e
 ```

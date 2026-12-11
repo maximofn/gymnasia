@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6aabb9f8bb9b6d3877ba421707d15f87622a5e1ed9b7cd6fadf799fc4a50e640",
+  "pageVersion": "sha256:03f1ac34c4a2cfd7f88386256808ada1b3c9c49d66591050023610be16024d03",
   "claims": [
     {
       "id": "claim_ce775168303d462f8a8b2454581c60e3",
@@ -62,19 +62,15 @@
     },
     {
       "id": "claim_d8eea83c9b1a4cc284c2ef03168d2888",
-      "statement": "`permissions.test.mjs` prueba el contrato del repositorio, los códigos de infracción, el recorrido de manifests instalados y que una directiva `tools:node=\"remove\"` no cuenta como permiso declarado; `native-config.test.mjs` cubre conjuntos exactos, atributos/markers de `MainActivity`, sonidos, advertencias y la propiedad Gradle de AsyncStorage, incluida la ausencia, el valor de 6 MiB y los duplicados. Estas pruebas no sustituyen una prueba Android en dispositivo.",
+      "statement": "`permissions.test.mjs` prueba el contrato del repositorio, los códigos de infracción, el recorrido de manifests instalados y que una directiva `tools:node=\"remove\"` no cuenta como permiso declarado; `native-config.test.mjs` cubre conjuntos exactos, atributos y marcadores de `MainActivity`, sonidos, advertencias y las propiedades Gradle de AsyncStorage y R8, incluida la ausencia, el valor de 6 MiB y los duplicados de cuota. Estas pruebas no sustituyen una prueba Android en dispositivo.",
       "evidence": [
         {
-          "resource": "repo://scripts/android-native-config/native-config.test.mjs#L34-L119",
-          "version": "repo-lines-v1:sha256:d10bc9eceb5f840831c7766b6010eaf7bab5ba37772c36dce60f7a90d218254f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZDM2YWUzNjc1ZGI0MzA1ODNkMWJmZDEwMmY4ZmY4OGRhNTA2NzU3NjVlZTFlMWJkMDg3ODQ2MDYwNDczMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkOTgzNTQ5OWU1YmE5MWY4NzI2N2M5NTJiNzhlYWVkZDZjNDY2Zjk1YjY4ODFiMDdiNDZjY2FlYzBjZGYxNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+          "resource": "repo://scripts/android-native-config/native-config.test.mjs",
+          "version": "repo-file-v1:sha256:a621374aeb9ebd8b92919c4891f2d93755adb8de6476bf54d460d481352571f6"
         },
         {
-          "resource": "repo://scripts/android-permissions/permissions.test.mjs#L106-L213",
-          "version": "repo-lines-v1:sha256:7a183f2ab6437408f27e205226daa3ddd8c9333791f38603c8a50e852a7fb66c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzZWZjZTkyNmNmZDVlMWExNzQ1Y2IxNzk3YjViMjRlYTQ2YzkwY2FjNGY5M2RhY2I5YjZjNWE1YjRhMTg0M2IzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ODBkMmRkNGYyODlkMjZkYzc1N2MyYjY1YTA2YzM5MjI3YTY3MTdjNGI0OGI1YTM5NzkyYzlmMTFlNDFhZWE2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
-        },
-        {
-          "resource": "repo://scripts/android-permissions/permissions.test.mjs#L28-L104",
-          "version": "repo-lines-v1:sha256:57d7e44a9cdd1d5942f78a4ba138933ffb405107b4fe9fe69cd069572619eb4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1OWRlNTZlZGViNzExNzVkMzYyN2VhYjg1YmM1NWQxODZjOTk0YWFhMWUwYzBjNDJlNjVkMzM5YjUzMjdhZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiY2RmMzI5NTQ2ODc5MDU1ODE4Zjc4MGEzMzg2NTRkMzJjNzI4OWQwZTBjZmQzZTQ5MTNiODBlMGQxMjUxMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MTk2MDA4MjM4ZTdkNDQyZGQ3NDRmMDQ2ZWJhYzE4N2RiOTJmNjc2MTUyMWQ4Y2E2YTVkZWM0ZWI4MWU3ZWYifQ"
+          "resource": "repo://scripts/android-permissions/permissions.test.mjs",
+          "version": "repo-file-v1:sha256:4e25a44a40afd43202e505e3adaa3ec12bd40b30b52724c482ce99deb3139abd"
         }
       ]
     },
@@ -92,7 +88,7 @@
         },
         {
           "resource": "repo://scripts/android-native-config/policy.json#L1-L57",
-          "version": "repo-lines-v1:sha256:38adae7337a46915c889c7dc4f3f820428eb6223900e822db842bfb486c7a636:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZTRiY2VkNjBjOGE3YjRlYjYxOTFlZDk4ZmVmN2E3NmI3YzlkMmFiMGU4OTYxYTVlMzU0NWY5ZDdmNzg3OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "version": "repo-lines-v1:sha256:53549efc0075ad60b34f96ee01ad073f0a94304acd7b231d06861a4ba05ccdf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZTRiY2VkNjBjOGE3YjRlYjYxOTFlZDk4ZmVmN2E3NmI3YzlkMmFiMGU4OTYxYTVlMzU0NWY5ZDdmNzg3OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     },
@@ -194,7 +190,7 @@
         },
         {
           "resource": "repo://scripts/android-native-config/policy.json#L54-L57",
-          "version": "repo-lines-v1:sha256:f94a650f97e2c55f36b87a3e19f5956ea890e1cf414d4e8fae83c188e60eb6f5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDdkNGVhNTQ3NTZiZDY2NDY4NjhiNmU2MjUwNmYzNzY4ZDQ1NmE3N2I1Yzg1Y2ViM2IzNjdlZmMwYTIzNTQ1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZlNGJjZWQ2MGM4YTdiNGViNjE5MWVkOThmZWY3YTc2YjdjOWQyYWIwZTg5NjFhNWUzNTQ1ZjlkN2Y3ODc5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBhMjgzZDg0ZTBlYmEwNjk3Mzc5MjJjZjQ0ZTQyNWYxYzY5OTlkMGY4ODk1MTAwMjlkYTA4ZWJkOTg3MDRkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+          "version": "repo-lines-v1:sha256:adf5024ccaf9ba33b3685abafc55e65b66e2a3dd50d484a256a0c527dafe844f:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDdkNGVhNTQ3NTZiZDY2NDY4NjhiNmU2MjUwNmYzNzY4ZDQ1NmE3N2I1Yzg1Y2ViM2IzNjdlZmMwYTIzNTQ1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZlNGJjZWQ2MGM4YTdiNGViNjE5MWVkOThmZWY3YTc2YjdjOWQyYWIwZTg5NjFhNWUzNTQ1ZjlkN2Y3ODc5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBhMjgzZDg0ZTBlYmEwNjk3Mzc5MjJjZjQ0ZTQyNWYxYzY5OTlkMGY4ODk1MTAwMjlkYTA4ZWJkOTg3MDRkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
     },
@@ -271,10 +267,136 @@
           "version": "repo-lines-v1:sha256:d8bc272650acb42200e02e38e2d72453ca1ced373f2a8b078009d7663be5b931:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MGViZDc1NmQzNzdiNzA5YTNjZjE5MmU5ZDBlZGU0ZTA0ODQyMzQ5MDc5MjE2NGVkMWE2Njc1ODFlZTI3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MWY0NGIzOWVmODZkYzYxZjRhMzE1MWFhMDhiMjI1YjI4MDYzZGYyYTEzZjFhYzE1MmYyZjBiODc5NzViNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZWE5ZWU1ZTMzYWNkYTEzMjBmNjc2ODZiYzI5NTRhNDk1MGI2ZWM0ZWM3ZWMxODJiZjVhZThjZWFkMTdiMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ZGI5N2E1ODU4MmI2MDA0ZGU4NjQzYjJmODU1ZGQ4YTNjYmI3YjY2ZGQ2ODJkYmFhYzhjZWQyNGIyYjhiNzcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9adeaf1d61374ee9874da38807189e9c",
+      "statement": "La configuración Expo declara exactamente `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, bloquea `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`, y configura `expo-av` con `microphonePermission: false`; la política también excluye `FOREGROUND_SERVICE` del conjunto permitido y esperado del artefacto.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/app.json#L26-L70",
+          "version": "repo-lines-v1:sha256:b219cf2d31ed6e7ed1c5ce5021141d088aecff47a709ef373ecd7281a2338064:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NDlkYmQ3YWI3MDE5NTExMjBmZmM2NWQ0NDljZGRjMDcwZmNhYzg5NjliNjAxMmEzOTU1ZmM0MjE0ZDljZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZjNmNzVkNDI3MTBkNTUyYjQzOWNjYzM3NTM4YTFiODBhZDY0ZWEzOGYwZGM1MmNiNzAzNTYyYWU0ZDYyYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NDY5YzM2ZmNjMjQwMTFlYWE0YmI0ODlmN2YwZmM4ODVjNzdkZTE3NWI4NmVhMjNlYjM2MjcxZjhmZDVjMjgifQ"
+        },
+        {
+          "resource": "repo://scripts/android-permissions/permissions.test.mjs#L35-L72",
+          "version": "repo-lines-v1:sha256:ae5462ddb7567b5f12ae93e3a4724a82d6af3a88a078f9b5531a6a385640fe6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZGE5MzZkZGZhNmVkY2JiN2NmNzBiMDZiZjliZWE1NGIzZDkxNjhjYzE5MGFiNGQ5NmUzOGUzY2JmYjc3MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjZjBjNjZmZTBjMTMyZjUwOGQ0NTlmMDVjNmFlOWQ2ZDdjN2MwMDdjN2E3NGQyNDEwMjM0ZDU2YTEwNjUxNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhYzQyN2IxMWRkMzM5YWE1MzcwODhjYjE3OWY1ZTE3YzkyOTExMTBiN2U3N2U5NDMwMjA5ZDQ5NGVkMGI4NjkifQ"
+        },
+        {
+          "resource": "repo://scripts/android-permissions/policy.json#L4-L24",
+          "version": "repo-lines-v1:sha256:9b15bb5815ae0777814b529ffccb0c822d428972ef1ca44dd9c8c241d0f5e75b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZmUwNjExOTQ3ZjFmMmM5M2U1ZTg4ZTQwZDk1NmQ4NmE2NzY0ZDY5MGU5NWQ0MWFmMDM4OWU5M2NmODdiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMjExOWRkMTg3NDU2Yzg1YWJhNmE4ZTYzMDFiZDkyZjU5NjFhYjNlMzgwYmEwMmM2ZWEwYTAyNzljZGY2Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiODE5NDljOGVkZDAyNmFlM2M5NzQ0MTE1Y2FlZjMyOWZmYzVjYTI4NWRiZWU5OGYyYWUyYjUwZTY2M2YwODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNjE5MDg3OTIzNGQ5NTEzMjIwYjc0NDVkMTk2ZTQ4MjFlZWQwMjQ4YWU4OTVkNmViZGExNDYyNDFiYzljNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5bc0107959245aeb26ba269fd9cfce9",
+      "statement": "El chequeo de permisos compara la configuración con su política, escanea manifests de ambos árboles `node_modules` sin seguir symlinks y omite fragmentos configurados; falla con `scanner-empty` si no encuentra manifests. Las directivas `tools:node=\"remove\"` se excluyen de las declaraciones, y `acknowledgedContributors` solo suprime el diagnóstico de una contribución revisada, sin autorizar el permiso final.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/android-permissions/permissions.mjs#L120-L198",
+          "version": "repo-lines-v1:sha256:8591dd7f31586d48ddfdfa4b14ce48a17f32005b98a1f86ff939ed4387767bfe:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5YjNmZGU0ZDUxN2FlNGIzZmJjMDllY2UyZTdlMmM5ZjAzYTdhMTQyNGM1Y2M1NzEwNmI5NGY5NjdkZDMwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MzZkNTYzNzhiMzRhMjg4N2U2MTQ2NWVlNTE5ZDZkZTA4ZGU3NTU5MGMwZDM3NDNhYWQ1NzA1M2Q1MDFkNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODJmMWNhODg4ODJmY2NjODM5M2ZlMzE4NjQyMjNhMDZhZTBjZTA1M2VmNDU5ZGU1YjY2ODNlNGFlZDliYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/android-permissions/permissions.mjs#L46-L59",
+          "version": "repo-lines-v1:sha256:dc07e65d70acadd249251fb9d2baa4adb5f67a7b9af37ebe6ad7936db3462e65:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTMxNjYzZTUzMTRkNTgzYWIxNTZmNjIzZTkyYzcyZjY1NjcyY2U4M2E1MjUxMDcxNjhkNzc0ZmI2NDZlOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxZjlhZmFkYjU1YjM2ZDlmZjRkOTA1Njg3ZmNlNGM2MmM0NDNmOWI4Y2JkYjNiNGM0NWVmY2UzMWJiMjU4OTUifQ"
+        },
+        {
+          "resource": "repo://scripts/android-permissions/permissions.mjs#L71-L113",
+          "version": "repo-lines-v1:sha256:85880d5f0c4a12454ae1d7f3b02c739edf0a419dffc2627c41e709b55c2a3026:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZWM1OWVhZmNkZTlkMWY1YjlkZWNjNWJiYzM0YWVjZGU2YzBmY2M0MGI4YWE0OTgwNmI5NmZmMzRiYWJhMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZTUxNGZmMmMyM2FkYThjZTQxZTA4YTJmNzQ0ZTBmNDc2NWMwNWQ4NjdiNjU3MzgzMGI2ZDc4YjBlMjRmZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3YWE5MzlmMWFiMDQ3ZjQxNDgwYTQ4NWM3ZDkzMWM5NmE5NGJhOGFkMzVmZWU3N2YyZTY1NmU1NDdiMWEwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://scripts/android-permissions/policy.json#L26-L39",
+          "version": "repo-lines-v1:sha256:0a9b018d2cdc17cd87daf64e3b3a89bd4f814da94de1a9bfb2293966371708ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MjI2ZWEzNDQ1YTIxMTRiMmViY2ZiMTYzMTI5ZGRmMGQxZDI0ZjMwZDQ3OTQ4Mjk5M2Q3OTU2NjY4MzlhZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NGQ4YzA3MzQyOTg5MzEwMTU3NmQ4OGQ5OTEyN2U4OWQ2ODkxZDNiMTdlODlkZjAyZWM5YWU3MDcwNWQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMjViY2NjZTQ1NDk4OTU5ZDY5NDY1NGIxZmJiOWY5NTAxMTIzMjM1NWU3NTI0MzU1MmJhNjlhZWIzYzYxMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2Yjg2MTNkOWNkM2YzMGI2N2EzMmI3NTcxN2VlOGQwY2U5ZWI4NDFkY2JkNzc5ZjFlZGM4YWNkNGU3OGIyYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed135934138a44bdbaf9817865b2cf77",
+      "statement": "El contrato de prebuild exige exactamente los permisos y directivas de retirada del manifest generado, atributos y marcadores de `MainActivity`, cinco sonidos WAV, `AsyncStorage_db_size_in_MB=64` y `android.enableMinifyInReleaseBuilds=true` una sola vez cada uno, y solo warnings que satisfagan la allowlist; la allowlist de warnings está vacía.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/android-native-config/native-config.mjs#L95-L189",
+          "version": "repo-lines-v1:sha256:9278036f3bf62d3d2e22017bdd0b348a9e8138f762158ee64e19b7302a2d7e61:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOTQzYmI0MzNkOTRjZmFhNDZmY2JhYzk0NTZhNDZjOWFjYjdhMTNmYTQzYjkyYTcxOGNkZjhhOTYxZDAzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZDdkMDcwYjYwMDAzMzgzMWY2MTZjMDI1NTU2N2Y4MTUxZmI1NTNiNWUxYmE5ZmZmNzcyODYzM2RiZjYxZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NjkzY2Q5YmNmZTQ4YjczNWJjNGNiOGEzYWQ0NWRkNDQzMzZlMmZlYjBhZjJmNmI3MDBmMzYzYmFiYWZiNGEifQ"
+        },
+        {
+          "resource": "repo://scripts/android-native-config/policy.json#L3-L58",
+          "version": "repo-lines-v1:sha256:4711f13b972b55392901eaf833bc2d133536b95b02d12b3e250166f0d95858a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMjI0MGU3ZDNiNDY1N2EwYzU5Zjg0MmM0YWFmOGQ3OWJhZjlhODc5MGUyYTdjYmRiZGQwODNkNWE1NGU3N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZTRiY2VkNjBjOGE3YjRlYjYxOTFlZDk4ZmVmN2E3NmI3YzlkMmFiMGU4OTYxYTVlMzU0NWY5ZDdmNzg3OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNjY4ODMyZGIxMTQ4YTE2OGJkZDUwYzE3YmNkYTYxZWRiMWY2ZmNlNWVhNmJiMGI2YTExNzE2YmI3ZWRmMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44bc5fdd9cb64219a165e16a705bb5ab",
+      "statement": "`app.config.ts` rechaza un `APP_ENV` desconocido, deriva identidad y metadatos por variante y reconstruye el plugin `expo-notifications` desde el catálogo de sonidos; en Production resuelve `com.maximofn.gymnasia`, canal `Production` y modo de proveedor `byok`, valores que la verificación de artefacto exige en `app.config` empaquetado.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/app.config.ts#L102-L173",
+          "version": "repo-lines-v1:sha256:10ee59fee2387db894e26bf926fdb2f557d9205dd63ba3a95b555513a8fe8246:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2IxZDYyNDc3OGM5MTcxMGM0N2U0ZjFhZTgwNTA4MWJmODBjY2EwZTY3N2ZmYjBjYTYwZWVkZDM1MTk3MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NTk3N2Q3YTFiMWVmZjBjYThjZDBlZGI5NGNlZThmYTFjNWY3MjM1YWJmODQxNWFhYzU0MzE4Y2FhYWViNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkOTE1MTZlMjQzMDdhMTBkNTc4MjQ2NmQ2NTRlZmU1OGZjYjlmMmRhZTYyNzJmYmQwMmEwYjA5NjY1MTJiMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/app.config.ts#L8-L34",
+          "version": "repo-lines-v1:sha256:51ad0d24216475d59ff1e311d4c68d407f76669f43353b2bd2993e2d95891de6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOGU3MTA2YzBmYTg4MzQ4MjVkNTJhZmI5YjM2OTM0ZmE2NTQyNzNjNzFmMjE2ZmJjNzAwNjQxNGM3ODU5NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZTNjMjcwMDkxZjVmYzBhYjJjZTU2Y2ZiMDYyZGY3NDAxZGY5YmJkMTM4MGJjYzU5MDk3MjMzNjAzMDZjYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzM2RkMWYzZDVmMTc0MDM2ZjZiMTQ3NzYxYTFmZWFkYjM1ZDg3YzIxMGQxY2E3OTU3NDc4YjFkNDFhMmExMWMifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/policy.json#L50-L57",
+          "version": "repo-lines-v1:sha256:965a3d8358edc562a7f9b354bbaf177f0801391b446c83bbf5c44672cb5ec658:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZmZTBiNzlkN2ExMmE1NDFjZTA3NTZkZDRkMGM3MWQ2MDU3ZjdlNjZkM2I1ZWI1ZjhmYzM2NmZkYzM3NmNjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU0MGIyNDliNmM5ODZkODcwMDlkMjYxMzgzNmJlZGY1MTE2Y2IwNjBlZjcyNTMxMjhjZmU1ODU5ZDM1OTY4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2EyZWJmY2QzMTA2ZDU1ZDlmNWVmODY3MGVmOTkxZjk5YTJhOTBhMTJmODdmMTZhOTQwNjFkYjUwNGMzYWY5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY0MmQ5YzIzY2Q0Nzc1NTdmMDJhZDhmZjNkYjc4ZGFmZmY4YmMyZmRlZmQxN2ZkYjA5MTVlZjk4NTEwMWY5YyJ9"
+        },
+        {
+          "resource": "repo://scripts/production-release/production-release.mjs#L552-L580",
+          "version": "repo-lines-v1:sha256:df8de1e47e67b9354f404584b603b9c33fc6e855b185c300f352b7eacc5152fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1YzQ2ZTE1ZDNiM2QxNGY2OTExNjQ5M2ViNDE0NzdmYmUxMjgxNDhiNWEyZDVjYzZkMGQ1YjYyMGQ1YTY2NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ZWQ2ZGUyMjdhOTkzMTMxZjU0YmVjZDE1ZDI3MjY5ODYzY2Y1MjYwZjIzY2YwNTk5MmExYzgyOTk0YjM4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYmVmNTJhMmM5N2U1YmRmMmFiYmI2OTQ0ZGZiOGZiNDgzNTQzMTMzZjc4ZGY3MzQ2NDU5YmY0YjcyZTE2YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6066c76344cd4de0897261e199ff3641",
+      "statement": "La inspección de librerías nativas revisa únicamente `.so` de `arm64-v8a` y `x86_64`: todo segmento ELF `PT_LOAD` debe estar alineado a al menos 16 KiB; para APK además la entrada ZIP debe estar almacenada sin compresión y alineada a 16 KiB. La comprobación falla si no encuentra bibliotecas de 64 bits o si no puede interpretar el ZIP/ELF.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/production-release/native-alignment.mjs#L73-L151",
+          "version": "repo-lines-v1:sha256:f1c7fc63d240e8bdb9f2cc17ba815ef068bc74eebca90b17f496f42b718eab60:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyYWU1Yjk5N2I2YzJjYjk1MDI3MzVjMDAzYjg5ZDc4NDVmY2YwN2Y0OGU3MDlkYjNkMTVmZmZiYzVhYjk5ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNzQ2ZWEyODM0MTgzOTIzYjViNGIxY2EwOThmMmM0MWE1NWMyY2NkNGVkZWRiZjMyZWM1OTQ1MWUxYWE5NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkOTcyODU0MDEzZTJhOGE1NDUyMjM1ZjQ5YTQxNTE5MGFiM2RmMDUzOGVjMzcyYmZmMzIxYzNhNzAxOWY2MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/native-alignment.test.mjs#L85-L145",
+          "version": "repo-lines-v1:sha256:82154b21d3472fef72c1d9082c1a7233c7b6f287e8f772b53ef315dee45ae91d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZDE1YzhmYTM5YzI4MjE4Y2FlNzI3NWY4NDBiNWU4MTk3YmMyZGIzYTEyNGFmY2ExMDQ5NmIxMWE3ZTViMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NjYwODYxOGNmYzczNGZjNGY1YmIxYmVhZDc0YWJkY2RkNjIyMjBjOWVlNTY3NGEzOWNmZWIwMjk3NTUzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMjYwYTE4NzJiOTM1OWY1YTMyMGNmYjE3NmMxMWE0NDM0OTM1NmNlYzQwYWVlOWRmMGE1YTI0OWQ1N2M4NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNmNmOTJhZTA5NDcxYjFjNTJjMGMyYjA4MjcwYWJiMjUwNWZjYzhiZWI3NjkyMWIxZjQ5MDUzZjU2Zjc2NjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55c829ecd24e46319c6b5dbd1974ba24",
+      "statement": "`verify:production-artifact` inspecciona AAB con `bundletool` fijado por versión y SHA-256, validación del bundle, manifest y firma JAR, mientras que para APK usa `apkanalyzer`, `apksigner` y `aapt2`; la evaluación rechaza permisos bloqueados o un conjunto de permisos distinto del esperado, sonidos inesperados y, en AAB, la ausencia del mapping R8.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/production-release/production-release.mjs#L510-L537",
+          "version": "repo-lines-v1:sha256:e7d0ae8cb9caba446efaf1440508a4704b81bc99539819bb0cec260dd01612ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OWNlYTRkODY0M2E5ODY4ZDE0MzBlMmI2MDljNzRkNjk4MTdkOWZjMDU4YjM1ZDFmZDcxMjM1Mzc2NzkzNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NDg2NGVkZmNlZDkzOTVjZTIyOTI2ZTQ5Mjg4NGIxYTE5MTkyMjU1NjU5NjgwYmFjOGRkNWE5ZDRlZDBmNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyMTIyMzU0M2QzZGE5MGY1NDQyZTNkNTdiYWJlOTFlMDE4MWU2MGU3ZDAyMzg1NmFlMDViOTQyN2FmOWY2OTAifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/production-release.mjs#L582-L609",
+          "version": "repo-lines-v1:sha256:927601bc0e51a816d2d7297bf00eceaafb03c4ac6dcf492d1195a9c9a15aa805:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNGJkOWYyMGY3MGE4ZmI3N2I1MTNiZTczNDdlM2E4MDM0NWQyZDhkZjU4NmFjYjUxZDk4NjFjNzIzZmFiNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNzAzMTdhMTQ4NjUyZDgzN2NmM2Q3MGY1YjgwZjhjZDFjM2U4MmVlZGM3NWM1NTQ5YWMyNWExNjQzZDJhYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxYmIwYzQ1N2NiNjFhOWMzZTI1YTI0NWM4OTlkOGViMjQ3OWE0MDZmZmMzYWExOGQxOTc3MzY5OTIwNzliYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNDY3OWVlYjhkMGMxODVkZWEyZGM0NjBkYzQ2YmViOTRiMWIxZDA4OTNlOTliYjVlYTg0NDI3ZTkzODExZDAifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L109-L168",
+          "version": "repo-lines-v1:sha256:e04357f551b02cc38aeb603849c355d1fa27a6c2933e2ca129ca09d884aa8c14:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjdlMGZmMDhlYjI2Y2U0YjJkMDI4Yzk3ZmNlZGM5ODM4ZmI4YzkzYzY3NWUzMjMyN2E0N2JhNzViYjY1ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNGE0MGViMzFkOGM3N2ZlMTM0ZmRkMmViNWM4YmJiYjFhYmFkOTJhYjMxOGYzZDUzNzgwYTg4ZTRjMDRkMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZmZhM2FmNWFlZjgwOGI0YTAwOWZiNGUyY2I0M2JjZmZmOTVhMmRiZGQyYWQzODE4YjNhYThkMmI3YjllYjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_68f460e72d8d4fd5b3a58dd527c1302a",
+      "statement": "El workflow compila AAB antes que APK, transfiere ambos binarios a cuarentena y los verifica de forma independiente antes de publicarlos; el envío a Play recupera y somete únicamente el AAB cuya evidencia de validación ya está ligada a la transacción.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L445-L460",
+          "version": "repo-lines-v1:sha256:4ae5321153dac1e2fcbd2a24b184a3b0c3456fb8a7eb4a0574f8d55a10b7ac44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MDQ4YThkMDIzNmU1NDQwZDk3ZWRiODA4ZWU4NGExY2ZmNTljY2E5YTM0MGRlMWE1ODFmNDYzMzVkMjVmNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMzJhYzIwODBhMTM0NWM2NDY4ZDBlMGUwOWE0OTMyMDE1MTc2NzQzZjkyYTUyNTM1NWNmZGZkNTg5N2NmZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViYTllZmI3NzFjMTc3ZmU3ODZmZDJlZWNhMjkzNGVmODUyNDMyMWI3ZjliOWU2N2Y4NzcyYWU0YzBhNzM2YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhNTI5MmEzZjZlZTk0MjdhNzBmMGYzNjUyZmFjMmIwYzdiM2RiYmE3OTMwOTA2NDZhNTM5NjRjMDA1OTJiYjEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L512-L590",
+          "version": "repo-lines-v1:sha256:22c3b43c376a06cb278672bf9a5370d2243c2a5ff0cae1d3f771c4f13a273894:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzM4NGQ1YTM3NzI0NGI3NjJkNTM5ZjlmODcwYTZmOTFhZmQ5MjhlODJjODBlOTljYzFmODFmNGQyZTJhNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NjlmNzIzZGFiOWUwYjk3ODg2Mjg2NzFlM2M3ZWQ1YjcwYWIzZWI4NWJiZDdjZDA3MzU2ZjBiZjFjY2U3MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4YzRkMDY1ZTRiZTQzYmRhYmY2YTZlMzZjOWViMzRiZmE1NGM1NmViZDVhNzgwZTAxZDkzODhjMWIzNjYzYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2OTFjNmQ1Y2MzYmE2NmJmMTczYmJkM2MyOTM4NTQ2MzQxMWY1YTJkMWU0MGMyOGE3NmUxMzA3MTgzNzE0ZWIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L695-L752",
+          "version": "repo-lines-v1:sha256:be677bc876d6bc7aa2b44184b43e7f81b7197140efba6d2c7d925cd39553935a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZGU4MDFkYjBmODg2ZjBmYzVlZDY4Zjc0YzIxYWQ2ZGVmYmVkODQxZGZmMDQ5YTJjYThiOTFmZDQxODE1ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MWY0NGIzOWVmODZkYzYxZjRhMzE1MWFhMDhiMjI1YjI4MDYzZGYyYTEzZjFhYzE1MmYyZjBiODc5NzViNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZDdhZTg0MzZlMjdkZDMyMDQ5YTE5ZGFjNWIxZDVlYmU2OGI5ZjM2NmVmZTE0ODZkNjI0NTYyNzYxYzg3M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ZGI5N2E1ODU4MmI2MDA0ZGU4NjQzYjJmODU1ZGQ4YTNjYmI3YjY2ZGQ2ODJkYmFhYzhjZWQyNGIyYjhiNzcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-08T19:51:36.183Z"
+    "at": "2026-12-11T00:48:00.866Z"
   }
 }

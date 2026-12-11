@@ -37,9 +37,6 @@ sources:
   - id: openwiki-source-e204cf07a21df797f3596f66
     resource: repo://ops/openwiki-automation-template/tests/workflow.test.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
 ---
 
 # Automatización de OpenWiki

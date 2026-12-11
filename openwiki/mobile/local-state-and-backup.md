@@ -55,10 +55,10 @@ sources:
     resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
+    at: 2026-12-11T00:48:00.866Z
 ---
 
 # Estado local, cachés y copias de seguridad
@@ -120,7 +120,7 @@ Las salidas son deliberadas:
 
 Los recibos son una prueba acotada de que una operación identificada por SHA-256 se confirmó: se deduplican por `operationId`, vencen a los siete días y se conservan como máximo 256. La reconciliación solo declara ausente una operación preparada recientemente cuando la ventana y la capacidad del conjunto lo permiten; de otro modo queda indeterminada, para no repetir una escritura ambigua.
 
-El diario tiene una finalidad distinta. Cada escritura local de Coach que cambia rutinas, comidas o mediciones registra, en el **mismo commit**, fotografías de los fragmentos antes y después, ligadas al hilo y vigentes siete días (máximo 100 entradas). Para deshacer, todos los fragmentos actuales deben coincidir con su foto posterior; ante un conflicto no restaura ninguno. Así una edición posterior de pantalla u otra tool no se pisa. La memoria personal mantiene su diario separado con el mismo criterio.
+El diario tiene una finalidad distinta. Cada escritura local de Coach que cambia rutinas, comidas o mediciones registra, en el **mismo commit**, fotografías de los fragmentos antes y después, ligadas al hilo y vigentes siete días (máximo 100 entradas). Para deshacer el agregado, todos los fragmentos actuales deben coincidir con su foto posterior; ante un conflicto no restaura ninguno. Así una edición posterior de pantalla u otra tool no se pisa. La memoria personal mantiene un diario separado: comprueba los campos afectados frente al estado posterior y solo restaura esos campos si siguen coincidiendo.
 
 ```mermaid
 flowchart TD
