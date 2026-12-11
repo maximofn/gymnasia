@@ -1112,7 +1112,7 @@
       "kind": "epic",
       "title": "Memoria del agente",
       "state": "backlog",
-      "summary": "Evolucionar la memoria semántica actual con escritura segura, temporalidad, memoria episódica, consolidación, olvido, evaluación y defensa ante envenenamiento.",
+      "summary": "Una sola memoria con tipos (estable, puntual, preferencia e instrucción), enlazada a las conversaciones originales, con escritura segura, búsqueda en conversaciones anteriores, consolidación que propone y el usuario aprueba, y evaluación antes y después.",
       "dependsOn": [],
       "tickets": [
         {
@@ -1154,12 +1154,15 @@
           "state": "backlog",
           "baseline": "missing",
           "summary": "Un «hola» cuesta 3 o 4 llamadas porque Coach tiene que buscar el nombre en la memoria; cargar el perfil desde el inicio lo evita.",
-          "dependsOn": [],
+          "dependsOn": [
+            "GYM-269"
+          ],
           "related": [
             "GYM-151",
             "GYM-255",
             "GYM-265",
-            "GYM-268"
+            "GYM-268",
+            "GYM-286"
           ]
         },
         {
@@ -1188,18 +1191,75 @@
           ]
         },
         {
+          "id": "GYM-286",
+          "title": "Medir cómo usa Coach la memoria, antes y después de cada cambio",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Hoy nadie mide si Coach recuerda, se abstiene o confunde un dato viejo con uno actual; sin esa línea base no se sabe si los cambios de memoria mejoran algo.",
+          "dependsOn": [],
+          "related": [
+            "GYM-71",
+            "GYM-267",
+            "GYM-279"
+          ]
+        },
+        {
+          "id": "GYM-287",
+          "title": "Dejar que Coach busque en conversaciones anteriores y lea de dónde salió cada dato",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Las conversaciones se guardan en el móvil pero Coach solo ve los últimos 20 mensajes del hilo abierto; esto le deja buscar en hilos anteriores y leer el mensaje del que salió un dato.",
+          "dependsOn": [
+            "GYM-269"
+          ],
+          "related": [
+            "GYM-261",
+            "GYM-97",
+            "GYM-152"
+          ]
+        },
+        {
+          "id": "GYM-288",
+          "title": "Preguntas con botones de respuesta en el chat de Coach",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Coach podrá preguntar con dos a cuatro botones más texto libre, para que el usuario conteste con un toque sin salir del chat; lo usan la consolidación y la entrevista inicial.",
+          "dependsOn": [],
+          "related": [
+            "GYM-143"
+          ]
+        },
+        {
+          "id": "GYM-289",
+          "title": "Consolidar la memoria de Coach proponiendo cambios que aprueba el usuario",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Con la app abierta, repasa las conversaciones y propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria.",
+          "dependsOn": [
+            "GYM-269",
+            "GYM-287",
+            "GYM-288"
+          ],
+          "related": [
+            "GYM-151",
+            "GYM-268",
+            "GYM-143"
+          ]
+        },
+        {
           "id": "GYM-255",
           "title": "Entrevista inicial para construir el perfil del usuario antes de planificar",
           "state": "backlog",
           "summary": "Cuando la memoria personal esté bien estructurada, el Coach hace una entrevista inicial: reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan y guarda un perfil confirmado que luego reciben todas las arquitecturas de planificación.",
           "baseline": "missing",
           "dependsOn": [
-            "GYM-26",
             "GYM-151",
             "GYM-152",
+            "GYM-26",
             "GYM-267",
             "GYM-269",
-            "GYM-279"
+            "GYM-279",
+            "GYM-288"
           ],
           "related": [
             "GYM-25",
@@ -3860,14 +3920,11 @@
       "tickets": [
         "GYM-254",
         "GYM-41",
-        "GYM-267",
         "GYM-265",
         "GYM-264",
         "GYM-261",
         "GYM-263",
-        "GYM-259",
-        "GYM-279",
-        "GYM-269"
+        "GYM-259"
       ]
     },
     {
@@ -3901,10 +3958,17 @@
       ]
     },
     {
-      "id": "entrevista-inicial",
-      "title": "Entrevista inicial del Coach",
-      "why": "GYM-255 (ticket para entrevistar al usuario antes de planificar) va cuando la memoria personal esté bien estructurada: la entrevista guarda y reutiliza el perfil, así que espera a GYM-151, GYM-152, GYM-267, GYM-269 y GYM-279 (tickets de la épica de memoria) y a la línea base de GYM-26 (ticket para implementar ReAct).",
+      "id": "memoria-agente",
+      "title": "Memoria del agente",
+      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. GYM-255 (ticket para la entrevista inicial) cierra la épica porque se apoya en todo lo anterior y en GYM-26 (ticket para implementar ReAct).",
       "tickets": [
+        "GYM-279",
+        "GYM-286",
+        "GYM-269",
+        "GYM-267",
+        "GYM-287",
+        "GYM-288",
+        "GYM-289",
         "GYM-255"
       ]
     },
