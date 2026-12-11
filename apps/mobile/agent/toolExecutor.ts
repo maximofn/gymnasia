@@ -1,7 +1,9 @@
 import {
   countDiscardedPersonalDataFields,
-  sanitizePersonalDataFields,
+  sanitizePersonalDataPatches,
+  type PersonalDataDeletionOutcome,
   type PersonalDataField,
+  type PersonalDataPatch,
 } from "./personalData";
 import {
   DIET_MEAL_CATEGORIES,
@@ -190,14 +192,20 @@ import {
 export type ToolExecutorDependencies = {
   loadPersonalData: () => Promise<PersonalDataField[]>;
   /**
-   * Guarda la memoria entera. Con `undo`, apunta además en el historial de
-   * deshacer de la memoria el antes y el después, en la misma escritura.
+   * Añade o actualiza datos de la memoria sin tocar los demás. Con `undo`, apunta
+   * además en el historial de deshacer el antes y el después, en la misma escritura.
    */
   savePersonalData: (
-    fields: PersonalDataField[],
+    patches: PersonalDataPatch[],
     operationId?: string,
     undo?: PersonalDataUndoRecord,
   ) => Promise<void>;
+  /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
+  deletePersonalData?: (
+    key: string,
+    operationId?: string,
+    undo?: PersonalDataUndoRecord,
+  ) => Promise<PersonalDataDeletionOutcome>;
   loadMeasurements: () => Promise<ToolMeasurement[]>;
   createId: (prefix: string) => string;
   getExerciseImageUrl: (exercise: ToolExerciseRepoEntry, sex: "male" | "female") => string;
@@ -416,8 +424,11 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   if (!Array.isArray(parsed)) {
     return toolFailure("invalid_personal_data", "No se guardaron los datos personales. Envía un array JSON válido; la memoria existente no se ha modificado.", "correct_arguments");
   }
-  const fields = sanitizePersonalDataFields(parsed);
+  const fields = sanitizePersonalDataPatches(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  if (fields.length === 0) {
+    return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
+  }
   const undo = personalDataUndoRecord(_context);
   try {
     if (undo) {
@@ -431,12 +442,32 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
     throw new ToolOperationIndeterminateError();
   }
   _context.markEffectCommitted?.();
-  // La tool reescribe el array entero: un descarte silencioso le haría creer al
-  // modelo que guardó un campo que luego list_personal_data_keys no devuelve.
-  if (discarded > 0) {
-    return `Datos personales guardados correctamente. Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`;
+  // Recordar que lo demás sigue ahí evita que el modelo dé por borrado un dato
+  // solo por no haberlo mandado.
+  const saved = "Datos personales guardados correctamente. Los demás datos se conservan.";
+  return discarded > 0
+    ? `${saved} Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`
+    : saved;
+};
+
+const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
+  if (!dependencies.deletePersonalData) {
+    return toolFailure("storage_unavailable", "No se pudo acceder a la memoria. No se ha borrado nada.", "stop_turn");
   }
-  return "Datos personales guardados correctamente.";
+  const key = args.key as string;
+  let outcome: PersonalDataDeletionOutcome;
+  try {
+    outcome = await dependencies.deletePersonalData(key, context.operationId, personalDataUndoRecord(context));
+  } catch {
+    throw new ToolOperationIndeterminateError();
+  }
+  if (outcome === "missing") {
+    return toolFailure("not_found", `Campo "${key}" no encontrado. No se ha borrado nada. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
+  }
+  context.markEffectCommitted?.();
+  return outcome === "replayed"
+    ? `El dato "${key}" ya se había borrado.`
+    : `Dato "${key}" borrado correctamente. Los demás datos se conservan.`;
 };
 
 const listPersonalDataKeys: ToolHandler = async (_args, _context, dependencies) => {
@@ -2304,6 +2335,7 @@ const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => 
 
 export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object.freeze({
   save_personal_data: savePersonalData,
+  delete_personal_data: deletePersonalData,
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,
   read_field_value: readFieldValue,

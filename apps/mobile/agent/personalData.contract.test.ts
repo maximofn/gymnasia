@@ -52,10 +52,22 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(appSource).toContain("return personalDataRepository.exclusive(");
     expect(appSource).toContain("buildPersonalDataStore(");
     expect(appSource).toContain(
-      // La importación vacía además el historial de deshacer de la memoria.
-      'await savePersonalData(sanitizePersonalDataFields(data.personalData), undefined, { mode: "clear" });',
+      'await replacePersonalData(sanitizePersonalDataFields(data.personalData));',
     );
+    // La importación vacía además el historial de deshacer de la memoria.
+    const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown): Promise<void> {");
+    expect(replace).toContain('update: { mode: "clear" }');
     expect(appSource).not.toContain("Array.isArray(data.personalData)");
+  });
+
+  it("solo la importación sustituye la memoria entera; Coach guarda y borra dato a dato", () => {
+    expect(appSource.match(/buildPersonalDataStore\(/g)).toHaveLength(1);
+    expect(componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown): Promise<void> {"))
+      .toContain("buildPersonalDataStore(");
+    expect(appSource).toContain("applyPersonalDataUpsert(");
+    expect(appSource).toContain("applyPersonalDataDeletion(");
+    // Un borrado interrumpido se concilia con el almacén de la memoria, no con el principal.
+    expect(appSource).toContain('toolName === "save_personal_data" || toolName === "delete_personal_data"');
   });
 
   it("App.tsx no redeclara el tipo ni serializa datos personales por su cuenta", () => {

@@ -173,20 +173,38 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "save_personal_data",
     effect: "local_write",
     description:
-      "Guarda o actualiza los datos personales del usuario. " +
+      "Añade o actualiza datos personales del usuario. " +
       "Usa esta herramienta SIEMPRE que el usuario comparta informacion personal como nombre, edad, peso, altura, objetivos de fitness, lesiones, experiencia, etc. " +
-      "El campo personal_data debe contener TODOS los datos personales conocidos del usuario como un array JSON completo, no solo los nuevos. " +
+      "El campo personal_data es un array JSON con SOLO los datos nuevos o que cambian; los que no incluyas se conservan. " +
+      "Para actualizar un dato usa exactamente su key actual. Para borrarlo usa delete_personal_data. " +
       "Cada elemento del array tiene: key (nombre del campo), description (para que sirve este campo), value (el valor). " +
       'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"}]',
     inputSchema: {
       type: "object",
       properties: {
         personal_data: stringProperty(
-          "Array JSON completo con todos los datos personales. Cada objeto tiene key, description y value. " +
+          "Array JSON con los datos nuevos o que cambian. Cada objeto tiene key, description y value. " +
           'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"},{"key":"Objetivo","description":"Objetivo principal de fitness","value":"Ganar masa muscular"}]',
         ),
       },
       required: ["personal_data"],
+    },
+  },
+  {
+    name: "delete_personal_data",
+    effect: "local_write",
+    description:
+      "Borra un dato de la memoria personal del usuario y conserva los demás. " +
+      "Úsala cuando el usuario pida olvidar o borrar un dato, nunca por iniciativa propia. " +
+      "Para cambiar un dato no lo borres: usa save_personal_data con la misma key. " +
+      "Si no existe, no se borra nada.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        key: stringProperty("El key (nombre) exacto del campo que hay que borrar"),
+      },
+      required: ["key"],
+      additionalProperties: false,
     },
   },
   {
