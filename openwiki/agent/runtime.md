@@ -1,10 +1,11 @@
 ---
-type: "Referencia"
-title: "Runtime del agente Coach y observabilidad"
-openwiki_generated: true
+type: referencia técnica
+title: Runtime del agente Coach y observabilidad
+description: Contratos locales del turno Coach, seguridad sanitaria, herramientas, idempotencia, deshacer y trazas. Documenta límites de restauración y degradación sin atribuir garantías al proveedor remoto.
+tags: [agent-runtime, local-first, observability, tool-calling, safety]
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
+    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -62,9 +63,8 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-08T19:51:36.183Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 ---
-
 
 # Runtime del agente Coach y observabilidad
 
@@ -151,9 +151,26 @@ Tras hidratar el almacenamiento, la app ejecuta una reconciliación de no resuel
 
 ## Historial de deshacer local
 
-Las `local_write` que cambian el almacén principal añaden, en la misma actualización, una foto de los fragmentos antes y después; la memoria personal mantiene su diario en su propio almacén y lo guarda con la misma escritura. Una operación sin cambio o un reintento con el mismo `operationId` no añade otra entrada. Cada entrada pertenece a un `threadId`, dura siete días y el diario conserva como máximo 100 entradas recientes.
+Las `local_write` que cambian el almacén principal añaden, en la misma actualización, una foto de los fragmentos antes y después; la memoria personal mantiene su diario en su propio almacén y lo guarda con la misma escritura. Una operación sin cambio o un reintento con el mismo `operationId` no añade otra entrada. Cada entrada pertenece a un `threadId`, dura siete días y el diario conserva como máximo 100 entradas recientes; al listarlo no se filtra por conversación, para que reiniciar la app o abrir una conversación nueva no oculte cambios previos.
 
-El mecanismo de reversión es optimista y todo-o-nada: puede restaurar medidas de un día, una comida, una rutina o la memoria personal solo si cada fragmento aún coincide exactamente con la foto posterior. Si el usuario u otra tool cambió cualquiera, no restaura nada. Esto permite deshacer cambios recientes no contiguos sobre datos distintos sin pisar una corrección posterior. El código revisado aporta el diario y las funciones de reversión; no debe confundirse con deshacer efectos `external_write` ni con revertir una llamada ya comprometida al proveedor.
+Para medidas, comidas y rutinas, la reversión es optimista y todo-o-nada: solo restaura una entrada si **cada** fragmento de esos almacenes aún coincide exactamente con su foto posterior. Si el usuario u otra tool cambió cualquiera, no restaura nada. Esto permite deshacer cambios recientes no contiguos sobre datos distintos sin pisar una corrección posterior. Si una operación borró una medición con foto, el fichero ya no es recuperable: se rechaza el deshacer si era una medición que solo tenía foto; en los demás casos se restaura la medición sin `photo_uri` y se informa como foto perdida.
+
+La memoria personal es la excepción importante a la comparación de una foto completa. Su entrada conserva la lista antes/después, pero `revertPersonalDataUndoEntry` puede deshacer solo las claves que cambió Coach cuando, para cada una, el valor actual sigue siendo exactamente el posterior. Conserva campos ajenos añadidos o editados después. Si el conjunto entero sigue igual que la foto posterior, restaura la foto anterior completa; si hay claves duplicadas o alguna clave tocada ya no coincide, devuelve conflicto y no cambia la memoria. Por tanto, el diario no es un rollback de efectos `external_write`, ni revierte una llamada ya comprometida al proveedor.
+
+```mermaid
+flowchart TD
+    Select["select undo entry"] --> Personal{"personal data entry"}
+    Personal -->|no| Compare["compare every store slice with after photo"]
+    Compare -->|mismatch| Conflict["leave all store slices unchanged"]
+    Compare -->|all match| Restore["restore before photos"]
+    Personal -->|yes| Full{"whole field list equals after photo"}
+    Full -->|yes| Replace["restore whole before list"]
+    Full -->|no| Keys["each changed key equals after and keys are unique"]
+    Keys -->|yes| Partial["restore changed keys preserve unrelated fields"]
+    Keys -->|no| PersonalConflict["leave personal data unchanged"]
+```
+
+*El deshacer de memoria personal es por claves tocadas, no una restauración ciega de toda la lista.*
 
 ## Instrumentación local sin contenido sensible
 
@@ -170,6 +187,7 @@ La app remite estos eventos a `pushTrace`, un buffer local persistido que no san
 3. No aumente la concurrencia ni paralelice escrituras para reducir latencia.
 4. Al añadir una tool con efectos, defina esquema, efecto, autorización sanitaria, marca de commit, recibo/reconciliación y, si es local, su foto de deshacer.
 5. No añada a trazas texto, argumentos, resultados, IDs remotos ni excepciones crudas.
+6. Para datos personales, pruebe tanto el conflicto de una clave tocada como la conservación de claves ajenas; no convierta el deshacer por claves en reemplazo incondicional de toda la memoria.
 
 Ejecute desde la raíz el conjunto focalizado:
 

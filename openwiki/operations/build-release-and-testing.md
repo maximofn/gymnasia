@@ -81,6 +81,10 @@ sources:
     resource: repo://scripts/production-release/local-build.test.mjs
   - id: openwiki-source-5bb7a7442c09c2e571325b53
     resource: repo://scripts/production-release/local-controller.mjs
+  - id: openwiki-source-e1969774345d15692b61b8cc
+    resource: repo://scripts/production-release/native-alignment.mjs
+  - id: openwiki-source-9871ed1a146f477133475b4a
+    resource: repo://scripts/production-release/native-alignment.test.mjs
   - id: openwiki-source-24a206e2ad72f4f0a1502c09
     resource: repo://scripts/production-release/production-release.mjs
   - id: openwiki-source-7c707c545626347a78c372eb
@@ -95,7 +99,10 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-11T00:48:00.866Z
 ---
 
 
@@ -177,8 +184,14 @@ Asocie cada uno a su riesgo: `expo start` sirve para iterar; `expo run:android` 
 - **Vitest** (`test:deterministic`) corre en entorno Node sobre los patrones de `apps/mobile/vitest.config.mts`. Acredita lógica importable y fixtures, no una vista renderizada ni React Native en Android.
 - **E2E web** ejecuta scripts independientes de `npm test`. Normalmente exporta React Native Web, sirve `dist` y conduce Chromium con Playwright; acredita ese recorrido web y sus dobles, no el proveedor real ni APIs nativas.
 - **Checks de fuente y prebuild** —tipado, permisos, configuración nativa, inventarios, generados y `expo export --platform android --dev`— detectan incoherencias antes de Gradle. Una exportación Android correcta no demuestra que exista un AAB/APK firmado instalable.
-- **Verificación de artefacto** inspecciona los bytes ya compilados con `bundletool`/`jarsigner` para AAB o `apkanalyzer`/`apksigner`/`aapt2` para APK, y los ata a fuente, snapshot, intento, firma, manifest y `versionCode`. No demuestra instalación, migraciones o comportamiento en hardware.
+- **Verificación de artefacto** inspecciona los bytes ya compilados, no el log del guest. Para AAB fija y verifica el SHA-256/versión de `bundletool`, ejecuta `bundletool validate`, extrae el manifest y exige firma JAR; para APK extrae el manifest con `apkanalyzer`, verifica certificados con `apksigner` y recursos con `aapt2`. En ambos formatos calcula tamaño y SHA-256, comprueba MIME/nombre, formato ZIP, manifest fusionado, certificado, permisos, `app.config`, snapshot de política, metadatos/intent local y evidencia de fuente. También exige los sonidos notificados previstos y librerías nativas de 64 bits compatibles con páginas de 16 KB; el AAB debe además incluir el mapeo R8. No demuestra instalación, migraciones o comportamiento en hardware.
 - **Prueba en dispositivo** es la señal necesaria para instalación/actualización, conservación de datos y capacidades del sistema como alarmas, notificaciones y segundo plano. Ningún check web, de fuente o de archivo la sustituye.
+
+### Qué acredita el verificador y qué queda fuera
+
+El resultado `passed` de `verify:production-artifact` significa que el archivo recibido en cuarentena satisface el contrato de publicación y está ligado a la evidencia de fuente y transacción; no es una prueba funcional de la aplicación. El verificador falla cerrado cuando falta o deriva cualquiera de esos elementos, incluidas bibliotecas de 64 bits ausentes, ilegibles o con segmentos `LOAD` sin alineación de 16 KB. En APK también exige que esas bibliotecas estén sin comprimir y alineadas dentro del ZIP; en AAB puede leerlas incluso comprimidas para comprobar sus segmentos.
+
+Las E2E incluidas en los gates de fuente —`npm run test:agent:e2e` y `npm run test:train:e2e`— continúan siendo recorridos de React Native Web en Chromium. Sus respuestas de red son controladas por el propio script o por fixtures; aportan regresión de UI, estado y contratos de cliente, no evidencia de proveedores reales, almacenamiento seguro, instalación ni APIs Android. Complete una release con una instalación/actualización manual sobre un dispositivo representativo, especialmente si cambian permisos, notificaciones, alarmas, audio, selector o compartición de archivos, persistencia o migraciones.
 
 ## Copias cifradas y recuperación: señal mínima y límites
 
@@ -362,7 +375,7 @@ stateDiagram-v2
 
 Dentro de la VM, `run-local-build.mjs` vuelve a comprobar repositorio, ref, evento, usuario, SHA, versión, transacción, digests de inputs y toolchain fijada. Ejecuta `eas build --local --non-interactive --freeze-credentials` primero con `production` y después con `production-apk`; los logs privados y directorios de trabajo se destruyen con la VM. Los únicos resultados transferidos son `gymnasia.aab`, `gymnasia.apk` y sus metadatos mínimos con hashes y tamaños.
 
-El job `verify-artifacts` no confía en esa salida. Tras descargarla en cuarentena, aplica `finish-local`, persiste la transacción y ejecuta `verify:production-artifact` para cada pata. El AAB exige `bundletool` fijado por versión y SHA, validación de bundle y firma JAR; el APK usa `apkanalyzer`, `apksigner` y `aapt2`. Ambos se contrastan con la evidencia de fuente, snapshot de política, intento local, package, versión, SDK, certificado, permisos, sonidos, configuración, tamaño, MIME y nombre. Solo los bytes que pasan se renombran, reciben evidencia, se ligan por SHA-256/tamaño/`versionCode` y se adjuntan al draft. Los dos `versionCode` deben coincidir.
+El job `verify-artifacts` no confía en esa salida. Descarga los archivos a `/tmp/quarantine`, exige que sean ficheros regulares sin enlaces simbólicos, aplica `finish-local` para ligarlos a cada intento y persiste la transacción antes de inspeccionarlos. El AAB exige `bundletool` fijado por versión y SHA, `bundletool validate`, manifest extraído, firma JAR y mapeo R8; el APK usa `apkanalyzer`, `apksigner` y `aapt2`. Ambos se contrastan con evidencia de fuente, snapshot de política, intento local, package, versión, SDK, certificado, permisos, sonidos, configuración, tamaño, SHA-256, MIME y nombre, además de la alineación de sus bibliotecas nativas de 64 bits a 16 KB. Solo los bytes que pasan se renombran, reciben evidencia, se ligan por SHA-256/tamaño/`versionCode` y se adjuntan al draft. Los dos `versionCode` deben coincidir.
 
 Para el destino `play`, `submit-play-and-release` registra durablemente la intención **antes** de contactar EAS Submit. Sube por `--path` el AAB validado al track `production`, liga el ID de submission y espera un estado terminal. Un submit conocido que falla puede usar `eas submit:retry` sobre ese ID, sin reconstruir ni volver a cargar AAB/APK; si la petición pudo aceptarse pero se perdió el ID, queda `uncertain` y el flujo prohíbe otra subida hasta adoptar manualmente el ID exacto. `FINISHED` no basta: con la cuenta de servicio configurada, `google-play-receipt.mjs` comprueba en Google Play el AAB exacto y el track `production` con estado `completed`, y `create-play-evidence.mjs` liga ese recibo a la evidencia Play. La release permanece draft hasta que la comprobación final confirme el SHA objetivo, estado `validated`, presencia, MIME, tamaño y cadena de digests. Para `play` la cadena incluye AAB, APK, fuente, recibo de Google, evidencia Play y transacción. Para `github-apk`, `publish-github-apk` exige los dos artefactos verificados, retira el AAB del borrador y publica solamente el APK junto con las evidencias de fuente/AAB/APK y la transacción; no crea evidencia Play ni contacta ese servicio. Solo entonces se publica como latest.
 
