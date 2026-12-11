@@ -4,6 +4,7 @@ import {
   sign,
   type KeyObject,
 } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -14,6 +15,7 @@ import {
   type SignedPolicyPackage,
   verifySignedPolicyPackage,
 } from "./signedPolicy";
+import { AGENT_TOOL_NAMES } from "./toolDefinitions";
 
 const ANNOUNCED_TOOLS = ["read_field_value", "save_personal_data"];
 
@@ -73,7 +75,7 @@ function envelope(
   };
 }
 
-function fixture(): {
+function fixture(requiredTools = ["read_field_value"]): {
   packageValue: SignedPolicyPackage;
   roots: PolicyTrustedRoots;
 } {
@@ -101,7 +103,7 @@ function fixture(): {
       encoding: "utf-8",
       sha256: sha256(prompt),
     },
-    requiredTools: ["read_field_value"],
+    requiredTools,
     schemaVersion: 1,
     version: "2026.08.2",
   };
@@ -188,6 +190,26 @@ describe("signed policy verification", () => {
     if (target === "activation-signature") tampered.activationSignature.signatureBase64Url = "A".repeat(86);
 
     expect(() => verifyFixture(tampered, roots)).toThrow();
+  });
+
+  // Con las instrucciones nuevas, «guarda solo lo que cambia» borraría la memoria
+  // en una app cuyo guardado todavía sustituye la lista entera. Exigir la tool
+  // nueva hace que esas apps rechacen el paquete y sigan con sus instrucciones.
+  it("una app sin delete_personal_data rechaza las instrucciones que la dan por hecha", () => {
+    const config = JSON.parse(
+      readFileSync(new URL("../../../policy/signing/bundle.config.json", import.meta.url), "utf8"),
+    ) as { requiredTools: string[] };
+    const { packageValue, roots } = fixture(config.requiredTools);
+    const verify = (announcedTools: string[]) => verifySignedPolicyPackage({
+      packageValue,
+      trustedRoots: roots,
+      announcedTools,
+      expectedEnvironment: "production",
+      expectedChannel: "Production",
+    });
+    expect(verify(AGENT_TOOL_NAMES).bundle.requiredTools).toEqual(config.requiredTools);
+    expect(() => verify(AGENT_TOOL_NAMES.filter((name) => name !== "delete_personal_data")))
+      .toThrow(/herramientas desconocidas/);
   });
 
   it("rechaza una raíz no incluida en la app", () => {
