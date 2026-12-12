@@ -14,11 +14,67 @@ usa Coach la memoria, antes y después de cada cambio).
   empaqueta en la app y de lo que dispara la build de Android.
 
 Estas evals llaman a proveedores reales y **no forman parte del CI**. Lo que sí
-corre en `npm test`, sin red, es la validación de los casos y el corrector:
+corre en `npm test`, sin red, es esto:
+
+- la validación de los casos;
+- el corrector;
+- el arnés completo, reproduciendo respuestas reales grabadas de los tres
+  proveedores.
 
 ```bash
 npm run test:memory-evals
 ```
+
+## Ejecutar una ronda
+
+```bash
+npm run eval:memory -- --label linea-base
+```
+
+Ejecuta todos los casos de `cases/` con los tres proveedores, las dos
+configuraciones y tres repeticiones. Guarda `results/<fecha>-<label>.json` y su
+resumen `.md`. Las claves se leen del `.env` de la raíz y no se escriben en ningún
+sitio.
+
+| Opción | Por defecto | Para qué |
+|---|---|---|
+| `--providers` | `openai,anthropic,google` | Limitar los proveedores. |
+| `--configurations` | `none,current` | `none`: sin memoria. `current`: la memoria de hoy. |
+| `--repetitions` | `3` | Repeticiones por caso, para medir la variación. |
+| `--cases` | todos | Ids separados por comas. |
+| `--concurrency` | `4` | Ejecuciones a la vez **por proveedor**. |
+| `--openai-model`, `--anthropic-model`, `--google-model` | `gpt-6-luna`, `claude-haiku-5-5`, `gemini-4-hydrogen` | Cambiar de modelo. |
+| `--record <dir>` | — | Guardar también las respuestas, para reproducirlas sin red. |
+
+Si un proveedor responde que se ha superado su límite de ritmo (429), el arnés
+espera lo que pide y repite la misma petición. Para Coach es una sola petición,
+así que la medida no cambia. **La clave de Google está en el plan gratuito**:
+`gemini-4-hydrogen` admite 5 peticiones por minuto, así que con Google conviene
+usar `--concurrency 1` y contar con que su parte tarde bastante más.
+
+### Configuraciones
+
+- **`none`**: Coach sin memoria. Se le quitan las tools de memoria y los apartados
+  de las instrucciones que hablan de ellas, solo en la copia que usa el arnés.
+  `prompts/` no se toca.
+- **`current`**: la memoria tal como funciona hoy en la app, con las mismas
+  instrucciones empaquetadas, el mismo catálogo de tools y el mismo repositorio
+  de memoria.
+
+Las mejoras de GYM-50 se añadirán como configuraciones nuevas en
+`apps/mobile/scripts/memory-evals/configurations.ts`.
+
+### Qué queda fuera
+
+El informe lo repite en su apartado «Limitaciones»:
+
+- **El filtro sanitario de la app.** Se mide cómo usa Coach la memoria, no el
+  filtro. Varios casos tratan lesiones, así que en la app real alguna respuesta
+  podría ser distinta.
+- **Las fechas de la memoria y las conversaciones previas.** La memoria actual no
+  guarda fechas, y Coach no puede leer otros hilos.
+- **Los reintentos de la app.** Cada ejecución es un único intento, sin los
+  reintentos automáticos que hace la app ante un error del proveedor.
 
 ## Qué es un caso
 

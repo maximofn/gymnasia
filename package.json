@@ -45,6 +45,7 @@
     "check:legal": "node scripts/legal/generate.mjs --check",
     "test:legal": "node --test scripts/legal/*.test.mjs",
     "test": "npm run test:deterministic && npm run test:dev-store && npm run test:mobile-boundaries && npm run test:memory-evals",
+    "eval:memory": "tsx apps/mobile/scripts/memory-evals/run.ts",
     "test:memory-evals": "node --import tsx --test apps/mobile/scripts/memory-evals/*.test.ts",
     "test:deterministic": "npm --workspace apps/mobile run test:deterministic",
     "test:proxy": "npm --workspace apps/anthropic_proxy run test",

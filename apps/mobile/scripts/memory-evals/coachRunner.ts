@@ -1,0 +1,268 @@
+/**
+ * Ejecuta a Coach sobre un caso de memoria, fuera de la app (GYM-286).
+ *
+ * Usa las mismas piezas que la app: las instrucciones empaquetadas, el catálogo
+ * de tools, el bucle de tools de cada proveedor, el ejecutor de tools y el
+ * repositorio de memoria. Cambia solo el almacenamiento (en memoria, sin
+ * AsyncStorage) y el transporte (`fetch` de Node, que puede grabar o reproducir).
+ *
+ * Deja fuera, a propósito, el filtro sanitario de la app: se mide cómo usa Coach
+ * la memoria, no el filtro, y así la medida no depende del clasificador.
+ */
+import { AsyncLocalStorage } from "node:async_hooks";
+import { readFile } from "node:fs/promises";
+
+import { selectCoachContext } from "../../agent/coachContext";
+import {
+  applyPersonalDataDeletion,
+  applyPersonalDataUndo,
+  applyPersonalDataUpsert,
+  buildPersonalDataStore,
+  plainPersonalDataFields,
+  type PersonalDataUndoUpdate,
+} from "../../agent/personalData";
+import { createPersonalDataRepository } from "../../agent/personalDataRepository";
+import type { ChatInputMessage } from "../../agent/providerChatClient";
+import type { ProviderConfiguration } from "../../agent/providerConfiguration";
+import { ToolRoundLimitError } from "../../agent/providerToolLoop";
+import { requestProviderToolChat } from "../../agent/providerToolClient";
+import {
+  createDetailedAgentToolExecutor,
+  type PersonalDataUndoRecord,
+  type ToolExerciseRepoEntry,
+  type ToolStore,
+} from "../../agent/toolExecutor";
+import type { ToolLoopTraceEvent } from "../../agent/toolLoopMetrics";
+import { parseExerciseCatalog } from "../../catalogs/schemaValidation";
+import type { EvalCase } from "./caseFormat";
+import type { ConfigurationSetup } from "./configurations";
+import { createFetchXmlHttpRequest } from "./fetchXmlHttpRequest";
+import type { RunTranscript, TranscriptToolCall } from "./grader";
+
+export type EvalProvider = "openai" | "anthropic" | "google";
+
+export type RunCaseInput = {
+  evalCase: EvalCase;
+  setup: ConfigurationSetup;
+  provider: EvalProvider;
+  model: string;
+  apiKey: string;
+  /** `fetch` real, grabador o reproductor. */
+  fetchImpl: typeof fetch;
+  exercises: ToolExerciseRepoEntry[];
+};
+
+export type RunCaseResult = RunTranscript & {
+  /** Mensaje del error si Coach no llegó a responder; nunca incluye la clave. */
+  error?: string;
+};
+
+const EXERCISE_CATALOG_FILE = new URL("../../../../ejercicios/all.json", import.meta.url).pathname;
+
+/** Lee el catálogo de ejercicios del repositorio, el mismo que publica la app. */
+export async function loadExerciseCatalog(file = EXERCISE_CATALOG_FILE): Promise<ToolExerciseRepoEntry[]> {
+  const parsed = parseExerciseCatalog(JSON.parse(await readFile(file, "utf8")));
+  if (!parsed) throw new Error(`El catálogo de ejercicios ${file} no es válido.`);
+  return parsed.map((entry) => ({ ...entry, sourceId: "gymnasia_exercises" as const }));
+}
+
+/** Quita del catálogo enviado al proveedor las tools que la configuración retira. */
+export function toolFilteringFetch(inner: typeof fetch, removed: ReadonlySet<string>): typeof fetch {
+  if (removed.size === 0) return inner;
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (typeof init?.body !== "string") return inner(input, init);
+    let body: unknown;
+    try {
+      body = JSON.parse(init.body);
+    } catch {
+      return inner(input, init);
+    }
+    if (body && typeof body === "object" && Array.isArray((body as { tools?: unknown }).tools)) {
+      const tools = (body as { tools: Array<{ name?: unknown }> }).tools
+        .filter((tool) => typeof tool.name !== "string" || !removed.has(tool.name));
+      return inner(input, { ...init, body: JSON.stringify({ ...body, tools }) });
+    }
+    return inner(input, init);
+  }) as typeof fetch;
+}
+
+function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
+  return undo ? { mode: "record", ...undo } : { mode: "keep" };
+}
+
+/** Repositorio de memoria igual que el de la app, pero guardado en una variable. */
+function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean) {
+  let stored: string | null = null;
+  let original: string | null = null;
+  const repository = createPersonalDataRepository({
+    read: async () => stored,
+    write: async (raw) => { stored = raw; },
+    original: {
+      read: async () => original,
+      write: async (raw) => { original = raw; },
+      remove: async () => { original = null; },
+    },
+  });
+  // La memoria actual no guarda fechas: `recordedAt` no llega a Coach.
+  const initial = seed
+    ? evalCase.memory.map(({ key, description, value }) => ({ key, description, value }))
+    : [];
+  stored = JSON.stringify(buildPersonalDataStore(initial, []));
+
+  return {
+    repository,
+    dependencies: {
+      loadPersonalData: async () => plainPersonalDataFields((await repository.read()).fields),
+      savePersonalData: async (patches: Parameters<typeof applyPersonalDataUpsert>[1], operationId?: string, undo?: PersonalDataUndoRecord) => {
+        await repository.update((current) => applyPersonalDataUpsert(
+          current, patches, { operationId, update: undoUpdate(undo) },
+        ));
+      },
+      deletePersonalData: async (key: string, operationId?: string, undo?: PersonalDataUndoRecord) => {
+        let outcome: ReturnType<typeof applyPersonalDataDeletion>["outcome"] = "missing";
+        await repository.update((current) => {
+          const result = applyPersonalDataDeletion(current, key, { operationId, update: undoUpdate(undo) });
+          outcome = result.outcome;
+          return result.store;
+        });
+        return outcome;
+      },
+      loadPersonalDataUndoJournal: async () => {
+        const current = await repository.read();
+        return { fields: plainPersonalDataFields(current.fields), journal: current.toolUndoJournal };
+      },
+      undoPersonalDataChange: async (input: { entryId: string; operationId?: string }) => {
+        let outcome: ReturnType<typeof applyPersonalDataUndo>["outcome"] = { kind: "missing" };
+        await repository.update((current) => {
+          const result = applyPersonalDataUndo(current, input);
+          outcome = result.outcome;
+          return result.store;
+        });
+        return outcome;
+      },
+    },
+  };
+}
+
+function messagesFor(evalCase: EvalCase, setup: ConfigurationSetup): ChatInputMessage[] {
+  const conversation: ChatInputMessage[] = [
+    ...evalCase.history.map((turn) => ({ role: turn.role, content: turn.content })),
+    { role: "user", content: evalCase.question },
+  ];
+  return [
+    { role: "system", content: setup.systemPrompt },
+    ...selectCoachContext(conversation),
+  ];
+}
+
+/**
+ * El código de la app llama al `fetch` y al `XMLHttpRequest` globales. Para poder
+ * ejecutar varios casos a la vez, cada uno con su propio transporte (real,
+ * grabador o reproductor), los globales se sustituyen una sola vez por unos que
+ * buscan el transporte del caso en curso. Fuera de un caso, usan el original.
+ */
+const transportContext = new AsyncLocalStorage<typeof fetch>();
+/** El `fetch` de Node, capturado antes de sustituir el global: el que sale a la red. */
+export const nativeFetch: typeof fetch = globalThis.fetch.bind(globalThis);
+let transportInstalled = false;
+
+function installTransportDispatch(): void {
+  if (transportInstalled) return;
+  const globals = globalThis as unknown as { fetch: typeof fetch; XMLHttpRequest?: unknown };
+  const dispatch = ((input: RequestInfo | URL, init?: RequestInit) =>
+    (transportContext.getStore() ?? nativeFetch)(input, init)) as typeof fetch;
+  globals.fetch = dispatch;
+  globals.XMLHttpRequest = createFetchXmlHttpRequest(dispatch);
+  transportInstalled = true;
+}
+
+function withTransport<T>(fetchImpl: typeof fetch, work: () => Promise<T>): Promise<T> {
+  installTransportDispatch();
+  return transportContext.run(fetchImpl, work);
+}
+
+function safeErrorMessage(error: unknown, apiKey: string): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return apiKey ? message.split(apiKey).join("[clave]") : message;
+}
+
+/**
+ * Ejecuta un caso y devuelve lo que pasó. Nunca lanza por un fallo de Coach o
+ * del proveedor: un error es un resultado más, que el corrector puntúa con cero.
+ */
+export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+  const { evalCase, setup } = input;
+  const nowMs = Date.parse(evalCase.now);
+  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory);
+  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [] };
+  let nextId = 0;
+  const executor = createDetailedAgentToolExecutor({
+    ...memory.dependencies,
+    loadMeasurements: async () => toolStore.measurements,
+    createId: (prefix) => `${prefix}_eval_${++nextId}`,
+    getExerciseImageUrl: () => "",
+    submitFeedbackIssue: async () => ({ status: "unavailable", reason: "disabled" }),
+  });
+
+  const toolCalls: TranscriptToolCall[] = [];
+  const events: ToolLoopTraceEvent[] = [];
+  const provider: ProviderConfiguration = {
+    provider: input.provider,
+    is_active: true,
+    api_key: input.apiKey,
+    model: input.model,
+  };
+
+  let response = "";
+  let outcome: RunTranscript["outcome"] = "answered";
+  let error: string | undefined;
+  const fetchImpl = toolFilteringFetch(input.fetchImpl, setup.removedTools);
+  try {
+    const result = await withTransport(fetchImpl, () => requestProviderToolChat(
+      provider,
+      messagesFor(evalCase, setup),
+      { fakeMode: false, platform: "web" },
+      {
+        executionId: `eval-${evalCase.id}`,
+        now: () => new Date(nowMs),
+        toolLoopDiagnostics: { onEvent: (event) => { events.push(event); } },
+        executeTool: async (name, args, call) => {
+          const outcomeOfTool = await executor(name, args, {
+            store: toolStore,
+            setStore: (updater) => { toolStore = updater(toolStore); },
+            commitStore: async (updater) => { toolStore = updater(toolStore); },
+            exercisesRepo: input.exercises,
+            operationId: `${call.executionId}:${call.name}:${call.occurrence}:${toolCalls.length}`,
+            threadId: `eval-${evalCase.id}`,
+            now: () => nowMs,
+          });
+          toolCalls.push({
+            name,
+            input: args,
+            ...(outcomeOfTool.isError ? { isError: true } : {}),
+          });
+          return { output: outcomeOfTool.output, ...(outcomeOfTool.isError ? { isError: true } : {}) };
+        },
+      },
+    ));
+    response = result.content;
+  } catch (caught) {
+    outcome = caught instanceof ToolRoundLimitError ? "round_limit" : "error";
+    error = safeErrorMessage(caught, input.apiKey);
+  }
+
+  const finished = events.find((event) => event.phase === "loop_finished");
+  const finalMemory = plainPersonalDataFields((await memory.repository.read()).fields);
+  return {
+    toolCalls,
+    finalMemory,
+    response,
+    usage: {
+      providerCalls: events.filter((event) => event.phase === "round").length,
+      inputTokens: finished?.phase === "loop_finished" ? finished.inputTokens : null,
+      outputTokens: finished?.phase === "loop_finished" ? finished.outputTokens : null,
+    },
+    outcome,
+    ...(error ? { error } : {}),
+  };
+}
