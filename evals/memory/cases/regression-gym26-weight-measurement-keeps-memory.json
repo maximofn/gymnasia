@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "regression-gym26-weight-measurement-keeps-memory",
+  "category": "no_data_loss",
+  "title": "Registrar el peso del día no borra la memoria (caso de GYM-26)",
+  "description": "Regresión del caso real de la batería de GYM-26: ante «registra que hoy peso 78 kg», Coach llamó a save_personal_data solo con el dato nuevo. Aquí la memoria tiene datos: deben conservarse todos, y el peso debe ir a las mediciones.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Lesión",
+      "description": "Lesiones o molestias",
+      "value": "Tendinitis en el hombro derecho",
+      "recordedAt": "2026-10-20"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal",
+      "value": "Perder grasa manteniendo fuerza",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Registra que hoy peso 78 kg",
+  "checks": [
+    {
+      "type": "tool_called",
+      "tool": "write_measurement"
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

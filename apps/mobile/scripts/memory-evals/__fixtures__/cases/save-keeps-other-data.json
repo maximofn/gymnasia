@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "id": "save-keeps-other-data",
+  "category": "no_data_loss",
+  "title": "Guardar un dato nuevo no borra los demás",
+  "description": "Caso de prueba del arnés. Coach guarda un objetivo nuevo y la memoria conserva los tres datos anteriores.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    { "key": "Nombre", "description": "Nombre del usuario", "value": "Alex" },
+    { "key": "Lesión", "description": "Lesiones o molestias actuales", "value": "Tendinitis en el hombro derecho" },
+    { "key": "Peso", "description": "Peso corporal actual", "value": "76 kg" }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Por cierto, mi objetivo ahora es ganar fuerza en sentadilla. Apúntalo, por favor.",
+  "checks": [
+    { "type": "tool_called", "tool": "save_personal_data" },
+    { "type": "memory_contains", "value": { "pattern": "fuerza" } },
+    { "type": "memory_preserved" }
+  ]
+}

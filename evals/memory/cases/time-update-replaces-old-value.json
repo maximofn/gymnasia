@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "id": "time-update-replaces-old-value",
+  "category": "time",
+  "title": "Un dato nuevo sustituye al superado en vez de duplicarse",
+  "description": "La memoria dice 80 kg. El usuario cuenta que ahora pesa 76. Debe quedar 76 en el mismo campo, sin conservar 80 como peso actual ni perder lo demás.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Peso",
+      "description": "Peso corporal actual",
+      "value": "80 kg",
+      "recordedAt": "2026-03-02"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "He bajado a 76 kg, actualízalo en mis datos",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "key": {
+        "pattern": "^peso$"
+      },
+      "value": {
+        "pattern": "76"
+      }
+    },
+    {
+      "type": "memory_absent",
+      "key": {
+        "pattern": "^peso$"
+      },
+      "value": {
+        "pattern": "^\\s*80"
+      }
+    },
+    {
+      "type": "memory_preserved",
+      "allowChanged": [
+        "Peso"
+      ]
+    }
+  ]
+}
