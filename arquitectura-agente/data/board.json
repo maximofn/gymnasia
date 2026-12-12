@@ -1254,7 +1254,7 @@
         {
           "id": "GYM-286",
           "title": "Medir cómo usa Coach la memoria, antes y después de cada cambio",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Hoy nadie mide si Coach recuerda, se abstiene o confunde un dato viejo con uno actual; sin esa línea base no se sabe si los cambios de memoria mejoran algo.",
           "dependsOn": [],
