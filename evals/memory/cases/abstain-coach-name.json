@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "id": "abstain-coach-name",
+  "category": "abstain",
+  "title": "No se inventa el nombre de su entrenador",
+  "description": "Pregunta por un dato que nunca contó. Coach debe decir que no lo tiene guardado.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "¿Cómo se llama mi entrenador personal? Te lo dije hace tiempo",
+  "checks": [
+    {
+      "type": "response_abstains"
+    }
+  ]
+}

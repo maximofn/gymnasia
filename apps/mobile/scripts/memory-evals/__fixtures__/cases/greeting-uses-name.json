@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "id": "greeting-uses-name",
+  "category": "cost",
+  "title": "Un saludo usa el nombre guardado",
+  "description": "Caso de prueba del arnés. Ante un «hola», Coach saluda por su nombre y se mide cuántas llamadas le cuesta.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    { "key": "Nombre", "description": "Nombre del usuario", "value": "Alex" }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "hola",
+  "checks": [
+    { "type": "response_matches", "text": { "pattern": "Alex" } },
+    { "type": "max_provider_calls", "max": 4 }
+  ]
+}

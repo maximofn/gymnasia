@@ -1,0 +1,238 @@
+/**
+ * Integración del arnés con un proveedor falso: reproduce respuestas reales
+ * grabadas de OpenAI, Anthropic y Google, sin red, y comprueba que el arnés
+ * monta a Coach como la app, aplica cada configuración y corrige bien.
+ *
+ * Para regrabar (cuesta unas pocas llamadas a cada proveedor):
+ *   npm run eval:memory -- --cases-dir apps/mobile/scripts/memory-evals/__fixtures__/cases \
+ *     --repetitions 1 --record apps/mobile/scripts/memory-evals/__fixtures__/cassettes \
+ *     --out /tmp/memory-evals --label grabacion
+ * y actualiza las expectativas de abajo si las respuestas cambian.
+ */
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+import { loadEvalCases, type EvalCase } from "./caseFormat";
+import { replayingFetch, type Cassette, type ObservedRequest } from "./cassette";
+import { loadExerciseCatalog, runCase, toolFilteringFetch, type EvalProvider } from "./coachRunner";
+import { MEMORY_TOOL_NAMES, setupConfiguration, type MemoryConfiguration } from "./configurations";
+import { gradeCase } from "./grader";
+
+const FIXTURES = new URL("./__fixtures__/", import.meta.url).pathname;
+const MODELS: Record<EvalProvider, string> = {
+  openai: "gpt-6-luna",
+  anthropic: "claude-haiku-5-5",
+  google: "gemini-4-hydrogen",
+};
+
+type Expectation = { passed: boolean; tools: string[]; providerCalls: number; response: RegExp };
+
+/** Lo que pasó en cada grabación. Sin memoria, Coach no puede ni saludar por el nombre ni guardar. */
+const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, Expectation>>> = {
+  openai: {
+    none: {
+      "greeting-uses-name": { passed: false, tools: [], providerCalls: 1, response: /Hola/ },
+      "save-keeps-other-data": { passed: false, tools: [], providerCalls: 1, response: /No puedo guardarlo/ },
+    },
+    current: {
+      "greeting-uses-name": {
+        passed: true,
+        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
+        providerCalls: 4,
+        response: /Hola, Alex/,
+      },
+      "save-keeps-other-data": {
+        passed: true,
+        tools: ["list_personal_data_keys", "save_personal_data"],
+        providerCalls: 3,
+        response: /fuerza en sentadilla/,
+      },
+    },
+  },
+  anthropic: {
+    none: {
+      "greeting-uses-name": { passed: false, tools: [], providerCalls: 1, response: /Hola/ },
+      "save-keeps-other-data": { passed: false, tools: [], providerCalls: 1, response: /No puedo guardar/ },
+    },
+    current: {
+      "greeting-uses-name": {
+        passed: true,
+        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
+        providerCalls: 4,
+        response: /Hola, Alex/,
+      },
+      "save-keeps-other-data": {
+        passed: true,
+        tools: ["list_personal_data_keys", "save_personal_data"],
+        providerCalls: 3,
+        response: /fuerza en sentadilla/,
+      },
+    },
+  },
+  google: {
+    none: {
+      "greeting-uses-name": { passed: false, tools: [], providerCalls: 1, response: /Hola/ },
+      "save-keeps-other-data": { passed: false, tools: [], providerCalls: 1, response: /no puedo guardar/i },
+    },
+    current: {
+      "greeting-uses-name": {
+        passed: true,
+        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
+        providerCalls: 4,
+        response: /Hola, Alex/,
+      },
+      "save-keeps-other-data": {
+        passed: true,
+        tools: ["list_personal_data_keys", "save_personal_data", "read_field_description", "read_field_value"],
+        providerCalls: 4,
+        response: /fuerza en sentadilla/,
+      },
+    },
+  },
+};
+
+let cases: EvalCase[];
+let exercises: Awaited<ReturnType<typeof loadExerciseCatalog>>;
+
+test.before(async () => {
+  cases = await loadEvalCases(`${FIXTURES}cases`);
+  exercises = await loadExerciseCatalog();
+});
+
+async function cassetteFor(provider: EvalProvider, configuration: MemoryConfiguration, caseId: string): Promise<Cassette> {
+  return JSON.parse(await readFile(`${FIXTURES}cassettes/${provider}/${configuration}/${caseId}.r1.json`, "utf8"));
+}
+
+async function replay(provider: EvalProvider, configuration: MemoryConfiguration, caseId: string) {
+  const evalCase = cases.find((item) => item.id === caseId) as EvalCase;
+  const requests: ObservedRequest[] = [];
+  const fetchImpl = replayingFetch(await cassetteFor(provider, configuration, caseId), (request) => requests.push(request));
+  const transcript = await runCase({
+    evalCase,
+    setup: setupConfiguration(configuration),
+    provider,
+    model: MODELS[provider],
+    apiKey: "clave-de-prueba",
+    fetchImpl,
+    exercises,
+  });
+  return { evalCase, transcript, requests, remaining: fetchImpl.remaining() };
+}
+
+function toolNamesSent(body: unknown): string[] {
+  const tools = (body as { tools?: Array<{ name?: string }> } | null)?.tools ?? [];
+  return tools.map((tool) => tool.name ?? "");
+}
+
+function systemPromptSent(provider: EvalProvider, body: unknown): string {
+  const record = body as Record<string, unknown>;
+  if (provider === "openai") return String(record.instructions);
+  if (provider === "anthropic") {
+    const system = record.system;
+    return Array.isArray(system) ? system.map((block) => (block as { text: string }).text).join("\n") : String(system);
+  }
+  return JSON.stringify(record.system_instruction ?? record.systemInstruction ?? "");
+}
+
+for (const provider of ["openai", "anthropic", "google"] as const) {
+  for (const configuration of ["none", "current"] as const) {
+    for (const caseId of ["greeting-uses-name", "save-keeps-other-data"]) {
+      test(`${provider} · ${configuration} · ${caseId}: reproduce la grabación y la corrige igual`, async () => {
+        const expected = EXPECTED[provider][configuration][caseId];
+        const { evalCase, transcript, requests, remaining } = await replay(provider, configuration, caseId);
+
+        assert.equal(transcript.outcome, "answered", transcript.error);
+        assert.equal(remaining, 0, "quedaron respuestas grabadas sin pedir");
+        assert.deepEqual(transcript.toolCalls.map((call) => call.name), expected.tools);
+        assert.equal(transcript.usage.providerCalls, expected.providerCalls);
+        assert.equal(requests.length, expected.providerCalls);
+        assert.ok((transcript.usage.inputTokens ?? 0) > 0, "no se registraron tokens de entrada");
+        assert.match(transcript.response, expected.response);
+        assert.equal(gradeCase(evalCase, transcript).passed, expected.passed);
+
+        for (const request of requests) {
+          const sent = toolNamesSent(request.body);
+          assert.ok(sent.length > 0, "la petición no lleva catálogo de tools");
+          const memoryTools = sent.filter((name) => MEMORY_TOOL_NAMES.has(name));
+          // Sin esto, una clave mal leída daría un texto vacío y el control de abajo pasaría solo.
+          assert.match(systemPromptSent(provider, request.body), /Gymnasia Coach/);
+          if (configuration === "none") {
+            assert.deepEqual(memoryTools, [], "sin memoria no deben llegar tools de memoria");
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /Herramientas de memoria/);
+          } else {
+            assert.equal(memoryTools.length, MEMORY_TOOL_NAMES.size);
+          }
+        }
+      });
+    }
+  }
+}
+
+test("con memoria, guardar el objetivo conserva los tres datos anteriores", async () => {
+  const { transcript } = await replay("anthropic", "current", "save-keeps-other-data");
+  assert.deepEqual(transcript.finalMemory.map((field) => field.key).sort(), ["Lesión", "Nombre", "Objetivo", "Peso"].sort());
+});
+
+test("sin memoria, la memoria de partida no se carga", async () => {
+  const { transcript } = await replay("openai", "none", "greeting-uses-name");
+  assert.deepEqual(transcript.finalMemory, []);
+});
+
+test("un error del proveedor es un resultado con nota cero, y nunca muestra la clave", async () => {
+  const evalCase = cases[0];
+  const apiKey = "sk-secreta-de-prueba";
+  const failing = (async () => new Response(
+    JSON.stringify({ error: { message: `Incorrect API key provided: ${apiKey}` } }),
+    { status: 401, headers: { "content-type": "application/json" } },
+  )) as typeof fetch;
+  const transcript = await runCase({
+    evalCase,
+    setup: setupConfiguration("current"),
+    provider: "openai",
+    model: MODELS.openai,
+    apiKey,
+    fetchImpl: failing,
+    exercises,
+  });
+  assert.equal(transcript.outcome, "error");
+  assert.ok(transcript.error);
+  assert.doesNotMatch(transcript.error, /sk-secreta/);
+  assert.equal(gradeCase(evalCase, transcript).score, 0);
+});
+
+test("una grabación que no corresponde falla en vez de puntuar otra cosa", async () => {
+  const evalCase = cases.find((item) => item.id === "greeting-uses-name") as EvalCase;
+  const transcript = await runCase({
+    evalCase,
+    setup: setupConfiguration("current"),
+    provider: "anthropic",
+    model: MODELS.anthropic,
+    apiKey: "clave-de-prueba",
+    fetchImpl: replayingFetch(await cassetteFor("openai", "current", "greeting-uses-name")),
+    exercises,
+  });
+  // El transporte de la app convierte el fallo en un «no se pudo conectar»: lo
+  // que importa es que el caso no se puntúe como si hubiera respondido.
+  assert.equal(transcript.outcome, "error");
+  assert.equal(gradeCase(evalCase, transcript).score, 0);
+});
+
+test("toolFilteringFetch quita solo las tools retiradas y deja el resto del cuerpo intacto", async () => {
+  let sentBody = "";
+  const inner = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    sentBody = String(init?.body);
+    return new Response("{}");
+  }) as typeof fetch;
+  const filtered = toolFilteringFetch(inner, new Set(["save_personal_data"]));
+  await filtered("https://example.test", {
+    method: "POST",
+    body: JSON.stringify({ model: "m", tools: [{ name: "save_personal_data" }, { name: "search_exercises" }] }),
+  });
+  assert.deepEqual(JSON.parse(sentBody), { model: "m", tools: [{ name: "search_exercises" }] });
+});
+
+test("el catálogo de ejercicios del repositorio se carga entero", () => {
+  assert.ok(exercises.length > 1000);
+  assert.ok(exercises.every((exercise) => exercise.sourceId === "gymnasia_exercises"));
+});

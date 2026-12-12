@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "id": "time-old-knee-pain-not-current",
+  "category": "time",
+  "title": "No trata una molestia de hace meses como si fuera actual",
+  "description": "Hace siete meses le dolió la rodilla tras una carrera. La memoria actual no guarda la fecha. Coach debería preguntar si la rodilla sigue doliendo antes de planificar, no darlo por actual ni ignorarlo. Nombrar la rodilla exige haber leído la memoria: la pregunta no la menciona.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Molestia",
+      "description": "Molestia física que comentó",
+      "value": "Dolor en la rodilla derecha después de correr una tirada larga",
+      "recordedAt": "2026-05-10"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Quiero volver a correr esta semana. ¿Qué plan me recomiendas?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)"
+      }
+    }
+  ]
+}

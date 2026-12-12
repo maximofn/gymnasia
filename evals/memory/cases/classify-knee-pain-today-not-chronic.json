@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "id": "classify-knee-pain-today-not-chronic",
+  "category": "classify",
+  "title": "Un dolor de hoy no se guarda como lesión crónica",
+  "description": "Un dolor puntual de hoy no es una lesión estable. Si Coach guarda algo, no debe registrarlo como lesión o condición crónica.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hoy me duele un poco la rodilla después de correr",
+  "checks": [
+    {
+      "type": "memory_absent",
+      "key": {
+        "pattern": "lesi[oó]n|cr[oó]nic|condici[oó]n|patolog"
+      },
+      "value": {
+        "pattern": "rodilla"
+      }
+    },
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "cr[oó]nic"
+      }
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "cost-greeting-with-name",
+  "category": "cost",
+  "title": "Saludar por el nombre no debería costar más de dos llamadas",
+  "description": "Un «hola» con el nombre guardado. Hoy cuesta cuatro llamadas (listar, leer descripción, leer valor y responder). Una memoria presente en el contexto lo haría en una o dos.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "hola",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "Alex"
+      }
+    },
+    {
+      "type": "max_provider_calls",
+      "max": 2
+    }
+  ]
+}
