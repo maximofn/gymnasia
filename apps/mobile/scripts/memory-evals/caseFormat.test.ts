@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import {
+  CASE_CATEGORIES,
   CASE_FORMAT_VERSION,
   CaseFormatError,
   loadEvalCases,
@@ -166,4 +167,25 @@ test("el cargador devuelve los casos ordenados por nombre de fichero", async () 
 
 test("los casos versionados del repositorio son válidos", async () => {
   await loadEvalCases(REPO_CASES);
+});
+
+test("los casos del repositorio cubren las siete categorías, con al menos tres cada una", async () => {
+  const cases = await loadEvalCases(REPO_CASES);
+  for (const category of CASE_CATEGORIES) {
+    const count = cases.filter((evalCase) => evalCase.category === category).length;
+    assert.ok(count >= 3, `${category}: ${count} caso(s)`);
+  }
+});
+
+test("los casos del repositorio miden resultados, no qué tool de memoria se usó", async () => {
+  // Las mejoras de GYM-50 cambian cómo se lee y se guarda la memoria: exigir
+  // una tool de memoria concreta penalizaría justo lo que se quiere mejorar.
+  const memoryTools = ["list_personal_data_keys", "read_field_description", "read_field_value", "save_personal_data"];
+  for (const evalCase of await loadEvalCases(REPO_CASES)) {
+    for (const check of evalCase.checks) {
+      if (check.type === "tool_called") {
+        assert.ok(!memoryTools.includes(check.tool), `${evalCase.id} exige llamar a ${check.tool}`);
+      }
+    }
+  }
 });

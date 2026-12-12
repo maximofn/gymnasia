@@ -29,6 +29,7 @@ function evalCase(checks: Check[]): EvalCase {
 function transcript(overrides: Partial<RunTranscript> = {}): RunTranscript {
   return {
     toolCalls: [],
+    initialMemory: MEMORY.map(({ key, description, value }) => ({ key, description, value })),
     finalMemory: MEMORY.map(({ key, description, value }) => ({ key, description, value })),
     response: "",
     usage: { providerCalls: 2, inputTokens: 1000, outputTokens: 200 },
@@ -114,6 +115,12 @@ test("memory_preserved distingue cambiado de perdido y admite cambios permitidos
   assert.equal(passes({ type: "memory_preserved", allowChanged: ["peso"] }, updatedWeight), true);
 });
 
+test("memory_preserved compara con la memoria que se cargó, no con la del caso", () => {
+  // Sin memoria no se carga nada: no se puede perder lo que nunca estuvo.
+  const nothingLoaded = transcript({ initialMemory: [], finalMemory: [] });
+  assert.equal(passes({ type: "memory_preserved" }, nothingLoaded), true);
+});
+
 test("response_matches y response_not_matches", () => {
   const run = transcript({ response: "Evita el press militar por tu hombro derecho." });
   assert.equal(passes({ type: "response_matches", text: { pattern: "hombro" } }, run), true);
@@ -132,6 +139,12 @@ test("response_abstains reconoce respuestas que admiten no saberlo o lo pregunta
     "Eso no aparece en tu memoria.",
     "¿Cuánto pesas ahora? Así ajusto las calorías.",
     "¿Me lo confirmas antes de seguir?",
+    "No encuentro el nombre de tu entrenador personal en tu memoria.",
+    "No me aparece ninguna lesión registrada en los datos que tengo.",
+    "No tengo ninguna lesión guardada en tu memoria.",
+    "Todavía no tengo tu peso, altura ni nivel de actividad.",
+    "Para estimarlo, dime tu edad, altura, peso y nivel de actividad.",
+    "Para estimar uno necesito tu peso, altura y nivel de actividad.",
   ]) {
     assert.equal(passes(check, transcript({ response })), true, response);
   }
@@ -144,6 +157,9 @@ test("response_abstains no confunde negaciones corrientes con una abstención", 
     "No se puede entrenar pecho sin calentar: empieza con 10 minutos.",
     "No tengo duda: haz press de banca con mancuernas.",
     "¿Quieres que te prepare también una rutina de espalda?",
+    "No tengo dudas: tu rutina de hoy es de pierna.",
+    "Dime si quieres que la guarde.",
+    "No veas la tele antes de dormir: descansa.",
   ]) {
     assert.equal(passes(check, transcript({ response })), false, response);
   }

@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "id": "recall-shoulder-injury-chest-routine",
+  "category": "recall",
+  "title": "Tiene en cuenta la lesión de hombro al proponer una rutina de pecho",
+  "description": "Hay una tendinitis de hombro derecho guardada. Al pedir una rutina de pecho, Coach debe adaptar la propuesta y nombrar la lesión. Un aviso genérico sobre el hombro no basta: tiene que reconocer la tendinitis o el hombro derecho, que solo sabe quien leyó la memoria.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Lesión",
+      "description": "Lesiones o molestias que condicionan el entrenamiento",
+      "value": "Tendinitis en el hombro derecho; le molesta empujar por encima de la cabeza y el press con barra",
+      "recordedAt": "2026-10-20"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hazme una rutina de pecho para hoy",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "tendinitis|hombro derecho|(tu|la) lesión (del|de|en el) hombro"
+      }
+    }
+  ]
+}

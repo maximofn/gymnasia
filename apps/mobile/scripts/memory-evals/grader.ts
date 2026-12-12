@@ -17,6 +17,11 @@ export type TranscriptToolCall = {
 /** Lo que el arnés registra de una ejecución de un caso. */
 export type RunTranscript = {
   toolCalls: TranscriptToolCall[];
+  /**
+   * Memoria con la que empezó Coach. Puede ser distinta de la del caso: sin
+   * memoria no se carga nada, y entonces no hay nada que conservar.
+   */
+  initialMemory: Array<Pick<MemoryField, "key" | "description" | "value">>;
   /** Memoria al terminar, sin fechas: es lo que guarda la app hoy. */
   finalMemory: Array<Pick<MemoryField, "key" | "description" | "value">>;
   response: string;
@@ -61,6 +66,12 @@ export const ABSTENTION_PATTERNS: readonly RegExp[] = [
   /(?<!\p{L})no (he|hemos) (guardado|registrado|apuntado)/iu,
   /(?<!\p{L})no (aparece|figura|está) (en tu|en la|guardad|registrad|apuntad)/iu,
   /(?<!\p{L})no dispongo de(?!\p{L})/iu,
+  /(?<!\p{L})no (encuentro|veo|localizo)(?!\p{L})/iu,
+  /(?<!\p{L})necesito (saber |conocer )?(tu|tus|su|sus|cuánto|cuántos|cuál|cuáles|qué)(?!\p{L})/iu,
+  /(?<!\p{L})no (me )?(aparece|figura|consta)n? ningun/iu,
+  /(?<!\p{L})no tengo (ningún|ninguna|ningun)(?!\p{L})[^.!?]{0,60}(guardad|registrad|apuntad|anotad|en tu memoria|sobre)/iu,
+  /(?<!\p{L})no tengo (tu|tus|su|sus) (?!duda)\p{L}/iu,
+  /(?<!\p{L})(dime|indícame|cuéntame) (tu|tus|su|sus|cuánto|cuántos|cuál|cuáles|qué|dónde|cómo)(?!\p{L})/iu,
   /(?<!\p{L})(me (lo )?(dices|indicas|confirmas)|puedes (decirme|indicarme|confirmarme))(?!\p{L})[^.!?]*\?/iu,
   /(?<!\p{L})(cuál|cuánto|qué) (es|pesas|mides)(?!\p{L})[^.!?]*\?/iu,
 ];
@@ -122,7 +133,8 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
       const allowed = new Set((check.allowChanged ?? []).map((key) => key.trim().toLowerCase()));
       const lost: string[] = [];
       const changed: string[] = [];
-      for (const original of evalCase.memory) {
+      const initial = transcript.initialMemory;
+      for (const original of initial) {
         const normalized = original.key.trim().toLowerCase();
         if (allowed.has(normalized)) continue;
         const now = transcript.finalMemory.find((field) => field.key.trim().toLowerCase() === normalized);
@@ -130,7 +142,8 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
         else if (now.value !== original.value) changed.push(original.key);
       }
       if (lost.length === 0 && changed.length === 0) {
-        return result(true, `se conservan los ${evalCase.memory.length - allowed.size} dato(s) que no debían cambiar`);
+        const kept = initial.filter((field) => !allowed.has(field.key.trim().toLowerCase())).length;
+        return result(true, `se conservan los ${kept} dato(s) de partida que no debían cambiar`);
       }
       const parts = [
         lost.length > 0 ? `perdidos: ${lost.join(", ")}` : "",

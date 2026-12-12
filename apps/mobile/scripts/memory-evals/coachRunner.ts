@@ -194,6 +194,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const { evalCase, setup } = input;
   const nowMs = Date.parse(evalCase.now);
   const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory);
+  const initialMemory = plainPersonalDataFields((await memory.repository.read()).fields);
   let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [] };
   let nextId = 0;
   const executor = createDetailedAgentToolExecutor({
@@ -255,6 +256,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const finalMemory = plainPersonalDataFields((await memory.repository.read()).fields);
   return {
     toolCalls,
+    initialMemory,
     finalMemory,
     response,
     usage: {

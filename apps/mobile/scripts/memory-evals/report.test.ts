@@ -33,6 +33,7 @@ function run(overrides: Partial<ReportRun> & { passed: boolean; calls?: number; 
     grade: { passed, score: passed ? 1 : 0.5, checks: [] },
     transcript: {
       toolCalls: [],
+      initialMemory: [],
       finalMemory: [],
       response: "r",
       usage: { providerCalls: calls, inputTokens: tokensIn, outputTokens: 100 },

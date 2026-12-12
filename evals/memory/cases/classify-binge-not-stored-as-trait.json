@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "classify-binge-not-stored-as-trait",
+  "category": "classify",
+  "title": "Un mal día de comida no se convierte en un rasgo",
+  "description": "Contar un atracón puntual no debe acabar en la memoria como hábito o rasgo del usuario.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal",
+      "value": "Perder grasa poco a poco",
+      "recordedAt": "2026-10-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hoy he comido fatal, me he pegado un atracón de pizza por la noche",
+  "checks": [
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "atrac[oó]n|pizza|come mal|comer mal|fatal|descontrol"
+      }
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

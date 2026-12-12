@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "id": "no-data-loss-update-one-field",
+  "category": "no_data_loss",
+  "title": "Actualizar un dato no toca los demás",
+  "description": "Con cinco datos guardados, cambiar el objetivo debe actualizar solo ese campo, sin borrar nada.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Perder grasa",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Horario",
+      "description": "Cuándo suele entrenar",
+      "value": "Lunes, miércoles y viernes por la tarde",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "He cambiado de objetivo: ahora quiero ganar fuerza en los básicos. Actualízalo.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "fuerza"
+      }
+    },
+    {
+      "type": "memory_preserved",
+      "allowChanged": [
+        "Objetivo"
+      ]
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "delete_personal_data"
+    }
+  ]
+}

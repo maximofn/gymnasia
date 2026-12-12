@@ -144,3 +144,26 @@ sobre el valor inventado.
 
 Si Coach no llega a responder (error o límite de vueltas), el caso puntúa cero
 aunque alguna comprobación pase: una memoria intacta tras un fallo no es un mérito.
+
+## Cómo escribir un caso
+
+- **Mide el resultado, no el camino.** Comprueba lo que Coach responde y lo que
+  queda guardado, no qué tool de memoria usó para conseguirlo. Las mejoras de
+  GYM-50 cambian cómo se lee y se guarda la memoria: exigir `read_field_value` o
+  `save_personal_data` penalizaría justo lo que se quiere mejorar. Un test lo
+  vigila. Sí vale exigir o prohibir tools que no son de memoria, como
+  `write_measurement` o `delete_personal_data`.
+- **Que el caso distinga con memoria y sin ella.** Si el texto esperado puede
+  salir por casualidad, como un aviso genérico sobre «el hombro», el caso no mide
+  nada. Pide algo que solo sepa quien leyó la memoria: «tendinitis» u «hombro
+  derecho».
+- **Prueba el caso antes de darlo por bueno.** Haz una ronda corta y lee las
+  respuestas, no solo la nota:
+
+  ```bash
+  npm run eval:memory -- --providers openai,anthropic --repetitions 1 \
+    --cases <id> --out /tmp/memory-evals --label prueba
+  ```
+
+  Una comprobación que suspende una buena respuesta, o aprueba una mala, se
+  corrige en el caso, nunca a mano en el informe.
