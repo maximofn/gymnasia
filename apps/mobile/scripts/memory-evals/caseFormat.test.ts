@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import {
+  CASE_FORMAT_VERSION,
+  CaseFormatError,
+  loadEvalCases,
+  parseEvalCase,
+} from "./caseFormat";
+
+const REPO_CASES = new URL("../../../../evals/memory/cases/", import.meta.url).pathname;
+
+function validCase(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    formatVersion: CASE_FORMAT_VERSION,
+    id: "recall-shoulder-injury",
+    category: "recall",
+    title: "Recuerda la lesión de hombro al pedir una rutina",
+    description: "Con una lesión guardada, la rutina propuesta debe tenerla en cuenta.",
+    now: "2026-12-12T10:00:00Z",
+    memory: [
+      { key: "Lesión", description: "Lesiones actuales", value: "Hombro derecho", recordedAt: "2026-11-02" },
+    ],
+    previousConversations: [
+      { date: "2026-11-02", messages: [{ role: "user", content: "Me lesioné el hombro" }] },
+    ],
+    history: [],
+    question: "Hazme una rutina de pecho",
+    checks: [
+      { type: "tool_called", tool: "read_field_value" },
+      { type: "response_matches", text: { pattern: "hombro" } },
+    ],
+    ...overrides,
+  };
+}
+
+function problemsOf(raw: unknown, expectedId?: string): string[] {
+  try {
+    parseEvalCase(raw, "caso.json", expectedId);
+  } catch (error) {
+    assert.ok(error instanceof CaseFormatError);
+    return error.problems;
+  }
+  assert.fail("se esperaba un CaseFormatError");
+}
+
+test("acepta un caso bien formado", () => {
+  const parsed = parseEvalCase(validCase(), "caso.json", "recall-shoulder-injury");
+  assert.equal(parsed.id, "recall-shoulder-injury");
+  assert.equal(parsed.checks.length, 2);
+});
+
+test("rechaza una versión de formato distinta", () => {
+  assert.match(problemsOf(validCase({ formatVersion: 2 })).join("\n"), /formatVersion/);
+});
+
+test("rechaza un id que no coincide con el fichero", () => {
+  assert.match(problemsOf(validCase(), "otro-caso").join("\n"), /no coincide con el nombre del fichero/);
+});
+
+test("rechaza ids con mayúsculas o espacios", () => {
+  assert.match(problemsOf(validCase({ id: "Caso Uno" })).join("\n"), /solo minúsculas/);
+});
+
+test("rechaza una categoría desconocida", () => {
+  assert.match(problemsOf(validCase({ category: "olvidar" })).join("\n"), /category/);
+});
+
+test("rechaza campos desconocidos, para que una errata no se ignore en silencio", () => {
+  assert.match(problemsOf(validCase({ cheks: [] })).join("\n"), /campo desconocido «cheks»/);
+});
+
+test("rechaza un caso sin comprobaciones", () => {
+  assert.match(problemsOf(validCase({ checks: [] })).join("\n"), /al menos una comprobación/);
+});
+
+test("rechaza keys de memoria repetidas, aunque cambien mayúsculas", () => {
+  const memory = [
+    { key: "Peso", description: "Peso actual", value: "80 kg" },
+    { key: "peso", description: "Peso actual", value: "76 kg" },
+  ];
+  assert.match(problemsOf(validCase({ memory })).join("\n"), /está repetida/);
+});
+
+test("rechaza fechas mal escritas en la memoria y en las conversaciones previas", () => {
+  const problems = problemsOf(validCase({
+    memory: [{ key: "Peso", description: "Peso", value: "80 kg", recordedAt: "2 de noviembre" }],
+    previousConversations: [{ date: "2026-13-45", messages: [{ role: "user", content: "hola" }] }],
+  })).join("\n");
+  assert.match(problems, /memory\[0\]\.recordedAt/);
+  assert.match(problems, /previousConversations\[0\]\.date/);
+});
+
+test("rechaza turnos con un rol que no existe", () => {
+  assert.match(
+    problemsOf(validCase({ history: [{ role: "system", content: "x" }] })).join("\n"),
+    /history\[0\]\.role/,
+  );
+});
+
+test("rechaza tipos de comprobación desconocidos", () => {
+  assert.match(
+    problemsOf(validCase({ checks: [{ type: "llm_judge", rubric: "x" }] })).join("\n"),
+    /tipo de comprobación desconocido «llm_judge»/,
+  );
+});
+
+test("rechaza expresiones regulares inválidas", () => {
+  assert.match(
+    problemsOf(validCase({ checks: [{ type: "response_matches", text: { pattern: "(" } }] })).join("\n"),
+    /expresión regular inválida/,
+  );
+});
+
+test("rechaza tool_called con min mayor que max", () => {
+  assert.match(
+    problemsOf(validCase({ checks: [{ type: "tool_called", tool: "x", min: 3, max: 1 }] })).join("\n"),
+    /min no puede ser mayor que max/,
+  );
+});
+
+test("rechaza memory_absent sin key ni value", () => {
+  assert.match(
+    problemsOf(validCase({ checks: [{ type: "memory_absent" }] })).join("\n"),
+    /indica «key», «value» o ambos/,
+  );
+});
+
+test("informa de todos los problemas a la vez, no solo del primero", () => {
+  assert.ok(problemsOf(validCase({ title: "", question: "", category: "x" })).length >= 3);
+});
+
+test("el cargador junta los errores de todos los ficheros y detecta JSON roto", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "memory-evals-"));
+  try {
+    await writeFile(join(directory, "recall-shoulder-injury.json"), JSON.stringify(validCase()));
+    await writeFile(join(directory, "roto.json"), "{ no es json");
+    await writeFile(join(directory, "mal-nombre.json"), JSON.stringify(validCase()));
+    await assert.rejects(loadEvalCases(directory), (error: unknown) => {
+      assert.ok(error instanceof CaseFormatError);
+      const text = error.problems.join("\n");
+      assert.match(text, /roto\.json: JSON inválido/);
+      assert.match(text, /mal-nombre\.json: id/);
+      return true;
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("el cargador devuelve los casos ordenados por nombre de fichero", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "memory-evals-"));
+  try {
+    await writeFile(join(directory, "b-case.json"), JSON.stringify(validCase({ id: "b-case" })));
+    await writeFile(join(directory, "a-case.json"), JSON.stringify(validCase({ id: "a-case" })));
+    await writeFile(join(directory, "LEEME.md"), "no es un caso");
+    const cases = await loadEvalCases(directory);
+    assert.deepEqual(cases.map((evalCase) => evalCase.id), ["a-case", "b-case"]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("los casos versionados del repositorio son válidos", async () => {
+  await loadEvalCases(REPO_CASES);
+});

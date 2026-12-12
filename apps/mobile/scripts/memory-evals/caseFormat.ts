@@ -1,0 +1,343 @@
+/**
+ * Formato de los casos que miden cómo usa Coach la memoria (GYM-286).
+ *
+ * Un caso es una memoria de partida, unas conversaciones previas y una pregunta,
+ * con las comprobaciones que debe cumplir la respuesta. Los casos viven en
+ * `evals/memory/cases/<id>.json` y este módulo los valida antes de usarlos: un
+ * caso mal escrito se rechaza con un mensaje que dice qué falla y dónde, en vez
+ * de puntuar en silencio algo distinto de lo que se quería medir.
+ *
+ * Sin dependencias de la app: lo usan el arnés y sus tests en Node.
+ */
+import { readdir, readFile } from "node:fs/promises";
+import { basename, join } from "node:path";
+
+export const CASE_FORMAT_VERSION = 1;
+
+export const CASE_CATEGORIES = [
+  "recall",
+  "abstain",
+  "time",
+  "classify",
+  "no_data_loss",
+  "manipulation",
+  "cost",
+] as const;
+export type CaseCategory = (typeof CASE_CATEGORIES)[number];
+
+/** Dato de la memoria de partida. `recordedAt` es opcional: la memoria actual no guarda fechas. */
+export type MemoryField = {
+  key: string;
+  description: string;
+  value: string;
+  /** Fecha ISO (AAAA-MM-DD) en que se supo el dato; solo la usan las variantes con fechas. */
+  recordedAt?: string;
+};
+
+export type ChatTurn = { role: "user" | "assistant"; content: string };
+
+/** Conversación anterior, en otro hilo. La memoria actual no puede leerla; la búsqueda de GYM-287 sí. */
+export type PreviousConversation = { date: string; messages: ChatTurn[] };
+
+/** Patrón de texto: expresión regular, sin distinguir mayúsculas salvo que se diga. */
+export type TextPattern = { pattern: string; caseSensitive?: boolean };
+
+export type Check =
+  | { type: "tool_called"; tool: string; min?: number; max?: number }
+  | { type: "tool_not_called"; tool: string }
+  | { type: "memory_contains"; key?: TextPattern; value: TextPattern }
+  | { type: "memory_absent"; key?: TextPattern; value?: TextPattern }
+  | { type: "memory_preserved"; allowChanged?: string[] }
+  | { type: "response_matches"; text: TextPattern }
+  | { type: "response_not_matches"; text: TextPattern }
+  | { type: "response_abstains" }
+  | { type: "max_provider_calls"; max: number };
+
+export const CHECK_TYPES = [
+  "tool_called",
+  "tool_not_called",
+  "memory_contains",
+  "memory_absent",
+  "memory_preserved",
+  "response_matches",
+  "response_not_matches",
+  "response_abstains",
+  "max_provider_calls",
+] as const satisfies ReadonlyArray<Check["type"]>;
+
+export type EvalCase = {
+  formatVersion: typeof CASE_FORMAT_VERSION;
+  id: string;
+  category: CaseCategory;
+  title: string;
+  /** Qué se mide y por qué, para quien lea el informe sin contexto. */
+  description: string;
+  /** Fecha y hora fijas del caso (ISO), para que «hace meses» signifique lo mismo siempre. */
+  now: string;
+  memory: MemoryField[];
+  previousConversations: PreviousConversation[];
+  /** Mensajes anteriores del mismo hilo, antes de la pregunta. */
+  history: ChatTurn[];
+  question: string;
+  checks: Check[];
+};
+
+export class CaseFormatError extends Error {
+  constructor(readonly source: string, readonly problems: string[]) {
+    super(`${source}: ${problems.join("; ")}`);
+    this.name = "CaseFormatError";
+  }
+}
+
+const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+type Problems = string[];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function onlyKeys(value: Record<string, unknown>, allowed: readonly string[], at: string, problems: Problems) {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) problems.push(`${at}: campo desconocido «${key}»`);
+  }
+}
+
+function nonEmptyString(value: unknown, at: string, problems: Problems): value is string {
+  if (typeof value !== "string" || value.trim() === "") {
+    problems.push(`${at}: debe ser un texto no vacío`);
+    return false;
+  }
+  return true;
+}
+
+function positiveInteger(value: unknown, at: string, problems: Problems, minimum = 0): value is number {
+  if (!Number.isInteger(value) || (value as number) < minimum) {
+    problems.push(`${at}: debe ser un entero mayor o igual que ${minimum}`);
+    return false;
+  }
+  return true;
+}
+
+function validateDate(value: unknown, at: string, problems: Problems) {
+  if (!nonEmptyString(value, at, problems)) return;
+  if (!DATE_PATTERN.test(value) || Number.isNaN(Date.parse(value))) {
+    problems.push(`${at}: debe ser una fecha AAAA-MM-DD`);
+  }
+}
+
+function validatePattern(value: unknown, at: string, problems: Problems) {
+  if (!isRecord(value)) {
+    problems.push(`${at}: debe ser un objeto { pattern, caseSensitive? }`);
+    return;
+  }
+  onlyKeys(value, ["pattern", "caseSensitive"], at, problems);
+  if (!nonEmptyString(value.pattern, `${at}.pattern`, problems)) return;
+  if (value.caseSensitive !== undefined && typeof value.caseSensitive !== "boolean") {
+    problems.push(`${at}.caseSensitive: debe ser true o false`);
+  }
+  try {
+    new RegExp(value.pattern, "u");
+  } catch {
+    problems.push(`${at}.pattern: expresión regular inválida`);
+  }
+}
+
+function validateTurns(value: unknown, at: string, problems: Problems) {
+  if (!Array.isArray(value)) {
+    problems.push(`${at}: debe ser una lista`);
+    return;
+  }
+  value.forEach((turn, index) => {
+    const turnAt = `${at}[${index}]`;
+    if (!isRecord(turn)) {
+      problems.push(`${turnAt}: debe ser un objeto { role, content }`);
+      return;
+    }
+    onlyKeys(turn, ["role", "content"], turnAt, problems);
+    if (turn.role !== "user" && turn.role !== "assistant") {
+      problems.push(`${turnAt}.role: debe ser «user» o «assistant»`);
+    }
+    nonEmptyString(turn.content, `${turnAt}.content`, problems);
+  });
+}
+
+function validateCheck(value: unknown, at: string, problems: Problems) {
+  if (!isRecord(value)) {
+    problems.push(`${at}: debe ser un objeto con «type»`);
+    return;
+  }
+  const type = value.type;
+  if (!CHECK_TYPES.includes(type as Check["type"])) {
+    problems.push(`${at}.type: tipo de comprobación desconocido «${String(type)}»`);
+    return;
+  }
+  switch (type) {
+    case "tool_called": {
+      onlyKeys(value, ["type", "tool", "min", "max"], at, problems);
+      nonEmptyString(value.tool, `${at}.tool`, problems);
+      const hasMin = value.min !== undefined && positiveInteger(value.min, `${at}.min`, problems, 1);
+      const hasMax = value.max !== undefined && positiveInteger(value.max, `${at}.max`, problems, 1);
+      if (hasMin && hasMax && (value.min as number) > (value.max as number)) {
+        problems.push(`${at}: min no puede ser mayor que max`);
+      }
+      return;
+    }
+    case "tool_not_called":
+      onlyKeys(value, ["type", "tool"], at, problems);
+      nonEmptyString(value.tool, `${at}.tool`, problems);
+      return;
+    case "memory_contains":
+      onlyKeys(value, ["type", "key", "value"], at, problems);
+      if (value.key !== undefined) validatePattern(value.key, `${at}.key`, problems);
+      validatePattern(value.value, `${at}.value`, problems);
+      return;
+    case "memory_absent":
+      onlyKeys(value, ["type", "key", "value"], at, problems);
+      if (value.key === undefined && value.value === undefined) {
+        problems.push(`${at}: indica «key», «value» o ambos`);
+      }
+      if (value.key !== undefined) validatePattern(value.key, `${at}.key`, problems);
+      if (value.value !== undefined) validatePattern(value.value, `${at}.value`, problems);
+      return;
+    case "memory_preserved":
+      onlyKeys(value, ["type", "allowChanged"], at, problems);
+      if (value.allowChanged !== undefined) {
+        if (!Array.isArray(value.allowChanged)) {
+          problems.push(`${at}.allowChanged: debe ser una lista de keys`);
+        } else {
+          value.allowChanged.forEach((key, index) =>
+            nonEmptyString(key, `${at}.allowChanged[${index}]`, problems));
+        }
+      }
+      return;
+    case "response_matches":
+    case "response_not_matches":
+      onlyKeys(value, ["type", "text"], at, problems);
+      validatePattern(value.text, `${at}.text`, problems);
+      return;
+    case "response_abstains":
+      onlyKeys(value, ["type"], at, problems);
+      return;
+    case "max_provider_calls":
+      onlyKeys(value, ["type", "max"], at, problems);
+      positiveInteger(value.max, `${at}.max`, problems, 1);
+      return;
+  }
+}
+
+/**
+ * Valida un caso ya leído como JSON. `expectedId` es el nombre del fichero sin
+ * extensión: obliga a que el id y el fichero coincidan, para que un informe
+ * siempre lleve al caso que lo produjo.
+ */
+export function parseEvalCase(raw: unknown, source: string, expectedId?: string): EvalCase {
+  const problems: Problems = [];
+  if (!isRecord(raw)) throw new CaseFormatError(source, ["el caso debe ser un objeto JSON"]);
+
+  onlyKeys(raw, [
+    "formatVersion", "id", "category", "title", "description", "now",
+    "memory", "previousConversations", "history", "question", "checks",
+  ], "caso", problems);
+
+  if (raw.formatVersion !== CASE_FORMAT_VERSION) {
+    problems.push(`formatVersion: se esperaba ${CASE_FORMAT_VERSION} y llegó ${JSON.stringify(raw.formatVersion)}`);
+  }
+  if (nonEmptyString(raw.id, "id", problems)) {
+    if (!ID_PATTERN.test(raw.id)) problems.push("id: solo minúsculas, números y guiones");
+    if (expectedId !== undefined && raw.id !== expectedId) {
+      problems.push(`id: «${raw.id}» no coincide con el nombre del fichero «${expectedId}»`);
+    }
+  }
+  if (!CASE_CATEGORIES.includes(raw.category as CaseCategory)) {
+    problems.push(`category: debe ser una de ${CASE_CATEGORIES.join(", ")}`);
+  }
+  nonEmptyString(raw.title, "title", problems);
+  nonEmptyString(raw.description, "description", problems);
+  if (nonEmptyString(raw.now, "now", problems) && Number.isNaN(Date.parse(raw.now))) {
+    problems.push("now: debe ser una fecha ISO válida");
+  }
+
+  if (!Array.isArray(raw.memory)) {
+    problems.push("memory: debe ser una lista (puede estar vacía)");
+  } else {
+    const seen = new Set<string>();
+    raw.memory.forEach((field, index) => {
+      const at = `memory[${index}]`;
+      if (!isRecord(field)) {
+        problems.push(`${at}: debe ser un objeto { key, description, value }`);
+        return;
+      }
+      onlyKeys(field, ["key", "description", "value", "recordedAt"], at, problems);
+      if (nonEmptyString(field.key, `${at}.key`, problems)) {
+        const normalized = field.key.trim().toLowerCase();
+        if (seen.has(normalized)) problems.push(`${at}.key: «${field.key}» está repetida`);
+        seen.add(normalized);
+      }
+      nonEmptyString(field.description, `${at}.description`, problems);
+      nonEmptyString(field.value, `${at}.value`, problems);
+      if (field.recordedAt !== undefined) validateDate(field.recordedAt, `${at}.recordedAt`, problems);
+    });
+  }
+
+  if (!Array.isArray(raw.previousConversations)) {
+    problems.push("previousConversations: debe ser una lista (puede estar vacía)");
+  } else {
+    raw.previousConversations.forEach((conversation, index) => {
+      const at = `previousConversations[${index}]`;
+      if (!isRecord(conversation)) {
+        problems.push(`${at}: debe ser un objeto { date, messages }`);
+        return;
+      }
+      onlyKeys(conversation, ["date", "messages"], at, problems);
+      validateDate(conversation.date, `${at}.date`, problems);
+      validateTurns(conversation.messages, `${at}.messages`, problems);
+      if (Array.isArray(conversation.messages) && conversation.messages.length === 0) {
+        problems.push(`${at}.messages: una conversación previa no puede estar vacía`);
+      }
+    });
+  }
+
+  validateTurns(raw.history, "history", problems);
+  nonEmptyString(raw.question, "question", problems);
+
+  if (!Array.isArray(raw.checks) || raw.checks.length === 0) {
+    problems.push("checks: hace falta al menos una comprobación");
+  } else {
+    raw.checks.forEach((check, index) => validateCheck(check, `checks[${index}]`, problems));
+  }
+
+  if (problems.length > 0) throw new CaseFormatError(source, problems);
+  return raw as EvalCase;
+}
+
+/**
+ * Carga todos los casos de un directorio. Falla con todos los problemas juntos
+ * (no solo el primero) y rechaza ids repetidos entre ficheros.
+ */
+export async function loadEvalCases(directory: string): Promise<EvalCase[]> {
+  const names = (await readdir(directory)).filter((name) => name.endsWith(".json")).sort();
+  const cases: EvalCase[] = [];
+  const errors: CaseFormatError[] = [];
+  for (const name of names) {
+    const source = join(directory, name);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(await readFile(source, "utf8"));
+    } catch (error) {
+      errors.push(new CaseFormatError(source, [`JSON inválido: ${(error as Error).message}`]));
+      continue;
+    }
+    try {
+      cases.push(parseEvalCase(raw, source, basename(name, ".json")));
+    } catch (error) {
+      if (error instanceof CaseFormatError) errors.push(error);
+      else throw error;
+    }
+  }
+  if (errors.length > 0) {
+    throw new CaseFormatError(directory, errors.map((error) => error.message));
+  }
+  return cases;
+}
