@@ -153,7 +153,7 @@ export function retryDelayMs(response: Response, body: string, fallbackMs: numbe
 
 /**
  * Reintenta una petición cuando el proveedor responde 429 (límite de ritmo),
- * esperando lo que pida. Va por debajo del bucle de Coach: para él es una sola
+ * esperando lo que pida, salvo que pida más de `maxWaitMs`. Va por debajo del bucle de Coach: para él es una sola
  * petición, así que no cambia lo que se mide. Tras `maxRetries` devuelve el 429.
  */
 export function rateLimitRetryingFetch(
@@ -161,12 +161,19 @@ export function rateLimitRetryingFetch(
   options: {
     maxRetries?: number;
     fallbackMs?: number;
+    /**
+     * Espera máxima aceptable. Si el proveedor pide más (por ejemplo, horas
+     * porque se agotó el cupo del día), se devuelve el 429 en vez de bloquear
+     * la ronda entera.
+     */
+    maxWaitMs?: number;
     sleep?: (ms: number) => Promise<void>;
     onWait?: (ms: number, attempt: number) => void;
   } = {},
 ): typeof fetch {
   const maxRetries = options.maxRetries ?? 6;
   const fallbackMs = options.fallbackMs ?? 30_000;
+  const maxWaitMs = options.maxWaitMs ?? 5 * 60_000;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     for (let attempt = 0; ; attempt += 1) {
@@ -174,6 +181,9 @@ export function rateLimitRetryingFetch(
       if (response.status !== 429 || attempt >= maxRetries) return response;
       const body = await response.text();
       const wait = retryDelayMs(response, body, fallbackMs) + 1000;
+      if (wait > maxWaitMs) {
+        return new Response(body, { status: response.status, headers: response.headers });
+      }
       options.onWait?.(wait, attempt + 1);
       await sleep(wait);
     }

@@ -128,3 +128,14 @@ test("no reintenta otros errores", async () => {
   assert.equal((await retrying("https://a.test/x")).status, 500);
   assert.equal(seen.length, 1);
 });
+
+test("si el proveedor pide esperar horas (cupo diario agotado), devuelve el 429 sin bloquear", async () => {
+  const seen: Array<{ url: string }> = [];
+  const retrying = rateLimitRetryingFetch(fakeFetch([
+    new Response("Please retry in 55923s", { status: 429 }),
+  ], seen), { sleep: async () => { throw new Error("no debería esperar"); } });
+  const response = await retrying("https://a.test/x");
+  assert.equal(response.status, 429);
+  assert.match(await response.text(), /55923/);
+  assert.equal(seen.length, 1);
+});

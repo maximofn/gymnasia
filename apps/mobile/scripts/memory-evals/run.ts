@@ -109,6 +109,7 @@ async function main(): Promise<void> {
       cases: { type: "string" },
       label: { type: "string", default: "ronda" },
       concurrency: { type: "string", default: "4" },
+      "google-concurrency": { type: "string", default: "1" },
       "cases-dir": { type: "string", default: join(REPO_ROOT, "evals/memory/cases") },
       out: { type: "string", default: join(REPO_ROOT, "evals/memory/results") },
       record: { type: "string" },
@@ -127,6 +128,12 @@ async function main(): Promise<void> {
   const concurrency = Number(values.concurrency);
   if (!Number.isInteger(repetitions) || repetitions < 1) throw new Error("--repetitions debe ser un entero positivo.");
   if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error("--concurrency debe ser un entero positivo.");
+  // La clave de Google está en el plan gratuito (5 peticiones por minuto): en
+  // paralelo solo acumularía esperas.
+  const googleConcurrency = Number(values["google-concurrency"]);
+  if (!Number.isInteger(googleConcurrency) || googleConcurrency < 1) {
+    throw new Error("--google-concurrency debe ser un entero positivo.");
+  }
   if (!/^[a-z0-9-]+$/.test(label)) throw new Error("--label: solo minúsculas, números y guiones.");
 
   let cases: EvalCase[] = await loadEvalCases(casesDir);
@@ -211,9 +218,10 @@ async function main(): Promise<void> {
     .map((task, index) => ({ task, index }))
     .filter(({ index }) => taskProviders[index] === provider));
   const runs = new Array<ReportRun>(tasks.length);
-  await Promise.all(byProvider.map(async (group) => {
-    const results = await pool(group.map(({ task }) => task), concurrency);
-    group.forEach(({ index }, position) => { runs[index] = results[position]; });
+  await Promise.all(byProvider.map(async (group, position) => {
+    const limit = providers[position] === "google" ? googleConcurrency : concurrency;
+    const results = await pool(group.map(({ task }) => task), limit);
+    group.forEach(({ index }, slot) => { runs[index] = results[slot]; });
   }));
   const report = buildReport({
     createdAt: startedAt.toISOString(),

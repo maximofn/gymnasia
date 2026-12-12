@@ -25,6 +25,18 @@ corre en `npm test`, sin red, es esto:
 npm run test:memory-evals
 ```
 
+## Línea base
+
+`results/2026-12-12T2144-linea-base.md` es la línea base: 22 casos × 3
+repeticiones × 2 configuraciones con `gpt-6-luna` y `claude-haiku-5-5`, 264
+conversaciones sin ningún error. **Google queda pendiente.** Su clave está en el
+plan gratuito, que además del límite por minuto tiene un cupo diario que se agota
+en unas pocas conversaciones. Se añadirá con una clave de pago.
+
+El informe marca el commit «con cambios sin commitear»: se ejecutó con el límite
+de espera y el paralelismo de Google ya escritos, y se commitearon justo después.
+Esos cambios no afectan a OpenAI ni a Anthropic.
+
 ## Ejecutar una ronda
 
 ```bash
@@ -43,14 +55,15 @@ sitio.
 | `--repetitions` | `3` | Repeticiones por caso, para medir la variación. |
 | `--cases` | todos | Ids separados por comas. |
 | `--concurrency` | `4` | Ejecuciones a la vez **por proveedor**. |
+| `--google-concurrency` | `1` | Ejecuciones a la vez con Google, cuya clave está en el plan gratuito. |
 | `--openai-model`, `--anthropic-model`, `--google-model` | `gpt-6-luna`, `claude-haiku-5-5`, `gemini-4-hydrogen` | Cambiar de modelo. |
 | `--record <dir>` | — | Guardar también las respuestas, para reproducirlas sin red. |
 
 Si un proveedor responde que se ha superado su límite de ritmo (429), el arnés
 espera lo que pide y repite la misma petición. Para Coach es una sola petición,
 así que la medida no cambia. **La clave de Google está en el plan gratuito**:
-`gemini-4-hydrogen` admite 5 peticiones por minuto, así que con Google conviene
-usar `--concurrency 1` y contar con que su parte tarde bastante más.
+`gemini-4-hydrogen` admite 5 peticiones por minuto, así que por defecto Google va de
+uno en uno y su parte tarda bastante más.
 
 ### Configuraciones
 
