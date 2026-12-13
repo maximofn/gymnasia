@@ -417,7 +417,7 @@ async function assertGoogleReviewerMath(page) {
     assert.equal(body.store, false);
     assert.equal(body.stream, true);
     assert.equal(body.model, "gemini-3.8-flash");
-    assert(body.input.some((step) => step.content?.some((part) => part.text === "What is 3 + 4?")));
+    assert(body.input.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "What is 3 + 4?")));
     await route.fulfill({ contentType: "text/event-stream", body: fixture("google-stateless-math.sse") });
   });
   await page.getByTestId("nav-tab-chat").click();
@@ -1107,8 +1107,8 @@ async function runAgentChatE2E(
     const history = requestBodies[2].input;
     assert.equal(history.filter((step) => step.type === "user_input").length, 10,
       "Google debe recibir como máximo los diez intercambios más recientes");
-    assert(!history.some((step) => step.content?.some((part) => part.text === "Mensaje antiguo 0")));
-    assert(history.some((step) => step.content?.some((part) => part.text === "¿Eres humano?")));
+    assert(!history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "Mensaje antiguo 0")));
+    assert(history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "¿Eres humano?")));
     assert.equal(history.filter((step) => step.type === "function_result").length, 1);
     assert.equal(history.filter((step) => step.type === "function_call").length, 1);
     const localHistory = await page.evaluate((key) => JSON.stringify(
@@ -1842,7 +1842,9 @@ async function runOpenAIStatelessE2E(page, baseUrl, roundLimit = false) {
     assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
     assert(Array.isArray(body.input));
   }
-  assert.deepEqual(bodies[0].input, [{ role: "user", content: "Consulta mi contexto local" }]);
+  assert.equal(bodies[0].input.length, 1);
+  assert.equal(bodies[0].input[0].role, "user");
+  assert.match(bodies[0].input[0].content, /^\[Escrito el [^\]]+\] Consulta mi contexto local$/);
   assert.equal(bodies[1].input[1].type, "reasoning");
   assert.equal(bodies[1].input[1].encrypted_content, "opaque-1");
   assert.equal(bodies[1].input[2].type, "function_call");
@@ -1896,6 +1898,10 @@ function dateKeyInZone(date, timeZone) {
   }).format(date);
 }
 
+function withoutDateLabel(text) {
+  return text.replace(/^\[Escrito el [^\]\n]*\]\s*/u, "");
+}
+
 function previousDateKey(dateKey) {
   const date = new Date(`${dateKey}T12:00:00.000Z`);
   date.setUTCDate(date.getUTCDate() - 1);
@@ -1924,9 +1930,10 @@ async function runRelativeDateE2E(page, baseUrl) {
     const body = route.request().postDataJSON();
     rounds.push(body);
     const last = body.input.at(-1);
+    const lastText = last?.role === "user" ? withoutDateLabel(String(last.content)) : "";
     // El proveedor falso solo sabe qué día es si se lo dice la petición.
     const today = /\((\d{4}-\d{2}-\d{2})\) para el usuario\./.exec(String(body.instructions))?.[1];
-    const output = last?.role === "user" && last.content === "Ayer pesé 80 kg" && today
+    const output = lastText === "Ayer pesé 80 kg" && today
       ? [{
           type: "function_call", id: "fc_relative_1", call_id: "call_relative_1",
           name: "write_measurement",
@@ -1934,7 +1941,7 @@ async function runRelativeDateE2E(page, baseUrl) {
           status: "completed",
         }]
       : [];
-    const answer = last?.role === "user" && last.content === "Hoy entrené pierna" ? "Entreno anotado." : "Peso de ayer apuntado.";
+    const answer = lastText === "Hoy entrené pierna" ? "Entreno anotado." : "Peso de ayer apuntado.";
     await route.fulfill({
       status: 200,
       headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
@@ -1959,7 +1966,7 @@ async function runRelativeDateE2E(page, baseUrl) {
   await send("Ayer pesé 80 kg", "Peso de ayer apuntado.");
 
   const expectedToday = dateKeyInZone(now, RELATIVE_DATE_TIME_ZONE);
-  const firstTurn = rounds.findIndex((body) => body.input.at(-1)?.content === "Ayer pesé 80 kg");
+  const firstTurn = rounds.findIndex((body) => withoutDateLabel(String(body.input.at(-1)?.content)) === "Ayer pesé 80 kg");
   assert.equal(rounds.length - firstTurn, 2, "Una llamada a write_measurement y la respuesta final.");
   const instructions = String(rounds[firstTurn].instructions);
   assert.ok(
@@ -1978,8 +1985,15 @@ async function runRelativeDateE2E(page, baseUrl) {
     .filter((item) => item?.role === "user")
     .map((item) => (Array.isArray(item.content) ? item.content.map((part) => part.text ?? "").join("") : String(item.content)));
   assert.equal(userTexts.length, 2, `Coach debe recibir el mensaje antiguo y el nuevo: ${JSON.stringify(userTexts)}`);
-  assert.match(userTexts[0], /^\[Escrito el [a-záéíóú]+, \d{1,2} de [a-z]+ de \d{4}\] Hoy entrené pierna$/);
-  assert.equal(userTexts[1], "Ayer pesé 80 kg", "El mensaje de hoy no lleva fecha.");
+  const label = (date) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("es-ES", {
+      timeZone: RELATIVE_DATE_TIME_ZONE, day: "numeric", month: "long", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(date).map((part) => [part.type, part.value]));
+    return `[Escrito el ${parts.day} de ${parts.month} de ${parts.year} a las ${parts.hour}:${parts.minute}]`;
+  };
+  assert.equal(userTexts[0], `${label(threeDaysAgo)} Hoy entrené pierna`, "El mensaje de hace tres días lleva su fecha y su hora.");
+  assert.equal(userTexts[1], `${label(now)} Ayer pesé 80 kg`, "El mensaje de hoy lleva la hora actual.");
 
   const yesterday = previousDateKey(expectedToday);
   await page.waitForFunction(({ key, date }) => {

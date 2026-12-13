@@ -10,6 +10,7 @@ import {
   createCurrentDateContext,
   formatUtcOffset,
   messageDateLabel,
+  stripMessageDateLabel,
   utcOffsetMinutes,
   withMessageDate,
 } from "./currentDateContext";
@@ -73,7 +74,7 @@ describe("fecha de hoy para los asistentes", () => {
     expect(createCurrentDateContext(new Date(2028, 1, 29, 12, 0), null)).toContain("martes, 29 de febrero de 2028 (2028-02-29)");
   });
 
-  it("nunca envía la hora, que rompería la caché en cada petición", () => {
+  it("las instrucciones nunca llevan la hora, que rompería la caché en cada petición", () => {
     fc.assert(fc.property(
       fc.date({ min: new Date(2000, 0, 1), max: new Date(2100, 0, 1), noInvalidDate: true }),
       (now) => {
@@ -139,11 +140,20 @@ describe("fecha de hoy para los asistentes", () => {
   });
 });
 
-describe("fecha de los mensajes de otros días", () => {
-  it("no fecha los mensajes de hoy", () => {
+describe("fecha y hora de cada mensaje del usuario", () => {
+  it("los mensajes de hoy llevan la fecha y la hora en que se escribieron", () => {
     inZone("Europe/Madrid", () => {
       const now = new Date(2026, 11, 7, 20, 0);
-      expect(messageDateLabel(new Date(2026, 11, 7, 0, 5).toISOString(), 60, now)).toBeNull();
+      expect(messageDateLabel(new Date(2026, 11, 7, 0, 5).toISOString(), 60))
+        .toBe("[Escrito el 7 de diciembre de 2026 a las 00:05]");
+    });
+  });
+
+  it("el cambio de hora de verano no parece un viaje: la marca no lleva zona", () => {
+    inZone("Europe/Madrid", () => {
+      // Junio en Madrid es UTC+02:00 aunque hoy, en invierno, sea UTC+01:00.
+      expect(messageDateLabel(new Date(2026, 5, 15, 9, 30).toISOString(), 120))
+        .toBe("[Escrito el 15 de junio de 2026 a las 09:30]");
     });
   });
 
@@ -153,9 +163,8 @@ describe("fecha de los mensajes de otros días", () => {
       const now = new Date(2026, 11, 13, 18, 0);
       const dated = withMessageDate(
         { role: "user" as const, content: "Ayer pesé 80 kg", created_at: monday.toISOString(), utc_offset_minutes: 60 },
-        now,
       );
-      expect(dated.content).toBe("[Escrito el lunes, 7 de diciembre de 2026] Ayer pesé 80 kg");
+      expect(dated.content).toBe("[Escrito el 7 de diciembre de 2026 a las 09:30] Ayer pesé 80 kg");
     });
   });
 
@@ -164,29 +173,29 @@ describe("fecha de los mensajes de otros días", () => {
       // 02:00 del día 8 en Madrid son las 20:00 del día 7 en Nueva York.
       const createdAt = new Date(Date.UTC(2026, 11, 8, 1, 0)).toISOString();
       const now = new Date(2026, 11, 13, 12);
-      expect(messageDateLabel(createdAt, -300, now)).toBe("[Escrito el lunes, 7 de diciembre de 2026, UTC-05:00]");
-      expect(messageDateLabel(createdAt, 60, now)).toBe("[Escrito el martes, 8 de diciembre de 2026]");
+      expect(messageDateLabel(createdAt, -300)).toBe("[Escrito el 7 de diciembre de 2026 a las 20:00 (UTC-05:00)]");
+      expect(messageDateLabel(createdAt, 60)).toBe("[Escrito el 8 de diciembre de 2026 a las 02:00]");
     });
   });
 
   it("los mensajes antiguos sin desfase guardado se fechan en la zona actual, sin mostrarla", () => {
     inZone("Europe/Madrid", () => {
       const createdAt = new Date(Date.UTC(2026, 11, 8, 1, 0)).toISOString();
-      expect(messageDateLabel(createdAt, undefined, new Date(2026, 11, 13, 12)))
-        .toBe("[Escrito el martes, 8 de diciembre de 2026]");
+      expect(messageDateLabel(createdAt, undefined))
+        .toBe("[Escrito el 8 de diciembre de 2026 a las 02:00]");
     });
   });
 
-  it("solo fecha al usuario y deja intactas las respuestas del asistente y las fechas ilegibles", () => {
+  it("solo marca al usuario y deja intactas las respuestas del asistente y las fechas ilegibles", () => {
     const now = new Date(2026, 11, 13, 12);
     const old = new Date(2026, 11, 1, 12).toISOString();
     const assistant = { role: "assistant" as const, content: "Anotado.", created_at: old };
-    expect(withMessageDate(assistant, now)).toBe(assistant);
+    expect(withMessageDate(assistant)).toBe(assistant);
     const broken = { role: "user" as const, content: "hola", created_at: "no es una fecha" };
-    expect(withMessageDate(broken, now)).toBe(broken);
+    expect(withMessageDate(broken)).toBe(broken);
   });
 
-  it("en Google, la fecha va también como primera parte del contenido guardado", () => {
+  it("en Google, la marca va también como primera parte del contenido guardado", () => {
     inZone("Europe/Madrid", () => {
       const now = new Date(2026, 11, 13, 12);
       const dated = withMessageDate({
@@ -195,27 +204,31 @@ describe("fecha de los mensajes de otros días", () => {
         created_at: new Date(2026, 11, 10, 12).toISOString(),
         utc_offset_minutes: 60,
         googleInput: [{ type: "image", data: "AAA", mime_type: "image/jpeg" }],
-      }, now);
+      });
       expect(dated.googleInput).toEqual([
-        { type: "text", text: "[Escrito el jueves, 10 de diciembre de 2026]" },
+        { type: "text", text: "[Escrito el 10 de diciembre de 2026 a las 12:00]" },
         { type: "image", data: "AAA", mime_type: "image/jpeg" },
       ]);
     });
   });
 
-  it("property: la etiqueta es la fecha civil del instante en su zona, y solo falta si es la de hoy", () => {
+  it("el proveedor simulado ve el texto tal como lo escribió el usuario", () => {
+    expect(stripMessageDateLabel("[Escrito el 7 de diciembre de 2026 a las 09:30] Ayer pesé 80 kg")).toBe("Ayer pesé 80 kg");
+    expect(stripMessageDateLabel("[nota] sin marca")).toBe("[nota] sin marca");
+  });
+
+  it("property: la marca es la fecha y la hora civiles del instante en su zona", () => {
     inZone("Europe/Madrid", () => {
       fc.assert(fc.property(
         fc.date({ min: new Date(2020, 0, 1), max: new Date(2030, 0, 1), noInvalidDate: true }),
-        fc.date({ min: new Date(2020, 0, 1), max: new Date(2030, 0, 1), noInvalidDate: true }),
         fc.integer({ min: -12 * 60, max: 14 * 60 }).map((minutes) => minutes - (minutes % 15)),
-        (created, now, offset) => {
-          const label = messageDateLabel(created.toISOString(), offset, now);
+        (created, offset) => {
+          const label = messageDateLabel(created.toISOString(), offset);
           const shifted = new Date(created.getTime() + offset * 60_000);
-          const expected = `${shifted.getUTCDate()} de `;
-          const sameDay = shifted.toISOString().slice(0, 10)
-            === `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, "0")}-${`${now.getDate()}`.padStart(2, "0")}`;
-          return sameDay ? label === null : label !== null && label.includes(expected) && label.includes(`${shifted.getUTCFullYear()}`);
+          const time = shifted.toISOString().slice(11, 16);
+          return label !== null
+            && label.startsWith(`[Escrito el ${shifted.getUTCDate()} de `)
+            && label.includes(`${shifted.getUTCFullYear()} a las ${time}`);
         },
       ));
     });

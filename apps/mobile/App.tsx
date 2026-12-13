@@ -656,9 +656,9 @@ function messageTimestamp(now: Date = new Date()): Pick<ChatMessage, "created_at
   return { created_at: now.toISOString(), utc_offset_minutes: utcOffsetMinutes(now) };
 }
 
-/** Mensaje para el proveedor, con la fecha delante si el usuario lo escribió otro día. */
-function toDatedChatInput(message: ChatMessage, now: Date = new Date()): ChatInputMessage {
-  return toChatInput(withMessageDate(message, now));
+/** Mensaje para el proveedor; los del usuario llevan delante la fecha y la hora en que se escribieron. */
+function toDatedChatInput(message: ChatMessage): ChatInputMessage {
+  return toChatInput(withMessageDate(message));
 }
 
 function toChatInput(message: ChatInputMessage): ChatInputMessage {
@@ -2113,7 +2113,7 @@ function MiniChat({
       const history: ChatInputMessage[] = [
         { role: "system", content: `${policyLease.prompt.content}\n\n${systemPrompt}` },
         ...excludeLocalDisclosureMessages(mcMessages).map((message) => toDatedChatInput(message)),
-        { role: "user" as const, content: text },
+        toDatedChatInput(userMsg),
       ];
       let googleTurn: GoogleConversationTurn | undefined;
       const response = await callProviderChatAPI(provider, history, "personal-food-assistant", (turn) => { googleTurn = turn; });

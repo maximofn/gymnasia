@@ -4,11 +4,13 @@
  * de hoy). Sin ella, el modelo interpreta «ayer» o «este mes» con la fecha que
  * cree recordar de su entrenamiento y guarda o consulta un día equivocado.
  *
- * Se envía la fecha civil local y la zona horaria del dispositivo, nunca la
- * hora: la hora cambiaría en cada petición y rompería la caché de prompts. La
- * zona sí cambia poco, y sirve para que el modelo no se líe cuando el usuario
- * viaja entre husos. Se calcula en cada petición, así que una conversación que
- * cruza la medianoche recibe la fecha nueva.
+ * Las instrucciones llevan la fecha civil local y la zona horaria del
+ * dispositivo, que cambian como mucho una vez al día o al viajar. La hora no va
+ * ahí: cambiaría en cada petición y, al estar delante del historial, rompería la
+ * caché de prompts entera. Va en cada mensaje del usuario, que lleva delante la
+ * fecha y la hora en que se escribió: esa marca no cambia nunca, así que el
+ * historial sigue siendo un prefijo estable, y la del último mensaje es la hora
+ * actual.
  */
 import { localDateKey } from "../measurements/measurementContract";
 
@@ -69,10 +71,12 @@ export function createCurrentDateContext(
     "",
     "Usa esta fecha para interpretar «hoy», «ayer», «el martes», «esta semana», «el mes pasado», «hace dos semanas» " +
       "y cualquier otra fecha relativa, y para calcular las fechas que pases a las herramientas. " +
-      "Los mensajes del usuario escritos otro día empiezan con esa fecha entre corchetes: interpreta sus fechas relativas " +
-      "respecto al día en que se escribieron, no respecto a hoy. " +
-      "Un día de la semana dicho en pasado («el viernes», «el viernes pasado») es el más reciente anterior a hoy. " +
-      "Solo si una fecha relativa puede referirse de verdad a más de un día (por ejemplo, «el martes» dicho un martes: hoy o hace una semana), " +
+      "Cada mensaje del usuario empieza con la fecha y la hora locales en que lo escribió, entre corchetes; " +
+      "la del último mensaje es la hora actual. Interpreta las fechas relativas de cada mensaje respecto al día en que se escribió, " +
+      "no respecto a hoy. Esas marcas las pone la app: no las copies en tus respuestas. " +
+      "Un día de la semana dicho en pasado («el viernes», «el viernes pasado») es el más reciente anterior a hoy, " +
+      "salvo que coincida con el día de la semana de hoy: «el martes» dicho un martes puede ser hoy o hace una semana. " +
+      "En ese caso, y siempre que una fecha relativa pueda referirse de verdad a más de un día, " +
       "pregunta a qué día se refiere antes de guardar o consultar nada.",
   ].join("\n");
 }
@@ -89,33 +93,42 @@ export function appendCurrentDateContext(
 }
 
 /**
- * Etiqueta «[Escrito el lunes, 7 de diciembre de 2026]» para un mensaje de otro
- * día, o null si se escribió hoy o su fecha no se puede leer.
+ * Etiqueta «[Escrito el 7 de diciembre de 2026 a las 10:42]» de un
+ * mensaje del usuario, o null si su fecha no se puede leer.
  *
- * El día se calcula en la zona en que se escribió el mensaje, si se guardó su
- * desfase; si no (mensajes anteriores a GYM-268), en la zona actual del
- * dispositivo. Cuando el desfase guardado no coincide con el de ahora, la
- * etiqueta lo incluye para que el modelo vea que el usuario cambió de huso.
+ * Se calcula en la zona en que se escribió el mensaje, si se guardó su desfase;
+ * si no (mensajes anteriores a GYM-268), en la zona actual del dispositivo.
+ * Cuando el desfase guardado no coincide con el de la zona actual, la etiqueta
+ * lo incluye para que el modelo vea que el usuario cambió de huso. Fuera de ese
+ * caso, la etiqueta de un mensaje es siempre la misma y no rompe la caché.
  */
 export function messageDateLabel(
   createdAt: string | undefined,
   storedUtcOffsetMinutes: number | undefined,
-  now: Date = new Date(),
 ): string | null {
   if (typeof createdAt !== "string") return null;
   const instant = Date.parse(createdAt);
   if (!Number.isFinite(instant)) return null;
   const hasStoredOffset = isValidUtcOffsetMinutes(storedUtcOffsetMinutes);
   const offset = hasStoredOffset ? storedUtcOffsetMinutes : utcOffsetMinutes(new Date(instant));
-  // Desplazar el instante y leerlo en UTC da la fecha civil en esa zona.
+  // Desplazar el instante y leerlo en UTC da la fecha y la hora civiles en esa zona.
   const local = new Date(instant + offset * 60_000);
-  const year = local.getUTCFullYear();
-  const month = local.getUTCMonth();
-  const day = local.getUTCDate();
-  const key = `${`${year}`.padStart(4, "0")}-${`${month + 1}`.padStart(2, "0")}-${`${day}`.padStart(2, "0")}`;
-  if (key === localDateKey(now)) return null;
-  const zone = hasStoredOffset && offset !== utcOffsetMinutes(now) ? `, ${formatUtcOffset(offset)}` : "";
-  return `[Escrito el ${spokenDate(local.getUTCDay(), day, month, year)}${zone}]`;
+  const time = `${`${local.getUTCHours()}`.padStart(2, "0")}:${`${local.getUTCMinutes()}`.padStart(2, "0")}`;
+  // Se compara con el desfase que tenía la zona actual en ese instante, no con
+  // el de ahora: así el cambio de hora de verano no parece un viaje ni cambia
+  // la marca dos veces al año.
+  const zone = hasStoredOffset && offset !== utcOffsetMinutes(new Date(instant)) ? ` (${formatUtcOffset(offset)})` : "";
+  // Sin día de la semana: con «martes» en la marca, un modelo daba por resuelto
+  // «el martes» dicho un martes en vez de preguntar (evals de GYM-268).
+  const date = `${local.getUTCDate()} de ${MONTHS[local.getUTCMonth()]} de ${local.getUTCFullYear()}`;
+  return `[Escrito el ${date} a las ${time}${zone}]`;
+}
+
+const MESSAGE_DATE_LABEL = /^\[Escrito el [^\]\n]*\]\s*/u;
+
+/** Quita la marca de fecha que puso la app, para quien necesite el texto tal como lo escribió el usuario. */
+export function stripMessageDateLabel(content: string): string {
+  return content.replace(MESSAGE_DATE_LABEL, "");
 }
 
 type DatableMessage = {
@@ -127,13 +140,12 @@ type DatableMessage = {
 };
 
 /**
- * Antepone la fecha a los mensajes del usuario escritos otro día. Los de hoy y
- * las respuestas del asistente no cambian, así que el historial solo varía
- * cuando cambia el día, igual que el bloque de la fecha de hoy.
+ * Antepone a cada mensaje del usuario la fecha y la hora en que se escribió.
+ * Las respuestas del asistente no cambian.
  */
-export function withMessageDate<T extends DatableMessage>(message: T, now: Date = new Date()): T {
+export function withMessageDate<T extends DatableMessage>(message: T): T {
   if (message.role !== "user") return message;
-  const label = messageDateLabel(message.created_at, message.utc_offset_minutes, now);
+  const label = messageDateLabel(message.created_at, message.utc_offset_minutes);
   if (!label) return message;
   return {
     ...message,

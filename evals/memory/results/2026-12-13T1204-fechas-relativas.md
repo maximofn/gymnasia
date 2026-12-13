@@ -1,7 +1,7 @@
 # Evals de memoria — fechas-relativas
 
-- Fecha: 2026-12-13T09:52:59.373Z
-- Commit: `c9e7c58183cd` (con cambios sin commitear)
+- Fecha: 2026-12-13T12:04:12.047Z
+- Commit: `f029851c45fa` (con cambios sin commitear)
 - Modelos: openai `gpt-6-luna`, anthropic `claude-haiku-5-5`
 - Instrucciones: current `sha256:5960c03e8124`
 - 6 casos × 3 repeticiones
@@ -10,8 +10,8 @@
 
 | Proveedor | Configuración | Aprobados | Nota media | Errores | Llamadas/caso | Tokens entrada/caso | Tokens salida/caso |
 |---|---|---|---|---|---|---|---|
-| openai | current | 18/18 (100 %) | 100 % | 0 | 2,22 | 26.875 | 248 |
-| anthropic | current | 18/18 (100 %) | 100 % | 0 | 1,83 | 45.510 | 188 |
+| openai | current | 18/18 (100 %) | 100 % | 0 | 2,33 | 28.275 | 203 |
+| anthropic | current | 18/18 (100 %) | 100 % | 0 | 1,83 | 45.722 | 222 |
 
 ## Por categoría
 

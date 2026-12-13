@@ -15,8 +15,8 @@ export const PRIVACY_POLICY_URLS = {
 } as const;
 
 export const PRIVACY_POLICY_DIGESTS = {
-  es: "sha256:61d72627aeffedccf74251c90d738ac59838c26397ba41964d6a58d81e902cde",
-  en: "sha256:7eadb00a0991d358cd13bb0b8c8123b99ae59e95838f257e6067b3f6fc74df97",
+  es: "sha256:91c8aff4d2953caa3d652de8dd932edb9c4d8f731593a3f2e57432985142ba3e",
+  en: "sha256:8f95834e722b2bfb5f252b7dcf086296143fd27b3d5063fdf9e7d43fbc4eb055",
 } as const;
 
 export const MEDICAL_DISCLAIMER = {

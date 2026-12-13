@@ -170,11 +170,11 @@ envía, la petición incluye:
 
 - las instrucciones del sistema del asistente;
 - en el Coach y en los asistentes de alimentos, **la fecha de hoy de tu dispositivo**
-  (día de la semana, día, mes y año, sin la hora) y **su zona horaria** (por ejemplo,
+  (día de la semana, día, mes y año) y **su zona horaria** (por ejemplo,
   `Europe/Madrid (UTC+01:00)`), para que el asistente entienda «ayer» o «el martes».
   La zona horaria revela de forma aproximada la región en la que está tu dispositivo.
-  Los mensajes que escribiste otro día llevan delante la fecha en que los escribiste
-  y, si entonces tu dispositivo estaba en otra zona, su diferencia con UTC;
+  Cada mensaje tuyo lleva delante **la fecha y la hora local en que lo escribiste** y,
+  si entonces tu dispositivo estaba en otra zona, su diferencia con UTC;
 - en el chat principal, Gymnasia selecciona **hasta los últimos 20 mensajes** con
   una misma regla local para todos los proveedores. Después adapta ese contexto al
   formato de cada API. En Google, la petición conserva los intercambios de esa
