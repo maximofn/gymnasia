@@ -2,9 +2,6 @@
 type: "Reference"
 title: "Entrenamiento: plantillas, ejecución e historial"
 openwiki_generated: true
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-17T17:09:17.831Z
 sources:
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx

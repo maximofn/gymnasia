@@ -3,9 +3,6 @@ type: referencia técnica
 title: Runtime del agente Coach y observabilidad
 description: Contratos locales del turno Coach, seguridad sanitaria, herramientas, idempotencia, deshacer y trazas. Documenta límites de restauración y degradación sin atribuir garantías al proveedor remoto.
 tags: [agent-runtime, local-first, observability, tool-calling, safety]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -63,6 +60,9 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-13T23:17:09.498Z
 generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 ---
 

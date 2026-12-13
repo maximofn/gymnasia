@@ -1,15 +1,16 @@
 ---
 type: arquitectura de streaming
-title: Streaming, continuaciones y fallos de proveedores
+title: Transporte, streaming y bucles de proveedores
 description: Contratos del cliente móvil para consumir respuestas incrementales, continuar llamadas de herramientas y convertir fallos de proveedores en resultados seguros. Describe las diferencias entre OpenAI, Anthropic, Google Interactions y servidores Chat Completions compatibles.
 tags: [agent, streaming, sse, openai, anthropic, google]
 related:
   - ./runtime.md
   - ./provider-configuration.md
+  - ../services/anthropic-proxy.md
   - ../operations/runtime-behavior.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
+    at: 2026-12-13T23:17:09.498Z
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py
@@ -53,10 +54,10 @@ sources:
     resource: repo://apps/mobile/agent/toolLoopMetrics.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
 ---
 
-# Streaming, continuaciones y fallos de proveedores
+# Transporte, streaming y bucles de proveedores
 
 `requestProviderToolChat` es la entrada del chat con herramientas en `apps/mobile`. Compone el prompt de sistema, elige la ruta del proveedor, propaga deltas a la UI y entrega un turno ya ensamblado al bucle de herramientas. El transporte **no** ejecuta herramientas ni conserva una conversación: solo solicita, decodifica y valida un turno. Los bucles de `providerToolLoop.ts` y la ruta `custom_openai` conservan el contexto de su protocolo, ejecutan efectos permitidos y solicitan la continuación.
 
