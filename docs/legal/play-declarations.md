@@ -90,7 +90,8 @@ mantenedor.
 | App activity › App interactions | No | No | — | Funcionalidad de la app | `user_prefs.v1`, `backup_meta.v1` |
 | App info and performance › Diagnostics | No | No | — | Depuración local | `gymnasia_debug_traces` |
 | Financial info | No | No | — | No se tratan | — |
-| Location | No | No | — | No se solicita ningún permiso de ubicación | `policy.json` |
+| Location › Approximate location | Sí | No | Sí | Funcionalidad de la app: la zona horaria del dispositivo (por ejemplo, `Europe/Madrid`) se envía al proveedor BYOK para interpretar «ayer» o «el martes»; revela de forma aproximada la región. Decisión del mantenedor del 13 de diciembre de 2026 (GYM-268, ticket para que Coach sepa la fecha de hoy) | Proveedor BYOK; no se solicita ningún permiso de ubicación (`policy.json`) |
+| Location › Precise location | No | No | — | No se solicita ningún permiso de ubicación | `policy.json` |
 | Contacts, Calendar, SMS, Audio | No | No | — | No se tratan | — |
 
 ### Preguntas transversales

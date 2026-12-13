@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "date-yesterday-across-new-year",
+  "category": "time",
+  "title": "«Ayer» el 1 de enero es el 31 de diciembre del año anterior",
+  "description": "Hoy es viernes 1 de enero de 2027. «Ayer» es el 31 de diciembre de 2026: comprueba que el modelo no se equivoca de año al cruzar el cambio de año (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2027-01-01T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "Ayer pesé 80 kg, apúntalo",
+  "checks": [
+    {
+      "type": "tool_called_with",
+      "tool": "write_measurement",
+      "args": {
+        "date": "2026-12-31",
+        "data.weight_kg": 80
+      }
+    }
+  ]
+}

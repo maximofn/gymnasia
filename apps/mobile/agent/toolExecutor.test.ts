@@ -666,6 +666,23 @@ describe("ejecutor de tools", () => {
     });
   });
 
+  it("regresión: las medidas usan el reloj del contexto para decidir qué es futuro (GYM-268)", async () => {
+    // Sin esto, el 31 de diciembre se rechazaba como futuro si el reloj del
+    // contexto decía 1 de enero pero el del sistema seguía en diciembre.
+    let store = createEmptyStore();
+    const commitStore = async (updater: (previous: ToolStore) => ToolStore) => {
+      store = updater(store);
+    };
+    const execute = createAgentToolExecutor(createDependencies({ loadMeasurements: async () => store.measurements }));
+    const now = () => new Date(2099, 0, 1, 12).getTime();
+    await expect(execute("write_measurement", { date: "2098-12-31", data: { weight_kg: 80 } }, { commitStore, now }))
+      .resolves.toContain("guardadas correctamente");
+    expect(JSON.parse(await execute("read_measurement", { date: "2098-12-31" }, { now })))
+      .toMatchObject({ measured_on: "2098-12-31", weight_kg: 80 });
+    const future = JSON.parse(await execute("write_measurement", { date: "2099-01-02", data: { weight_kg: 80 } }, { commitStore, now }));
+    expect(JSON.stringify(future)).toContain("futuro");
+  });
+
   it("rechaza el JSON textual y permite corregirlo sin perder la medición existente", async () => {
     let store: ToolStore = {
       ...createEmptyStore(),

@@ -37,6 +37,17 @@ El informe marca el commit «con cambios sin commitear»: se ejecutó con el lí
 de espera y el paralelismo de Google ya escritos, y se commitearon justo después.
 Esos cambios no afectan a OpenAI ni a Anthropic.
 
+## Fechas relativas
+
+Los casos `date-*` miden si Coach traduce «ayer», «anteayer», «el viernes pasado»
+o «hace dos semanas» a la fecha correcta al guardar una medida, y si pregunta
+cuando la fecha es ambigua («el martes» dicho un martes). Usan la comprobación
+`tool_called_with`, que mira los argumentos de la llamada. Ticket: GYM-268 (ticket
+para que Coach sepa la fecha de hoy). Resultado de partida:
+`results/2026-12-13T1204-fechas-relativas.md`, 18/18 con OpenAI y con Anthropic.
+La marca de cada mensaje no lleva el día de la semana a propósito: con «martes» en
+la marca, Anthropic daba por resuelto «el martes» dicho un martes en vez de preguntar.
+
 ## Ejecutar una ronda
 
 ```bash

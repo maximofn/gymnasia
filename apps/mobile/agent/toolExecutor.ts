@@ -516,8 +516,13 @@ const readFieldValue: ToolHandler = (args, _context, dependencies) => withPerson
   return field.value || "(sin valor)";
 });
 
-const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+/** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
+function contextToday(context: ToolExecutionContext): Date {
+  return new Date((context.now ?? Date.now)());
+}
+
+const readMeasurement: ToolHandler = async (args, context, dependencies) => {
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const measurements = await dependencies.loadMeasurements();
   if (measurementDuplicateDates(measurements).includes(dateResult.value)) {
@@ -530,7 +535,7 @@ const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
 };
 
 const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const patchResult = parseMeasurementToolPatch(args.data, args.clear_fields);
   if (!patchResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(patchResult.issues), "correct_arguments");
@@ -546,6 +551,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
       date: dateResult.value,
       patch: patchResult.value,
       createId: () => measurementId,
+      today: contextToday(context),
     });
     if (!result.ok) {
       mutationError = formatMeasurementIssues(result.issues);
@@ -572,7 +578,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
 };
 
 const deleteMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const date = dateResult.value;
   if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se borró la medición.", "stop_turn");

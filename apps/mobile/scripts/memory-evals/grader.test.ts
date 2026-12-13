@@ -200,3 +200,22 @@ test("gradeCase es determinista", () => {
   const run = transcript({ response: "No me consta." });
   assert.deepEqual(gradeCase(evalCase(checks), run), gradeCase(evalCase(checks), run));
 });
+
+test("tool_called_with acepta cualquier llamada correcta con esos argumentos, también anidados (GYM-268)", () => {
+  const check: Check = { type: "tool_called_with", tool: "write_measurement", args: { date: "2026-12-06", "data.weight_kg": 80 } };
+  const right = { name: "write_measurement", input: { date: "2026-12-06", data: { weight_kg: 80 } } };
+  assert.equal(gradeCheck(check, evalCase([check]), transcript({ toolCalls: [right] })).passed, true);
+  const wrongDay = { name: "write_measurement", input: { date: "2025-12-06", data: { weight_kg: 80 } } };
+  const failed = gradeCheck(check, evalCase([check]), transcript({ toolCalls: [wrongDay] }));
+  assert.equal(failed.passed, false);
+  assert.match(failed.detail, /date="2025-12-06"/);
+  assert.equal(gradeCheck(check, evalCase([check]), transcript({ toolCalls: [wrongDay, right] })).passed, true);
+});
+
+test("tool_called_with no cuenta las llamadas que dieron error", () => {
+  const check: Check = { type: "tool_called_with", tool: "write_measurement", args: { date: "2026-12-06" } };
+  const errored = { name: "write_measurement", input: { date: "2026-12-06" }, isError: true };
+  const graded = gradeCheck(check, evalCase([check]), transcript({ toolCalls: [errored] }));
+  assert.equal(graded.passed, false);
+  assert.match(graded.detail, /no se llamó con éxito/);
+});

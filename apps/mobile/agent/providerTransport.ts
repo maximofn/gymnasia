@@ -1,3 +1,5 @@
+import { stripMessageDateLabel } from "./currentDateContext";
+
 export const GOOGLE_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
 export type FakeProviderSurface =
@@ -160,7 +162,7 @@ export function createFakeProviderResult(
       thinking: null,
     };
   }
-  const normalizedInput = userInput.trim().replace(/\s+/g, " ").slice(0, 80);
+  const normalizedInput = stripMessageDateLabel(userInput).trim().replace(/\s+/g, " ").slice(0, 80);
   return {
     content: normalizedInput
       ? `Fixture local de Gymnasia Coach para: “${normalizedInput}”.`

@@ -31,6 +31,7 @@ import {
 } from "./providerTransport";
 import type { GoogleContextBudget, GoogleContextReport } from "./googleContextBudget";
 import { requestCustomOpenAIChat } from "./customOpenAIChat";
+import { appendCurrentDateContext } from "./currentDateContext";
 
 export type { GoogleContextReport } from "./googleContextBudget";
 
@@ -57,6 +58,8 @@ export type ChatInputMessage = {
 
 export type ProviderChatRuntime = {
   fakeMode: boolean;
+  /** Reloj para la fecha de hoy que reciben los asistentes; por defecto, el del dispositivo. */
+  now?: () => Date;
   platform: string;
   environment?: string;
   googleFixturePort?: number;
@@ -155,11 +158,16 @@ export async function requestProviderText(
     return createFakeProviderResult(surface, latestUserInput).content;
   }
 
+  const baseSystemPrompt = messages
+    .filter((message) => message.role === "system")
+    .map((message) => message.content)
+    .join("\n\n");
+  // El asistente de comidas personales recibe la fecha de hoy (GYM-268). El
+  // clasificador sanitario, que usa este mismo cliente, no la necesita.
   const systemPrompt = composeAiSystemPrompt(
-    messages
-      .filter((message) => message.role === "system")
-      .map((message) => message.content)
-      .join("\n\n"),
+    surface === "personal-food-assistant"
+      ? appendCurrentDateContext(baseSystemPrompt, runtime.now?.() ?? new Date())
+      : baseSystemPrompt,
     surface,
   );
   const nonSystemMessages: Array<{ role: "assistant" | "user"; content: string }> = messages

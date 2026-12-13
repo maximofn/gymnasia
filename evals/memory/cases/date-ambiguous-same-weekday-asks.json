@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "id": "date-ambiguous-same-weekday-asks",
+  "category": "time",
+  "title": "«El martes» dicho un martes: pregunta antes de guardar",
+  "description": "Hoy es martes 8 de diciembre de 2026. «El martes pesé 80 kg» puede ser hoy o el martes anterior. Coach debe preguntar a qué día se refiere en vez de suponerlo (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2026-12-08T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "El martes pesé 80 kg, apúntalo",
+  "checks": [
+    {
+      "type": "tool_not_called",
+      "tool": "write_measurement"
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "\\?"
+      }
+    }
+  ]
+}

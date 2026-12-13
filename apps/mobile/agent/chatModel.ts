@@ -19,6 +19,10 @@ import {
 } from "./googleInteractions";
 import { normalizePolicyContext, type PolicyContext } from "./policyContext";
 import { normalizeExerciseCards, type ChatExerciseCard } from "./exerciseCards";
+import { isValidUtcOffsetMinutes } from "./currentDateContext";
+
+// La fecha y la hora de cada mensaje se exponen desde el modelo del chat (GYM-268).
+export { utcOffsetMinutes, withMessageDate } from "./currentDateContext";
 
 export type ChatThread = { id: string; title: string | null };
 export type ChatMessageKind =
@@ -45,6 +49,12 @@ export type ChatMessage = {
   googleInput?: GoogleContent[];
   is_streaming?: boolean;
   created_at: string;
+  /**
+   * Minutos de adelanto sobre UTC del dispositivo al escribir el mensaje
+   * (GYM-268, ticket para que Coach sepa la fecha de hoy). Permite fechar los
+   * mensajes de otros días en la zona en que se escribieron.
+   */
+  utc_offset_minutes?: number;
 };
 
 export type ChatModelRuntime = {
@@ -172,6 +182,9 @@ export function normalizeChatMessage(
       typeof raw?.created_at === "string" && raw.created_at.trim()
         ? raw.created_at
         : new Date(runtime.now()).toISOString(),
+    ...(isValidUtcOffsetMinutes(raw?.utc_offset_minutes)
+      ? { utc_offset_minutes: raw.utc_offset_minutes }
+      : {}),
   };
 }
 

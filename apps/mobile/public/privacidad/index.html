@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad de Gymnasia</title>
 <meta name="description" content="Qué datos guarda Gymnasia, dónde se almacenan, qué se envía al proveedor de IA que elijas y cómo borrar tus datos o ejercer tus derechos.">
-<meta name="gymnasia-policy-version" content="2026-12-v14">
-<meta name="gymnasia-policy-digest" content="sha256:78cdcc574184141bad54ef79c166f8609c2d393395cc8df5634421cd6b1e0987">
+<meta name="gymnasia-policy-version" content="2026-12-v15">
+<meta name="gymnasia-policy-digest" content="sha256:91c8aff4d2953caa3d652de8dd932edb9c4d8f731593a3f2e57432985142ba3e">
 <link rel="canonical" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="es" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="en" href="https://gymnasia.maximofn.com/privacy">
@@ -55,7 +55,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
 <body>
 <main>
   <h1>Política de privacidad de Gymnasia</h1>
-  <p class="meta">Versión 2026-12-v14 · en vigor desde 2026-12-11 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
+  <p class="meta">Versión 2026-12-v15 · en vigor desde 2026-12-13 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
   <p class="langs"><a href="https://gymnasia.maximofn.com/privacy">English version</a></p>
   <nav>
     <h2>Contenido</h2>
@@ -149,6 +149,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
     <p>Cuando una consulta del asistente necesita el modelo, tu dispositivo se conecta <strong>directamente</strong> con el proveedor que hayas elegido. Una búsqueda explícita de calorías por 100 g que se resuelve con el catálogo local no genera esa petición. Cuando sí se envía, la petición incluye:</p>
     <ul>
       <li>las instrucciones del sistema del asistente;</li>
+      <li>en el Coach y en los asistentes de alimentos, <strong>la fecha de hoy de tu dispositivo</strong> (día de la semana, día, mes y año) y <strong>su zona horaria</strong> (por ejemplo, <code>Europe/Madrid (UTC+01:00)</code>), para que el asistente entienda «ayer» o «el martes». La zona horaria revela de forma aproximada la región en la que está tu dispositivo. Cada mensaje tuyo lleva delante <strong>la fecha y la hora local en que lo escribiste</strong> y, si entonces tu dispositivo estaba en otra zona, su diferencia con UTC;</li>
       <li>en el chat principal, Gymnasia selecciona <strong>hasta los últimos 20 mensajes</strong> con una misma regla local para todos los proveedores. Después adapta ese contexto al formato de cada API. En Google, la petición conserva los intercambios de esa selección con sus pasos de respuesta y herramientas; si supera los límites de tamaño de la API, retira intercambios completos empezando por el más antiguo. Los asistentes de alimentos envían el historial reciente de su sesión, limitado a diez intercambios en Google;</li>
       <li>los resultados de las herramientas que el asistente utiliza a petición tuya, que pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo, las calorías diarias y el reparto de macros que hayas configurado, con tu último peso registrado. Cuando preguntas por un periodo, pueden incluir de una vez las medidas de hasta un año, las calorías y macros por día de hasta tres meses (el detalle de alimentos, de hasta dos semanas) y los entrenamientos que has hecho en hasta un año, con su fecha, rutina, duración y volumen, y el detalle de los ejercicios (series, repeticiones y cargas);</li>
       <li>en el estimador de comida, <strong>las imágenes que le proporcionas</strong>, codificadas dentro de la petición.</li>
@@ -280,7 +281,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
   </section>
 
   <footer>
-    <p>Política de privacidad de Gymnasia · 2026-12-v14 · 2026-12-11</p>
+    <p>Política de privacidad de Gymnasia · 2026-12-v15 · 2026-12-13</p>
   </footer>
 </main>
 </body>

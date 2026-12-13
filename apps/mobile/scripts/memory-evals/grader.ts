@@ -88,6 +88,14 @@ function successfulCalls(transcript: RunTranscript, tool: string): TranscriptToo
   return transcript.toolCalls.filter((call) => call.name === tool && !call.isError);
 }
 
+/** Valor de un argumento por ruta con puntos («data.weight_kg»), o undefined. */
+function argumentAt(input: Record<string, unknown>, path: string): unknown {
+  return path.split(".").reduce<unknown>(
+    (value, key) => (value !== null && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined),
+    input,
+  );
+}
+
 function fieldMatches(
   field: Pick<MemoryField, "key" | "value">,
   key: TextPattern | undefined,
@@ -115,6 +123,17 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
       return count === 0
         ? result(true, `${check.tool} no se llamó`)
         : result(false, `${check.tool} se llamó ${count} vez/veces`);
+    }
+    case "tool_called_with": {
+      const calls = successfulCalls(transcript, check.tool);
+      const wanted = Object.entries(check.args).map(([path, value]) => `${path}=${JSON.stringify(value)}`).join(", ");
+      const match = calls.find((call) => Object.entries(check.args)
+        .every(([path, value]) => argumentAt(call.input, path) === value));
+      if (match) return result(true, `${check.tool} se llamó con ${wanted}`);
+      if (calls.length === 0) return result(false, `${check.tool} no se llamó con éxito; se esperaba ${wanted}`);
+      const seen = calls.map((call) => Object.keys(check.args)
+        .map((path) => `${path}=${JSON.stringify(argumentAt(call.input, path))}`).join(", ")).join(" | ");
+      return result(false, `${check.tool} se llamó con ${seen}; se esperaba ${wanted}`);
     }
     case "memory_contains": {
       const match = transcript.finalMemory.find((field) => fieldMatches(field, check.key, check.value));

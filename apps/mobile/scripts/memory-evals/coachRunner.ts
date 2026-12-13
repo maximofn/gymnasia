@@ -13,6 +13,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 
 import { selectCoachContext } from "../../agent/coachContext";
+import { utcOffsetMinutes, withMessageDate } from "../../agent/currentDateContext";
 import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
@@ -147,7 +148,14 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean) {
 function messagesFor(evalCase: EvalCase, setup: ConfigurationSetup): ChatInputMessage[] {
   const conversation: ChatInputMessage[] = [
     ...evalCase.history.map((turn) => ({ role: turn.role, content: turn.content })),
-    { role: "user", content: evalCase.question },
+    // Como en la app, la pregunta lleva delante la fecha y la hora en que se
+    // escribe (GYM-268). El historial de los casos no tiene fechas, así que va sin marca.
+    withMessageDate({
+      role: "user",
+      content: evalCase.question,
+      created_at: evalCase.now,
+      utc_offset_minutes: utcOffsetMinutes(new Date(evalCase.now)),
+    }),
   ];
   return [
     { role: "system", content: setup.systemPrompt },
