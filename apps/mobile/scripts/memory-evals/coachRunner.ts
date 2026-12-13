@@ -20,6 +20,8 @@ import {
   applyPersonalDataUpsert,
   buildPersonalDataStore,
   plainPersonalDataFields,
+  type PersonalDataField,
+  type PersonalDataProvenance,
   type PersonalDataUndoUpdate,
 } from "../../agent/personalData";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
@@ -38,7 +40,7 @@ import { parseExerciseCatalog } from "../../catalogs/schemaValidation";
 import type { EvalCase } from "./caseFormat";
 import type { ConfigurationSetup } from "./configurations";
 import { createFetchXmlHttpRequest } from "./fetchXmlHttpRequest";
-import type { RunTranscript, TranscriptToolCall } from "./grader";
+import type { RunTranscript, TranscriptMemoryField, TranscriptToolCall } from "./grader";
 
 export type EvalProvider = "openai" | "anthropic" | "google";
 
@@ -87,12 +89,36 @@ export function toolFilteringFetch(inner: typeof fetch, removed: ReadonlySet<str
   }) as typeof fetch;
 }
 
+/**
+ * La memoria como la mira el corrector: cada valor superado de un dato aparece
+ * como una entrada más con su fecha de caducidad, y el tipo y la fecha del hecho
+ * pasan tal cual.
+ */
+export function transcriptMemory(fields: readonly PersonalDataField[]): TranscriptMemoryField[] {
+  return fields.flatMap((field) => {
+    const typed = {
+      ...(field.kind !== undefined ? { kind: field.kind } : {}),
+      ...(field.occurredOn !== undefined ? { occurredOn: field.occurredOn } : {}),
+    };
+    return [
+      ...(field.history ?? []).map((past) => ({
+        key: field.key,
+        description: field.description,
+        value: past.value,
+        ...typed,
+        supersededOn: past.supersededAt.slice(0, 10),
+      })),
+      { key: field.key, description: field.description, value: field.value, ...typed },
+    ];
+  });
+}
+
 function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
   return undo ? { mode: "record", ...undo } : { mode: "keep" };
 }
 
 /** Repositorio de memoria igual que el de la app, pero guardado en una variable. */
-function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean) {
+function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: number) {
   let stored: string | null = null;
   let original: string | null = null;
   const repository = createPersonalDataRepository({
@@ -118,9 +144,14 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean) {
     repository,
     dependencies: {
       loadPersonalData: async () => plainPersonalDataFields((await repository.read()).fields),
-      savePersonalData: async (patches: Parameters<typeof applyPersonalDataUpsert>[1], operationId?: string, undo?: PersonalDataUndoRecord) => {
+      savePersonalData: async (
+        patches: Parameters<typeof applyPersonalDataUpsert>[1],
+        operationId?: string,
+        undo?: PersonalDataUndoRecord,
+        provenance?: PersonalDataProvenance,
+      ) => {
         await repository.update((current) => applyPersonalDataUpsert(
-          current, patches, { operationId, update: undoUpdate(undo) },
+          current, patches, { operationId, update: undoUpdate(undo), now: nowMs, provenance },
         ));
       },
       deletePersonalData: async (key: string, operationId?: string, undo?: PersonalDataUndoRecord) => {
@@ -205,8 +236,8 @@ function safeErrorMessage(error: unknown, apiKey: string): string {
 export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const { evalCase, setup } = input;
   const nowMs = Date.parse(evalCase.now);
-  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory);
-  const initialMemory = plainPersonalDataFields((await memory.repository.read()).fields);
+  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs);
+  const initialMemory = transcriptMemory((await memory.repository.read()).fields);
   let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [] };
   let nextId = 0;
   const executor = createDetailedAgentToolExecutor({
@@ -247,6 +278,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
             exercisesRepo: input.exercises,
             operationId: `${call.executionId}:${call.name}:${call.occurrence}:${toolCalls.length}`,
             threadId: `eval-${evalCase.id}`,
+            sourceMessageId: call.executionId,
             now: () => nowMs,
           });
           toolCalls.push({
@@ -265,7 +297,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   }
 
   const finished = events.find((event) => event.phase === "loop_finished");
-  const finalMemory = plainPersonalDataFields((await memory.repository.read()).fields);
+  const finalMemory = transcriptMemory((await memory.repository.read()).fields);
   return {
     toolCalls,
     initialMemory,

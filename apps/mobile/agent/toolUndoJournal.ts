@@ -23,7 +23,12 @@ type UndoMeasurement = { id: string; measured_on: string };
 type UndoTemplate = { id: string };
 type UndoDietDay = { day_date: string; meals: DietMeal[] };
 
-export type UndoPersonalDataField = { key: string; description: string; value: string };
+/**
+ * Dato de la memoria tal como se guarda en el historial: con sus metadatos (tipo,
+ * fechas, origen, historia), para que deshacer los restaure. Este módulo no los
+ * interpreta; los valida `personalData` al volver a guardar.
+ */
+export type UndoPersonalDataField = { key: string; description: string; value: string; [metadata: string]: unknown };
 
 export type ToolUndoSlice =
   | {
@@ -444,7 +449,8 @@ export function revertToolUndoEntry<S extends UndoableStore>(
 
 /** Lo mismo para la memoria personal, que vive en su propio almacén. */
 function plainFields(fields: readonly UndoPersonalDataField[]): UndoPersonalDataField[] {
-  return fields.map(({ key, description, value }) => ({ key, description, value }));
+  // Sin la identidad local, que el historial no guarda.
+  return fields.map(({ id: _id, revision: _revision, ...field }) => clone(field) as UndoPersonalDataField);
 }
 
 function fieldsByKey(fields: readonly UndoPersonalDataField[]): Map<string, UndoPersonalDataField> | null {

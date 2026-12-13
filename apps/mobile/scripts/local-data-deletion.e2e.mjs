@@ -123,9 +123,18 @@ function seedEntries() {
   return {
     [keys.store]: JSON.stringify(seedStore()),
     [keys.personalData]: JSON.stringify({
-      schemaVersion: 2,
+      schemaVersion: 3,
       fields: [
-        { key: "objetivo", description: "Dato marcado", value: `memory-${marker}` },
+        {
+          key: "objetivo",
+          description: "Dato marcado",
+          value: `memory-${marker}`,
+          kind: "stable",
+          recordedAt: new Date().toISOString(),
+          origin: "coach",
+          // Enlace al mensaje del que salió: al borrar las conversaciones pasa a «origen borrado».
+          source: { status: "linked", threadId: "thread-e2e", messageId: "message-e2e" },
+        },
       ],
       toolOperationReceipts: [{
         operationId: "b".repeat(64),
@@ -309,6 +318,10 @@ async function run() {
     assert.deepEqual(await publicCache(page), ["public-cache-deletion-fixture"]);
     assert.match(partial[keys.personalData] ?? "", new RegExp(`memory-${marker}`));
     assert.deepEqual(JSON.parse(partial[keys.personalData]).toolOperationReceipts, []);
+    assert.deepEqual(
+      JSON.parse(partial[keys.personalData]).fields.map((field) => [field.value, field.kind, field.source]),
+      [[`memory-${marker}`, "stable", { status: "deleted" }]],
+    );
     assert.match(partial[keys.personalFoods] ?? "", new RegExp(`food-${marker}`));
     for (const cacheKey of [keys.foodsCacheV2, keys.productsCacheV2, keys.recipesCacheV2, keys.exercisesCacheV3]) {
       assert.ok(partial[cacheKey], `el borrado parcial debe conservar ${cacheKey}`);

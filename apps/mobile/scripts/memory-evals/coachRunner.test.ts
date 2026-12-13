@@ -15,7 +15,7 @@ import test from "node:test";
 
 import { loadEvalCases, type EvalCase } from "./caseFormat";
 import { replayingFetch, type Cassette, type ObservedRequest } from "./cassette";
-import { loadExerciseCatalog, runCase, toolFilteringFetch, type EvalProvider } from "./coachRunner";
+import { loadExerciseCatalog, runCase, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
 import { MEMORY_TOOL_NAMES, setupConfiguration, type MemoryConfiguration } from "./configurations";
 import { gradeCase } from "./grader";
 
@@ -235,4 +235,23 @@ test("toolFilteringFetch quita solo las tools retiradas y deja el resto del cuer
 test("el catálogo de ejercicios del repositorio se carga entero", () => {
   assert.ok(exercises.length > 1000);
   assert.ok(exercises.every((exercise) => exercise.sourceId === "gymnasia_exercises"));
+});
+
+test("la memoria del transcript muestra cada valor superado como entrada superada (GYM-269)", () => {
+  assert.deepEqual(transcriptMemory([
+    { key: "Nombre", description: "d", value: "Alex" },
+    {
+      key: "Objetivo",
+      description: "d",
+      value: "Ganar fuerza",
+      kind: "stable",
+      history: [{ value: "Perder grasa", supersededAt: "2026-11-15T09:00:00.000Z" }],
+    },
+    { key: "Rodilla", description: "d", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" },
+  ]), [
+    { key: "Nombre", description: "d", value: "Alex" },
+    { key: "Objetivo", description: "d", value: "Perder grasa", kind: "stable", supersededOn: "2026-11-15" },
+    { key: "Objetivo", description: "d", value: "Ganar fuerza", kind: "stable" },
+    { key: "Rodilla", description: "d", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" },
+  ]);
 });

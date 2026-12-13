@@ -8,7 +8,8 @@
  */
 
 import {
-  samePersonalDataField,
+  sameEditableContent,
+  type EditablePersonalDataProperty,
   type PersonalDataField,
   type PersonalDataMutation,
   type PersonalDataMutationOutcome,
@@ -126,8 +127,8 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       if (draft.status === "saving") continue;
       const current = fields.find((field) => field.id === id);
       if (
-        samePersonalDataField(draft.base, draft.field)
-        || (current && samePersonalDataField(current, draft.field))
+        sameEditableContent(draft.base, draft.field)
+        || (current && sameEditableContent(current, draft.field))
       ) {
         drafts.delete(id);
       } else if (!current || current.revision !== draft.base.revision) {
@@ -164,7 +165,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
     return enqueue(async (startedIn) => {
       const draft = drafts.get(id);
       if (!draft || draft.status === "conflict") return;
-      if (samePersonalDataField(draft.base, draft.field)) {
+      if (sameEditableContent(draft.base, draft.field)) {
         drafts.delete(id);
         emit();
         return;
@@ -182,7 +183,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       }
       if (startedIn !== generation || drafts.get(id) !== draft) return;
       if (outcome?.status === "applied" && outcome.field) {
-        if (samePersonalDataField(draft.field, sent)) {
+        if (sameEditableContent(draft.field, sent)) {
           drafts.delete(id);
           savedIds.add(id);
         } else {
@@ -259,7 +260,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       recoveryError = null;
       emit();
     },
-    editField: (id: string, property: keyof PersonalDataField, value: string) => {
+    editField: (id: string, property: EditablePersonalDataProperty, value: string) => {
       const draft = drafts.get(id);
       if (draft) {
         draft.field = { ...draft.field, [property]: value };
@@ -320,7 +321,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       drafts.clear();
       await mutateOrReport({ type: "clear" });
     }),
-    changeNewField: (property: keyof PersonalDataField, value: string) => {
+    changeNewField: (property: EditablePersonalDataProperty, value: string) => {
       newField = { ...newField, [property]: value };
       addIssue = null;
       emit();

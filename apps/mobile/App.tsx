@@ -49,6 +49,7 @@ import {
   buildPersonalDataStore,
   inspectPersonalDataFields,
   inspectPersonalDataStore,
+  markPersonalDataSourcesDeleted,
   parsePersonalDataStore,
   PersonalDataUnavailableError,
   plainPersonalDataFields,
@@ -56,6 +57,7 @@ import {
   type PersonalDataDeletionOutcome,
   type PersonalDataField,
   type PersonalDataPatch,
+  type PersonalDataProvenance,
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
@@ -1069,9 +1071,10 @@ async function savePersonalData(
   patches: PersonalDataPatch[],
   operationId?: string,
   undo?: PersonalDataUndoRecord,
+  provenance?: PersonalDataProvenance,
 ): Promise<void> {
   await personalDataRepository.update((current) => applyPersonalDataUpsert(
-    current, patches, { operationId, update: personalDataUndoUpdate(undo) },
+    current, patches, { operationId, update: personalDataUndoUpdate(undo), provenance },
   ));
 }
 
@@ -1118,7 +1121,9 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
     if (currentRaw === null) return;
     const inspection = inspectPersonalDataStore(currentRaw);
     if (!("store" in inspection)) throw new Error(MEMORY_DAMAGED_DELETION_MESSAGE);
-    const current = inspection.store;
+    // Las conversaciones se borran y la memoria se conserva: sus enlaces pasan a
+    // «origen borrado» en la misma escritura (GYM-269).
+    const current = markPersonalDataSourcesDeleted(inspection.store);
     const raw = JSON.stringify({ ...current, toolOperationReceipts: [], toolUndoJournal: [] });
     await AsyncStorage.setItem(PERSONAL_DATA_STORAGE_KEY, raw);
     if (await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY) !== raw) {
@@ -1308,6 +1313,7 @@ function createToolExecutionContext(
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
+  sourceMessageId?: string,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1327,6 +1333,7 @@ function createToolExecutionContext(
     getExerciseCatalogAvailability,
     getActiveWorkoutTemplateId,
     threadId,
+    sourceMessageId,
   };
 }
 
@@ -1346,6 +1353,7 @@ async function executeChatTool(
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
+  sourceMessageId?: string,
 ) {
   return executeAgentTool(
     name,
@@ -1364,6 +1372,7 @@ async function executeChatTool(
       getExerciseCatalogAvailability,
       getActiveWorkoutTemplateId,
       threadId,
+      sourceMessageId,
     ),
   );
 }
@@ -1868,6 +1877,8 @@ async function callProviderChatAPIWithTools(
           options?.getExerciseCatalogAvailability,
           options?.getActiveWorkoutTemplateId,
           options?.threadId,
+          // El id de la ejecución es el del mensaje del usuario que la lanzó.
+          call.executionId === "legacy-execution" ? undefined : call.executionId,
         );
       },
       reconcileToolOperation,
@@ -8739,7 +8750,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           const raw = await AsyncStorage.getItem(PERSONAL_DATA_STORAGE_KEY);
           if (raw === null) return true;
           const stored = parsePersonalDataStore(raw);
-          return stored.toolOperationReceipts.length === 0 && stored.toolUndoJournal.length === 0;
+          return stored.toolOperationReceipts.length === 0
+            && stored.toolUndoJournal.length === 0
+            && stored.fields.every((field) => field.source?.status !== "linked");
         },
       });
     } else {

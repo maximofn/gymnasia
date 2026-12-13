@@ -33,7 +33,9 @@ function setup(initial: unknown = [field("nombre", "Ana"), field("objetivo", "fu
     state,
     storage,
     repository: createPersonalDataRepository(storage),
-    plain: () => plainPersonalDataFields(parsePersonalDataStore(raw).fields),
+    // El contenido; el tipo, las fechas y el origen se prueban en personalData.test.ts.
+    plain: () => plainPersonalDataFields(parsePersonalDataStore(raw).fields)
+      .map(({ key, description, value }) => ({ key, description, value })),
     raw: () => raw,
     setRaw: (next: string) => { raw = next; },
     original: () => (saved === null ? null : JSON.parse(saved) as { rawPayload: string; issues: unknown[] }),
@@ -320,7 +322,7 @@ describe("memoria dañada", () => {
 
   it("una versión posterior se conserva y no ofrece recuperación parcial", async () => {
     const { repository, setRaw, raw } = broken();
-    const future = JSON.stringify({ schemaVersion: 3, fields: [field("nombre")] });
+    const future = JSON.stringify({ schemaVersion: 4, fields: [field("nombre")] });
     setRaw(future);
     const { damage } = await repository.inspect();
     expect(damage).toMatchObject({ kind: "future", fields: [] });

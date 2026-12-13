@@ -387,6 +387,21 @@ const dispatchScenarios: Record<string, {
 };
 
 describe("contrato del despachador", () => {
+  it("guardar un dato le dice a la memoria de qué mensaje salió, sin pedírselo al modelo (GYM-269)", async () => {
+    const savePersonalData = vi.fn(async () => {});
+    const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
+    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza" }]);
+    await execute("save_personal_data", { personal_data }, { threadId: "hilo-1", sourceMessageId: "msg-1" });
+    expect(savePersonalData).toHaveBeenLastCalledWith(
+      [{ key: "Objetivo", description: "d", value: "Fuerza" }],
+      undefined,
+      expect.anything(),
+      { threadId: "hilo-1", messageId: "msg-1" },
+    );
+    // Sin conversación no hay enlace posible.
+    await execute("save_personal_data", { personal_data }, { sourceMessageId: "msg-1" });
+    expect(savePersonalData.mock.lastCall).toHaveLength(1);
+  });
   it("no convierte JSON ilegible de memoria en un borrado confirmado", async () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));

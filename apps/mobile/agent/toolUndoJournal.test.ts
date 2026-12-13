@@ -368,7 +368,7 @@ describe("historial de deshacer: cada tool vuelve exactamente al estado previo",
   it("guardar un dato conserva los demás, y deshacerlo recupera el valor anterior", async () => {
     const h = harness();
     await h.run("save_personal_data", { personal_data: JSON.stringify([{ key: "objetivo", description: "", value: "x" }]) });
-    expect(plainPersonalDataFields(h.personal.fields)).toEqual([
+    expect(plainPersonalDataFields(h.personal.fields).map(({ key, description, value }) => ({ key, description, value }))).toEqual([
       { key: "objetivo", description: "Meta principal", value: "x" },
       { key: "lesion", description: "Lesiones", value: "rodilla izquierda" },
     ]);
@@ -445,8 +445,11 @@ describe("historial de deshacer: conflictos", () => {
     await h.run("save_personal_data", { personal_data: JSON.stringify([{ ...objetivo, value: "ganar fuerza" }]) });
     const entry = h.entries()[0];
     const nuevo = { key: "nuevo", description: "", value: "a mano" };
+    // La memoria real tras el guardado de Coach, que lleva su hora y su origen.
+    const [guardado] = plainPersonalDataFields(h.personal.fields);
+    expect(guardado).toMatchObject({ value: "ganar fuerza", origin: "coach" });
     expect(revertPersonalDataUndoEntry([
-      { ...objetivo, value: "ganar fuerza" }, { ...lesion, value: "hombro" }, nuevo,
+      guardado, { ...lesion, value: "hombro" }, nuevo,
     ], entry)).toEqual({ ok: true, fields: [objetivo, { ...lesion, value: "hombro" }, nuevo] });
   });
 

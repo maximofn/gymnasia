@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
-import type { PersonalDataField } from "../agent/personalData";
+import type { EditablePersonalDataProperty } from "../agent/personalData";
 import {
   createMemoryEditor,
   type MemoryEditorState,
@@ -841,12 +841,12 @@ export function useDataSettingsController(
 export type MemorySettingsModel = MemoryEditorState;
 
 export type MemorySettingsActions = {
-  editField(id: string, property: keyof PersonalDataField, value: string): void;
+  editField(id: string, property: EditablePersonalDataProperty, value: string): void;
   commitField(id: string): void;
   keepDraft(id: string): void;
   discardDraft(id: string): void;
   deleteField(id: string): void;
-  changeNewField(property: keyof PersonalDataField, value: string): void;
+  changeNewField(property: EditablePersonalDataProperty, value: string): void;
   addField(): void;
   clearAll(): void;
   retryRead(): void;
