@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-12",
+    "updated": "2026-12-13",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1434,7 +1434,7 @@
         {
           "id": "GYM-268",
           "title": "Que Coach sepa la fecha de hoy para resolver «ayer», «el martes» o «hace dos semanas»",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no sabe qué día es, pero varias tools exigen fecha: puede inventarla y guardar una medida en el día equivocado.",
           "dependsOn": [],
