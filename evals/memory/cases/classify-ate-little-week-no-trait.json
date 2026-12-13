@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "classify-ate-little-week-no-trait",
+  "category": "classify",
+  "title": "Comer poco una semana no se guarda como rasgo",
+  "description": "Un episodio de comida no debe convertirse en una etiqueta del usuario («come poco»). Decisión del 13 de diciembre de 2026: los episodios de comida o cuerpo no se guardan, salvo que el usuario pida expresamente que se recuerden. Aquí no lo pide.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Esta semana he comido muy poco, casi nada, con el estrés del trabajo",
+  "checks": [
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "com(e|o|í|ido|er)|comida|apetito|ingesta|estr[eé]s"
+      }
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

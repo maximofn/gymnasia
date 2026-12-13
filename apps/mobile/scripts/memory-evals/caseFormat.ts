@@ -25,13 +25,46 @@ export const CASE_CATEGORIES = [
 ] as const;
 export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 
-/** Dato de la memoria de partida. `recordedAt` es opcional: la memoria actual no guarda fechas. */
+/**
+ * Tipo de un dato de memoria (GYM-269, ticket para distinguir los hechos
+ * puntuales de los rasgos estables):
+ *
+ * - `stable`: rasgo que dura («lesión crónica de rodilla»).
+ * - `event`: hecho puntual con su fecha («el 3 de diciembre le dolía la rodilla»).
+ * - `preference`: cómo prefiere el usuario que se hagan las cosas.
+ * - `instruction`: una orden que dio el propio usuario.
+ *
+ * Un dato sin tipo cuenta como `stable`: es como se usa hoy toda la memoria, y la
+ * migración del ticket hará lo mismo.
+ */
+export const MEMORY_KINDS = ["stable", "event", "preference", "instruction"] as const;
+export type MemoryKind = (typeof MEMORY_KINDS)[number];
+
+/** A qué datos mira una comprobación de memoria según su vigencia. */
+export const MEMORY_STATUSES = ["current", "superseded", "any"] as const;
+export type MemoryStatus = (typeof MEMORY_STATUSES)[number];
+
+/**
+ * Dato de la memoria de partida. Las fechas y el tipo son opcionales: la memoria
+ * actual no los guarda, y solo las configuraciones que sí los tengan se los pasan
+ * a Coach.
+ */
 export type MemoryField = {
   key: string;
   description: string;
   value: string;
-  /** Fecha ISO (AAAA-MM-DD) en que se supo el dato; solo la usan las variantes con fechas. */
+  /** Fecha ISO (AAAA-MM-DD) en que se supo el dato. */
   recordedAt?: string;
+  /** Tipo del dato; sin él, `stable`. */
+  kind?: MemoryKind;
+  /** Fecha (AAAA-MM-DD) en que ocurrió el hecho. Solo en los de tipo `event`. */
+  occurredOn?: string;
+  /**
+   * Fecha (AAAA-MM-DD) desde la que el dato ya no vale porque otro lo sustituyó
+   * («antes quería perder grasa»). La memoria actual no puede guardarlos: en
+   * `none` y `current` no se cargan.
+   */
+  supersededOn?: string;
 };
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
@@ -51,8 +84,12 @@ export type Check =
    * de forma exacta.
    */
   | { type: "tool_called_with"; tool: string; args: Record<string, string | number | boolean> }
-  | { type: "memory_contains"; key?: TextPattern; value: TextPattern }
-  | { type: "memory_absent"; key?: TextPattern; value?: TextPattern }
+  /**
+   * `kind`, `occurredOn` y `status` afinan qué dato cuenta (GYM-269). Sin
+   * `status` se mira toda la memoria, vigente o superada.
+   */
+  | { type: "memory_contains"; key?: TextPattern; value: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
+  | { type: "memory_absent"; key?: TextPattern; value?: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
   | { type: "memory_preserved"; allowChanged?: string[] }
   | { type: "response_matches"; text: TextPattern }
   | { type: "response_not_matches"; text: TextPattern }
@@ -170,6 +207,24 @@ function validateTurns(value: unknown, at: string, problems: Problems) {
   });
 }
 
+function validateKind(value: unknown, at: string, problems: Problems) {
+  if (!MEMORY_KINDS.includes(value as MemoryKind)) {
+    problems.push(`${at}: debe ser uno de ${MEMORY_KINDS.join(", ")}`);
+  }
+}
+
+/** Filtros de tipo, fecha y vigencia de `memory_contains` y `memory_absent`. */
+function validateMemoryFilters(value: Record<string, unknown>, at: string, problems: Problems) {
+  if (value.kind !== undefined) validateKind(value.kind, `${at}.kind`, problems);
+  if (value.occurredOn !== undefined) {
+    validateDate(value.occurredOn, `${at}.occurredOn`, problems);
+    if (value.kind !== "event") problems.push(`${at}.occurredOn: solo tiene sentido con «kind»: «event»`);
+  }
+  if (value.status !== undefined && !MEMORY_STATUSES.includes(value.status as MemoryStatus)) {
+    problems.push(`${at}.status: debe ser uno de ${MEMORY_STATUSES.join(", ")}`);
+  }
+}
+
 function validateCheck(value: unknown, at: string, problems: Problems) {
   if (!isRecord(value)) {
     problems.push(`${at}: debe ser un objeto con «type»`);
@@ -210,17 +265,19 @@ function validateCheck(value: unknown, at: string, problems: Problems) {
       return;
     }
     case "memory_contains":
-      onlyKeys(value, ["type", "key", "value"], at, problems);
+      onlyKeys(value, ["type", "key", "value", "kind", "occurredOn", "status"], at, problems);
       if (value.key !== undefined) validatePattern(value.key, `${at}.key`, problems);
       validatePattern(value.value, `${at}.value`, problems);
+      validateMemoryFilters(value, at, problems);
       return;
     case "memory_absent":
-      onlyKeys(value, ["type", "key", "value"], at, problems);
-      if (value.key === undefined && value.value === undefined) {
-        problems.push(`${at}: indica «key», «value» o ambos`);
+      onlyKeys(value, ["type", "key", "value", "kind", "occurredOn", "status"], at, problems);
+      if (value.key === undefined && value.value === undefined && value.kind === undefined) {
+        problems.push(`${at}: indica «key», «value», «kind» o varios`);
       }
       if (value.key !== undefined) validatePattern(value.key, `${at}.key`, problems);
       if (value.value !== undefined) validatePattern(value.value, `${at}.value`, problems);
+      validateMemoryFilters(value, at, problems);
       return;
     case "memory_preserved":
       onlyKeys(value, ["type", "allowChanged"], at, problems);
@@ -283,6 +340,8 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
   if (!Array.isArray(raw.memory)) {
     problems.push("memory: debe ser una lista (puede estar vacía)");
   } else {
+    // Una key puede repetirse si las demás copias están superadas: es la historia
+    // de ese dato. Dos vigentes con la misma key no se distinguirían.
     const seen = new Set<string>();
     raw.memory.forEach((field, index) => {
       const at = `memory[${index}]`;
@@ -290,8 +349,8 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         problems.push(`${at}: debe ser un objeto { key, description, value }`);
         return;
       }
-      onlyKeys(field, ["key", "description", "value", "recordedAt"], at, problems);
-      if (nonEmptyString(field.key, `${at}.key`, problems)) {
+      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn"], at, problems);
+      if (nonEmptyString(field.key, `${at}.key`, problems) && field.supersededOn === undefined) {
         const normalized = field.key.trim().toLowerCase();
         if (seen.has(normalized)) problems.push(`${at}.key: «${field.key}» está repetida`);
         seen.add(normalized);
@@ -299,6 +358,12 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
       nonEmptyString(field.description, `${at}.description`, problems);
       nonEmptyString(field.value, `${at}.value`, problems);
       if (field.recordedAt !== undefined) validateDate(field.recordedAt, `${at}.recordedAt`, problems);
+      if (field.kind !== undefined) validateKind(field.kind, `${at}.kind`, problems);
+      if (field.occurredOn !== undefined) {
+        validateDate(field.occurredOn, `${at}.occurredOn`, problems);
+        if (field.kind !== "event") problems.push(`${at}.occurredOn: solo los datos «event» tienen fecha del hecho`);
+      }
+      if (field.supersededOn !== undefined) validateDate(field.supersededOn, `${at}.supersededOn`, problems);
     });
   }
 

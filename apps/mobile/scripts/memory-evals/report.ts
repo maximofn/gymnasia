@@ -15,7 +15,7 @@ export const REPORT_FORMAT_VERSION = 1;
 
 export const REPORT_LIMITATIONS = [
   "El filtro sanitario de la app no participa: se mide cómo usa Coach la memoria, no el filtro. Varios casos tratan lesiones, así que en la app real algunas respuestas pueden diferir.",
-  "La memoria actual no guarda fechas: `recordedAt` de los casos no llega a Coach en las configuraciones `none` y `current`.",
+  "La memoria actual no guarda tipos ni fechas: `recordedAt`, `kind` y `occurredOn` de los casos no llegan a Coach en las configuraciones `none` y `current`, y los datos superados (`supersededOn`) no se cargan.",
   "Las conversaciones previas de los casos no llegan a Coach en estas configuraciones: hoy no puede leer otros hilos.",
   "Cada ejecución es un único intento, sin los reintentos automáticos que hace la app ante un error del proveedor.",
 ];

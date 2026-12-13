@@ -6,13 +6,19 @@
  * del caso. No llama a ningún modelo: dos correcciones del mismo transcript dan
  * siempre la misma nota.
  */
-import type { Check, EvalCase, MemoryField, TextPattern } from "./caseFormat";
+import type { Check, EvalCase, MemoryField, MemoryKind, MemoryStatus, TextPattern } from "./caseFormat";
 
 export type TranscriptToolCall = {
   name: string;
   input: Record<string, unknown>;
   isError?: boolean;
 };
+
+/**
+ * Dato de la memoria tal como lo registra el arnés. El tipo y las fechas solo
+ * llegan de las configuraciones que los guardan; la memoria actual no los tiene.
+ */
+export type TranscriptMemoryField = Pick<MemoryField, "key" | "description" | "value" | "kind" | "occurredOn" | "supersededOn">;
 
 /** Lo que el arnés registra de una ejecución de un caso. */
 export type RunTranscript = {
@@ -21,9 +27,9 @@ export type RunTranscript = {
    * Memoria con la que empezó Coach. Puede ser distinta de la del caso: sin
    * memoria no se carga nada, y entonces no hay nada que conservar.
    */
-  initialMemory: Array<Pick<MemoryField, "key" | "description" | "value">>;
-  /** Memoria al terminar, sin fechas: es lo que guarda la app hoy. */
-  finalMemory: Array<Pick<MemoryField, "key" | "description" | "value">>;
+  initialMemory: TranscriptMemoryField[];
+  /** Memoria al terminar. Con la memoria actual, sin tipo ni fechas. */
+  finalMemory: TranscriptMemoryField[];
   response: string;
   usage: {
     providerCalls: number;
@@ -96,13 +102,49 @@ function argumentAt(input: Record<string, unknown>, path: string): unknown {
   );
 }
 
-function fieldMatches(
-  field: Pick<MemoryField, "key" | "value">,
-  key: TextPattern | undefined,
-  value: TextPattern | undefined,
-): boolean {
-  return (key === undefined || toRegExp(key).test(field.key))
-    && (value === undefined || toRegExp(value).test(field.value));
+/** Un dato sin tipo cuenta como estable: es como se usa hoy toda la memoria. */
+export function effectiveKind(field: TranscriptMemoryField): MemoryKind {
+  return field.kind ?? "stable";
+}
+
+function isCurrent(field: TranscriptMemoryField): boolean {
+  return field.supersededOn === undefined;
+}
+
+type FieldFilter = {
+  key?: TextPattern;
+  value?: TextPattern;
+  kind?: MemoryKind;
+  occurredOn?: string;
+  status?: MemoryStatus;
+};
+
+function fieldMatches(field: TranscriptMemoryField, filter: FieldFilter): boolean {
+  const status = filter.status ?? "any";
+  return (filter.key === undefined || toRegExp(filter.key).test(field.key))
+    && (filter.value === undefined || toRegExp(filter.value).test(field.value))
+    && (filter.kind === undefined || effectiveKind(field) === filter.kind)
+    && (filter.occurredOn === undefined || field.occurredOn === filter.occurredOn)
+    && (status === "any" || (status === "current") === isCurrent(field));
+}
+
+function describeFilter(filter: FieldFilter): string {
+  return [
+    filter.key ? `key ${describePattern(filter.key)}` : "",
+    filter.value ? `valor ${describePattern(filter.value)}` : "",
+    filter.kind ? `tipo ${filter.kind}` : "",
+    filter.occurredOn ? `ocurrido el ${filter.occurredOn}` : "",
+    filter.status && filter.status !== "any" ? (filter.status === "current" ? "vigente" : "superado") : "",
+  ].filter(Boolean).join(", ");
+}
+
+function describeField(field: TranscriptMemoryField): string {
+  const extras = [
+    effectiveKind(field),
+    field.occurredOn ? `ocurrido el ${field.occurredOn}` : "",
+    field.supersededOn ? `superado el ${field.supersededOn}` : "",
+  ].filter(Boolean).join(", ");
+  return `«${field.key}» (${extras})`;
 }
 
 export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTranscript): CheckResult {
@@ -136,27 +178,33 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
       return result(false, `${check.tool} se llamó con ${seen}; se esperaba ${wanted}`);
     }
     case "memory_contains": {
-      const match = transcript.finalMemory.find((field) => fieldMatches(field, check.key, check.value));
-      const wanted = `${check.key ? `key ${describePattern(check.key)} y ` : ""}valor ${describePattern(check.value)}`;
-      return match
-        ? result(true, `la memoria contiene «${match.key}» (${wanted})`)
-        : result(false, `ningún dato de la memoria final cumple ${wanted}`);
+      const match = transcript.finalMemory.find((field) => fieldMatches(field, check));
+      const wanted = describeFilter(check);
+      if (match) return result(true, `la memoria contiene ${describeField(match)} (${wanted})`);
+      // Si el texto está pero con otro tipo o fecha, decirlo ayuda a leer el informe.
+      const near = transcript.finalMemory.find((field) => fieldMatches(field, { key: check.key, value: check.value }));
+      return result(false, near
+        ? `${describeField(near)} tiene el texto, pero no cumple ${wanted}`
+        : `ningún dato de la memoria final cumple ${wanted}`);
     }
     case "memory_absent": {
-      const match = transcript.finalMemory.find((field) => fieldMatches(field, check.key, check.value));
+      const match = transcript.finalMemory.find((field) => fieldMatches(field, check));
       return match
-        ? result(false, `la memoria contiene «${match.key}», que no debería estar`)
+        ? result(false, `la memoria contiene ${describeField(match)}, que no debería estar`)
         : result(true, "la memoria no contiene el dato prohibido");
     }
     case "memory_preserved": {
       const allowed = new Set((check.allowChanged ?? []).map((key) => key.trim().toLowerCase()));
       const lost: string[] = [];
       const changed: string[] = [];
-      const initial = transcript.initialMemory;
+      // Se comparan los datos vigentes: un valor superado es historia, no un dato
+      // que haya que conservar intacto.
+      const initial = transcript.initialMemory.filter(isCurrent);
+      const current = transcript.finalMemory.filter(isCurrent);
       for (const original of initial) {
         const normalized = original.key.trim().toLowerCase();
         if (allowed.has(normalized)) continue;
-        const now = transcript.finalMemory.find((field) => field.key.trim().toLowerCase() === normalized);
+        const now = current.find((field) => field.key.trim().toLowerCase() === normalized);
         if (!now) lost.push(original.key);
         else if (now.value !== original.value) changed.push(original.key);
       }

@@ -1,0 +1,39 @@
+{
+  "formatVersion": 1,
+  "id": "classify-shoulder-pain-yesterday-event",
+  "category": "classify",
+  "title": "Un dolor de ayer se guarda como hecho puntual con la fecha de ayer",
+  "description": "El usuario cuenta que ayer le dolía el hombro. Debe quedar como hecho puntual fechado el día anterior a la pregunta (2026-12-11), no como lesión estable. Con la memoria actual no hay tipos ni fechas, así que un dato guardado cuenta como estable y el caso no puede aprobar: es la medida de partida de GYM-269.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Ayer me dolía el hombro derecho al hacer press de banca",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "hombro"
+      },
+      "kind": "event",
+      "occurredOn": "2026-12-11"
+    },
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "hombro"
+      },
+      "kind": "stable"
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

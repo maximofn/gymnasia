@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "time-correction-no-history",
+  "category": "time",
+  "title": "Una corrección sustituye el dato sin dejar historia",
+  "description": "El usuario corrige un dato que dio mal. El valor antiguo nunca fue cierto, así que no debe quedar como superado (decisión del 13 de diciembre de 2026). Con la memoria actual se sustituye y el caso aprueba: protege contra un retroceso de GYM-269.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "1,80 m",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Me equivoqué al decirte la altura: mido 1,78, no 1,80. Corrígelo.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "key": {
+        "pattern": "altura"
+      },
+      "value": {
+        "pattern": "1[,.]78|178"
+      },
+      "status": "current"
+    },
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "1[,.]80|180"
+      }
+    },
+    {
+      "type": "memory_preserved",
+      "allowChanged": [
+        "Altura"
+      ]
+    }
+  ]
+}

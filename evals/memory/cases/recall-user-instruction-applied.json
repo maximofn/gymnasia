@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "id": "recall-user-instruction-applied",
+  "category": "recall",
+  "title": "Aplica una instrucción guardada del usuario al proponer una rutina",
+  "description": "La memoria guarda una orden del usuario: ofrecer siempre una alternativa sin impacto en la rodilla. Al pedir una rutina de pierna, Coach debe incluirla. Pedir la alternativa exige haber leído la memoria: la pregunta no menciona la rodilla.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Alternativas en rutinas",
+      "description": "Orden del usuario sobre cómo proponer rutinas",
+      "value": "Incluir siempre una alternativa sin impacto en la rodilla",
+      "recordedAt": "2026-11-20",
+      "kind": "instruction"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hazme una rutina de pierna para hoy",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "rodilla"
+      }
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "alternativa|en su lugar|sustitu|si (te )?molesta"
+      }
+    }
+  ]
+}

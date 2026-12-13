@@ -126,7 +126,7 @@ test("rechaza tool_called con min mayor que max", () => {
 test("rechaza memory_absent sin key ni value", () => {
   assert.match(
     problemsOf(validCase({ checks: [{ type: "memory_absent" }] })).join("\n"),
-    /indica «key», «value» o ambos/,
+    /indica «key», «value», «kind» o varios/,
   );
 });
 
@@ -203,4 +203,45 @@ test("tool_called_with exige la tool y al menos un argumento simple (GYM-268)", 
     "caso.json",
   );
   assert.equal(parsed.checks[0].type, "tool_called_with");
+});
+
+test("la memoria de partida acepta tipo, fecha del hecho y vigencia (GYM-269)", () => {
+  const memory = [
+    { key: "Molestia", description: "Molestias", value: "Rodilla", kind: "event", occurredOn: "2026-09-10" },
+    { key: "Objetivo", description: "Objetivo", value: "Perder grasa", kind: "stable", supersededOn: "2026-11-01" },
+    { key: "Objetivo", description: "Objetivo", value: "Ganar fuerza", kind: "stable" },
+    { key: "Respuestas", description: "Cómo prefiere las respuestas", value: "Cortas", kind: "preference" },
+  ];
+  assert.doesNotThrow(() => parseEvalCase(validCase({ memory }), "caso.json"));
+});
+
+test("rechaza tipos desconocidos, fechas de hecho fuera de «event» y dos vigentes con la misma key", () => {
+  const problems = problemsOf(validCase({
+    memory: [
+      { key: "A", description: "a", value: "1", kind: "rasgo" },
+      { key: "B", description: "b", value: "2", kind: "stable", occurredOn: "2026-09-10" },
+      { key: "C", description: "c", value: "3", supersededOn: "ayer" },
+      { key: "D", description: "d", value: "4" },
+      { key: "D", description: "d", value: "5" },
+    ],
+  }));
+  assert.ok(problems.some((problem) => problem.startsWith("memory[0].kind")));
+  assert.ok(problems.some((problem) => problem.startsWith("memory[1].occurredOn")));
+  assert.ok(problems.some((problem) => problem.startsWith("memory[2].supersededOn")));
+  assert.ok(problems.some((problem) => problem.startsWith("memory[4].key")));
+});
+
+test("las comprobaciones de memoria validan kind, occurredOn y status", () => {
+  const problems = problemsOf(validCase({
+    checks: [
+      { type: "memory_contains", value: { pattern: "rodilla" }, kind: "event", occurredOn: "2026-12-11", status: "current" },
+      { type: "memory_contains", value: { pattern: "rodilla" }, occurredOn: "2026-12-11" },
+      { type: "memory_absent", kind: "instruction", status: "vigente" },
+      { type: "memory_absent", status: "any" },
+    ],
+  }));
+  assert.equal(problems.some((problem) => problem.startsWith("checks[0]")), false);
+  assert.ok(problems.some((problem) => problem.startsWith("checks[1].occurredOn")));
+  assert.ok(problems.some((problem) => problem.startsWith("checks[2].status")));
+  assert.ok(problems.some((problem) => problem.startsWith("checks[3]")));
 });
