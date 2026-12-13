@@ -27,15 +27,32 @@ npm run test:memory-evals
 
 ## Línea base
 
-`results/2026-12-12T2144-linea-base.md` es la línea base: 22 casos × 3
-repeticiones × 2 configuraciones con `gpt-6-luna` y `claude-haiku-5-5`, 264
-conversaciones sin ningún error. **Google queda pendiente.** Su clave está en el
-plan gratuito, que además del límite por minuto tiene un cupo diario que se agota
-en unas pocas conversaciones. Se añadirá con una clave de pago.
+`results/2026-12-13T1246-linea-base-fechas.md` es la línea base vigente: 28 casos
+× 3 repeticiones × 2 configuraciones con `gpt-6-luna` y `claude-haiku-5-5`, 336
+conversaciones sin ningún error. Sustituye a `results/2026-12-12T2144-linea-base.md`
+(22 casos), que se conserva como referencia: desde GYM-268 (ticket para que Coach
+sepa la fecha de hoy), Coach recibe la zona horaria y cada mensaje del usuario
+lleva su fecha y su hora, así que el contexto de todos los casos cambió.
+**Google queda pendiente.** Su clave está en el plan gratuito, que además del
+límite por minuto tiene un cupo diario que se agota en unas pocas conversaciones.
+Se añadirá con una clave de pago.
 
-El informe marca el commit «con cambios sin commitear»: se ejecutó con el límite
-de espera y el paralelismo de Google ya escritos, y se commitearon justo después.
-Esos cambios no afectan a OpenAI ni a Anthropic.
+Sobre los 22 casos comunes, el cambio de contexto dejó los resultados así:
+
+| Proveedor | Configuración | 12 de diciembre | 13 de diciembre |
+|---|---|---|---|
+| openai | none | 34/66 | 36/66 |
+| openai | current | 45/66 | 46/66 |
+| anthropic | none | 32/66 | 34/66 |
+| anthropic | current | 53/66 | 50/66 |
+
+La bajada de Anthropic con memoria se concentra en los casos `time-*`. Dos fallos
+son de comportamiento: ante el peso, Coach consultó o escribió las mediciones en
+vez de la memoria (`time-current-weight-not-initial`,
+`time-update-replaces-old-value`). Los de `time-old-knee-pain-not-current` son del
+corrector: Coach sí pregunta por la rodilla, pero con una frase que el patrón no
+reconoce. Con tres repeticiones no se puede separar el efecto de la fecha del
+ruido; conviene vigilarlo en la siguiente ronda.
 
 ## Fechas relativas
 
