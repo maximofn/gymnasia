@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v14
-effective_date: 2026-12-11
+version: 2026-12-v15
+effective_date: 2026-12-13
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -162,6 +162,12 @@ provider you chose. An explicit calories per 100 g lookup answered from the loca
 catalogue does not make that request. When sent, the request includes:
 
 - the assistant's system instructions;
+- in the Coach and the food assistants, **your device's current date** (weekday, day,
+  month and year, without the time) and **its time zone** (for example,
+  `Europe/Madrid (UTC+01:00)`), so the assistant understands "yesterday" or
+  "Tuesday". The time zone roughly reveals the region your device is in. Messages
+  you wrote on another day are prefixed with the date you wrote them and, if your
+  device was in a different time zone then, its offset from UTC;
 - in the main chat, Gymnasia selects **up to the last 20 messages** using the same
   local rule for every provider. It then adapts that context to each API's format.
   For Google, the request keeps the exchanges from that selection, including

@@ -107,6 +107,7 @@ import {
   type ProviderChatResult as AnthropicChatResult,
 } from "./agent/providerChatClient";
 import { requestProviderToolChat } from "./agent/providerToolClient";
+import { utcOffsetMinutes, withMessageDate } from "./agent/currentDateContext";
 import { selectCoachContext } from "./agent/coachContext";
 import { answerCatalogCaloriesLookup } from "./agent/catalogLookup";
 import {
@@ -650,6 +651,16 @@ type ChatProviderCallOptions = StreamingHandlers & {
   onExerciseCards?: (cards: ChatExerciseCard[]) => void;
 };
 type ProviderDeleteModalState = { provider: Provider; maskedApiKey: string };
+/** Instante y desfase horario de un mensaje nuevo del usuario (GYM-268). */
+function messageTimestamp(now: Date = new Date()): Pick<ChatMessage, "created_at" | "utc_offset_minutes"> {
+  return { created_at: now.toISOString(), utc_offset_minutes: utcOffsetMinutes(now) };
+}
+
+/** Mensaje para el proveedor, con la fecha delante si el usuario lo escribió otro día. */
+function toDatedChatInput(message: ChatMessage, now: Date = new Date()): ChatInputMessage {
+  return toChatInput(withMessageDate(message, now));
+}
+
 function toChatInput(message: ChatInputMessage): ChatInputMessage {
   return {
     role: message.role,
@@ -2048,7 +2059,7 @@ function MiniChat({
     const text = mcInput.trim();
     if (!text || mcSending) return;
 
-    const userMsg: ChatMessage = { id: uid("msg"), role: "user", content: text, created_at: new Date().toISOString() };
+    const userMsg: ChatMessage = { id: uid("msg"), role: "user", content: text, ...messageTimestamp() };
     const boundary = mcMessages.some((message) => message.role === "user")
       ? "turn"
       : "new-conversation";
@@ -2101,7 +2112,7 @@ function MiniChat({
     try {
       const history: ChatInputMessage[] = [
         { role: "system", content: `${policyLease.prompt.content}\n\n${systemPrompt}` },
-        ...excludeLocalDisclosureMessages(mcMessages).map(toChatInput),
+        ...excludeLocalDisclosureMessages(mcMessages).map((message) => toDatedChatInput(message)),
         { role: "user" as const, content: text },
       ];
       let googleTurn: GoogleConversationTurn | undefined;
@@ -5026,7 +5037,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       id: uid("msg"),
       role: "user",
       content: userInput,
-      created_at: new Date().toISOString(),
+      ...messageTimestamp(),
     };
 
     if (!activeProvider) {
@@ -5152,7 +5163,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       };
 
       const allHistory = excludeLocalDisclosureMessages([...threadMessages, userMessage]);
-      const history = selectCoachContext(allHistory).map(toChatInput);
+      const history = selectCoachContext(allHistory).map((message) => toDatedChatInput(message));
       // GYM-139 (ticket para impedir que la memoria persistente altere el
       // system prompt): el prompt procede exclusivamente de la política
       // seleccionada más la transparencia local que añade
@@ -5983,7 +5994,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       id: uid("food_est_msg"),
       role: "user",
       content: messageText,
-      created_at: new Date().toISOString(),
+      ...messageTimestamp(),
     };
     const resolvedProvider = resolveFoodEstimatorProviderFromState();
 
@@ -6108,7 +6119,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           role: "system",
           content: `${policyLease.prompt.content}\n\n${FOOD_ESTIMATOR_SYSTEM_PROMPT}`,
         },
-        ...excludeLocalDisclosureMessages(nextMessages).map(toChatInput),
+        ...excludeLocalDisclosureMessages(nextMessages).map((message) => toDatedChatInput(message)),
       ];
       let assistantResult: AnthropicChatResult | null = null;
       for (let attempt = 0; attempt < 3; attempt++) {

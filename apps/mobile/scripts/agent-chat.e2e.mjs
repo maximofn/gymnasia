@@ -1881,6 +1881,118 @@ function localDateKeyOffset(daysAgo) {
 }
 
 /**
+ * GYM-268 (ticket para que Coach sepa la fecha de hoy): el navegador va en una
+ * zona lejos de UTC. Con el reloj del navegador fijado hace tres días, el
+ * usuario escribe un mensaje; con el reloj en hoy, escribe «ayer pesé 80 kg» en
+ * la misma conversación. Coach recibe la fecha local y la zona, el mensaje
+ * antiguo llega fechado, y la medida queda guardada en el día anterior a la
+ * fecha local, que el proveedor falso solo puede leer de la petición.
+ */
+const RELATIVE_DATE_TIME_ZONE = "Pacific/Auckland";
+
+function dateKeyInZone(date, timeZone) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(date);
+}
+
+function previousDateKey(dateKey) {
+  const date = new Date(`${dateKey}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+async function runRelativeDateE2E(page, baseUrl) {
+  const rounds = [];
+  const now = new Date();
+  const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+  await page.addInitScript(({ storeKey, seed }) => {
+    if (window.sessionStorage.getItem("relative-date-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+    window.sessionStorage.setItem("relative-date-seeded", "1");
+  }, { storeKey: STORE_KEY, seed: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    const body = route.request().postDataJSON();
+    rounds.push(body);
+    const last = body.input.at(-1);
+    // El proveedor falso solo sabe qué día es si se lo dice la petición.
+    const today = /\((\d{4}-\d{2}-\d{2})\) para el usuario\./.exec(String(body.instructions))?.[1];
+    const output = last?.role === "user" && last.content === "Ayer pesé 80 kg" && today
+      ? [{
+          type: "function_call", id: "fc_relative_1", call_id: "call_relative_1",
+          name: "write_measurement",
+          arguments: JSON.stringify({ date: previousDateKey(today), data: { weight_kg: 80 } }),
+          status: "completed",
+        }]
+      : [];
+    const answer = last?.role === "user" && last.content === "Hoy entrené pierna" ? "Entreno anotado." : "Peso de ayer apuntado.";
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`relative_${rounds.length}`, output, output.length ? "" : answer),
+    });
+  });
+  const send = async (text, reply) => {
+    await page.locator('[data-testid="chat-input"]').fill(text);
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]')
+      .filter({ hasText: reply })
+      .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  };
+
+  logStep(`Fecha relativa: un mensaje de hace tres días y «ayer pesé 80 kg» hoy, en ${RELATIVE_DATE_TIME_ZONE}`);
+  // Solo se fija la fecha; los temporizadores siguen corriendo con normalidad.
+  await page.clock.setFixedTime(threeDaysAgo);
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+  await send("Hoy entrené pierna", "Entreno anotado.");
+  await page.clock.setFixedTime(now);
+  await send("Ayer pesé 80 kg", "Peso de ayer apuntado.");
+
+  const expectedToday = dateKeyInZone(now, RELATIVE_DATE_TIME_ZONE);
+  const firstTurn = rounds.findIndex((body) => body.input.at(-1)?.content === "Ayer pesé 80 kg");
+  assert.equal(rounds.length - firstTurn, 2, "Una llamada a write_measurement y la respuesta final.");
+  const instructions = String(rounds[firstTurn].instructions);
+  assert.ok(
+    instructions.includes(`(${expectedToday}) para el usuario.`),
+    `Coach debe recibir la fecha local de ${RELATIVE_DATE_TIME_ZONE} (${expectedToday}), no la UTC.`,
+  );
+  assert.ok(
+    instructions.includes(`Zona horaria del dispositivo: ${RELATIVE_DATE_TIME_ZONE} (UTC+1`),
+    "Coach debe recibir la zona horaria del dispositivo.",
+  );
+  assert.ok(
+    String(rounds[0].instructions).includes(`(${dateKeyInZone(threeDaysAgo, RELATIVE_DATE_TIME_ZONE)}) para el usuario.`),
+    "Hace tres días, Coach debía recibir la fecha de aquel día.",
+  );
+  const userTexts = rounds[firstTurn].input
+    .filter((item) => item?.role === "user")
+    .map((item) => (Array.isArray(item.content) ? item.content.map((part) => part.text ?? "").join("") : String(item.content)));
+  assert.equal(userTexts.length, 2, `Coach debe recibir el mensaje antiguo y el nuevo: ${JSON.stringify(userTexts)}`);
+  assert.match(userTexts[0], /^\[Escrito el [a-záéíóú]+, \d{1,2} de [a-z]+ de \d{4}\] Hoy entrené pierna$/);
+  assert.equal(userTexts[1], "Ayer pesé 80 kg", "El mensaje de hoy no lleva fecha.");
+
+  const yesterday = previousDateKey(expectedToday);
+  await page.waitForFunction(({ key, date }) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return (saved.measurements ?? []).some((item) => item.measured_on === date && item.weight_kg === 80);
+  }, { key: STORE_KEY, date: yesterday }, { timeout: STEP_TIMEOUT_MS });
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), STORE_KEY);
+  const sent = Object.values(saved.messagesByThread).flat().find((message) => message.content === "Ayer pesé 80 kg");
+  assert.equal(typeof sent?.utc_offset_minutes, "number", "El mensaje nuevo guarda su desfase horario.");
+  assert.ok(sent.utc_offset_minutes >= 12 * 60, "Auckland va 12 o 13 horas por delante de UTC.");
+}
+
+/**
  * GYM-270 (ticket para que Coach lea un periodo de fechas de una vez): con un
  * OpenAI falso, «peso del mes» y «calorías de la semana» se resuelven con una
  * sola llamada cada una, y las cifras que recibe el modelo coinciden con las
@@ -2493,6 +2605,24 @@ async function main() {
         await run(page, server.baseUrl);
       } catch (error) {
         const screenshotPath = `/tmp/agent-chat-e2e-${name}-failure.png`;
+        await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
+        console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
+        throw error;
+      } finally {
+        await context.close().catch(() => {});
+      }
+    }
+    {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        timezoneId: RELATIVE_DATE_TIME_ZONE,
+      });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => console.error(`[agent-e2e][relative-date][page] ${error.message}`));
+      try {
+        await runRelativeDateE2E(page, server.baseUrl);
+      } catch (error) {
+        const screenshotPath = "/tmp/agent-chat-e2e-relative-date-failure.png";
         await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
         console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
         throw error;
