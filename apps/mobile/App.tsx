@@ -107,7 +107,6 @@ import {
   type ProviderChatResult as AnthropicChatResult,
 } from "./agent/providerChatClient";
 import { requestProviderToolChat } from "./agent/providerToolClient";
-import { utcOffsetMinutes, withMessageDate } from "./agent/currentDateContext";
 import { selectCoachContext } from "./agent/coachContext";
 import { answerCatalogCaloriesLookup } from "./agent/catalogLookup";
 import {
@@ -134,6 +133,8 @@ import {
   createHealthSafetyChatMessage,
   normalizeMessagesByThread,
   normalizeThreadTitle,
+  utcOffsetMinutes,
+  withMessageDate,
   type ChatMessage,
   type ChatThread,
 } from "./agent/chatModel";

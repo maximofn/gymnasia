@@ -21,6 +21,9 @@ import { normalizePolicyContext, type PolicyContext } from "./policyContext";
 import { normalizeExerciseCards, type ChatExerciseCard } from "./exerciseCards";
 import { isValidUtcOffsetMinutes } from "./currentDateContext";
 
+// La fecha y la hora de cada mensaje se exponen desde el modelo del chat (GYM-268).
+export { utcOffsetMinutes, withMessageDate } from "./currentDateContext";
+
 export type ChatThread = { id: string; title: string | null };
 export type ChatMessageKind =
   | AiDisclosureMessageKind
