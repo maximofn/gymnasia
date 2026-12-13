@@ -189,3 +189,18 @@ test("los casos del repositorio miden resultados, no qué tool de memoria se us�
     }
   }
 });
+
+test("tool_called_with exige la tool y al menos un argumento simple (GYM-268)", () => {
+  const withCheck = (check: unknown) => validCase({ checks: [check] });
+  assert.match(problemsOf(withCheck({ type: "tool_called_with", tool: "write_measurement", args: {} })).join("\n"),
+    /args: debe ser un objeto con al menos un argumento/);
+  assert.match(
+    problemsOf(withCheck({ type: "tool_called_with", tool: "write_measurement", args: { date: ["2026-12-06"] } })).join("\n"),
+    /args\.date: debe ser un texto, un número o un booleano/,
+  );
+  const parsed = parseEvalCase(
+    withCheck({ type: "tool_called_with", tool: "write_measurement", args: { date: "2026-12-06", "data.weight_kg": 80 } }),
+    "caso.json",
+  );
+  assert.equal(parsed.checks[0].type, "tool_called_with");
+});

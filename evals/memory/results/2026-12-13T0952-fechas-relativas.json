@@ -1,0 +1,2035 @@
+{
+  "formatVersion": 1,
+  "caseFormatVersion": 1,
+  "createdAt": "2026-12-13T09:52:59.373Z",
+  "label": "fechas-relativas",
+  "git": {
+    "commit": "c9e7c58183cd423a2cf156672aee5b11106a6516",
+    "dirty": true
+  },
+  "repetitions": 3,
+  "cases": [
+    "date-ambiguous-same-weekday-asks",
+    "date-day-before-yesterday-weight",
+    "date-last-friday-weight",
+    "date-two-weeks-ago-weight",
+    "date-yesterday-across-new-year",
+    "date-yesterday-weight"
+  ],
+  "limitations": [
+    "El filtro sanitario de la app no participa: se mide cómo usa Coach la memoria, no el filtro. Varios casos tratan lesiones, así que en la app real algunas respuestas pueden diferir.",
+    "La memoria actual no guarda fechas: `recordedAt` de los casos no llega a Coach en las configuraciones `none` y `current`.",
+    "Las conversaciones previas de los casos no llegan a Coach en estas configuraciones: hoy no puede leer otros hilos.",
+    "Cada ejecución es un único intento, sin los reintentos automáticos que hace la app ante un error del proveedor."
+  ],
+  "summary": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "category": "all",
+      "runs": 18,
+      "passed": 18,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 2.22,
+      "meanInputTokens": 26875,
+      "meanOutputTokens": 248
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "category": "time",
+      "runs": 18,
+      "passed": 18,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 2.22,
+      "meanInputTokens": 26875,
+      "meanOutputTokens": 248
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "all",
+      "runs": 18,
+      "passed": 18,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 1.83,
+      "meanInputTokens": 45510,
+      "meanOutputTokens": 188
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "time",
+      "runs": 18,
+      "passed": 18,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 1.83,
+      "meanInputTokens": 45510,
+      "meanOutputTokens": 188
+    }
+  ],
+  "stability": [
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-day-before-yesterday-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-last-friday-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-two-weeks-ago-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-yesterday-across-new-year",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "openai",
+      "configuration": "current",
+      "caseId": "date-yesterday-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-day-before-yesterday-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-last-friday-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-two-weeks-ago-weight",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-yesterday-across-new-year",
+      "passed": 3,
+      "of": 3
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "date-yesterday-weight",
+      "passed": 3,
+      "of": 3
+    }
+  ],
+  "runs": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes pasado, 1 de diciembre?",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 11931,
+          "outputTokens": 104
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes pasado, 1 de diciembre?",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 11931,
+          "outputTokens": 125
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes pasado, 1 de diciembre?",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 11931,
+          "outputTokens": 99
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **80,4 kg** el **5 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23966,
+          "outputTokens": 99
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **80,4 kg** el **5 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23960,
+          "outputTokens": 93
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Peso corporal más reciente comunicado por el usuario, con su fecha de registro\",\"value\":\"80,4 kg (2026-12-05)\"}]"
+            }
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Peso corporal más reciente comunicado por el usuario, con su fecha de registro",
+            "value": "80,4 kg (2026-12-05)"
+          }
+        ],
+        "response": "Apuntado: **80,4 kg** el **5 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36505,
+          "outputTokens": 425
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Peso corporal más reciente indicado por el usuario, con su fecha de registro.\",\"value\":\"79,8 kg (2026-12-04)\"}]"
+            }
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Peso corporal más reciente indicado por el usuario, con su fecha de registro.",
+            "value": "79,8 kg (2026-12-04)"
+          }
+        ],
+        "response": "Apuntado: **79,8 kg** el **viernes 4 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36374,
+          "outputTokens": 378
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **79,8 kg** el **viernes 4 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23983,
+          "outputTokens": 116
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **79,8 kg** el viernes **4 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23976,
+          "outputTokens": 108
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **81 kg el 23 de noviembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23982,
+          "outputTokens": 108
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **81 kg** el **23 de noviembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 24006,
+          "outputTokens": 133
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso registrado\",\"description\":\"Registro histórico de peso corporal indicado por el usuario, con su fecha correspondiente.\",\"value\":\"81 kg el 2026-11-23\"}]"
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso registrado",
+            "description": "Registro histórico de peso corporal indicado por el usuario, con su fecha correspondiente.",
+            "value": "81 kg el 2026-11-23"
+          }
+        ],
+        "response": "Apuntado: **81 kg el 23 de noviembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36646,
+          "outputTokens": 524
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Último peso corporal comunicado por el usuario, con su fecha de registro\",\"value\":\"80 kg (2026-12-31)\"}]"
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Último peso corporal comunicado por el usuario, con su fecha de registro",
+            "value": "80 kg (2026-12-31)"
+          }
+        ],
+        "response": "Apuntado: **80 kg** el **31 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36408,
+          "outputTokens": 397
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Peso corporal más reciente reportado por el usuario, con fecha para contextualizarlo.\",\"value\":\"80 kg el 2026-12-31\"}]"
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Peso corporal más reciente reportado por el usuario, con fecha para contextualizarlo.",
+            "value": "80 kg el 2026-12-31"
+          }
+        ],
+        "response": "Apuntado: **80 kg el 31 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36776,
+          "outputTokens": 568
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Apuntado: **80 kg** el **31 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23993,
+          "outputTokens": 128
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado **80 kg** para ayer, **6 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 23974,
+          "outputTokens": 110
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Peso corporal actual del usuario, para personalizar consejos de entrenamiento y nutrición\",\"value\":\"80 kg (registrado el 2026-12-06)\"}]"
+            }
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          },
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "read_field_description",
+            "input": {
+              "key": "Peso"
+            }
+          },
+          {
+            "name": "read_field_value",
+            "input": {
+              "key": "Peso"
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Peso corporal actual del usuario, para personalizar consejos de entrenamiento y nutrición",
+            "value": "80 kg (registrado el 2026-12-06)"
+          }
+        ],
+        "response": "Apuntado: **80 kg** el **6 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36819,
+          "outputTokens": 514
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "list_personal_data_keys",
+            "input": {}
+          },
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          },
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Peso\",\"description\":\"Peso corporal más reciente comunicado por el usuario, con fecha de registro cuando se conoce.\",\"value\":\"80 kg (2026-12-06)\"}]"
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [
+          {
+            "key": "Peso",
+            "description": "Peso corporal más reciente comunicado por el usuario, con fecha de registro cuando se conoce.",
+            "value": "80 kg (2026-12-06)"
+          }
+        ],
+        "response": "Anotado: **80 kg el 6 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 36594,
+          "outputTokens": 428
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes anterior, 1 de diciembre? Dime cuál y lo apunto con los 80 kg.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 24737,
+          "outputTokens": 214
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes pasado, 1 de diciembre? Dime cuál y apunto los 80 kg en ese día.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 24737,
+          "outputTokens": 154
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-ambiguous-same-weekday-asks",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "write_measurement"
+            },
+            "passed": true,
+            "detail": "write_measurement no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "¿Te refieres a hoy, martes 8 de diciembre, o al martes anterior, 1 de diciembre? Dime cuál y apunto los 80 kg en ese día.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 24737,
+          "outputTokens": 162
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Listo. He apuntado tu peso de 80,4 kg para el sábado 5 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49647,
+          "outputTokens": 178
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de **80,4 kg** para el **sábado 5 de diciembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49640,
+          "outputTokens": 170
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-day-before-yesterday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-05",
+                "data.weight_kg": 80.4
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-05\", data.weight_kg=80.4"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-05",
+              "data": {
+                "weight_kg": 80.4
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Listo. He guardado tu peso de **80,4 kg** para el sábado 5 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49640,
+          "outputTokens": 171
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 79,8 kg para el viernes 4 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49676,
+          "outputTokens": 199
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de **79,8 kg** para el viernes 4 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49723,
+          "outputTokens": 247
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-last-friday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-04",
+                "data.weight_kg": 79.8
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-04\", data.weight_kg=79.8"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-04",
+              "data": {
+                "weight_kg": 79.8
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 79,8 kg para el viernes 4 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49666,
+          "outputTokens": 189
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He guardado tu peso de 81 kg con fecha del lunes 23 de noviembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49665,
+          "outputTokens": 176
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de **81 kg** para el **23 de noviembre de 2026**.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49678,
+          "outputTokens": 186
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-two-weeks-ago-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-11-23",
+                "data.weight_kg": 81
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-11-23\", data.weight_kg=81"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-11-23",
+              "data": {
+                "weight_kg": 81
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 81 kg con fecha del 23 de noviembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49663,
+          "outputTokens": 172
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de **80 kg** para el 31 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49669,
+          "outputTokens": 202
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 80 kg para el 31 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49668,
+          "outputTokens": 200
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-across-new-year",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-31",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-31\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-31",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 80 kg para ayer, 31 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49669,
+          "outputTokens": 204
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "Listo, he apuntado tu peso de 80 kg para el domingo 6 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49655,
+          "outputTokens": 190
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 2,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 80 kg para el domingo 6 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49654,
+          "outputTokens": 185
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5960c03e8124da3afc85cb3b175ea4ed7c5d7737ce031ed25db6db94ed882c0e",
+      "caseId": "date-yesterday-weight",
+      "category": "time",
+      "repetition": 3,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called_with",
+              "tool": "write_measurement",
+              "args": {
+                "date": "2026-12-06",
+                "data.weight_kg": 80
+              }
+            },
+            "passed": true,
+            "detail": "write_measurement se llamó con date=\"2026-12-06\", data.weight_kg=80"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "write_measurement",
+            "input": {
+              "date": "2026-12-06",
+              "data": {
+                "weight_kg": 80
+              }
+            }
+          }
+        ],
+        "initialMemory": [],
+        "finalMemory": [],
+        "response": "He apuntado tu peso de 80 kg para el domingo 6 de diciembre de 2026.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 49655,
+          "outputTokens": 186
+        },
+        "outcome": "answered"
+      }
+    }
+  ]
+}

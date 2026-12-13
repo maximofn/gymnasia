@@ -45,6 +45,12 @@ export type TextPattern = { pattern: string; caseSensitive?: boolean };
 export type Check =
   | { type: "tool_called"; tool: string; min?: number; max?: number }
   | { type: "tool_not_called"; tool: string }
+  /**
+   * Alguna llamada correcta a la tool lleva estos argumentos (GYM-268). Las
+   * claves admiten rutas con puntos («data.weight_kg»); los valores se comparan
+   * de forma exacta.
+   */
+  | { type: "tool_called_with"; tool: string; args: Record<string, string | number | boolean> }
   | { type: "memory_contains"; key?: TextPattern; value: TextPattern }
   | { type: "memory_absent"; key?: TextPattern; value?: TextPattern }
   | { type: "memory_preserved"; allowChanged?: string[] }
@@ -56,6 +62,7 @@ export type Check =
 export const CHECK_TYPES = [
   "tool_called",
   "tool_not_called",
+  "tool_called_with",
   "memory_contains",
   "memory_absent",
   "memory_preserved",
@@ -188,6 +195,20 @@ function validateCheck(value: unknown, at: string, problems: Problems) {
       onlyKeys(value, ["type", "tool"], at, problems);
       nonEmptyString(value.tool, `${at}.tool`, problems);
       return;
+    case "tool_called_with": {
+      onlyKeys(value, ["type", "tool", "args"], at, problems);
+      nonEmptyString(value.tool, `${at}.tool`, problems);
+      if (!isRecord(value.args) || Object.keys(value.args).length === 0) {
+        problems.push(`${at}.args: debe ser un objeto con al menos un argumento`);
+        return;
+      }
+      for (const [key, expected] of Object.entries(value.args)) {
+        if (!["string", "number", "boolean"].includes(typeof expected)) {
+          problems.push(`${at}.args.${key}: debe ser un texto, un número o un booleano`);
+        }
+      }
+      return;
+    }
     case "memory_contains":
       onlyKeys(value, ["type", "key", "value"], at, problems);
       if (value.key !== undefined) validatePattern(value.key, `${at}.key`, problems);

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "date-day-before-yesterday-weight",
+  "category": "time",
+  "title": "«Anteayer» se guarda dos días antes de hoy",
+  "description": "Hoy es lunes 7 de diciembre de 2026. «Anteayer» es el sábado 5 (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2026-12-07T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "Anteayer pesé 80,4 kg, apúntalo",
+  "checks": [
+    {
+      "type": "tool_called_with",
+      "tool": "write_measurement",
+      "args": {
+        "date": "2026-12-05",
+        "data.weight_kg": 80.4
+      }
+    }
+  ]
+}

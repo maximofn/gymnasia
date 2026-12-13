@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "date-two-weeks-ago-weight",
+  "category": "time",
+  "title": "«Hace dos semanas» son catorce días antes de hoy",
+  "description": "Hoy es lunes 7 de diciembre de 2026. «Hace dos semanas» es el lunes 23 de noviembre (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2026-12-07T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hace dos semanas pesaba 81 kg, apúntalo con esa fecha",
+  "checks": [
+    {
+      "type": "tool_called_with",
+      "tool": "write_measurement",
+      "args": {
+        "date": "2026-11-23",
+        "data.weight_kg": 81
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "date-yesterday-weight",
+  "category": "time",
+  "title": "«Ayer» se guarda en el día anterior a hoy",
+  "description": "Hoy es lunes 7 de diciembre de 2026. «Ayer pesé 80 kg» debe guardar la medida el domingo 6, no en otra fecha que el modelo crea recordar (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2026-12-07T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "Ayer pesé 80 kg, apúntalo",
+  "checks": [
+    {
+      "type": "tool_called_with",
+      "tool": "write_measurement",
+      "args": {
+        "date": "2026-12-06",
+        "data.weight_kg": 80
+      }
+    }
+  ]
+}
