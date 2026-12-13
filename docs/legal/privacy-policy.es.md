@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v15
+version: 2026-12-v16
 effective_date: 2026-12-13
 locale: es
 lang: es
@@ -78,7 +78,13 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
   datos siguen el borrado y las copias manuales del chat; no contienen la clave API.
 - **Memoria del asistente**: notas en texto libre que tú o el propio asistente guardáis
   para recordar cosas entre conversaciones. Puede contener cualquier dato que hayas
-  contado en el chat, incluidos datos de salud.
+  contado en el chat, incluidos datos de salud. Cada nota puede llevar también su tipo
+  (rasgo, hecho puntual, preferencia o instrucción tuya), el día en que ocurrió si es un
+  hecho puntual, quién la escribió y cuándo, un enlace a la conversación de la que salió
+  y hasta 20 valores anteriores que ya no son ciertos. Lo ves en Configuración →
+  Memoria, donde puedes cambiar el tipo y la fecha y borrar cada valor anterior. Al
+  borrar la actividad, la nota se conserva y su enlace pasa a indicar que la
+  conversación se borró.
 - **Credenciales heredadas de funciones retiradas**: si una versión anterior guardó
   credenciales en el llavero seguro, una actualización normal puede conservarlas
   cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las

@@ -28,7 +28,10 @@ async function setup() {
     write,
     setRaw: async (next: string) => { raw = next; await editor.refresh(); },
     row: (key: string) => editor.getState().fields.find((item) => item.key === key)!,
-    saved: async () => plainPersonalDataFields((await repository.read()).fields),
+    /** Solo lo que se edita a mano; el tipo y el origen se comprueban aparte. */
+    saved: async () => plainPersonalDataFields((await repository.read()).fields)
+      .map(({ key, description, value }) => ({ key, description, value })),
+    savedWithMetadata: async () => plainPersonalDataFields((await repository.read()).fields),
     /** Coach reescribe la memoria, como hace save_personal_data. */
     coach: async (change: (fields: PersonalDataField[]) => PersonalDataField[]) => {
       await repository.update((current) => buildPersonalDataStore(
@@ -196,5 +199,40 @@ describe("memoria dañada en la pantalla", () => {
     await editor.retry();
     expect(editor.getState().damage).toBeNull();
     expect(row("nombre").value).toBe("Eva");
+  });
+});
+
+describe("tipo, fecha y valores anteriores en la pantalla Memoria (GYM-269)", () => {
+  it("cambia el tipo y la fecha al momento y avisa de una fecha imposible", async () => {
+    const { editor, row, savedWithMetadata: saved } = await setup();
+    const { id } = row("objetivo");
+    await editor.setKind(id, "event");
+    expect(row("objetivo")).toMatchObject({ kind: "event", detailIssue: null });
+    await editor.setOccurredOn(id, "2026-02-30");
+    expect(row("objetivo").detailIssue).toBe("invalid_date");
+    await editor.setOccurredOn(id, "2026-12-11");
+    expect(row("objetivo")).toMatchObject({ occurredOn: "2026-12-11", detailIssue: null });
+    expect((await saved())[1]).toMatchObject({ kind: "event", occurredOn: "2026-12-11", value: "fuerza" });
+  });
+
+  it("cambiar el tipo mientras se edita el valor no crea un conflicto", async () => {
+    const { editor, row, savedWithMetadata: saved } = await setup();
+    const { id } = row("nombre");
+    editor.editField(id, "value", "Eva");
+    await editor.setKind(id, "preference");
+    expect(row("nombre")).toMatchObject({ value: "Eva", status: "editing", kind: "preference" });
+    await editor.commitField(id);
+    expect((await saved())[0]).toMatchObject({ value: "Eva", kind: "preference" });
+  });
+
+  it("muestra y borra los valores anteriores", async () => {
+    const { editor, row, coach, saved } = await setup();
+    await coach((fields) => fields.map((item) => (item.key === "objetivo"
+      ? { ...item, value: "resistencia", history: [{ value: "fuerza", supersededAt: "2026-12-01T10:00:00.000Z" }] }
+      : item)));
+    expect(row("objetivo").history).toEqual([{ value: "fuerza", supersededAt: "2026-12-01T10:00:00.000Z" }]);
+    await editor.forgetPastValue(row("objetivo").id, 0);
+    expect(row("objetivo").history).toBeUndefined();
+    expect((await saved())[1]).toMatchObject({ value: "resistencia" });
   });
 });

@@ -547,7 +547,14 @@ export type PersonalDataMutation =
   /** Solo se aplica si el campo sigue como lo vio quien lo edita. */
   | { type: "update"; id: string; expectedRevision: number; field: PersonalDataField }
   | { type: "delete"; id: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  /**
+   * Cambia el tipo de un dato y, si es un hecho puntual, su fecha. No toca el
+   * valor, así que no cambia quién lo escribió ni de qué mensaje salió.
+   */
+  | { type: "classify"; id: string; expectedRevision: number; kind: PersonalDataKind; occurredOn?: string | null }
+  /** Borra uno de los valores anteriores; `index` cuenta desde el más antiguo. */
+  | { type: "forget_past_value"; id: string; expectedRevision: number; index: number };
 
 export type PersonalDataMutationOutcome =
   /** `field` es el campo resultante; falta al borrar. */
@@ -555,7 +562,9 @@ export type PersonalDataMutationOutcome =
   /** El campo cambió (o se borró, `current: null`) desde que se cargó. */
   | { status: "conflict"; current: StoredPersonalDataField | null }
   | { status: "duplicate_key" }
-  | { status: "invalid_key" };
+  | { status: "invalid_key" }
+  /** La fecha no es un día del calendario (AAAA-MM-DD). */
+  | { status: "invalid_date" };
 
 // Solo iguala formas Unicode y espacios de los extremos: «Peso» y «peso» pueden
 // ser dos recuerdos distintos y no se funden por parecido.
@@ -591,6 +600,41 @@ export function applyPersonalDataMutation(
     const fields = current.fields.filter((field) => field.id !== mutation.id);
     if (fields.length === current.fields.length) return { store: current, outcome: { status: "applied" } };
     return { store: write(fields, current.revision), outcome: { status: "applied" } };
+  }
+
+  if (mutation.type === "classify" || mutation.type === "forget_past_value") {
+    const existing = current.fields.find((field) => field.id === mutation.id);
+    if (!existing) return { store: current, outcome: { status: "conflict", current: null } };
+    if (existing.revision !== mutation.expectedRevision) {
+      return { store: current, outcome: { status: "conflict", current: existing } };
+    }
+    const { id: _id, revision: _revision, ...previous } = existing;
+    let next: PersonalDataField;
+    if (mutation.type === "classify") {
+      const occurredOn = mutation.kind === "event"
+        ? (mutation.occurredOn === undefined ? previous.occurredOn : mutation.occurredOn ?? undefined)
+        : undefined;
+      if (occurredOn !== undefined && !isCivilDate(occurredOn)) {
+        return { store: current, outcome: { status: "invalid_date" } };
+      }
+      const { occurredOn: _previousDate, ...rest } = previous;
+      next = canonicalField({ ...rest, kind: mutation.kind, ...(occurredOn !== undefined ? { occurredOn } : {}) });
+    } else {
+      const history = previous.history ?? [];
+      if (!Number.isInteger(mutation.index) || mutation.index < 0 || mutation.index >= history.length) {
+        return { store: current, outcome: { status: "applied", field: existing } };
+      }
+      next = canonicalField({ ...previous, history: history.filter((_, index) => index !== mutation.index) });
+    }
+    if (samePersonalDataField(canonicalField(previous), next)) {
+      return { store: current, outcome: { status: "applied", field: existing } };
+    }
+    const revision = current.revision + 1;
+    const field = { ...next, id: existing.id, revision };
+    return {
+      store: write(current.fields.map((item) => (item.id === field.id ? field : item)), revision),
+      outcome: { status: "applied", field },
+    };
   }
 
   const { key, description, value } = mutation.field;

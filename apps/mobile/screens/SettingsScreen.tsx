@@ -13,7 +13,7 @@ import { SearchField as CatalogSearch } from "../components/SearchField";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import {
   type DataSettingsActions,
@@ -67,6 +67,17 @@ import {
   formatMeasurementNumber,
 } from "../measurements/presentationModel";
 import { mobileTheme } from "../theme";
+import { ChoiceChip } from "../components/ChoiceChip";
+import {
+  MEMORY_KIND_OPTIONS,
+  civilDateFromLocalDate,
+  formatMemoryCivilDate,
+  memoryKindHint,
+  memoryPastValueText,
+  memoryProvenanceText,
+  memorySourceText,
+} from "../controllers/memoryFieldPresentation";
+import { personalDataKind } from "../agent/personalData";
 
 export const SettingsTabs = memo(function SettingsTabs({
   model,
@@ -1694,6 +1705,7 @@ function MemoryFields({
             placeholderTextColor={mobileTheme.color.textSecondary}
           />
           <MemoryFieldNotice field={field} index={index} actions={actions} />
+          {field.status === "conflict" ? null : <MemoryFieldDetails field={field} index={index} actions={actions} />}
         </View>
       ))}
       <View style={{ borderTopWidth: 1, borderTopColor: mobileTheme.color.borderSubtle, paddingTop: 12, gap: 8 }}>
@@ -1728,6 +1740,150 @@ function MemoryFields({
         </Pressable>
       ) : null}
     </>
+  );
+}
+
+const MEMORY_DETAIL_ISSUES = {
+  failed: "No se ha podido guardar el cambio. Vuelve a intentarlo.",
+  invalid_date: "Esa fecha no existe. Escríbela como AAAA-MM-DD.",
+  changed: "Este dato ha cambiado mientras lo mirabas. Revisa cómo ha quedado y repite el cambio si hace falta.",
+} as const;
+
+/** Tipo, fechas, origen y valores anteriores de un dato. */
+function MemoryFieldDetails({
+  field,
+  index,
+  actions,
+}: {
+  field: MemorySettingsModel["fields"][number];
+  index: number;
+  actions: Readonly<MemorySettingsActions>;
+}) {
+  const kind = personalDataKind(field);
+  const provenance = memoryProvenanceText(field);
+  const source = memorySourceText(field);
+  const history = field.history ?? [];
+  return (
+    <View testID={`memory-field-details-${index}`} style={{ gap: 8 }}>
+      <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, fontWeight: "600" }}>Tipo de dato</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {MEMORY_KIND_OPTIONS.map((option) => (
+          <ChoiceChip
+            key={option.kind}
+            testID={`memory-field-kind-${index}-${option.kind}`}
+            label={option.label}
+            selected={kind === option.kind}
+            accessibilityLabel={`${option.label}: ${option.hint}`}
+            onPress={() => { if (kind !== option.kind) actions.setKind(field.id, option.kind); }}
+            style={{ paddingHorizontal: 10, paddingVertical: 5 }}
+            textStyle={{ fontSize: 12 }}
+          />
+        ))}
+      </View>
+      <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, lineHeight: 17 }}>{memoryKindHint(field)}</Text>
+      {kind === "event" ? <MemoryEventDate field={field} index={index} actions={actions} /> : null}
+      {provenance ? (
+        <Text testID={`memory-field-provenance-${index}`} style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>{provenance}</Text>
+      ) : null}
+      {source ? (
+        <Text testID={`memory-field-source-${index}`} style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>{source}</Text>
+      ) : null}
+      {history.length > 0 ? (
+        <View testID={`memory-field-history-${index}`} style={{ gap: 6, borderTopWidth: 1, borderTopColor: mobileTheme.color.borderSubtle, paddingTop: 8 }}>
+          <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, fontWeight: "600" }}>Valores anteriores</Text>
+          <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 11, lineHeight: 16 }}>
+            Fueron ciertos y ya no lo son. Puedes borrarlos si no quieres conservarlos.
+          </Text>
+          {[...history].reverse().map((entry, reversedIndex) => {
+            const historyIndex = history.length - 1 - reversedIndex;
+            return (
+              <View key={`${entry.supersededAt}-${historyIndex}`} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text style={{ flex: 1, color: mobileTheme.color.textSecondary, fontSize: 12 }}>{memoryPastValueText(entry)}</Text>
+                <Pressable
+                  testID={`memory-field-history-delete-${index}-${historyIndex}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Borrar el valor anterior ${entry.value}`}
+                  onPress={() => actions.forgetPastValue(field.id, historyIndex)}
+                  style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: "rgba(255,77,79,0.15)", alignItems: "center", justifyContent: "center" }}
+                >
+                  <Feather name="trash-2" size={13} color="#FF4D4F" />
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+      {field.detailIssue ? (
+        <Text testID={`memory-field-detail-issue-${index}`} accessibilityLiveRegion="polite" style={{ color: "#FFB0B0", fontSize: 12, lineHeight: 18 }}>
+          {MEMORY_DETAIL_ISSUES[field.detailIssue]}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** Día en que ocurrió un hecho puntual. En web se escribe; en el móvil, calendario. */
+function MemoryEventDate({
+  field,
+  index,
+  actions,
+}: {
+  field: MemorySettingsModel["fields"][number];
+  index: number;
+  actions: Readonly<MemorySettingsActions>;
+}) {
+  const saved = field.occurredOn ?? "";
+  const [text, setText] = useState(saved);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  useEffect(() => { setText(saved); }, [saved]);
+  if (Platform.OS === "web") {
+    return (
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, fontWeight: "600" }}>Cuándo ocurrió</Text>
+        <TextInput
+          testID={`memory-field-occurred-${index}`}
+          value={text}
+          onChangeText={setText}
+          onBlur={() => { if (text.trim() !== saved) actions.setOccurredOn(field.id, text); }}
+          placeholder="AAAA-MM-DD"
+          placeholderTextColor={mobileTheme.color.textSecondary}
+          style={{ minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, color: mobileTheme.color.textPrimary, paddingHorizontal: 10, fontSize: 13 }}
+        />
+      </View>
+    );
+  }
+  return (
+    <View style={{ gap: 4 }}>
+      <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, fontWeight: "600" }}>Cuándo ocurrió</Text>
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+        <Pressable
+          testID={`memory-field-occurred-${index}`}
+          accessibilityRole="button"
+          onPress={() => setPickerVisible(true)}
+          style={{ flex: 1, minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+        >
+          <Text style={{ color: saved ? mobileTheme.color.textPrimary : mobileTheme.color.textSecondary, fontSize: 13 }}>
+            {saved ? formatMemoryCivilDate(saved) : "Sin fecha"}
+          </Text>
+          <Feather name="calendar" size={14} color={mobileTheme.color.textSecondary} />
+        </Pressable>
+        {saved ? (
+          <MemoryNoticeButton testID={`memory-field-occurred-clear-${index}`} label="Quitar" onPress={() => actions.setOccurredOn(field.id, "")} />
+        ) : null}
+      </View>
+      {pickerVisible ? (
+        <DateTimePicker
+          value={saved ? new Date(`${saved}T12:00:00`) : new Date()}
+          mode="date"
+          display={Platform.OS === "ios" ? "inline" : "default"}
+          maximumDate={new Date()}
+          onChange={(event, date) => {
+            setPickerVisible(false);
+            if (event.type === "set" && date) actions.setOccurredOn(field.id, civilDateFromLocalDate(date));
+          }}
+        />
+      ) : null}
+    </View>
   );
 }
 
