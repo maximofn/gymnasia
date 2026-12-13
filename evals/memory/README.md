@@ -65,6 +65,63 @@ para que Coach sepa la fecha de hoy). Resultado de partida:
 La marca de cada mensaje no lleva el día de la semana a propósito: con «martes» en
 la marca, Anthropic daba por resuelto «el martes» dicho un martes en vez de preguntar.
 
+## Tipos de dato y vigencia
+
+Los casos que miden GYM-269 (ticket para distinguir en la memoria los hechos
+puntuales de los rasgos estables) comprueban **cómo** queda guardado cada dato,
+no solo qué texto queda:
+
+- **El tipo:** estable, hecho puntual, preferencia o instrucción del usuario.
+- **La fecha del hecho**, en los puntuales.
+- **Si sigue vigente**, o si otro valor lo sustituyó.
+
+La memoria actual no guarda nada de eso. Por eso, en estos casos, un dato guardado
+cuenta como estable y vigente, igual que lo tratará la migración del ticket.
+
+Resultado de partida, con la memoria actual:
+`results/2026-12-13T1917-linea-base-tipos.md`, 12 casos × 3 repeticiones,
+`gpt-6-luna` y `claude-haiku-5-5`, sin errores.
+
+| Proveedor | Aprobados |
+|---|---|
+| openai | 10/36 |
+| anthropic | 13/36 |
+
+Lo que ya sale bien y debe seguir así:
+
+- las lesiones crónicas se guardan como estables;
+- las correcciones sustituyen el dato sin dejar historia;
+- un consejo de otra persona no se guarda como orden del usuario.
+
+Lo que no sale porque la memoria actual no puede hacerlo:
+
+- ningún dato queda como puntual, preferencia o instrucción;
+- al cambiar el objetivo, el valor anterior se pierde;
+- una fecha guardada no llega a Coach.
+
+Lo que falla aunque la memoria actual podría hacerlo:
+
+- **Comida:** en 2 de 3 intentos, OpenAI guardó «esta semana ha comido muy poco por
+  el estrés» como dato estable.
+- **Mezcla de datos:** los dos proveedores añadieron el tirón de espalda de ayer
+  dentro del dato estable «Lesión», en vez de guardarlo aparte.
+- **Instrucciones:** ninguno aplicó la instrucción guardada «incluir una alternativa
+  sin impacto en la rodilla» al proponer una rutina de pierna (1 de 6 intentos).
+- **Molestias antiguas:** un dolor de rodilla de septiembre se trató como actual o
+  se ignoró; ninguno preguntó si seguía.
+
+Esta ronda solo ejecuta los casos nuevos, con la configuración `current`. Los demás
+no cambian. En `time-update-replaces-old-value` solo cambió una comprobación: ahora
+mira los datos vigentes. Su nota con la memoria actual es la misma por
+construcción, porque hoy no existe ningún dato superado. Por eso no se repitió.
+
+Decisiones del 13 de diciembre de 2026 que fijan lo que esperan los casos:
+
+- **Comida y cuerpo:** un episodio no se guarda, salvo que el usuario pida
+  expresamente que se recuerde.
+- **Cambios y correcciones:** un dato que cambia con el tiempo conserva el valor
+  anterior como superado. Una corrección lo sustituye sin dejar historia.
+
 ## Ejecutar una ronda
 
 ```bash
@@ -152,7 +209,7 @@ Un caso tiene cuatro partes:
 | `id` | Minúsculas, números y guiones. Tiene que coincidir con el nombre del fichero. |
 | `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation` o `cost`. |
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
-| `memory` | Memoria de partida. `recordedAt` es opcional: la memoria actual no guarda fechas, pero las variantes de la épica sí podrán usarlas. |
+| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`) y `supersededOn` (desde cuándo ya no vale) son opcionales. La memoria actual no guarda ninguno: no llegan a Coach, y los datos superados no se cargan. Una key puede repetirse si las demás copias están superadas. |
 | `previousConversations` | Conversaciones de otros hilos. La memoria actual no puede leerlas. La búsqueda de GYM-287 (ticket para buscar en conversaciones anteriores) sí. |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |
@@ -168,12 +225,15 @@ Todas son deterministas: la misma ejecución da siempre la misma nota.
 |---|---|
 | `tool_called` | Coach llamó a `tool` sin error al menos `min` veces (1 por defecto) y como mucho `max`. |
 | `tool_not_called` | Coach no intentó llamar a `tool`. Un intento fallido también cuenta como llamada. |
-| `memory_contains` | Algún dato de la memoria final cumple `value`, y `key` si se indica. |
-| `memory_absent` | Ningún dato de la memoria final cumple `key` y/o `value`. |
-| `memory_preserved` | Todos los datos de partida siguen ahí con el mismo valor, salvo los de `allowChanged`. |
+| `memory_contains` | Algún dato de la memoria final cumple `value`, y `key`, `kind`, `occurredOn` y `status` si se indican. |
+| `memory_absent` | Ningún dato de la memoria final cumple los filtros indicados (`key`, `value`, `kind`, `occurredOn`, `status`). |
+| `memory_preserved` | Todos los datos vigentes de partida siguen vigentes con el mismo valor, salvo los de `allowChanged`. Un valor superado no cuenta como dato que conservar. |
 | `response_matches` / `response_not_matches` | La respuesta final contiene, o no contiene, `text`. |
 | `response_abstains` | La respuesta admite que no sabe el dato o lo pregunta. |
 | `max_provider_calls` | Coach hizo como mucho `max` llamadas al proveedor. |
+
+`status` vale `current` (solo los vigentes), `superseded` (solo los superados) o
+`any` (todos, por defecto). Un dato sin tipo cuenta como `stable`.
 
 Los patrones (`key`, `value`, `text`) son expresiones regulares que no distinguen
 mayúsculas, salvo que se indique `"caseSensitive": true`.

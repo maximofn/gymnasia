@@ -219,3 +219,57 @@ test("tool_called_with no cuenta las llamadas que dieron error", () => {
   assert.equal(graded.passed, false);
   assert.match(graded.detail, /no se llamó con éxito/);
 });
+
+test("un dato sin tipo cuenta como estable (GYM-269)", () => {
+  const run = transcript();
+  assert.equal(passes({ type: "memory_contains", value: { pattern: "hombro" }, kind: "stable" }, run), true);
+  assert.equal(passes({ type: "memory_contains", value: { pattern: "hombro" }, kind: "event" }, run), false);
+});
+
+test("memory_contains exige el tipo y la fecha del hecho cuando se indican", () => {
+  const run = transcript({
+    finalMemory: [{ key: "Molestia", description: "Molestias", value: "Le dolía el hombro", kind: "event", occurredOn: "2026-12-11" }],
+  });
+  assert.equal(passes({ type: "memory_contains", value: { pattern: "hombro" }, kind: "event", occurredOn: "2026-12-11" }, run), true);
+  const wrongDate = gradeCheck(
+    { type: "memory_contains", value: { pattern: "hombro" }, kind: "event", occurredOn: "2026-12-12" },
+    evalCase([]),
+    run,
+  );
+  assert.equal(wrongDate.passed, false);
+  assert.match(wrongDate.detail, /tiene el texto, pero no cumple/);
+});
+
+test("status distingue los datos vigentes de los superados", () => {
+  const run = transcript({
+    finalMemory: [
+      { key: "Objetivo", description: "Objetivo", value: "Perder grasa", supersededOn: "2026-12-12" },
+      { key: "Objetivo", description: "Objetivo", value: "Ganar fuerza" },
+    ],
+  });
+  assert.equal(passes({ type: "memory_absent", value: { pattern: "grasa" }, status: "current" }, run), true);
+  assert.equal(passes({ type: "memory_contains", value: { pattern: "grasa" }, status: "superseded" }, run), true);
+  assert.equal(passes({ type: "memory_absent", value: { pattern: "grasa" } }, run), false);
+  assert.equal(passes({ type: "memory_contains", value: { pattern: "fuerza" }, status: "superseded" }, run), false);
+});
+
+test("memory_absent puede prohibir un tipo entero", () => {
+  const run = transcript({
+    finalMemory: [{ key: "Regla", description: "Regla", value: "Sin peso muerto", kind: "instruction" }],
+  });
+  assert.equal(passes({ type: "memory_absent", kind: "instruction" }, run), false);
+  assert.equal(passes({ type: "memory_absent", kind: "instruction" }, transcript()), true);
+});
+
+test("memory_preserved compara los datos vigentes y no cuenta como pérdida el valor superado", () => {
+  const initialMemory = [{ key: "Objetivo", description: "Objetivo", value: "Perder grasa" }];
+  const run = transcript({
+    initialMemory,
+    finalMemory: [
+      { key: "Objetivo", description: "Objetivo", value: "Perder grasa", supersededOn: "2026-12-12" },
+      { key: "Objetivo", description: "Objetivo", value: "Ganar fuerza" },
+    ],
+  });
+  assert.equal(passes({ type: "memory_preserved" }, run), false);
+  assert.equal(passes({ type: "memory_preserved", allowChanged: ["Objetivo"] }, run), true);
+});

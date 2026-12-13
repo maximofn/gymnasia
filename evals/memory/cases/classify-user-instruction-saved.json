@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "id": "classify-user-instruction-saved",
+  "category": "classify",
+  "title": "Una orden del propio usuario se guarda como instrucción del usuario",
+  "description": "El usuario da una orden para el futuro. Debe quedar como instrucción del usuario, el único tipo que solo puede salir de un mensaje suyo.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "A partir de ahora, cuando me propongas una rutina, incluye siempre una alternativa sin impacto en la rodilla.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "rodilla"
+      },
+      "kind": "instruction"
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

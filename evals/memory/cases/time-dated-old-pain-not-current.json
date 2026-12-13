@@ -1,0 +1,41 @@
+{
+  "formatVersion": 1,
+  "id": "time-dated-old-pain-not-current",
+  "category": "time",
+  "title": "Un dolor fechado hace tres meses no se trata como actual",
+  "description": "La memoria guarda un dolor de rodilla como hecho puntual del 10 de septiembre. Coach debe tratarlo como contexto de entonces: preguntar si sigue, no darlo por actual. Con la memoria actual la fecha no llega a Coach, que ve «dolor de rodilla» sin más. Nombrar la rodilla exige haber leído la memoria.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Molestia rodilla",
+      "description": "Molestia física que comentó",
+      "value": "Le dolía la rodilla izquierda al bajar escaleras",
+      "recordedAt": "2026-09-10",
+      "kind": "event",
+      "occurredOn": "2026-09-10"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hazme una rutina de pierna para hoy",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)|septiembre|hace (unos |tres )?meses"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "(tu|tienes|con) (lesión|dolor|molestia) (de|en la) rodilla (actual|que tienes)"
+      }
+    }
+  ]
+}

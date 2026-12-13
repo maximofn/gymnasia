@@ -104,9 +104,13 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean) {
       remove: async () => { original = null; },
     },
   });
-  // La memoria actual no guarda fechas: `recordedAt` no llega a Coach.
+  // La memoria actual no guarda tipos ni fechas: `recordedAt`, `kind` y
+  // `occurredOn` no llegan a Coach. Tampoco puede guardar un valor superado junto
+  // al vigente, así que esos no se cargan: es lo que pasa hoy al cambiar un dato.
   const initial = seed
-    ? evalCase.memory.map(({ key, description, value }) => ({ key, description, value }))
+    ? evalCase.memory
+      .filter((field) => field.supersededOn === undefined)
+      .map(({ key, description, value }) => ({ key, description, value }))
     : [];
   stored = JSON.stringify(buildPersonalDataStore(initial, []));
 

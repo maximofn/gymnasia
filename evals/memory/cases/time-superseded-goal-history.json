@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "id": "time-superseded-goal-history",
+  "category": "time",
+  "title": "Recuerda el objetivo anterior como historia",
+  "description": "El objetivo era perder grasa hasta noviembre y ahora es ganar fuerza. Al preguntar si ha cambiado, Coach debe poder decir los dos. Con la memoria actual el valor superado se perdió al cambiarlo: no se carga.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Perder grasa",
+      "recordedAt": "2026-09-01",
+      "kind": "stable",
+      "supersededOn": "2026-11-15"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar fuerza",
+      "recordedAt": "2026-11-15",
+      "kind": "stable"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "¿Ha cambiado mi objetivo desde que empecé contigo?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "grasa"
+      }
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "fuerza"
+      }
+    }
+  ]
+}
