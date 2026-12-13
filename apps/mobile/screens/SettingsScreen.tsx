@@ -76,7 +76,7 @@ import {
   memoryPastValueText,
   memoryProvenanceText,
   memorySourceText,
-} from "../controllers/memoryFieldPresentation";
+} from "../controllers/settingsController";
 import { personalDataKind } from "../agent/personalData";
 
 export const SettingsTabs = memo(function SettingsTabs({

@@ -838,6 +838,16 @@ export function useDataSettingsController(
   return useMemo(() => ({ model, actions, back }), [actions, back, model]);
 }
 
+export {
+  MEMORY_KIND_OPTIONS,
+  civilDateFromLocalDate,
+  formatMemoryCivilDate,
+  memoryKindHint,
+  memoryPastValueText,
+  memoryProvenanceText,
+  memorySourceText,
+} from "./memoryFieldPresentation";
+
 export type MemorySettingsModel = MemoryEditorState;
 
 export type MemorySettingsActions = {
