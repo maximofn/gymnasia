@@ -5,6 +5,7 @@ import {
   type PersonalDataDeletionOutcome,
   type PersonalDataField,
   type PersonalDataPatch,
+  type PersonalDataProvenance,
 } from "./personalData";
 import {
   DIET_MEAL_CATEGORIES,
@@ -175,6 +176,11 @@ export type ToolExecutionContext = {
    * apunta en el historial de deshacer.
    */
   threadId?: string;
+  /**
+   * Mensaje del usuario que llevó a Coach a llamar a la tool. Lo pone la app, no
+   * el modelo: con él, cada dato de memoria apunta al mensaje del que salió.
+   */
+  sourceMessageId?: string;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
   now?: () => number;
   /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
@@ -200,6 +206,7 @@ export type ToolExecutorDependencies = {
     patches: PersonalDataPatch[],
     operationId?: string,
     undo?: PersonalDataUndoRecord,
+    provenance?: PersonalDataProvenance,
   ) => Promise<void>;
   /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
   deletePersonalData?: (
@@ -455,8 +462,13 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
     return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
   }
   const undo = personalDataUndoRecord(_context);
+  const provenance = _context.threadId && _context.sourceMessageId
+    ? { threadId: _context.threadId, messageId: _context.sourceMessageId }
+    : undefined;
   try {
-    if (undo) {
+    if (provenance) {
+      await dependencies.savePersonalData(fields, _context.operationId, undo, provenance);
+    } else if (undo) {
       await dependencies.savePersonalData(fields, _context.operationId, undo);
     } else if (_context.operationId) {
       await dependencies.savePersonalData(fields, _context.operationId);

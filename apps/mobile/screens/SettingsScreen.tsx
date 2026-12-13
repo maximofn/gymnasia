@@ -1556,6 +1556,7 @@ const MEMORY_DAMAGE_COPY = {
 const MEMORY_ISSUE_COPY: Record<string, string> = {
   missing_key: "no tiene nombre",
   invalid_text: "tiene un contenido que no es texto",
+  invalid_metadata: "tiene un tipo, una fecha o un origen que no se pueden leer",
   invalid_field: "está roto",
 };
 

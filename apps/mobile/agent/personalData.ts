@@ -35,11 +35,67 @@ import {
   type ToolUndoEntry,
 } from "./toolUndoJournal";
 
+/**
+ * Tipo de un dato (GYM-269, ticket para distinguir en la memoria los hechos
+ * puntuales de los rasgos estables):
+ *
+ * - `stable`: rasgo que dura («lesión crónica de rodilla»).
+ * - `event`: hecho puntual, con la fecha en que ocurrió.
+ * - `preference`: cómo prefiere el usuario que se hagan las cosas.
+ * - `instruction`: una orden que dio el propio usuario.
+ *
+ * Un dato sin tipo es de antes de esta distinción y cuenta como `stable`, que es
+ * como se ha usado siempre la memoria.
+ */
+export const PERSONAL_DATA_KINDS = ["stable", "event", "preference", "instruction"] as const;
+export type PersonalDataKind = (typeof PERSONAL_DATA_KINDS)[number];
+
+/** Quién escribió el valor actual. Lo pone la app, nunca el modelo. */
+export const PERSONAL_DATA_ORIGINS = ["user", "coach", "consolidation"] as const;
+export type PersonalDataOrigin = (typeof PERSONAL_DATA_ORIGINS)[number];
+
+/**
+ * Mensaje del que salió el valor actual. Al borrar las conversaciones se
+ * conserva el dato y el enlace pasa a `deleted`.
+ */
+export type PersonalDataSource =
+  | { status: "linked"; threadId: string; messageId: string }
+  | { status: "deleted" };
+
+/** Valor que fue cierto y otro sustituyó («antes quería perder grasa»). */
+export type PersonalDataPastValue = {
+  value: string;
+  /** Cuándo se guardó ese valor, si se sabe. */
+  recordedAt?: string;
+  /** Desde cuándo ya no vale. */
+  supersededAt: string;
+};
+
+/** Valores superados que se guardan por dato; se descartan los más antiguos. */
+export const MAX_PERSONAL_DATA_HISTORY = 20;
+
+/** Todo es opcional: la memoria anterior a GYM-269 no tiene nada de esto. */
+export type PersonalDataMetadata = {
+  /** Sin él, `stable`. */
+  kind?: PersonalDataKind;
+  /** Fecha civil (AAAA-MM-DD) en que ocurrió. Solo en los `event`. */
+  occurredOn?: string;
+  /** Instante ISO en que se guardó el valor actual. */
+  recordedAt?: string;
+  origin?: PersonalDataOrigin;
+  source?: PersonalDataSource;
+  /** Valores superados, del más antiguo al más reciente. */
+  history?: PersonalDataPastValue[];
+};
+
 export type PersonalDataField = {
   key: string;
   description: string;
   value: string;
-};
+} & PersonalDataMetadata;
+
+/** Lo que el usuario edita a mano en la pestaña Memoria. */
+export type EditablePersonalDataProperty = "key" | "description" | "value";
 
 /**
  * Campo tal como vive en el almacén. El `id` no cambia al renombrar la `key`, y
@@ -52,10 +108,12 @@ export type StoredPersonalDataField = PersonalDataField & {
 };
 
 export type PersonalDataStore = {
-  // `revision` y los `id` son añadidos compatibles: un lector anterior los
-  // ignora y un almacén sin ellos los recibe al leerse, así que la versión del
-  // esquema no cambia.
-  schemaVersion: 2;
+  // `revision` y los `id` fueron añadidos compatibles dentro de la versión 2. La
+  // 3 añade el tipo, las fechas, el origen y la historia de cada dato: un lector
+  // de la 2 los ignoraría y los perdería al reescribir, así que la ve como
+  // «futura» y no la toca. Una memoria de la 2 se lee sin cambios y se escribe
+  // como 3.
+  schemaVersion: 3;
   /** Contador que solo crece; de él salen los `id` y las revisiones. */
   revision: number;
   fields: StoredPersonalDataField[];
@@ -72,6 +130,106 @@ function coerceText(value: unknown): string | null {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   if (typeof value === "boolean") return String(value);
   return null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+const CIVIL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isCivilDate(value: unknown): value is string {
+  const match = typeof value === "string" ? CIVIL_DATE.exec(value) : null;
+  if (!match) return false;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return date.toISOString().slice(0, 10) === value;
+}
+
+function isInstant(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && !Number.isNaN(Date.parse(value));
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+
+function readSource(value: unknown): PersonalDataSource | null {
+  if (!isRecord(value)) return null;
+  if (value.status === "deleted") return { status: "deleted" };
+  if (value.status === "linked" && isNonEmptyString(value.threadId) && isNonEmptyString(value.messageId)) {
+    return { status: "linked", threadId: value.threadId, messageId: value.messageId };
+  }
+  return null;
+}
+
+function readPastValue(value: unknown): PersonalDataPastValue | null {
+  if (!isRecord(value) || typeof value.value !== "string" || !isInstant(value.supersededAt)) return null;
+  if (value.recordedAt !== undefined && !isInstant(value.recordedAt)) return null;
+  return {
+    value: value.value,
+    ...(value.recordedAt !== undefined ? { recordedAt: value.recordedAt as string } : {}),
+    supersededAt: value.supersededAt,
+  };
+}
+
+/**
+ * Lee los metadatos de un dato. `valid` es falso si alguno está pero no tiene la
+ * forma esperada: la memoria guardada lo trata como daño, para no perderlo en
+ * silencio al reescribir; la entrada no fiable (una copia, un argumento) solo
+ * se queda con lo válido.
+ */
+function readPersonalDataMetadata(candidate: Record<string, unknown>): { metadata: PersonalDataMetadata; valid: boolean } {
+  const metadata: PersonalDataMetadata = {};
+  let valid = true;
+  const kind = candidate.kind;
+  if (kind !== undefined) {
+    if (PERSONAL_DATA_KINDS.includes(kind as PersonalDataKind)) metadata.kind = kind as PersonalDataKind;
+    else valid = false;
+  }
+  if (candidate.occurredOn !== undefined) {
+    // Solo un hecho puntual tiene fecha propia.
+    if (isCivilDate(candidate.occurredOn) && metadata.kind === "event") metadata.occurredOn = candidate.occurredOn;
+    else valid = false;
+  }
+  if (candidate.recordedAt !== undefined) {
+    if (isInstant(candidate.recordedAt)) metadata.recordedAt = candidate.recordedAt;
+    else valid = false;
+  }
+  if (candidate.origin !== undefined) {
+    if (PERSONAL_DATA_ORIGINS.includes(candidate.origin as PersonalDataOrigin)) {
+      metadata.origin = candidate.origin as PersonalDataOrigin;
+    } else valid = false;
+  }
+  if (candidate.source !== undefined) {
+    const source = readSource(candidate.source);
+    if (source) metadata.source = source;
+    else valid = false;
+  }
+  if (candidate.history !== undefined) {
+    const history = Array.isArray(candidate.history) ? candidate.history.map(readPastValue) : [null];
+    const kept = history.filter((entry): entry is PersonalDataPastValue => entry !== null);
+    if (kept.length !== history.length) valid = false;
+    if (kept.length > 0) metadata.history = kept.slice(-MAX_PERSONAL_DATA_HISTORY);
+  }
+  return { metadata, valid };
+}
+
+/**
+ * Copia de un dato con un orden fijo de propiedades: dos datos iguales dan el
+ * mismo JSON, que es como se comparan.
+ */
+function canonicalField(field: PersonalDataField): PersonalDataField {
+  return {
+    key: field.key,
+    description: field.description,
+    value: field.value,
+    ...(field.kind !== undefined ? { kind: field.kind } : {}),
+    ...(field.occurredOn !== undefined ? { occurredOn: field.occurredOn } : {}),
+    ...(field.recordedAt !== undefined ? { recordedAt: field.recordedAt } : {}),
+    ...(field.origin !== undefined ? { origin: field.origin } : {}),
+    ...(field.source !== undefined ? { source: field.source } : {}),
+    ...(field.history !== undefined && field.history.length > 0 ? { history: field.history } : {}),
+  };
 }
 
 /**
@@ -96,11 +254,12 @@ export function sanitizePersonalDataFields(input: unknown): PersonalDataField[] 
     const candidate = entry as Record<string, unknown>;
     const key = coerceText(candidate.key);
     if (key === null || key.trim().length === 0) continue;
-    sanitized.push({
+    sanitized.push(canonicalField({
       key,
       description: coerceText(candidate.description) ?? "",
       value: coerceText(candidate.value) ?? "",
-    });
+      ...readPersonalDataMetadata(candidate).metadata,
+    }));
   }
   return sanitized;
 }
@@ -108,8 +267,23 @@ export function sanitizePersonalDataFields(input: unknown): PersonalDataField[] 
 /**
  * Lo que Coach quiere guardar de un dato. Lo que no manda queda ausente, para
  * conservar lo que ya hubiera en vez de vaciarlo.
+ *
+ * `kind`, `occurredOn` y `supersede` todavía no los envía Coach: los lee la tool
+ * cuando sus instrucciones los expliquen (GYM-269).
  */
-export type PersonalDataPatch = { key: string; description?: string; value?: string };
+export type PersonalDataPatch = {
+  key: string;
+  description?: string;
+  value?: string;
+  kind?: PersonalDataKind;
+  occurredOn?: string;
+  /**
+   * El valor nuevo sustituye a otro que fue cierto: el anterior se conserva como
+   * superado. Sin él, el valor se reemplaza sin dejar historia, como al
+   * corregir un error.
+   */
+  supersede?: boolean;
+};
 
 export function sanitizePersonalDataPatches(input: unknown): PersonalDataPatch[] {
   return (Array.isArray(input) ? input : []).flatMap((entry) => (
@@ -136,12 +310,18 @@ export function countDiscardedPersonalDataFields(input: unknown): number {
   return total - sanitizePersonalDataFields(input).length;
 }
 
-/** Solo lo que ven Coach, las copias de seguridad y el historial. */
+/** El dato sin su identidad local (`id`, `revision`): lo que va a Coach, a las copias y al historial. */
 export function plainPersonalDataFields(fields: readonly PersonalDataField[]): PersonalDataField[] {
-  return fields.map(({ key, description, value }) => ({ key, description, value }));
+  return fields.map(canonicalField);
 }
 
+/** Mismo contenido, metadatos incluidos. */
 export function samePersonalDataField(left: PersonalDataField, right: PersonalDataField): boolean {
+  return JSON.stringify(canonicalField(left)) === JSON.stringify(canonicalField(right));
+}
+
+/** Mismo contenido de lo que el usuario edita a mano (nombre, descripción y valor). */
+export function sameEditableContent(left: PersonalDataField, right: PersonalDataField): boolean {
   return left.key === right.key && left.description === right.description && left.value === right.value;
 }
 
@@ -188,7 +368,12 @@ function identifyStoredFields(
 }
 
 function emptyPersonalDataStore(): PersonalDataStore {
-  return { schemaVersion: 2, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+  return { schemaVersion: 3, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+}
+
+/** Versiones del almacén que esta app sabe leer. */
+function isKnownVersion(version: unknown): version is 2 | 3 {
+  return version === 2 || version === 3;
 }
 
 /** Solo dónde y qué falla: nunca el contenido, que es personal. */
@@ -202,6 +387,7 @@ export type PersonalDataIssue = {
     | "invalid_field"
     | "missing_key"
     | "invalid_text"
+    | "invalid_metadata"
     | "invalid_receipts";
 };
 
@@ -218,10 +404,6 @@ export class PersonalDataUnavailableError extends Error {
     super("La memoria del coach no se puede leer. No se ha cambiado nada.");
     this.name = "PersonalDataUnavailableError";
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 /**
@@ -249,10 +431,12 @@ export function inspectPersonalDataFields(
     const key = text(entry.key);
     const description = text(entry.description);
     const value = text(entry.value);
+    const { metadata, valid } = readPersonalDataMetadata(entry);
     if (key === null || key.trim().length === 0) issues.push({ path: `${path}.key`, code: "missing_key" });
     else if (description === null) issues.push({ path: `${path}.description`, code: "invalid_text" });
     else if (value === null) issues.push({ path: `${path}.value`, code: "invalid_text" });
-    else fields.push({ key, description, value });
+    else if (!valid) issues.push({ path, code: "invalid_metadata" });
+    else fields.push(canonicalField({ key, description, value, ...metadata }));
   });
   return { fields, issues };
 }
@@ -280,8 +464,8 @@ export function inspectPersonalDataStore(raw: string | null, now = Date.now()): 
   }
   if (!isRecord(parsed)) return damaged([{ path: "$", code: "invalid_root" }]);
   const version = parsed.schemaVersion;
-  if (version !== 2) {
-    return typeof version === "number" && version > 2
+  if (!isKnownVersion(version)) {
+    return typeof version === "number" && version > 3
       ? { status: "future", version }
       : damaged([{ path: "schemaVersion", code: "unknown_version" }]);
   }
@@ -291,7 +475,7 @@ export function inspectPersonalDataStore(raw: string | null, now = Date.now()): 
     issues.push({ path: "toolOperationReceipts", code: "invalid_receipts" });
   }
   return issues.length > 0
-    ? damaged(issues, fields, 2)
+    ? damaged(issues, fields, version)
     : { status: "ready", store: parsePersonalDataStore(raw, now) };
 }
 
@@ -319,9 +503,9 @@ export function parsePersonalDataStore(raw: string | null, now = Date.now()): Pe
     }
     if (!parsed || typeof parsed !== "object") return emptyPersonalDataStore();
     const candidate = parsed as Record<string, unknown>;
-    if (candidate.schemaVersion !== 2) return emptyPersonalDataStore();
+    if (!isKnownVersion(candidate.schemaVersion)) return emptyPersonalDataStore();
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       ...identifyStoredFields(candidate.fields, candidate.revision),
       toolOperationReceipts: normalizeToolOperationReceipts(
         candidate.toolOperationReceipts,
@@ -344,7 +528,7 @@ function replaceStoredFields(
   let revision = current.revision;
   const available = [...current.fields];
   const fields = nextFields.map((field) => {
-    const plain = { key: field.key, description: field.description, value: field.value };
+    const plain = canonicalField(field);
     const index = available.findIndex((candidate) => candidate.key === field.key);
     if (index === -1) {
       revision += 1;
@@ -415,13 +599,16 @@ export function applyPersonalDataMutation(
 
   if (mutation.type === "create") {
     if (keyTaken(key)) return { store: current, outcome: { status: "duplicate_key" } };
-    const field = { key, description, value, id: fieldId(revision), revision };
+    const field = {
+      key, description, value, recordedAt: new Date(now).toISOString(), origin: "user" as const,
+      id: fieldId(revision), revision,
+    };
     return { store: write([...current.fields, field], revision), outcome: { status: "applied", field } };
   }
 
   const existing = current.fields.find((field) => field.id === mutation.id);
   if (!existing) return { store: current, outcome: { status: "conflict", current: null } };
-  if (samePersonalDataField(existing, mutation.field)) {
+  if (sameEditableContent(existing, mutation.field)) {
     return { store: current, outcome: { status: "applied", field: existing } };
   }
   if (existing.revision !== mutation.expectedRevision) {
@@ -431,7 +618,22 @@ export function applyPersonalDataMutation(
   if (key !== existing.key && keyTaken(key, existing.id)) {
     return { store: current, outcome: { status: "duplicate_key" } };
   }
-  const field = { key, description, value, id: existing.id, revision };
+  // Editar a mano corrige el dato: no deja historia. Si cambia el valor, ese
+  // valor ya lo ha escrito el usuario y deja de venir del mensaje original.
+  const { id: _id, revision: _revision, ...previous } = existing;
+  const valueChanged = value !== existing.value;
+  const { source: _source, ...withoutSource } = previous;
+  const field = {
+    ...canonicalField({
+      ...(valueChanged ? withoutSource : previous),
+      key,
+      description,
+      value,
+      ...(valueChanged ? { recordedAt: new Date(now).toISOString(), origin: "user" as const } : {}),
+    }),
+    id: existing.id,
+    revision,
+  };
   return {
     store: write(current.fields.map((item) => (item.id === field.id ? field : item)), revision),
     outcome: { status: "applied", field },
@@ -459,7 +661,7 @@ export function buildPersonalDataStore(
 ): PersonalDataStore {
   const nextFields = sanitizePersonalDataFields(fields);
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     ...replaceStoredFields(journal?.current ?? { fields: [], revision: 0 }, nextFields),
     toolUndoJournal: nextPersonalDataUndoJournal(nextFields, journal),
     toolOperationReceipts: operationId
@@ -472,7 +674,72 @@ export function buildPersonalDataStore(
   };
 }
 
-type PersonalDataToolWrite = { operationId?: string; update: PersonalDataUndoUpdate; now?: number };
+/** Mensaje del usuario que llevó a Coach a escribir. */
+export type PersonalDataProvenance = { threadId: string; messageId: string };
+
+type PersonalDataToolWrite = {
+  operationId?: string;
+  update: PersonalDataUndoUpdate;
+  now?: number;
+  /** Quién escribe; por defecto, Coach. */
+  origin?: PersonalDataOrigin;
+  provenance?: PersonalDataProvenance;
+};
+
+/** Tipo efectivo: un dato sin tipo cuenta como estable. */
+export function personalDataKind(field: Pick<PersonalDataField, "kind">): PersonalDataKind {
+  return field.kind ?? "stable";
+}
+
+/** Solo un rasgo o una preferencia pueden quedar superados; un hecho puntual ya lleva su fecha. */
+function canBeSuperseded(field: PersonalDataField): boolean {
+  const kind = personalDataKind(field);
+  return kind === "stable" || kind === "preference";
+}
+
+/** Aplica un cambio de Coach a un dato existente, o crea uno nuevo. */
+function patchedField(
+  previous: PersonalDataField | undefined,
+  patch: PersonalDataPatch,
+  write: { recordedAt: string; origin: PersonalDataOrigin; source?: PersonalDataSource },
+): PersonalDataField {
+  const kind = patch.kind ?? previous?.kind;
+  const occurredOn = kind === "event" ? (patch.occurredOn ?? previous?.occurredOn) : undefined;
+  const value = patch.value ?? previous?.value ?? "";
+  const written = { recordedAt: write.recordedAt, origin: write.origin, ...(write.source ? { source: write.source } : {}) };
+  if (!previous) {
+    return canonicalField({
+      key: patch.key,
+      description: patch.description ?? "",
+      value,
+      ...(kind !== undefined ? { kind } : {}),
+      ...(occurredOn !== undefined ? { occurredOn } : {}),
+      ...written,
+    });
+  }
+  const valueChanged = value !== previous.value;
+  const { kind: _kind, occurredOn: _occurredOn, recordedAt, origin, source, history, ...base } = previous;
+  const pastValue: PersonalDataPastValue | null = valueChanged && patch.supersede && canBeSuperseded(previous)
+    ? { value: previous.value, ...(recordedAt !== undefined ? { recordedAt } : {}), supersededAt: write.recordedAt }
+    : null;
+  const nextHistory = [...(history ?? []), ...(pastValue ? [pastValue] : [])].slice(-MAX_PERSONAL_DATA_HISTORY);
+  return canonicalField({
+    ...base,
+    // Un dato ya guardado mantiene el nombre con el que se guardó.
+    key: previous.key,
+    description: patch.description ?? previous.description,
+    value,
+    ...(kind !== undefined ? { kind } : {}),
+    ...(occurredOn !== undefined ? { occurredOn } : {}),
+    // Si el valor no cambia, sigue siendo el que se escribió entonces.
+    ...(valueChanged ? written : {
+      ...(recordedAt !== undefined ? { recordedAt } : {}),
+      ...(origin !== undefined ? { origin } : {}),
+      ...(source !== undefined ? { source } : {}),
+    }),
+    ...(nextHistory.length > 0 ? { history: nextHistory } : {}),
+  });
+}
 
 /** Nombre exacto primero; si no existe, el mismo con otra forma Unicode o espacios. */
 function matchesKey(fields: readonly PersonalDataField[], key: string): (field: PersonalDataField) => boolean {
@@ -488,21 +755,21 @@ function matchesKey(fields: readonly PersonalDataField[], key: string): (field: 
 export function applyPersonalDataUpsert(
   current: PersonalDataStore,
   patches: readonly PersonalDataPatch[],
-  { operationId, update, now = Date.now() }: PersonalDataToolWrite,
+  { operationId, update, now = Date.now(), origin = "coach", provenance }: PersonalDataToolWrite,
 ): PersonalDataStore {
   if (operationId && hasToolOperationReceipt(current.toolOperationReceipts, operationId, SAVE_TOOL_NAME, now)) {
     return current;
   }
+  const write = {
+    recordedAt: new Date(now).toISOString(),
+    origin,
+    ...(provenance ? { source: { status: "linked" as const, ...provenance } } : {}),
+  };
   const fields = plainPersonalDataFields(current.fields);
   for (const patch of patches) {
     const index = fields.findIndex(matchesKey(fields, patch.key));
-    const previous = fields[index];
-    const next = {
-      key: previous?.key ?? patch.key,
-      description: patch.description ?? previous?.description ?? "",
-      value: patch.value ?? previous?.value ?? "",
-    };
-    if (previous) fields[index] = next;
+    const next = patchedField(fields[index], patch, write);
+    if (index !== -1) fields[index] = next;
     else fields.push(next);
   }
   return buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
@@ -577,7 +844,7 @@ export function applyPersonalDataUndo(
   if (!reverted.ok) return { store: current, outcome: { kind: "conflict", entry } };
   return {
     store: {
-      schemaVersion: 2,
+      schemaVersion: 3,
       ...replaceStoredFields(current, sanitizePersonalDataFields(reverted.fields)),
       toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
       toolOperationReceipts: input.operationId
@@ -586,4 +853,36 @@ export function applyPersonalDataUndo(
     },
     outcome: { kind: "undone", entry },
   };
+}
+
+/**
+ * Al borrar las conversaciones se conserva la memoria, pero sus enlaces ya no
+ * llevan a ningún sitio: pasan a «origen borrado» en la misma escritura.
+ * Devuelve el mismo almacén si no había ningún enlace.
+ */
+export function markPersonalDataSourcesDeleted(current: PersonalDataStore): PersonalDataStore {
+  if (!current.fields.some((field) => field.source?.status === "linked")) return current;
+  const fields = current.fields.map((field) => (
+    field.source?.status === "linked"
+      ? canonicalField({ ...field, source: { status: "deleted" } })
+      : field
+  ));
+  return { ...current, schemaVersion: 3, ...replaceStoredFields(current, fields) };
+}
+
+export type PersonalDataSourceState = "none" | "linked" | "deleted" | "unavailable";
+
+/**
+ * Qué se puede decir del origen de un dato. Un enlace a un mensaje que ya no
+ * existe —por ejemplo, tras recuperar una memoria dañada— es «no disponible»; el
+ * dato sigue valiendo igual.
+ */
+export function personalDataSourceState(
+  field: Pick<PersonalDataField, "source">,
+  messageExists: (threadId: string, messageId: string) => boolean,
+): PersonalDataSourceState {
+  const source = field.source;
+  if (!source) return "none";
+  if (source.status === "deleted") return "deleted";
+  return messageExists(source.threadId, source.messageId) ? "linked" : "unavailable";
 }
