@@ -53,9 +53,6 @@ sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
 generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-07T21:06:02.321Z
 ---
 
 # Dieta, catálogo y estimación de alimentos

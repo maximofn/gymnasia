@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a0eb58747b07a7db509c03bbee17856dcda60f1e555aa47679be6d0539a7d3a2",
+  "pageVersion": "sha256:b55bc46f52aacf797091941039d1b4eafc240b6f5797c9f1b50b8061f6676e35",
   "claims": [
     {
       "id": "claim_531b0801ff69469ba48c4b25cec7318c",
@@ -38,10 +38,6 @@
       "id": "claim_a820d3fc0a3a4a06985baba0faf4f741",
       "statement": "La verificación de un paquete firmado rechaza incompatibilidades de entorno/canal, bundle o activación no canónicos o fuera de tamaño, activación que no referencia el digest y canal esperados, identidades inconsistentes y protocolos de cliente demasiado antiguos.",
       "evidence": [
-        {
-          "resource": "repo://apps/mobile/agent/signedPolicy.test.ts#L177-L227",
-          "version": "repo-lines-v1:sha256:987f2dd8a40e520dc4dc5f8d59547eb0806f5bed03b9378e714cbd40f6413acf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNmZlYThmNGMzYWNmMWM3MDlmNDVkNTBhY2Y5YjhkYWI1MmY2OTBlNGVkMTNkNDk0Y2I3NTVhZjNiYmFmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MzlmYTZjYTIyNDRlOWI5MTkyZDc5NTJiYjYxZmY1MTY0ZTJmODdhYWNhMzM2OTM0OGVjZDZkMDhiODNkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
-        },
         {
           "resource": "repo://apps/mobile/agent/signedPolicy.ts#L459-L527",
           "version": "repo-lines-v1:sha256:cc8f2baa2ed0b3f92c267c315ea8e9886f930b2918d8bfd00420d2895bde0df0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjQzZWRhMGQ4Zjg3NDIyNWFhNDJiMTU1N2M4MGVjODYxNzA0OTUxMzMzOWVkYTc1NDYxZWZiMTZkODNhMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxODM0MTk3NmNiMjkxNjU2ZDQ4Nzg1NjA1MDc2M2Q4YzMyYmMwZmFmYTk2MzM5YWZkYTExODZlMzMwNGI3YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OTQxOWY4OTJmZWRkY2VlYjUyZjc1YTk2ZGViM2UzNTNhNmU3YTdmYmY4ZTg1ZDVjMmNkNTNkOWVhNjRiMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
@@ -183,16 +179,16 @@
       "statement": "El lease del agente une y congela profundamente el prompt, la política sanitaria fusionada, el contexto de activación y el estado de una misma selección; los envíos del chat principal, el asistente de alimentos y el mini chat lo adquieren antes de clasificar la entrada sanitaria de un turno.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1861-L1872",
-          "version": "repo-lines-v1:sha256:8a95ba5e78e694ea2eb78c4ee23528ca8031718fe4e1c44ce2d5c7f4f2f965e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4N2I5ZTQyZmYxYjE3MmRjMGRiYWJhNjI3YjAxMzU0NjliNDJhMTAzYWJkMGE2OWViODhlNGM5ODAwZDdlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMDIxNGZlZjM5YmM0ZTM5NmM3OTk3ZjJkOTgxMjA1YTY5NTFjYzI3ZGFhZWYyZWM0NTI0OTJkMTI3MWZmZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNWZkNmIwNTQ4NGU4ZTQ1Mzk4OWE5YzljODI0ZTBiNjAzMTAyZTU3NWYxMmI0NTIyZGM2MGM2Y2U2NzM2YjIifQ"
+          "resource": "repo://apps/mobile/App.tsx#L2070-L2081",
+          "version": "repo-lines-v1:sha256:08d324fd955fc9ae0f707fdb9621198fc7dbe1ecf714fda044e707e9f1b14f6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4N2I5ZTQyZmYxYjE3MmRjMGRiYWJhNjI3YjAxMzU0NjliNDJhMTAzYWJkMGE2OWViODhlNGM5ODAwZDdlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMDIxNGZlZjM5YmM0ZTM5NmM3OTk3ZjJkOTgxMjA1YTY5NTFjYzI3ZGFhZWYyZWM0NTI0OTJkMTI3MWZmZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNWZkNmIwNTQ4NGU4ZTQ1Mzk4OWE5YzljODI0ZTBiNjAzMTAyZTU3NWYxMmI0NTIyZGM2MGM2Y2U2NzM2YjIifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L4840-L4851",
-          "version": "repo-lines-v1:sha256:37e8d8eb11abd6733750592f4196349fb006795d3d5a1ebfaf80cdfa92ae2fda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZGY4N2E0NzMxNmM3MDhjNTUwMjA5OGU5YWY2YzQ0NTM0ZWI4MGJlYWRjZjYwNjMwMjhlZmNhODU5MzdhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwM2Q0YmZjMDViNTNiNjk0MDA1ZTY5NzU2ZGMyYmQwNWYwNWQwNWMwYWE5YWQ0Mjg2NmI2MjU0NDAzNDhkOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkODlmZGFjNDNmMzJmM2VjNzc3MjNiMDFkNGExZDNlNGE4MTMyMDE5M2M3NmY1OGI1YjY0NmVhYzQzYjJhODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlOWUwNDkwODBhNDI1MGZmODI5MWMyZTBhMGMxZGRiNWI5Y2JmYzI0NDAwM2IzNDliZTViYWVlMDQ1OGQ5NmQifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5069-L5079",
+          "version": "repo-lines-v1:sha256:fd19da76cbc2d8bd7949072b23de8edb17d7263a43528f993ced2ad17d68505a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZGY4N2E0NzMxNmM3MDhjNTUwMjA5OGU5YWY2YzQ0NTM0ZWI4MGJlYWRjZjYwNjMwMjhlZmNhODU5MzdhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjQ0YTZiNTM3YTI2NjVhZTJhOTAwOWM2ZmNiY2QzMGUzM2IwOGRhYzlkMmQyYjQ1OTg5MzVhYTMyNWEyMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkODlmZGFjNDNmMzJmM2VjNzc3MjNiMDFkNGExZDNlNGE4MTMyMDE5M2M3NmY1OGI1YjY0NmVhYzQzYjJhODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2YWM0OWRjZWNlZjIzZDBjZmE1OTQ5MjZiNWVlNzUzYTY3YmI4MTAzNDBiNzYwMTNhOThmMGMzYmRjODRlNzMifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5758-L5765",
-          "version": "repo-lines-v1:sha256:6ff58b356bdd58b7a8bc48a4c36bffce98e97afa570ad218bb58864497403c9d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE4ODQyMGEzZDNlNjk0NzBmNDJjMTEyMTM0NjdhMmJkNjM0OGIxNmQxOTllYThjYzFhMjBjYzRjMzQyMmU1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmYjhjNjBmZWVlOThjN2NmZmRhMjI1ZGNhNDVmODFlZDcxZGU4ZmI5Y2M0ZmJmMGEwMTQxMDc4MjA2NzZhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIwYzEzYTQyNGFiYzc4ZTM1OTZhMzhjMGFkYjNhYjcxYTNhYzliYjNmZWQ5NWYxYjQxNWNmNTdhYzAwNjFkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcxNDU3OTkwNTlkNzQwYzc4YWRhNDY2YzBjMTVkZDE2YjdkNWRjYTc4ZmM2NDBkN2YzM2NjY2MxNjhhNjc4ZCJ9"
+          "resource": "repo://apps/mobile/App.tsx#L6024-L6032",
+          "version": "repo-lines-v1:sha256:2001892958ff100f5fe29b2bc7a600d1ea127359f508db4ea9375f74fb5c2fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE4ODQyMGEzZDNlNjk0NzBmNDJjMTEyMTM0NjdhMmJkNjM0OGIxNmQxOTllYThjYzFhMjBjYzRjMzQyMmU1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I5MGNjN2Q4YWE5MjljMWRjYWI5YmFhYzIxNmZhMDk3YWFjMWM5YzIxZDYwNTc0MDRjYjBhYzQ3ZDQyMzEwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIwYzEzYTQyNGFiYzc4ZTM1OTZhMzhjMGFkYjNhYjcxYTNhYzliYjNmZWQ5NWYxYjQxNWNmNTdhYzAwNjFkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk1OTZkYWE2ZGRkYjRmYmI5ZTQ3NThkNDQ4ODgwMWVlNzE2ZjZiMzE0MjQ2MjEyNTM3NDhlYmQwYWJmMjQ1NiJ9"
         },
         {
           "resource": "repo://apps/mobile/agent/agentPolicyRuntime.test.ts#L98-L113",
@@ -381,6 +377,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-10-20T13:07:24.686Z"
+    "at": "2026-12-13T23:17:09.498Z"
   }
 }

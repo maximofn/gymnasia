@@ -55,9 +55,6 @@ sources:
   - id: openwiki-source-025372dfd931964e023a41cf
     resource: repo://scripts/catalogs/schemas/food-entry.schema.json
 generated: { by: "openwiki/0.6.0", at: "2026-11-11T15:41:01.947Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-11T15:41:01.947Z
 ---
 
 # Catálogos nutricionales y de ejercicios

@@ -1,17 +1,17 @@
 ---
 type: concepto de configuración
 title: Configuración BYOK de proveedores
-description: Contratos de configuración, credenciales, verificación, descubrimiento y transporte BYOK para OpenAI, Anthropic, Google y servidores compatibles con OpenAI en la aplicación móvil.
+description: Configuración, normalización, verificación, persistencia y aislamiento de credenciales BYOK para los proveedores de IA de Coach en la aplicación móvil.
 summary: Ciclo de vida de credenciales, modelos, verificación, descubrimiento y transporte por plataforma.
 tags: [agent, configuration, providers, credentials, byok, mobile, openai-compatible]
 related:
   - ./runtime.md
   - ./provider-streaming.md
-  - ../operations/runtime-behavior.md
+  - ../mobile/local-state-and-backup.md
   - ../services/anthropic-proxy.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-08T19:51:36.183Z
+    at: 2026-12-13T23:17:09.498Z
 sources:
   - id: openwiki-source-88e87a6a49f8c4bba044cff2
     resource: repo://apps/anthropic_proxy/README.md
@@ -51,22 +51,22 @@ sources:
     resource: repo://apps/mobile/app.config.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-11-08T14:36:51.071Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
 ---
 
 # Configuración BYOK de proveedores
 
-La aplicación móvil admite cuatro configuraciones BYOK: `openai`, `anthropic`, `google` y `custom_openai`. Las tres primeras llaman a APIs conocidas; la última conecta con un servidor HTTPS que implemente OpenAI Chat Completions. La configuración pertenece al dispositivo: no se deben registrar, incluir en documentación ni compartir claves reales.
+La aplicación móvil admite cuatro configuraciones BYOK: `openai`, `anthropic`, `google` y `custom_openai`. Las tres primeras llaman a APIs conocidas; la última conecta con un servidor HTTPS que implemente OpenAI Chat Completions. La configuración pertenece al dispositivo. Las claves no deben registrarse, documentarse ni compartirse.
 
-Esta página cubre el límite entre Ajustes y las solicitudes al proveedor. Para el streaming y las continuaciones con herramientas, consulte [Streaming de proveedores](./provider-streaming.md). Para el recorrido completo de un turno y sus límites operativos, consulte [Comportamiento en ejecución y oportunidades](../operations/runtime-behavior.md).
+Esta página cubre el límite entre Ajustes y las solicitudes al proveedor. Para el streaming y las continuaciones con herramientas, consulte [Streaming de proveedores](./provider-streaming.md). Para el estado local, las copias y la recuperación, consulte [Estado local y copias de seguridad](../mobile/local-state-and-backup.md).
 
 ## Contrato normalizado
 
 `ProviderConfiguration` contiene `provider`, `is_active`, `api_key`, `model`, `base_url?`, `workspace_id?` y `reasoning_effort?`. `ProviderDraft` no incluye `is_active`: editar un borrador no cambia el proveedor publicado. `PROVIDERS` establece el orden canónico `openai`, `anthropic`, `google`, `custom_openai`.
 
-La normalización devuelve siempre una entrada por proveedor y exactamente una activa. Conserva la primera marcada activa según ese orden; si no hay ninguna, activa OpenAI. También recorta clave y modelo, completa modelos vacíos de OpenAI, Anthropic y Google con sus predeterminados y migra los predeterminados heredados. En cambio, `custom_openai` conserva el modelo vacío para obligar a elegirlo explícitamente.
+La normalización devuelve siempre una entrada por proveedor y exactamente una activa. Conserva la primera marcada activa según ese orden; si no hay ninguna, activa OpenAI. También recorta clave y modelo, completa modelos vacíos de OpenAI, Anthropic y Google con sus predeterminados y migra predeterminados heredados. En cambio, `custom_openai` conserva el modelo vacío para obligar a elegirlo explícitamente.
 
-Los campos específicos no se trasladan entre proveedores: `base_url` solo se conserva para `custom_openai`, `workspace_id` para Anthropic y `reasoning_effort` para OpenAI. El esfuerzo de razonamiento se vuelve a normalizar al cambiar de modelo: solo se conserva si pertenece a la familia soportada; en otro caso se prefiere `medium`, luego la primera alternativa válida, o `null` si ese modelo no admite esfuerzo.
+Los campos específicos no se trasladan entre proveedores: `base_url` solo se conserva para `custom_openai`, `workspace_id` para Anthropic y `reasoning_effort` para OpenAI. El esfuerzo de razonamiento se vuelve a normalizar al cambiar de modelo: solo se conserva si pertenece a la familia soportada; en otro caso se prefiere `medium`, después la primera alternativa válida, o `null` si ese modelo no admite esfuerzo.
 
 Anthropic normaliza el Workspace ID y, si se proporciona al guardar, exige el prefijo `wrkspc_`. Lo transmite como `anthropic-workspace-id`; los errores que indican que falta se convierten en una instrucción para añadirlo. La configuración de `thinking` se decide al construir la petición: Claude 3 y 4.5 usan el modo heredado con presupuesto; los demás modelos, incluidos los desconocidos, usan el modo adaptativo resumido.
 
@@ -74,9 +74,9 @@ Anthropic normaliza el Workspace ID y, si se proporciona al guardar, exige el pr
 
 Una configuración `custom_openai` con clave necesita además un ID de modelo y `base_url`. Antes de guardar o consultar, `normalizeCustomOpenAIBaseUrl` exige una URL HTTPS absoluta, host válido y sin credenciales, espacios, consulta, fragmento, barras invertidas ni separadores de ruta codificados ambiguos. Conserva el origen y un prefijo de API opcional, quitando solamente las barras finales. A partir de esa base solo se construyen las rutas `models` y `chat/completions`.
 
-Las solicitudes omiten credenciales HTTP del navegador y envían la clave BYOK como `Authorization: Bearer`. Esto evita que una URL configurada por la persona inyecte autenticación de URL o rutas arbitrarias, pero no elimina el riesgo de exponer la clave a ese servidor. En web, el servidor debe admitir CORS para que el navegador pueda leer la respuesta.
+Las solicitudes omiten credenciales HTTP del navegador y envían la clave BYOK como `Authorization: Bearer`. Esto evita que una URL configurada por la persona inyecte autenticación de URL o rutas arbitrarias, pero no elimina el riesgo de exponer la clave al servidor elegido. En web, el servidor debe admitir CORS para que el navegador pueda leer la respuesta.
 
-El descubrimiento de `GET /models` es opcional. Los estados 404, 405 y 501 significan «no disponible», no un bloqueo: la persona puede escribir el ID manualmente y guardar; la verificación lo comunica como advertencia. El botón de prueba envía una petición de chat no streaming y, por tanto, puede consumir API. En conversación se intenta SSE; solo se repite como JSON no streaming si el error HTTP y su detalle declaran que el streaming no está soportado. Las herramientas son otra capacidad independiente: no se debe inferir su disponibilidad por tener catálogo o streaming.
+El descubrimiento de `GET /models` es opcional. Los estados 404, 405 y 501 significan «no disponible», no un bloqueo: se puede escribir el ID manualmente y guardar; la verificación lo comunica como advertencia. El botón de prueba envía una petición de chat no streaming y puede consumir API. En conversación se intenta SSE; solo se repite como JSON no streaming si el error HTTP y su detalle declaran que el streaming no está soportado. Las herramientas son otra capacidad independiente: no se debe inferir su disponibilidad por tener catálogo o streaming.
 
 El cliente limita el catálogo a 1 MiB, las respuestas de error a 16 KiB y las respuestas de chat JSON a 2 MiB; cancela al excederlos. También oculta la clave si el servidor la reproduce en un error. Un stream debe acabar con `[DONE]`, no puede dejar datos residuales ni cambiar el ID o el tipo de una llamada de herramienta ya iniciada.
 
@@ -90,7 +90,7 @@ El cliente limita el catálogo a 1 MiB, las respuestas de error a 16 KiB y las r
 | Nativo con SecureStore | Diario en SecureStore | Espejo saneado, con `api_key: ""`. |
 | Nativo sin SecureStore disponible | No se crea repositorio de proveedores | No se persiste una configuración nueva; la anterior sigue en uso y la interfaz informa el fallo. |
 
-El agregado general se sanea mediante `stripProviderApiKeys`, por lo que no se convierte en una segunda fuente de secretos. Las copias de seguridad no exportan claves. Al importar, se sanea el archivo y se mantienen la clave y el Workspace ID Anthropic que ya existían localmente; un backup no puede inyectar ni sustituir esos secretos.
+El agregado general se sanea mediante `stripProviderApiKeys`, por lo que no se convierte en una segunda fuente de secretos. Las copias de seguridad no exportan claves. Al importar, se sanea el archivo y se mantienen la clave y el Workspace ID Anthropic que ya existían localmente; una copia no puede inyectar ni sustituir esos secretos. La tarea de borrado total también elimina el diario de configuración de proveedores de AsyncStorage y, cuando existe, el de SecureStore.
 
 ```mermaid
 stateDiagram-v2
@@ -106,7 +106,7 @@ stateDiagram-v2
     Committed --> Draft: edit
 ```
 
-*El candidato se hace visible solo tras un commit confirmado; borrar una clave no dispara una verificación de red.*
+*Estados de un guardado: el candidato solo se hace visible tras un commit confirmado; borrar una clave no dispara una verificación de red.*
 
 ## Guardado, selección y concurrencia
 
@@ -138,13 +138,13 @@ Anthropic también es directo por defecto. En web añade `anthropic-dangerous-di
 ```mermaid
 flowchart TD
     Request["Anthropic request"] --> Choice{"Web with configured base"}
-    Choice -->|yes| Proxy["Optional local proxy"]
+    Choice -->|yes| Proxy["Optional web proxy"]
     Choice -->|no| Direct["Direct Anthropic API"]
     Proxy --> Upstream["Anthropic Messages API"]
     Direct --> Upstream
 ```
 
-*El proxy depende de una decisión explícita de configuración web, no es un backend obligatorio de la aplicación.*
+*Elección de ruta Anthropic: el proxy depende de una configuración web explícita, no es un backend obligatorio de la aplicación.*
 
 Con proxy, catálogo, verificación y mensajes usan respectivamente `/chat/providers/anthropic/models`, `/verify` y `/messages`. La aplicación entrega la clave en JSON para que el proxy la convierta en cabecera upstream. Sus límites de confianza y uso local se describen en [Proxy CORS de Anthropic para navegador](../services/anthropic-proxy.md).
 

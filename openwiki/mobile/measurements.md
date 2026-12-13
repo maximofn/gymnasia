@@ -13,9 +13,6 @@ related:
   - ./local-state-and-backup.md
   - ./diet-and-food-estimation.md
   - ../agent/runtime.md
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-404a4ecb653d0577876809d2
     resource: repo://apps/mobile/agent/measurementDeletion.test.ts

@@ -56,9 +56,6 @@ sources:
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
 generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 ---
 
 # Estado local, cachés y copias de seguridad
