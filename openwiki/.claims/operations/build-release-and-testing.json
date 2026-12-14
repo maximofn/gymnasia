@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:00606b171000a3960498e300c9e04d7da986ba8cbc3c91472209c82c5281bc75",
+  "pageVersion": "sha256:e8bca0bf3ef44d11255b6efde0a92db15cec23d83c6e08e138e4415773c40fc4",
   "claims": [
     {
       "id": "claim_b6ce0be648324cb693c61680ef4a75d1",
@@ -120,7 +120,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/agent-tests.yml#L3-L46",
-          "version": "repo-lines-v1:sha256:b7e4f43bacc71bd3674bab28031c1847eaecdec5b1f15e3cadbc752beaefb09f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MTQ0ZDUxYWZiNDUxMjZiMTc0YzEzZjA0YzcwZjRkNzAwOTUyZGU3MTlkYTE3NGM4ZjNkYjhlMTJiOTkwMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OWMwYzY4NTJkMTUwOGRiMTI0ZTAxYzFlOTRiNTFkZmI1NWRmMGE0OTY2OTQzODliNWJhOWY4ODg3ODlmNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMjc0MjI0ZTk4Mjg4MWQ5ODFiOGFkZGZkZGM5ODgwYjJmMWQwNzgwMzE1ZDcwZDVkNTE5MWM3NWY5NWE1YjIifQ"
+          "version": "repo-lines-v1:sha256:085115cd95cccf33b118dccd6a185265837b77c2fc857f3e312b7b1e2f3c22ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MTQ0ZDUxYWZiNDUxMjZiMTc0YzEzZjA0YzcwZjRkNzAwOTUyZGU3MTlkYTE3NGM4ZjNkYjhlMTJiOTkwMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OWMwYzY4NTJkMTUwOGRiMTI0ZTAxYzFlOTRiNTFkZmI1NWRmMGE0OTY2OTQzODliNWJhOWY4ODg3ODlmNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMjc0MjI0ZTk4Mjg4MWQ5ODFiOGFkZGZkZGM5ODgwYjJmMWQwNzgwMzE1ZDcwZDVkNTE5MWM3NWY5NWE1YjIifQ"
         },
         {
           "resource": "repo://.github/workflows/agent-tests.yml#L72-L141",
@@ -196,15 +196,15 @@
     },
     {
       "id": "claim_2b4f58c532ec45d3ad12aa93a259e107",
-      "statement": "El repositorio organiza la validación móvil como scripts npm de workspace: el `npm test` raíz encadena la suite determinista móvil, los checks/tests del dev store y los tests de límites de arquitectura móvil; typecheck, E2E, privacidad, catálogos, permisos, inventario de datos y release tienen entradas separadas.",
+      "statement": "El repositorio organiza la validación móvil como scripts npm de workspace: `npm test` encadena la suite determinista móvil, los checks/tests del dev store, los tests de límites de arquitectura móvil y los memory evals; typecheck, E2E, privacidad, catálogos, permisos, inventario de datos y release tienen entradas separadas.",
       "evidence": [
         {
           "resource": "repo://apps/mobile/package.json#L13-L22",
           "version": "repo-lines-v1:sha256:bf35e616c65efa532114d8c76f7dbbd7a03ea883b54ad13aabe31f9366c2c213:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzUyZjY1NDYwYThiOTZiZjExMTZiODAzYjcwZTUzNmQxMzkwMDgyNTNhYTM1MDFmYWMzNWRkYjhlOWE4ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzMyYjg2MzkzODYzMjA5NGEzZjZlYmM1NTNjZDI1NWNlMTdhN2E5MzVlYmYzYzVlZmEzMGY4ZWYyMTgwNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNDc3YjE0ODMwMDU0YjI4NDJjY2Q1MjFkMmEyNzg0YzU0MjQzYjExMGQzNmU4M2U2ZTIwZDYyZjZjNDQ0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMGMxZmVkZGViOTg2YjhkZTYyYmZjNzNiYjY0OTI5NmNhOWRkZDEzMjk5NmU5MGMxMDBkYjc5YmY3ODlhMjMifQ"
         },
         {
-          "resource": "repo://package.json#L28-L88",
-          "version": "repo-lines-v1:sha256:03aa12d5f5cee5f0a9a6e58cc441d917c4abfc861d24bd7b325463f43836c6bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+          "resource": "repo://package.json#L28-L100",
+          "version": "repo-lines-v1:sha256:9da9f57aa555408f3a9788ab33d9bdc1d8a38bdc303e2ff6bb222bb652956593:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
         }
       ]
     },
@@ -298,7 +298,7 @@
         },
         {
           "resource": "repo://package.json#L47-L52",
-          "version": "repo-lines-v1:sha256:b3d15c2b8fd9846a3c63accfbbbedbaa47234641437825d8e8da5eeb6129b7cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzljMjdmM2M1YmM5MmRjNTRiMDFiNDRhOTVhMWNhZWRkMzhjNDJlNWYzYmIwYzM0OWRkMDBlODQzNzJiMzZlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc5NzJiNDFlOGZlZjlmMGU5YTU5YmIyZDI1ZDQ4YTU5Y2NmZWRjNWJlYWFkMTE3Y2ZjZGM1ODQyMGU1ZWZhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY5NGVjY2E3OTIyNWU0ZjVkZmYzNWJmY2VjOGQ5OGI1OWFkYmYxNTM5ZGQzOTE3NDY2MTY0ZDM5Yjk3MWY0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRlNTQ5NTcwODg5ZDYwZjkwYjE2YjA3MGM2M2YwY2NiNzliMjkzODQzMTRkYzY3Nzk2ZWFmOWZiOTJjMDgxZSJ9"
+          "version": "repo-lines-v1:sha256:9fa7edc08a877b498e493f59277a70e174c783aee6297101b39131281b23523f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I1NWUxYTkzMDM3NGY2NWIxODMzMWU3MGMzNjhiNzI0OWFjMGMxNjlhODgwYzE3YzM2ODg2YmM0YzJiZGYwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc5NzJiNDFlOGZlZjlmMGU5YTU5YmIyZDI1ZDQ4YTU5Y2NmZWRjNWJlYWFkMTE3Y2ZjZGM1ODQyMGU1ZWZhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY5NGVjY2E3OTIyNWU0ZjVkZmYzNWJmY2VjOGQ5OGI1OWFkYmYxNTM5ZGQzOTE3NDY2MTY0ZDM5Yjk3MWY0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRlNTQ5NTcwODg5ZDYwZjkwYjE2YjA3MGM2M2YwY2NiNzliMjkzODQzMTRkYzY3Nzk2ZWFmOWZiOTJjMDgxZSJ9"
         }
       ]
     },
@@ -428,7 +428,7 @@
         },
         {
           "resource": "repo://arquitectura-agente/tests/board.e2e.mjs#L59-L365",
-          "version": "repo-lines-v1:sha256:9aa2b0155cd346c30b720da0ad2442836c127bbc1f458fa8a1ddc3062bdcb928:eyJzZWxlY3RlZExpbmVDb3VudCI6MzA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDcwMTMzOTE2MjE1OTBlMmQwNmUwZmFmMDA2MTJhYzY1Y2UzN2M4YzNlYTJiYjI0MjljNjZkOWI1NmM1NzFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NGU3YTFlZjAzZWYyNzAzZDNmMTQzNWNjMDY1MzU3NDI1NmMyNWJlNGQxZTZiZDc0MzRjOTU5ZDVlYWRmMDFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYjQzZjUxMTlkNmNjNDI4NjFmY2NhNDVlMDQxYWNjZmFiYjgzOTVkYjRkMDkxNzM1ZjIxNzMwOTU1MGY2N2FlIn0"
+          "version": "repo-lines-v1:sha256:efe7c6ff015ca4c0191bb0a96d68d8bd7476fb744280955f5724dc372faa23c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDcwMTMzOTE2MjE1OTBlMmQwNmUwZmFmMDA2MTJhYzY1Y2UzN2M4YzNlYTJiYjI0MjljNjZkOWI1NmM1NzFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNjIyNDAwNGIwYmVmYTIxYWM0YjUxN2M2ODkyZjk3NjFmZDc3ZjkwYTZhZDE1MTFhY2U1M2VkMGE1N2VhNTBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYjQzZjUxMTlkNmNjNDI4NjFmY2NhNDVlMDQxYWNjZmFiYjgzOTVkYjRkMDkxNzM1ZjIxNzMwOTU1MGY2N2FlIn0"
         }
       ]
     },
@@ -530,23 +530,15 @@
     },
     {
       "id": "claim_f1def42e49b844f3be33dcac44c89144",
-      "statement": "Las capas de validación no son equivalentes: `npm test` encadena Vitest móvil, dev-store y límites, mientras que las E2E web son entradas separadas; los gates de fuente de release añaden políticas, permisos, configuración nativa, inventario, legales, tipado, exportación Android y las E2E web de agente y entrenamiento. La verificación AAB/APK inspecciona bytes compilados y su contrato de publicación, pero no sustituye una instalación, actualización, migración o prueba de comportamiento en dispositivo.",
+      "statement": "Las capas de validación no son equivalentes: `npm test` encadena Vitest móvil, dev-store, límites de arquitectura y memory evals, mientras que las E2E web son entradas separadas; los gates de fuente de release añaden políticas, permisos, configuración nativa, inventario, legales, tipado, exportación Android y las E2E web de agente y entrenamiento. La verificación AAB/APK inspecciona bytes compilados y su contrato de publicación, pero no sustituye una instalación, actualización, migración o prueba de comportamiento en dispositivo.",
       "evidence": [
         {
           "resource": "repo://apps/mobile/package.json#L13-L22",
           "version": "repo-lines-v1:sha256:bf35e616c65efa532114d8c76f7dbbd7a03ea883b54ad13aabe31f9366c2c213:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzUyZjY1NDYwYThiOTZiZjExMTZiODAzYjcwZTUzNmQxMzkwMDgyNTNhYTM1MDFmYWMzNWRkYjhlOWE4ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzMyYjg2MzkzODYzMjA5NGEzZjZlYmM1NTNjZDI1NWNlMTdhN2E5MzVlYmYzYzVlZmEzMGY4ZWYyMTgwNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNDc3YjE0ODMwMDU0YjI4NDJjY2Q1MjFkMmEyNzg0YzU0MjQzYjExMGQzNmU4M2U2ZTIwZDYyZjZjNDQ0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMGMxZmVkZGViOTg2YjhkZTYyYmZjNzNiYjY0OTI5NmNhOWRkZDEzMjk5NmU5MGMxMDBkYjc5YmY3ODlhMjMifQ"
         },
         {
-          "resource": "repo://apps/mobile/scripts/agent-chat.e2e.mjs#L80-L149",
-          "version": "repo-lines-v1:sha256:a426faee5687c36741cc56ad92b645deeccab3a7e6ab800706fc3ea525ac7f87:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmYTkwNjg1YmRkNWNkMjAzNTdhZWMyZDY5M2MzYWVjZDM5M2M2NWJkNTNhMGI4OWRkZTY4NjBmMjhiYTc0ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MjQwY2YwZGYxNWZlNWYyMDk4YTFjYzI5ZWQzMjAzODA0OTIyZjhhNDczNzQ0NDIwMjMxZTU0ODJkYWZiNmUifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/scripts/storage-recovery.e2e.mjs#L80-L145",
-          "version": "repo-lines-v1:sha256:e409bd87ecb827bd98f7f55334893a88ebe04ecb58d1e0148f6c3373553034c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZjM1MDUxNWM0YTM4NGY5OGM2OGE4MWZmMWU3NzYwZDkzMDk5YmY5NzZmMzZkODhkNmVkYzE1M2Y4OTg1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZmExYTU3N2E1Y2FhYWZkNzc3MGVjYTEwMTA3OTcxNjdhMmEyMWM1ZDY3NDExN2YzZDZjZmM0MmRhYzgxNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5OGQ1OWE3MDZjNTE1YWYxYWUyMzNkMDYzNmZkMWUyYmY1OWY5MzBmMTYwY2FhNTFmOWUzNjk1OGZlZjhjZTEifQ"
-        },
-        {
-          "resource": "repo://package.json#L28-L97",
-          "version": "repo-lines-v1:sha256:03aa12d5f5cee5f0a9a6e58cc441d917c4abfc861d24bd7b325463f43836c6bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+          "resource": "repo://package.json#L28-L100",
+          "version": "repo-lines-v1:sha256:9da9f57aa555408f3a9788ab33d9bdc1d8a38bdc303e2ff6bb222bb652956593:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
         },
         {
           "resource": "repo://scripts/production-release/production-release.mjs#L23-L48",
@@ -707,10 +699,28 @@
           "version": "repo-lines-v1:sha256:20d7f50a7341a9ec23ece40f8e5e8440f8f48fac6a5dc6a4975587905c8db657:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ0ODY0ZWRmY2VkOTM5NWNlMjI5MjZlNDkyODg0YjFhMTkxOTIyNTU2NTk2ODBiYWM4ZGQ1YTlkNGVkMGY2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzA2MTBjODRmYjRkMThiZTlhMzE1NThmMGNlMGNjOTEzMjJiMjg3MmRjYWRkOWMwNzExZDMyN2VhZjIwNWU4MyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_acb1d022d5d14cdc88c0883a752da486",
+      "statement": "El contrato de configuración nativa ejecuta `expo prebuild --platform android --clean --no-install` en una copia temporal con `APP_ENV=production` y falla si el manifest, Gradle, MainActivity, sonidos de notificación o advertencias se desvían de la política revisada.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/android-native-config/check.mjs#L11-L37",
+          "version": "repo-lines-v1:sha256:8555c3252e10eeb7cc0b1863d93710d5b88249656577ed617a36baf639e12a4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MTFiYjA5NjViMjYyNDQ4NmFiNDY2OTNlMDU4ZGQ3NzBkZjIxYTViNzQxZjYwZjU4NDBkNGFiN2VkZDEyMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZWI2OTVkYTA1MTk3ZjMxZWE5MmJiNjEwMzI0YTMyY2M2OWQ5NDZiZDlmODY3YjE2NzMxNTdhNGY3MzI4MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIifQ"
+        },
+        {
+          "resource": "repo://scripts/android-native-config/native-config.mjs#L203-L260",
+          "version": "repo-lines-v1:sha256:fd2016f7a3f92145b1b1f024a5a56e968da74b205f0ed79a91c88f2beb9c0a83:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMWUyZjlkMWM5NjlhYjcyYzZjMDc3ZDhlNmQzODFkNmRjNWFhZjE0Y2FlY2M3OTViNDUyMjNkMWY4ZjVjZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjN2YyMmU3ZGNjMjI2NDZhOGRhMDIzYTE4ZTA5MzQ0YzUxNDQwZjMwNDAzNmE3YWI0ZWQ0NjQyMmU0ZGZlMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NGY1MjMwODU0YzQ0ZWY5NGE5N2YwNzhhMGI4NDM0M2VmOWM1NDY0ZjYxMDQxNjg4ZDk4NGQxYTgyODhmYjEifQ"
+        },
+        {
+          "resource": "repo://scripts/android-native-config/native-config.mjs#L95-L189",
+          "version": "repo-lines-v1:sha256:9278036f3bf62d3d2e22017bdd0b348a9e8138f762158ee64e19b7302a2d7e61:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOTQzYmI0MzNkOTRjZmFhNDZmY2JhYzk0NTZhNDZjOWFjYjdhMTNmYTQzYjkyYTcxOGNkZjhhOTYxZDAzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZDdkMDcwYjYwMDAzMzgzMWY2MTZjMDI1NTU2N2Y4MTUxZmI1NTNiNWUxYmE5ZmZmNzcyODYzM2RiZjYxZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NjkzY2Q5YmNmZTQ4YjczNWJjNGNiOGEzYWQ0NWRkNDQzMzZlMmZlYjBhZjJmNmI3MDBmMzYzYmFiYWZiNGEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-11T00:48:00.866Z"
+    "at": "2026-12-14T19:35:57.426Z"
   }
 }

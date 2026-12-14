@@ -4,12 +4,18 @@ title: Dieta, catálogo y estimación de alimentos
 description: Modelo local de comidas y objetivos nutricionales, vinculación explícita con catálogos y alimentos personales, y flujo opcional de estimación asistida por IA. Distingue la nutrición validada que se persiste de datos externos o estimados que requieren confirmación y validación.
 tags: [mobile, diet, nutrition, food-estimation, catalogs, agent]
 sources:
+  - id: openwiki-source-c62f2c762bc0b9e628cffe83
+    resource: repo://apps/mobile/agent/dietSettingsRead.test.ts
+  - id: openwiki-source-0ca512ecb031d803815d5ceb
+    resource: repo://apps/mobile/agent/dietSettingsRead.ts
   - id: openwiki-source-ece1e91de1b7e96cadcc5bc8
     resource: repo://apps/mobile/agent/foodEstimatorClient.ts
   - id: openwiki-source-235731cb695a4cca201eacd5
     resource: repo://apps/mobile/agent/mealFoodCorrections.test.ts
   - id: openwiki-source-bf45c1e4f7cf590d125dfbe4
     resource: repo://apps/mobile/agent/mealWholeOperations.test.ts
+  - id: openwiki-source-ce025f2f0f394ccba9235558
+    resource: repo://apps/mobile/agent/toolDefinitions.ts
   - id: openwiki-source-165cffcff462003cd11223e2
     resource: repo://apps/mobile/agent/toolExecutor.test.ts
   - id: openwiki-source-d3be928c369037f29888bc0b
@@ -52,7 +58,10 @@ sources:
     resource: repo://apps/mobile/scripts/diet-validation.e2e.mjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-14T19:35:57.426Z
 ---
 
 # Dieta, catálogo y estimación de alimentos
@@ -194,6 +203,12 @@ Al editar cantidad de un elemento existente, `mealPerGramRef` guarda temporalmen
 
 `evaluateDietPlan` valida que el objetivo calórico, si se configura, sea positivo y que las asignaciones sean finitas y no negativas. Informa tanto `remainingCalories` como `excessCalories`: el remanente se limita a cero cuando hay exceso y el estado es `exceeded`, evitando presentar un remanente negativo como si fuera una meta alcanzable. Sin peso válido, el modo por peso no fabrica gramos ni calorías.
 
+### Lectura de objetivos por el agente
+
+La tool de solo lectura `read_diet_settings` entrega al agente los objetivos con el mismo cálculo que la pantalla para que compare la ingesta con una meta configurada, no con una referencia genérica. Su respuesta no expone sexo, fecha de nacimiento, altura ni nivel de actividad; incluye objetivo, calorías, reparto y macros resueltos, campos `sin_configurar` y, cuando aplica, el peso y fecha usados.
+
+Para no convertir valores de fábrica en preferencias del usuario, si no hay calorías, macros ni un objetivo distinto de mantenimiento devuelve `configurado: false`; en modo por peso conserva los g/kg pero deja gramos y kcal en `null` y avisa si no hay un peso válido. También avisa cuando los macros exceden el objetivo calórico. La tool está restringida cuando el riesgo de salud es elevado, igual que las lecturas de dieta relacionadas.
+
 ## Estimación asistida por IA y código de barras
 
 El modal del estimador es una conversación distinta del agente general. Requiere una API key utilizable: prioriza `store.foodAIProvider` si está configurado, después el proveedor ya elegido por el modal y, finalmente, la prioridad del estimador. Si no existe proveedor, muestra un error y no intenta la red. Las credenciales BYOK y las particularidades de transporte se documentan en [Configuración BYOK de proveedores](../agent/provider-configuration.md).
@@ -286,7 +301,7 @@ Para añadir un nutriente, actualice conjuntamente el contrato nutricional, `Die
 
 ## Pruebas focalizadas
 
-`apps/mobile/diet/nutritionContract.test.ts` cubre categorías, conversión de formulario, validación de valores no negativos y finitos, salida estructurada, presupuestos de macros y una propiedad de 1.000 ejecuciones. `apps/mobile/catalogs/matching.test.ts` verifica normalización, estabilidad de ambiguos y alias. `apps/mobile/catalogs/ciqual.test.ts` protege la separación entre calificadores y cero, la exclusión de fichas incompletas, el escalado de instantáneas y la resolución de imágenes CIQUAL conocidas —incluida la recuperación visual de comidas antiguas sin mutarlas—.
+`apps/mobile/diet/nutritionContract.test.ts` cubre categorías, conversión de formulario, validación de valores no negativos y finitos, salida estructurada, presupuestos de macros y una propiedad de 1.000 ejecuciones. `apps/mobile/agent/dietSettingsRead.test.ts` verifica que la lectura del agente coincide con el cálculo de pantalla, no filtra datos personales, no inventa objetivos de fábrica y comunica la ausencia de peso en el modo por kg. `apps/mobile/catalogs/matching.test.ts` verifica normalización, estabilidad de ambiguos y alias. `apps/mobile/catalogs/ciqual.test.ts` protege la separación entre calificadores y cero, la exclusión de fichas incompletas, el escalado de instantáneas y la resolución de imágenes CIQUAL conocidas —incluida la recuperación visual de comidas antiguas sin mutarlas—.
 
 Para cambios de comidas, `apps/mobile/diet/mealItemOperations.test.ts` prueba que las funciones puras no mutan la entrada, identifican por ID, preservan o renuevan IDs según se mueva o copie, y no borran ni mezclan un destino ocupado sin el modo explícito; incluye propiedades de ida y vuelta y aislamiento de elementos ajenos. `apps/mobile/agent/mealFoodCorrections.test.ts` cubre las respuestas estructuradas y la idempotencia de borrar, reescalar y mover una porción. `apps/mobile/agent/mealWholeOperations.test.ts` cubre lote atómico, copia, movimiento y vaciado de comidas, incluidos conflictos de destino, recibos e IDs deterministas. `apps/mobile/agent/toolExecutor.test.ts` conserva la cobertura de búsqueda con metadatos de disponibilidad, escritura por referencia, rechazo de fichas nutricionalmente incompletas y de ambigüedad, categorías inválidas y nutrientes inválidos. `apps/mobile/agent/foodEstimatorClient.test.ts` cubre el modo determinista sin red, la tool sin código y la validación de la extracción estructurada.
 
