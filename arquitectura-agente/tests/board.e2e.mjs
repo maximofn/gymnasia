@@ -61,6 +61,47 @@ const epics = board.groups.filter((group) => group.kind === "epic");
 const isClosed = (ticket) => ticket.state === "done" || ticket.state === "canceled";
 const finishedEpics = epics.filter((epic) => epic.tickets.length && epic.tickets.every(isClosed));
 
+// La página pide las PRs abiertas a la API pública de GitHub. El E2E nunca sale
+// a la red: responde con estas PRs inventadas o con un error.
+const GITHUB_PULLS = "https://api.github.com/repos/maximofn/gymnasia/pulls**";
+const DAY_MS = 86400000;
+const linkedTicket = tickets[0].id;
+const fakePulls = [
+  {
+    number: 901,
+    title: "feat(board): PR reciente sin revisión",
+    html_url: "https://github.com/maximofn/gymnasia/pull/901",
+    user: { login: "maximofn", type: "User" },
+    draft: true,
+    created_at: new Date(Date.now() - 2 * DAY_MS).toISOString(),
+    requested_reviewers: [],
+    requested_teams: [],
+    head: { ref: `feat/${linkedTicket.toLowerCase()}-algo` },
+  },
+  {
+    number: 363,
+    title: "chore(deps): bump ip-address from 10.7.0 to 10.7.6",
+    html_url: "https://github.com/maximofn/gymnasia/pull/363",
+    user: { login: "dependabot[bot]", type: "Bot" },
+    draft: false,
+    created_at: new Date(Date.now() - 52 * DAY_MS).toISOString(),
+    requested_reviewers: [{ login: "maximofn" }],
+    requested_teams: [],
+    head: { ref: "dependabot/npm_and_yarn/ip-address-10.7.6" },
+  },
+  {
+    number: 594,
+    title: "chore(deps): bump qs from 6.16.0 to 6.17.2",
+    html_url: "https://github.com/maximofn/gymnasia/pull/594",
+    user: { login: "dependabot[bot]", type: "Bot" },
+    draft: false,
+    created_at: new Date(Date.now() - 2 * DAY_MS).toISOString(),
+    requested_reviewers: [{ login: "maximofn" }],
+    requested_teams: [],
+    head: { ref: "dependabot/npm_and_yarn/qs-6.17.2" },
+  },
+];
+
 async function run() {
   const server = await startServer();
   const baseUrl = `http://127.0.0.1:${PORT}`;
@@ -76,9 +117,58 @@ async function run() {
       if (msg.type() === "error") failures.push(`console.error: ${msg.text()}`);
     });
 
+    await page.route(GITHUB_PULLS, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify(fakePulls),
+      }),
+    );
+
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("body[data-ready='true']", { timeout: STEP_TIMEOUT_MS });
     logStep("Tablero cargado");
+
+    // --- Pull requests abiertas (GitHub, interceptado) ----------------------
+    await page.waitForSelector("#pulls[data-status='ok']", { timeout: STEP_TIMEOUT_MS });
+    assert.deepEqual(
+      await page.locator("#pulls .pulls-group-title").allInnerTexts(),
+      ["Piden revisión · 2", "Sin revisión pedida · 1"],
+      "las PRs no se agrupan por revisión pedida",
+    );
+    assert.deepEqual(
+      await page.locator("#pulls .pulls-group").first().locator(".pull-number").allInnerTexts(),
+      ["#363", "#594"],
+      "las PRs que piden revisión no van de la más antigua a la más reciente",
+    );
+    assert.equal(
+      await page.locator("#pulls .pull.is-stale").getAttribute("data-number"),
+      "363",
+      "la PR de más de 30 días no se marca como olvidada",
+    );
+    assert.match(
+      await page.locator("#pulls .pulls-count").innerText(),
+      /^3 abiertas · 2 piden revisión · 1 con más de 30 días$/,
+    );
+    assert.equal(
+      await page.locator("#pulls .pull[data-number='901'] .pull-ticket").innerText(),
+      linkedTicket,
+      "la PR no enlaza el ticket que nombra su rama",
+    );
+    assert.equal(
+      await page.locator("#pulls .pull[data-number='363'] .pull-title").getAttribute("href"),
+      "https://github.com/maximofn/gymnasia/pull/363",
+    );
+
+    // Plegar se recuerda al recargar, como el orden recomendado.
+    await page.click("#pulls .pulls-head");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#pulls[data-status='ok'].is-collapsed", { timeout: STEP_TIMEOUT_MS });
+    assert.equal(await page.locator("#pulls .pulls-body").isVisible(), false, "el plegado no se recuerda");
+    await page.click("#pulls .pulls-head");
+    await page.waitForSelector("#pulls:not(.is-collapsed)", { timeout: STEP_TIMEOUT_MS });
+    logStep("Pull requests abiertas renderizadas");
 
     // --- Vista de épicas: todo el JSON debe estar en pantalla ---------------
     const epicCards = await page.locator("#view-epics > .epic").count();
@@ -381,6 +471,31 @@ async function run() {
       assert.ok(overflow <= 1, `la vista "${view}" desborda ${overflow}px en móvil`);
     }
     logStep("Responsive 390x844 ok");
+
+    // --- Si GitHub falla, el tablero sigue entero ---------------------------
+    // Página aparte y sin escuchar la consola: el navegador anota por su cuenta
+    // el 403 como error de carga, y aquí es justo lo que se provoca.
+    const offline = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    offline.on("pageerror", (error) => failures.push(`pageerror (GitHub caído): ${error.message}`));
+    await offline.route(GITHUB_PULLS, (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({ message: "API rate limit exceeded" }),
+      }),
+    );
+    await offline.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await offline.waitForSelector("body[data-ready='true']", { timeout: STEP_TIMEOUT_MS });
+    await offline.waitForSelector("#pulls[data-status='error']", { timeout: STEP_TIMEOUT_MS });
+    assert.match(await offline.locator("#pulls .pulls-note").innerText(), /HTTP 403/);
+    assert.equal(
+      await offline.locator("#view-epics .ticket").count(),
+      tickets.length,
+      "un fallo de GitHub no debe tocar los tickets",
+    );
+    await offline.close();
+    logStep("GitHub caído: aviso visible y tablero intacto");
 
     if (failures.length) {
       throw new Error(`Errores en la página:\n  ${failures.join("\n  ")}`);
