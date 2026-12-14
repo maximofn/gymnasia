@@ -529,7 +529,14 @@ jobs:
               "$RUNNER_TEMP/openwiki-personal.log" | tr '\n' ' ' || true
           )"
           pages="$(find "$HOME/.openwiki/wiki" -type f -name '*.md' 2> /dev/null | wc -l | tr -d ' ' || true)"
-          echo "::notice title=Personal Brain sources::${summary:-no ingestion summary} | wiki pages: $pages"
+          # git-repo is agentic, so its raw-file count above is always 0; its own
+          # state says whether the agent actually read the repositories.
+          git_repo="$(
+            jq -r '"git-repo last=\(.lastRunAt // "never") status=\(.runs[0].status // "none") repos=\(.latestIds // {} | length)"' \
+              "$HOME/.openwiki/connectors/git-repo/state.json" 2> /dev/null |
+              grep -xE 'git-repo last=([0-9T:.Z-]+|never) status=(success|skipped|error|none) repos=[0-9]+' || true
+          )"
+          echo "::notice title=Personal Brain sources::${summary:-no ingestion summary} | ${git_repo:-git-repo never ran} | wiki pages: $pages"
           if [ "$exit_code" -eq 0 ]; then
             echo "result=success" >> "$GITHUB_OUTPUT"
           else
