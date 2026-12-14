@@ -18,6 +18,11 @@ import {
   type GoogleConversationTurn,
 } from "./googleInteractions";
 import { normalizePolicyContext, type PolicyContext } from "./policyContext";
+import { normalizeExerciseCards, type ChatExerciseCard } from "./exerciseCards";
+import { isValidUtcOffsetMinutes } from "./currentDateContext";
+
+// La fecha y la hora de cada mensaje se exponen desde el modelo del chat (GYM-268).
+export { utcOffsetMinutes, withMessageDate } from "./currentDateContext";
 
 export type ChatThread = { id: string; title: string | null };
 export type ChatMessageKind =
@@ -38,10 +43,18 @@ export type ChatMessage = {
     origin: AiReportResponseOrigin;
   };
   thinking?: string | null;
+  /** Fichas de ejercicios del catálogo que Coach mostró debajo de esta respuesta. */
+  exercise_cards?: ChatExerciseCard[];
   googleTurn?: GoogleConversationTurn;
   googleInput?: GoogleContent[];
   is_streaming?: boolean;
   created_at: string;
+  /**
+   * Minutos de adelanto sobre UTC del dispositivo al escribir el mensaje
+   * (GYM-268, ticket para que Coach sepa la fecha de hoy). Permite fechar los
+   * mensajes de otros días en la zona en que se escribieron.
+   */
+  utc_offset_minutes?: number;
 };
 
 export type ChatModelRuntime = {
@@ -151,6 +164,7 @@ export function normalizeChatMessage(
       }
     : undefined;
   const policyContext = normalizePolicyContext(raw?.policy_context);
+  const exerciseCards = role === "assistant" ? normalizeExerciseCards(raw?.exercise_cards) : undefined;
   return {
     id: raw?.id?.trim() || runtime.createId(`msg-${index}`),
     role,
@@ -160,6 +174,7 @@ export function normalizeChatMessage(
     report_context: reportContext,
     policy_context: policyContext,
     thinking,
+    ...(exerciseCards ? { exercise_cards: exerciseCards } : {}),
     ...(isGoogleConversationTurn(raw.googleTurn) ? { googleTurn: raw.googleTurn } : {}),
     ...(Array.isArray(raw.googleInput) ? { googleInput: raw.googleInput } : {}),
     is_streaming: false,
@@ -167,6 +182,9 @@ export function normalizeChatMessage(
       typeof raw?.created_at === "string" && raw.created_at.trim()
         ? raw.created_at
         : new Date(runtime.now()).toISOString(),
+    ...(isValidUtcOffsetMinutes(raw?.utc_offset_minutes)
+      ? { utc_offset_minutes: raw.utc_offset_minutes }
+      : {}),
   };
 }
 

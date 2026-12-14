@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f02ca4e936a337e1e3887a696cfe775dbc680acdd9b5858ff21d7768b056a768",
+  "pageVersion": "sha256:be1604df0fb85f1ae83aca4bf0c391ac3bd61e5459dbd719f88fc5d87ae1edd0",
   "claims": [
     {
       "id": "claim_3cae44c38d1241898ba34e7117baf5f6",
@@ -44,7 +44,7 @@
       "evidence": [
         {
           "resource": "repo://policy/signing/bundle.config.json#L1-L13",
-          "version": "repo-lines-v1:sha256:b906038e4ea61b8f802b57f85971ae14893919f67e9e9b41b4b0810d6ff3d60c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:8dbcf8a9c98c481b8cfc39e3bfddef4e686ecc9ecf38c35eed656cf0373f263c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://scripts/policy-promotion/bundle.mjs#L55-L101",
@@ -223,10 +223,20 @@
           "version": "repo-lines-v1:sha256:7b878b943d83aa516e3ff606090cb15075e20cde633104b07b1c89252f7d9229:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMDEyZDJjODI0ZGQxNWRhMGJkMmQzODRhNzc0ZGE3ZTZhZDBkMjY2ZGY4ZjA1NTBkZmVlNzNmZWVmMzVhMmJiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwYjFlMjQ5YjUyMTRlYzljNTlkNWUxZWQzYTYxZWM1ZTM4NTgzMDgyMjU5OGMxZGM4OGE1ZjRiNWZkMmE0NTM5In0"
         }
       ]
+    },
+    {
+      "id": "claim_dd527b133256498f8abd22192fd4f04e",
+      "statement": "Durante una promoción, `verify-artifacts.mjs` rechaza una activación emitida hace más de 24 horas o más de cinco minutos en el futuro, así como un certificado de firmante que todavía no sea válido o que ya haya caducado.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/policy-promotion/verify-artifacts.mjs#L38-L73",
+          "version": "repo-lines-v1:sha256:c1260d4c4458ab6d0f5f0ccd9fd87726c0895a7ccc46605fc330f366d36cf8e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYmQ2OTdhMDRkMjE1YzkxNzIyNGFiMWNjZTBhYTBkNjQwYjk1NzA4NTBmMjI4Mjk0MGI2ODA1Yzc4NmUyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNDdhMzY0ZGRkMjU3MDI2YjMwOTMxOTQ2NDUxNjc5MWMyOTU2Mzc5M2ZhYmFjNGFkYWIwZGQwZjM5NTIwMjYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-09-27T17:43:05.548Z"
+    "at": "2026-12-07T21:06:02.321Z"
   }
 }

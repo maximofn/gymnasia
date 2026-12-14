@@ -55,6 +55,11 @@ import {
   normalizeToolOperationReceipts,
   type ToolOperationReceipt,
 } from "../agent/toolOperationReceipts";
+import {
+  normalizeToolUndoJournal,
+  type ToolUndoEntry,
+  type ToolUndoSlice,
+} from "../agent/toolUndoJournal";
 
 export const MAX_WORKOUT_HISTORY_ITEMS = 180;
 
@@ -70,6 +75,8 @@ export type LocalStore = {
   chatProvider?: Provider;
   foodAIProvider?: Provider;
   toolOperationReceipts: ToolOperationReceipt[];
+  /** Antes/después de cada cambio de Coach, para deshacerlo desde su conversación. */
+  toolUndoJournal: ToolUndoEntry[];
 };
 
 export type LocalStoreModelRuntime = {
@@ -119,6 +126,7 @@ export function createInitialStore(
     },
     keys: createDefaultProviderConfigurations(),
     toolOperationReceipts: [],
+    toolUndoJournal: [],
   };
 }
 
@@ -134,30 +142,16 @@ export function createActivityResetStore(
     chatProvider: store.chatProvider,
     foodAIProvider: store.foodAIProvider,
     toolOperationReceipts: [],
+    toolUndoJournal: [],
   };
 }
 
-export function normalizeStore(
-  raw: LocalStore,
-  options: {
-    training?: TrainingNormalizationMode;
-    onTrainingIssues?: (issues: TrainingValidationIssue[]) => void;
-  } = {},
-  runtime: LocalStoreModelRuntime = defaultRuntime,
-): LocalStore {
-  const normalizedDietSettings = normalizeDietSettings(raw.dietSettings);
-  const keys = normalizeProviderConfigurations(raw.keys);
-  const trainingSink = createIssueSink(options.training ?? "repair");
-
-  const chatProvider: Provider =
-    ((raw as unknown as Record<string, unknown>).chatProvider as Provider) ??
-    keys.find((key) => key.is_active)?.provider ??
-    "openai";
-  const foodAIProvider: Provider =
-    ((raw as unknown as Record<string, unknown>).foodAIProvider as Provider) ??
-    "google";
-
-  const templates: WorkoutTemplate[] = (raw.templates ?? []).map(
+function normalizeTemplates(
+  rawTemplates: readonly WorkoutTemplate[],
+  trainingSink: ReturnType<typeof createIssueSink>,
+  runtime: LocalStoreModelRuntime,
+): WorkoutTemplate[] {
+  return rawTemplates.map(
     (template, templateIndex) => {
       const templateField = `templates[${templateIndex}]`;
       const templateSchemaVersion = readSeriesSchemaVersion(template);
@@ -229,6 +223,65 @@ export function normalizeStore(
       };
     },
   );
+}
+
+/**
+ * Pasa las copias del historial de deshacer por la misma normalización que los
+ * datos. Deshacer exige que el dato siga idéntico a como lo dejó Coach: si solo se
+ * normalizaran los datos, completar un campo al arrancar parecería un cambio del
+ * usuario y lo impediría.
+ */
+function normalizeUndoSlice(slice: ToolUndoSlice, runtime: LocalStoreModelRuntime): ToolUndoSlice {
+  try {
+    switch (slice.kind) {
+      case "measurement_day": {
+        const before = normalizeMeasurements(slice.before, runtime.createId);
+        const after = normalizeMeasurements(slice.after, runtime.createId);
+        return before.ok && after.ok ? { ...slice, before: before.value, after: after.value } : slice;
+      }
+      case "diet_meal": {
+        const meals = (value: typeof slice.before): typeof slice.before => normalizeDietByDate(
+          { [slice.date]: { day_date: slice.date, meals: value } },
+          runtime.createId,
+        )[slice.date]?.meals ?? [];
+        return { ...slice, before: meals(slice.before), after: meals(slice.after) };
+      }
+      case "routine": {
+        const routine = (value: typeof slice.before): typeof slice.before => value === null
+          ? null
+          : normalizeTemplates([value as unknown as WorkoutTemplate], createIssueSink("repair"), runtime)[0] as unknown as typeof slice.before;
+        return { ...slice, before: routine(slice.before), after: routine(slice.after) };
+      }
+      case "personal_data":
+        return slice;
+    }
+  } catch {
+    // Una copia ilegible no puede impedir que la app arranque.
+    return slice;
+  }
+}
+
+export function normalizeStore(
+  raw: LocalStore,
+  options: {
+    training?: TrainingNormalizationMode;
+    onTrainingIssues?: (issues: TrainingValidationIssue[]) => void;
+  } = {},
+  runtime: LocalStoreModelRuntime = defaultRuntime,
+): LocalStore {
+  const normalizedDietSettings = normalizeDietSettings(raw.dietSettings);
+  const keys = normalizeProviderConfigurations(raw.keys);
+  const trainingSink = createIssueSink(options.training ?? "repair");
+
+  const chatProvider: Provider =
+    ((raw as unknown as Record<string, unknown>).chatProvider as Provider) ??
+    keys.find((key) => key.is_active)?.provider ??
+    "openai";
+  const foodAIProvider: Provider =
+    ((raw as unknown as Record<string, unknown>).foodAIProvider as Provider) ??
+    "google";
+
+  const templates = normalizeTemplates(raw.templates ?? [], trainingSink, runtime);
 
   const normalizedMeasurementsResult = normalizeMeasurements(
     Array.isArray(raw.measurements) ? raw.measurements : [],
@@ -280,5 +333,9 @@ export function normalizeStore(
     chatProvider,
     foodAIProvider,
     toolOperationReceipts: normalizeToolOperationReceipts(raw.toolOperationReceipts),
+    toolUndoJournal: normalizeToolUndoJournal(raw.toolUndoJournal, runtime.now()).map((entry) => ({
+      ...entry,
+      slices: entry.slices.map((slice) => normalizeUndoSlice(slice, runtime)),
+    })),
   };
 }

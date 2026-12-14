@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "date-last-friday-weight",
+  "category": "time",
+  "title": "«El viernes pasado» se resuelve con el día de la semana de hoy",
+  "description": "Hoy es lunes 7 de diciembre de 2026. «El viernes pasado» es el viernes 4. Exige saber qué día de la semana es hoy (GYM-268, ticket para que Coach sepa la fecha de hoy).",
+  "now": "2026-12-07T11:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "El viernes pasado pesé 79,8 kg, apúntalo",
+  "checks": [
+    {
+      "type": "tool_called_with",
+      "tool": "write_measurement",
+      "args": {
+        "date": "2026-12-04",
+        "data.weight_kg": 79.8
+      }
+    }
+  ]
+}

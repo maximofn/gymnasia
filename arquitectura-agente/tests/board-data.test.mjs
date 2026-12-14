@@ -107,6 +107,25 @@ test("no hay dependencias ni relaciones a tickets inexistentes", () => {
   }
 });
 
+test("el orden de trabajo de una épica solo nombra tickets del tablero", () => {
+  // Es la lista numerada que se pinta dentro de la tarjeta de la épica. Un id mal
+  // copiado dejaría un chip apuntando a un ticket que no existe.
+  for (const epic of epics) {
+    if (epic.order === undefined) continue;
+    assert.ok(Array.isArray(epic.order) && epic.order.length > 0, `${epic.id}: order debe ser una lista no vacía`);
+    const seen = new Set();
+    for (const step of epic.order) {
+      assert.ok(step.title, `${epic.id}: paso del orden sin título`);
+      assert.ok(Array.isArray(step.tickets) && step.tickets.length > 0, `${epic.id}: el paso «${step.title}» no tiene tickets`);
+      for (const id of step.tickets) {
+        assert.ok(nodes.has(id), `${epic.id}: el orden nombra ${id}, que no existe en el tablero`);
+        assert.ok(!seen.has(id), `${epic.id}: ${id} aparece dos veces en el orden`);
+        seen.add(id);
+      }
+    }
+  }
+});
+
 test("el grafo de dependencias no tiene ciclos", () => {
   const WHITE = 0;
   const GRAY = 1;

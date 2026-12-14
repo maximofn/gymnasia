@@ -96,6 +96,18 @@ snapshot, sonidos y hash. El AAB se valida además con bundletool 1.18.3, cuyo
 SHA-256 obligatorio es
 `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`.
 
+También comprueba que cada librería nativa de 64 bits (`arm64-v8a` y `x86_64`)
+funciona en móviles con páginas de memoria de 16 KB
+(`scripts/production-release/native-alignment.mjs`). Android 15 admite esos
+dispositivos y Google Play lo exige desde targetSdk 35. Una librería alineada a
+4 KB hace que la app se cierre al arrancar en ellos. En el AAB se exige que todos
+los segmentos `LOAD` estén alineados a 16 KB o más. En el APK, que se instala tal
+cual, además debe ir sin comprimir y con su offset ZIP alineado a 16 KB. Si no
+encuentra ninguna librería de 64 bits, falla igualmente, para que un cambio de
+estructura no la convierta en una comprobación vacía. La evidencia guarda
+`artifact.nativeLibraryAlignment`. Se añadió en GYM-283 (ticket para revisar el
+aviso de Play sobre dispositivos con páginas de 16 KB).
+
 ## `versionCode`
 
 `apps/mobile/eas.json` fija EAS CLI 24.3.0 y usa el contador remoto de Expo.

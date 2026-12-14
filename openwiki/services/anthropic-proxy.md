@@ -57,9 +57,6 @@ sources:
   - id: openwiki-source-06bd7c851908a218f4ac8a15
     resource: repo://scripts/anthropic-proxy/check.test.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-11-28T16:28:10.728Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-28T16:28:10.728Z
 ---
 
 # Proxy Anthropic y frontera de transporte

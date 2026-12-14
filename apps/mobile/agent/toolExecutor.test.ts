@@ -117,6 +117,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     },
   };
   const savedFields: unknown[] = [];
+  const deletedKeys: string[] = [];
   const submittedDrafts: unknown[] = [];
   const execute = createAgentToolExecutor(createDependencies({
     loadPersonalData: async () => [{
@@ -125,6 +126,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
       value: "Ganar masa",
     }],
     savePersonalData: async (fields) => { savedFields.push(fields); },
+    deletePersonalData: async (key) => { deletedKeys.push(key); return "deleted"; },
     loadMeasurements: async () => [createMeasurement("measurement_existing", "2026-09-01", 72)],
     submitFeedbackIssue: async (draft) => {
       submittedDrafts.push(draft);
@@ -136,8 +138,9 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     foodsRepo: foods,
     exercisesRepo: exercises,
     commitStore: async (updater) => { store = updater(store); },
+    threadId: "thread_dispatch",
   });
-  return { output, store, savedFields, submittedDrafts };
+  return { output, store, savedFields, deletedKeys, submittedDrafts };
 }
 
 type DispatchResult = Awaited<ReturnType<typeof runDispatchScenario>>;
@@ -149,8 +152,15 @@ const dispatchScenarios: Record<string, {
   save_personal_data: {
     args: { personal_data: JSON.stringify([{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]) },
     verify: ({ output, savedFields }) => {
-      expect(output).toBe("Datos personales guardados correctamente.");
+      expect(output).toBe("Datos personales guardados correctamente. Los demás datos se conservan.");
       expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]]);
+    },
+  },
+  delete_personal_data: {
+    args: { key: "Objetivo" },
+    verify: ({ output, deletedKeys }) => {
+      expect(output).toBe('Dato "Objetivo" borrado correctamente. Los demás datos se conservan.');
+      expect(deletedKeys).toEqual(["Objetivo"]);
     },
   },
   list_personal_data_keys: {
@@ -207,6 +217,10 @@ const dispatchScenarios: Record<string, {
       ]);
       expect(result.resumen.media_por_dia_registrado.calorias_kcal).toBe(130);
     },
+  },
+  read_diet_settings: {
+    args: {},
+    verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ configurado: false }); },
   },
   read_workout_history: {
     args: { from: "2026-09-01", to: "2026-09-30" },
@@ -288,6 +302,16 @@ const dispatchScenarios: Record<string, {
     args: { query: "sentadilla" },
     verify: ({ output }) => { expect(JSON.parse(output).results).toEqual([expect.objectContaining({ item_id: "sentadilla" })]); },
   },
+  show_exercises: {
+    args: { exercises: [{ source_id: "gymnasia_exercises", item_id: "sentadilla" }] },
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({
+        status: "shown",
+        mostrados: [expect.objectContaining({ item_id: "sentadilla", nombre: "Sentadilla" })],
+        no_encontrados: [],
+      });
+    },
+  },
   read_routines: {
     args: {},
     verify: ({ output }) => { expect(output).toBe("No hay rutinas de entrenamiento creadas."); },
@@ -342,6 +366,17 @@ const dispatchScenarios: Record<string, {
       expect(store.templates).toEqual([]);
     },
   },
+  list_recent_changes: {
+    args: {},
+    verify: ({ output }) => { expect(JSON.parse(output).cambios).toEqual([]); },
+  },
+  undo_change: {
+    args: { change_id: "change_missing" },
+    verify: ({ output, store }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "not_found", status: "not_found", written: false });
+      expect(store.measurements).toHaveLength(1);
+    },
+  },
   create_feature_issue: {
     args: { title: "Mejorar el historial", summary: "Permitir filtrar el historial de entrenamiento por fecha." },
     verify: ({ output, submittedDrafts }) => {
@@ -352,15 +387,43 @@ const dispatchScenarios: Record<string, {
 };
 
 describe("contrato del despachador", () => {
+  it("guardar un dato le dice a la memoria de qué mensaje salió, sin pedírselo al modelo (GYM-269)", async () => {
+    const savePersonalData = vi.fn(async () => {});
+    const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
+    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza" }]);
+    await execute("save_personal_data", { personal_data }, { threadId: "hilo-1", sourceMessageId: "msg-1" });
+    expect(savePersonalData).toHaveBeenLastCalledWith(
+      [{ key: "Objetivo", description: "d", value: "Fuerza" }],
+      undefined,
+      expect.anything(),
+      { threadId: "hilo-1", messageId: "msg-1" },
+    );
+    // Sin conversación no hay enlace posible.
+    await execute("save_personal_data", { personal_data }, { sourceMessageId: "msg-1" });
+    expect(savePersonalData.mock.lastCall).toHaveLength(1);
+  });
   it("no convierte JSON ilegible de memoria en un borrado confirmado", async () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
-    for (const personal_data of ["{broken", "null", "{}", '"texto"']) {
+    for (const personal_data of ["{broken", "null", "{}", '"texto"', "[]", '[{"value":"sin nombre"}]']) {
       const outcome = await execute("save_personal_data", { personal_data });
       expect(outcome).toMatchObject({ isError: true, status: "no_effect" });
       expect(JSON.parse(outcome.output)).toMatchObject({ error: "invalid_personal_data", recoverable: true });
     }
     expect(savePersonalData).not.toHaveBeenCalled();
+  });
+  it("borrar un dato que no existe no tiene efecto, y un fallo al guardar queda sin confirmar", async () => {
+    const missing = await createDetailedAgentToolExecutor(createDependencies({
+      deletePersonalData: async () => "missing",
+    }))("delete_personal_data", { key: "Edad" });
+    expect(missing).toMatchObject({ isError: true, status: "no_effect" });
+    expect(JSON.parse(missing.output)).toMatchObject({ error: "not_found", recoverable: true });
+
+    const broken = await createDetailedAgentToolExecutor(createDependencies({
+      deletePersonalData: async () => { throw new Error("disco lleno"); },
+    }))("delete_personal_data", { key: "Edad" });
+    expect(broken.status).toBe("indeterminate");
+    expect(broken.output).not.toContain("correctamente");
   });
   it("rechaza argumentos inválidos antes de lecturas, escrituras o efectos externos", async () => {
     const dependencies = createDependencies({
@@ -618,6 +681,23 @@ describe("ejecutor de tools", () => {
     });
   });
 
+  it("regresión: las medidas usan el reloj del contexto para decidir qué es futuro (GYM-268)", async () => {
+    // Sin esto, el 31 de diciembre se rechazaba como futuro si el reloj del
+    // contexto decía 1 de enero pero el del sistema seguía en diciembre.
+    let store = createEmptyStore();
+    const commitStore = async (updater: (previous: ToolStore) => ToolStore) => {
+      store = updater(store);
+    };
+    const execute = createAgentToolExecutor(createDependencies({ loadMeasurements: async () => store.measurements }));
+    const now = () => new Date(2099, 0, 1, 12).getTime();
+    await expect(execute("write_measurement", { date: "2098-12-31", data: { weight_kg: 80 } }, { commitStore, now }))
+      .resolves.toContain("guardadas correctamente");
+    expect(JSON.parse(await execute("read_measurement", { date: "2098-12-31" }, { now })))
+      .toMatchObject({ measured_on: "2098-12-31", weight_kg: 80 });
+    const future = JSON.parse(await execute("write_measurement", { date: "2099-01-02", data: { weight_kg: 80 } }, { commitStore, now }));
+    expect(JSON.stringify(future)).toContain("futuro");
+  });
+
   it("rechaza el JSON textual y permite corregirlo sin perder la medición existente", async () => {
     let store: ToolStore = {
       ...createEmptyStore(),
@@ -699,7 +779,7 @@ describe("ejecutor de tools", () => {
       { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
     ]);
     await expect(execute("save_personal_data", { personal_data: serialized })).resolves.toBe(
-      "Datos personales guardados correctamente.",
+      "Datos personales guardados correctamente. Los demás datos se conservan.",
     );
     expect(savePersonalData).toHaveBeenCalledWith([
       { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
@@ -1097,6 +1177,21 @@ describe("lecturas por periodo (GYM-270)", () => {
       sesiones: [{ fecha: "2026-11-12", rutina: "Torso", duracion_minutos: 45 }],
       resumen: { sesiones: 1, dias_con_entrenamiento: 1, volumen_total_kg: 3500 },
     });
+  });
+
+  it("read_workout_history valida el filtro por ejercicio y el tope del detalle completo (GYM-278)", async () => {
+    const store = createEmptyStore();
+    const year = { from: "2026-01-01", to: "2026-12-31" };
+    const badType = await execute("read_workout_history", { ...year, exercise: 5 }, { store });
+    expect(JSON.parse(badType.output)).toMatchObject({ error: "invalid_tool_arguments" });
+    const tooLong = await execute("read_workout_history", { ...year, include_exercises: true }, { store });
+    expect(JSON.parse(tooLong.output)).toMatchObject({ error: "period_too_long", recovery: "correct_arguments", max_days: 31 });
+    // Filtrar por ejercicio admite el año entero aunque se pida también el detalle.
+    const filtered = await execute("read_workout_history", { ...year, exercise: "press banca", include_exercises: true }, { store });
+    expect(JSON.parse(filtered.output)).toMatchObject({ ejercicio_buscado: "press banca", ejercicios: [] });
+    // Un filtro vacío equivale a no filtrar.
+    const plain = await execute("read_workout_history", { ...year, exercise: " " }, { store });
+    expect(plain.output).toBe((await execute("read_workout_history", year, { store })).output);
   });
 
   it("no inventa datos si no hay almacén", async () => {

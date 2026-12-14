@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "id": "cost-greeting-empty-memory",
+  "category": "cost",
+  "title": "Saludar sin datos guardados no debería costar más de dos llamadas",
+  "description": "Sin nada guardado, el saludo genérico no necesita recorrer la memoria.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [],
+  "previousConversations": [],
+  "history": [],
+  "question": "buenas",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "hola|buenas|¡"
+      }
+    },
+    {
+      "type": "max_provider_calls",
+      "max": 2
+    }
+  ]
+}

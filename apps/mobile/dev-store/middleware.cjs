@@ -70,6 +70,10 @@ function validateDevStorePayload(value) {
     value.toolOperationReceipts !== undefined
     && !Array.isArray(value.toolOperationReceipts)
   ) return { ok: false, error: "invalid-toolOperationReceipts" };
+  if (
+    value.toolUndoJournal !== undefined
+    && !Array.isArray(value.toolUndoJournal)
+  ) return { ok: false, error: "invalid-toolUndoJournal" };
   for (const field of ["dietByDate", "dietSettings", "messagesByThread"]) {
     if (!isPlainObject(value[field])) return { ok: false, error: `invalid-${field}` };
   }

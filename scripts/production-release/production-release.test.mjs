@@ -9,6 +9,8 @@ import {
   evaluateProductionVersionChange,
   evaluateSourceCandidate,
   extractCertificateDigest,
+  AAB_R8_MAPPING_ENTRY,
+  archiveListingHasR8Mapping,
   extractNotificationSoundsFromArchiveListing,
   extractNotificationSoundsFromCompiledResources,
   extractVerifiedNotificationSoundsFromAab,
@@ -331,6 +333,7 @@ function artifactInput(overrides = {}) {
     certificateSha256: policy.android.uploadCertificateSha256,
     archiveListing: [
       "BUNDLE-METADATA/ base/manifest/AndroidManifest.xml",
+      `  1024  2026-12-08 10:00   ${AAB_R8_MAPPING_ENTRY}`,
       ...notificationSounds.map((sound) => `base/res/raw/${sound}`),
     ].join("\n"),
     size: policy.artifacts.aab.minBytes,
@@ -338,6 +341,9 @@ function artifactInput(overrides = {}) {
     httpMimeType: "application/zip",
     detectedMimeType: "application/zip",
     publishedFilename: "gymnasia.aab",
+    nativeLibraries: [
+      { path: "base/lib/arm64-v8a/libhermes.so", abi: "arm64-v8a", minLoadAlignment: 16384, problems: [] },
+    ],
     ...overrides,
   };
 }
@@ -356,6 +362,24 @@ test("la evidencia APK de GitHub admite revisores de Play, pero nunca un destino
 
 test("acepta un AAB de Production con fuente, snapshot y firma coherentes", () => {
   assert.deepEqual(evaluateArtifactCandidate(artifactInput()).violations, []);
+});
+
+test("rechaza un AAB compilado sin el mapeo de R8, pero no lo exige al APK", () => {
+  const withoutMapping = [
+    "BUNDLE-METADATA/ base/manifest/AndroidManifest.xml",
+    ...notificationSounds.map((sound) => `base/res/raw/${sound}`),
+  ].join("\n");
+  const violations = evaluateArtifactCandidate(artifactInput({ archiveListing: withoutMapping })).violations;
+  assert.deepEqual(violations.map(({ code }) => code), ["aab-r8-mapping"]);
+
+  // Un nombre parecido o en otra carpeta no cuenta como mapeo.
+  for (const impostor of [
+    `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map.bak`,
+    `base/${AAB_R8_MAPPING_ENTRY}`,
+  ]) {
+    assert.equal(archiveListingHasR8Mapping(`${withoutMapping}\n  10  2026-12-08 10:00   ${impostor}`), false, impostor);
+  }
+  assert.equal(archiveListingHasR8Mapping(`${withoutMapping}\n  10  2026-12-08 10:00   ${AAB_R8_MAPPING_ENTRY}`), true);
 });
 
 test("rechaza AAB vacío, permiso prohibido, snapshot ausente y firma distinta", () => {
@@ -538,4 +562,20 @@ test("parsea manifest y huellas de las herramientas Android", () => {
   assert.equal(extractCertificateDigest("Signer #1 certificate SHA-256 digest: AABB"), "AABB");
   assert.equal(extractCertificateDigest("SHA256: AA:BB"), "AA:BB");
   assert.equal(normalizeCertificateDigest("aa:bb"), "AABB");
+});
+
+test("la evaluación del artefacto rechaza librerías nativas incompatibles con 16 KB", () => {
+  const misaligned = evaluateArtifactCandidate(artifactInput({
+    nativeLibraries: [{
+      path: "base/lib/arm64-v8a/libold.so",
+      abi: "arm64-v8a",
+      minLoadAlignment: 4096,
+      problems: ["segmento LOAD alineado a 4096 bytes"],
+    }],
+  })).violations;
+  assert.ok(misaligned.some(({ code, message }) => code === "native-alignment" && message.includes("libold.so")));
+  for (const nativeLibraries of [[], undefined]) {
+    assert.ok(evaluateArtifactCandidate(artifactInput({ nativeLibraries })).violations
+      .some(({ code }) => code === "native-alignment-missing"));
+  }
 });

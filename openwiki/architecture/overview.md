@@ -22,6 +22,8 @@ sources:
     resource: repo://apps/mobile/agent/providerChatClient.ts
   - id: openwiki-source-0d2384426991583d96044996
     resource: repo://apps/mobile/agent/providerConfiguration.ts
+  - id: openwiki-source-98e300a08b181f278443549a
+    resource: repo://apps/mobile/agent/providerConfigurationPersistence.ts
   - id: openwiki-source-cc29928f3ae5e1998f27d57a
     resource: repo://apps/mobile/agent/providerTransport.ts
   - id: openwiki-source-a9edace0149f999b4868ad8d
@@ -42,6 +44,8 @@ sources:
     resource: repo://apps/mobile/index.js
   - id: openwiki-source-e86fe7b76c693666bc2cb828
     resource: repo://apps/mobile/package.json
+  - id: openwiki-source-318f06e80876ecd0a060af5a
+    resource: repo://apps/mobile/persistence/localStoreModel.ts
   - id: openwiki-source-2c7bb274ff3842d79f3b5fb9
     resource: repo://apps/mobile/persistence/localStoreRuntime.ts
   - id: openwiki-source-f0c30949361dd30d241675c9
@@ -64,10 +68,10 @@ sources:
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-11-26T17:57:31.517Z
+    at: 2026-12-13T23:17:09.498Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -101,7 +105,7 @@ flowchart TD
 | Límite | Responsabilidad | No debe convertirse en |
 |---|---|---|
 | `apps/mobile` | Shell Expo, dominios de entrenamiento y dieta, agente, persistencia, backup y adaptadores de red. | Cliente de una API central, identidad de Gymnasia o sincronización implícita. |
-| Capas de la app | La política de fronteras separa `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI y dominios; los `controllers` no importan React Native ni Expo y `platform` solo depende de `shared`. | Lógica de plataforma dispersa en controladores o dependencias entre capas fuera del contrato. |
+| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Cada cruce local debe estar en la lista dirigida de la capa origen y, cuando el destino declara `publicEntries`, usar una de esas entradas públicas. `bootstrap` solo puede llegar a `app`; `platform` y `shell` solo a `shared`; `controllers` no puede importar React Native ni Expo. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
 | Política del agente | Snapshot integrado en `Local`; en `Staging` y `Production`, resolución y verificación de un artefacto firmado para el canal. | Prompt remoto libre o almacén de datos del usuario. |
 | Catálogos | Referencias de alimentos, productos, recetas y ejercicios publicadas como JSON, validadas y cacheadas en el cliente. | Estado personal o fuente de autoridad sobre los registros del usuario. |
 | Proveedores de IA | OpenAI, Anthropic, Google o una API HTTPS compatible con OpenAI reciben una clave aportada por la persona usuaria y el contexto necesario para su petición. | Backend o cuenta compartida de Gymnasia. |
@@ -183,7 +187,9 @@ npm test
 npm run check:mobile-boundaries
 ```
 
-El último comando recorre los archivos `.ts`, `.tsx`, `.js` y `.mjs` de `apps/mobile` que no estén excluidos por la política —por ejemplo, tests, `dist/`, `assets/`, `public/` y `scripts/`—. Extrae imports y reexports estáticos, `import()` dinámicos y `require()`; falla ante módulos sin capa, imports locales no resolubles, dependencias entre capas no permitidas, cruces que no usan una entrada pública declarada, excepciones heredadas que ya no se usan o ciclos locales. Las restricciones externas son igualmente explícitas: por ejemplo, `controllers` no puede importar React Native ni Expo y `platform` no puede importar React. Es la comprobación que protege la separación entre shell, controladores, plataforma y dominios; no sustituye una prueba de comportamiento.
+`npm test` encadena la suite determinista móvil, las pruebas del *dev store*, las de fronteras móviles y las evaluaciones de memoria; no sustituye las comprobaciones focalizadas de la superficie modificada.
+
+El último comando recorre los archivos `.ts`, `.tsx`, `.js` y `.mjs` de `apps/mobile` que no estén excluidos por la política —por ejemplo, tests, `dist/`, `assets/`, `public/` y `scripts/`—. Con el AST de TypeScript extrae imports, reexports, `import()` dinámicos y `require()` con especificador literal; falla ante módulos sin capa, imports locales no resolubles, dependencias entre capas no permitidas, cruces que no usan una entrada pública declarada, excepciones heredadas que ya no se usan o ciclos locales. Las restricciones externas son igualmente explícitas: por ejemplo, `controllers` no puede importar React Native ni Expo y `platform` no puede importar React. Es la comprobación que protege la separación entre shell, controladores, plataforma y dominios; no sustituye una prueba de comportamiento.
 
 Las pruebas de `scripts/mobile-boundaries/check.test.mjs` construyen árboles temporales para comprobar que se aceptan entradas públicas y `import()` dinámicos, y que se rechazan un acceso privado entre capas, una API externa prohibida y un ciclo. Al extender la política, añada una prueba de ese tipo para que una modificación del analizador no relaje inadvertidamente la frontera.
 

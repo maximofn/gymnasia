@@ -96,6 +96,10 @@ incluida la que da la respuesta final.
 node_modules/.bin/tsx docs/agent-patterns/react-baseline/make-seed.ts 2026-11-25 > seed.json
 ```
 
+Hasta el 10 de diciembre de 2026, `make-seed.ts` guardaba el reparto de macros como
+`gkg`, un modo que la app no reconoce: el objetivo de 2 g/kg no estaba activo cuando se
+midieron los resultados de arriba. Ahora usa `protein_by_weight`.
+
 Las fechas de los datos son relativas al día que se pasa. Para comparar otro patrón,
 usar las mismas tareas, los mismos datos y el mismo modelo, y medir con las mismas
 trazas `toolLoop`.

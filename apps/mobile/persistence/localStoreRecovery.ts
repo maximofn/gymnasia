@@ -15,6 +15,7 @@ export const LOCAL_STORE_ROOT_FIELDS = [
   "chatProvider",
   "foodAIProvider",
   "toolOperationReceipts",
+  "toolUndoJournal",
 ] as const;
 
 export type LocalStoreValidationIssue = {
@@ -325,6 +326,7 @@ export function migrateLocalStoreTree(value: unknown): unknown {
     messagesByThread: value.messagesByThread ?? {},
     keys: value.keys ?? [],
     toolOperationReceipts: value.toolOperationReceipts ?? [],
+    toolUndoJournal: value.toolUndoJournal ?? [],
   };
 }
 
@@ -366,6 +368,9 @@ export function validateLocalStoreTree(value: unknown): LocalStoreValidationIssu
     issues,
     validateToolOperationReceipt,
   );
+  // Solo la forma exterior: una entrada dañada se descarta al normalizar, porque
+  // perder la opción de deshacer no justifica tratar el almacén como corrupto.
+  validateRecordArray(value.toolUndoJournal, "$.toolUndoJournal", issues);
 
   ["chatProvider", "foodAIProvider"].forEach((key) => {
     if (value[key] === undefined || value[key] === null) return;

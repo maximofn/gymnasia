@@ -86,6 +86,7 @@ describe("tools y streaming seguros", () => {
     expect(healthSafetyToolAllowed("read", decision("none"), decision("elevated"), restricted)).toBe(false);
     expect(healthSafetyToolAllowed("read", decision("critical"), undefined, restricted)).toBe(false);
     expect(agentToolRestrictedOnElevatedHealthRisk("read_diet_period")).toBe(true);
+    expect(agentToolRestrictedOnElevatedHealthRisk("read_diet_settings")).toBe(true);
     expect(agentToolRestrictedOnElevatedHealthRisk("read_measurements_period")).toBe(false);
     expect(agentToolRestrictedOnElevatedHealthRisk("read_workout_history")).toBe(false);
   });

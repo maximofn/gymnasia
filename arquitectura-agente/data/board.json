@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-06",
+    "updated": "2026-12-14",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -365,7 +365,7 @@
         {
           "id": "GYM-257",
           "title": "Verificar estabilidad en España y decidir la ampliación a otros países",
-          "state": "todo",
+          "state": "done",
           "summary": "Comprobar instalación y actualización reales desde Play Store, observar la estabilidad tras el lanzamiento español y decidir si ampliar países con autorización expresa; conservar la revisión de los envíos automáticos pendientes.",
           "dependsOn": [
             "GYM-201"
@@ -379,12 +379,22 @@
         {
           "id": "GYM-283",
           "title": "Revisar el aviso de Play sobre dispositivos con páginas de 16 KB",
-          "state": "in_progress",
+          "state": "done",
           "summary": "Confirmar a qué versión se refiere el aviso de Play sobre páginas de memoria de 16 KB (la 1.64.0 ya tiene sus librerías nativas alineadas) y añadir una comprobación automática al verificar el AAB.",
           "dependsOn": [],
           "related": [
             "GYM-257",
             "GYM-226"
+          ]
+        },
+        {
+          "id": "GYM-285",
+          "title": "Activar la reducción de código (R8) para corregir el aviso de Play sobre optimización DEX",
+          "state": "todo",
+          "summary": "Play avisa de que el código Android de la 1.67.0 apenas está optimizado (ofuscación al 1 %) y pide corregirlo antes de febrero de 2027: activar R8 en las builds de release, subir el fichero de mapeo y probar en un móvil que nada se rompe.",
+          "dependsOn": [],
+          "related": [
+            "GYM-283"
           ]
         },
         {
@@ -904,10 +914,10 @@
         },
         {
           "id": "GYM-260",
-          "title": "Deshacer los cambios que Coach hace en los datos del usuario",
-          "state": "backlog",
+          "title": "Deshacer por el chat los cambios que Coach hace en los datos del usuario",
+          "state": "done",
           "baseline": "missing",
-          "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario pueda deshacer un peso mal anotado o una memoria sobrescrita.",
+          "summary": "Guardar el estado previo de cada escritura de Coach para que el usuario le pida por el chat deshacer un peso mal anotado o una memoria sobrescrita.",
           "dependsOn": [],
           "related": [
             "GYM-45"
@@ -991,7 +1001,7 @@
         {
           "id": "GYM-278",
           "title": "Exponer a Coach el detalle de ejercicios de los entrenos",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no puede decir cuánto ha subido un ejercicio: el historial solo da el volumen por sesión, no los ejercicios ni los kilos.",
           "dependsOn": [],
@@ -1004,7 +1014,7 @@
         {
           "id": "GYM-282",
           "title": "Dar a Coach una tool para leer los ajustes de dieta",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no ve el objetivo de proteína ni las calorías que el usuario se ha marcado y usa referencias genéricas: ninguna tool lee los ajustes de dieta.",
           "dependsOn": [],
@@ -1102,13 +1112,74 @@
       "kind": "epic",
       "title": "Memoria del agente",
       "state": "backlog",
-      "summary": "Evolucionar la memoria semántica actual con escritura segura, temporalidad, memoria episódica, consolidación, olvido, evaluación y defensa ante envenenamiento.",
+      "summary": "Una sola memoria con tipos (estable, puntual, preferencia e instrucción), enlazada a las conversaciones originales, con escritura segura, búsqueda en conversaciones anteriores, consolidación que propone y el usuario aprueba, y evaluación antes y después.",
+      "order": [
+        {
+          "title": "Cerrar la escritura segura y la memoria dañada",
+          "tickets": [
+            "GYM-151",
+            "GYM-279",
+            "GYM-152"
+          ],
+          "why": "El código de guardar y borrar dato a dato ya está en main; falta la PR #581 con las nuevas instrucciones de Coach, pendiente de aprobación. La recuperación de la memoria dañada está en la PR #586."
+        },
+        {
+          "title": "Medir primero",
+          "tickets": [
+            "GYM-286"
+          ],
+          "why": "Línea base de cómo usa Coach la memoria, contra la que se compara cada cambio posterior."
+        },
+        {
+          "title": "Formato del dato y control del origen",
+          "tickets": [
+            "GYM-268",
+            "GYM-269"
+          ],
+          "why": "Primero que Coach sepa la fecha de hoy; después una sola memoria con tipos, fechas, origen, enlace al mensaje y vigencia, con el código decidiendo quién puede escribir cada tipo."
+        },
+        {
+          "title": "Memoria siempre presente e instrucciones nuevas",
+          "tickets": [
+            "GYM-267"
+          ],
+          "why": "La memoria entra en cada petición y las instrucciones explican para qué sirve en vez de dar pasos fijos. Toca prompts/: necesita la aprobación del mantenedor."
+        },
+        {
+          "title": "Memoria episódica",
+          "tickets": [
+            "GYM-287"
+          ],
+          "why": "Buscar en conversaciones anteriores y leer el mensaje del que salió cada dato."
+        },
+        {
+          "title": "Preguntar en el chat",
+          "tickets": [
+            "GYM-288"
+          ],
+          "why": "Preguntas con botones y texto libre. Puede hacerse en paralelo con los pasos 3 a 5."
+        },
+        {
+          "title": "Consolidación",
+          "tickets": [
+            "GYM-289"
+          ],
+          "why": "Con la app abierta, propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria."
+        },
+        {
+          "title": "Entrevista inicial",
+          "tickets": [
+            "GYM-255"
+          ],
+          "why": "Construye el perfil del usuario antes de planificar, apoyándose en todo lo anterior."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
           "id": "GYM-151",
           "title": "Evitar pérdidas por escrituras concurrentes de la memoria personal",
-          "state": "todo",
+          "state": "done",
           "summary": "Sustituir las sobrescrituras del array completo por mutaciones granulares con IDs y revisiones, combinando cambios distintos y mostrando conflictos reales entre la UI y el agente.",
           "dependsOn": [],
           "related": [
@@ -1124,7 +1195,7 @@
         {
           "id": "GYM-152",
           "title": "Detectar, preservar y recuperar la memoria personal corrupta",
-          "state": "todo",
+          "state": "done",
           "summary": "Distinguir la memoria vacía de la corrupta, validar cada campo, preservar el payload original y bloquear sobrescrituras hasta que el usuario complete una recuperación explícita.",
           "dependsOn": [
             "GYM-151"
@@ -1144,12 +1215,15 @@
           "state": "backlog",
           "baseline": "missing",
           "summary": "Un «hola» cuesta 3 o 4 llamadas porque Coach tiene que buscar el nombre en la memoria; cargar el perfil desde el inicio lo evita.",
-          "dependsOn": [],
+          "dependsOn": [
+            "GYM-269"
+          ],
           "related": [
             "GYM-151",
             "GYM-255",
             "GYM-265",
-            "GYM-268"
+            "GYM-268",
+            "GYM-286"
           ]
         },
         {
@@ -1168,13 +1242,69 @@
         {
           "id": "GYM-279",
           "title": "Que guardar un dato personal nunca borre los demás",
-          "state": "backlog",
-          "baseline": "missing",
+          "state": "done",
+          "baseline": "partial",
           "summary": "Hoy guardar un dato personal sustituye la memoria entera por lo que envía el modelo; si solo manda el dato nuevo, borra en silencio el resto.",
           "dependsOn": [],
           "related": [
             "GYM-269",
             "GYM-26"
+          ]
+        },
+        {
+          "id": "GYM-286",
+          "title": "Medir cómo usa Coach la memoria, antes y después de cada cambio",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Hoy nadie mide si Coach recuerda, se abstiene o confunde un dato viejo con uno actual; sin esa línea base no se sabe si los cambios de memoria mejoran algo.",
+          "dependsOn": [],
+          "related": [
+            "GYM-71",
+            "GYM-267",
+            "GYM-279"
+          ]
+        },
+        {
+          "id": "GYM-287",
+          "title": "Dejar que Coach busque en conversaciones anteriores y lea de dónde salió cada dato",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Las conversaciones se guardan en el móvil pero Coach solo ve los últimos 20 mensajes del hilo abierto; esto le deja buscar en hilos anteriores y leer el mensaje del que salió un dato.",
+          "dependsOn": [
+            "GYM-269"
+          ],
+          "related": [
+            "GYM-261",
+            "GYM-97",
+            "GYM-152"
+          ]
+        },
+        {
+          "id": "GYM-288",
+          "title": "Preguntas con botones de respuesta en el chat de Coach",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Coach podrá preguntar con dos a cuatro botones más texto libre, para que el usuario conteste con un toque sin salir del chat; lo usan la consolidación y la entrevista inicial.",
+          "dependsOn": [],
+          "related": [
+            "GYM-143"
+          ]
+        },
+        {
+          "id": "GYM-289",
+          "title": "Consolidar la memoria de Coach proponiendo cambios que aprueba el usuario",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Con la app abierta, repasa las conversaciones y propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria.",
+          "dependsOn": [
+            "GYM-269",
+            "GYM-287",
+            "GYM-288"
+          ],
+          "related": [
+            "GYM-151",
+            "GYM-268",
+            "GYM-143"
           ]
         },
         {
@@ -1184,12 +1314,13 @@
           "summary": "Cuando la memoria personal esté bien estructurada, el Coach hace una entrevista inicial: reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan y guarda un perfil confirmado que luego reciben todas las arquitecturas de planificación.",
           "baseline": "missing",
           "dependsOn": [
-            "GYM-26",
             "GYM-151",
             "GYM-152",
+            "GYM-26",
             "GYM-267",
             "GYM-269",
-            "GYM-279"
+            "GYM-279",
+            "GYM-288"
           ],
           "related": [
             "GYM-25",
@@ -1303,7 +1434,7 @@
         {
           "id": "GYM-268",
           "title": "Que Coach sepa la fecha de hoy para resolver «ayer», «el martes» o «hace dos semanas»",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach no sabe qué día es, pero varias tools exigen fecha: puede inventarla y guardar una medida en el día equivocado.",
           "dependsOn": [],
@@ -3596,7 +3727,7 @@
         {
           "id": "GYM-280",
           "title": "Coach: mostrar imagen de los ejercicios que propone y cubrir movilidad en el catálogo",
-          "state": "backlog",
+          "state": "done",
           "summary": "Un usuario no supo qué estiramientos le proponía Coach: solo daba un nombre y una línea, sin imagen, y varios ejercicios no existían en el catálogo.",
           "dependsOn": [],
           "related": [
@@ -3612,6 +3743,24 @@
           "related": [
             "GYM-280"
           ]
+        },
+        {
+          "id": "GYM-284",
+          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "state": "backlog",
+          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ]
+        },
+        {
+          "id": "GYM-290",
+          "title": "Resolver las vulnerabilidades de dependencias indirectas del package-lock raíz",
+          "state": "todo",
+          "summary": "Unas 155 alertas de seguridad de las herramientas de Expo y React Native que Dependabot no puede arreglar solo; forzar versiones corregidas sin cambiar de SDK.",
+          "dependsOn": [],
+          "related": []
         }
       ]
     }
@@ -3670,7 +3819,8 @@
         "GYM-200",
         "GYM-201",
         "GYM-257",
-        "GYM-283"
+        "GYM-283",
+        "GYM-285"
       ]
     },
     {
@@ -3839,14 +3989,11 @@
       "tickets": [
         "GYM-254",
         "GYM-41",
-        "GYM-267",
         "GYM-265",
         "GYM-264",
         "GYM-261",
         "GYM-263",
-        "GYM-259",
-        "GYM-279",
-        "GYM-269"
+        "GYM-259"
       ]
     },
     {
@@ -3880,10 +4027,17 @@
       ]
     },
     {
-      "id": "entrevista-inicial",
-      "title": "Entrevista inicial del Coach",
-      "why": "GYM-255 (ticket para entrevistar al usuario antes de planificar) va cuando la memoria personal esté bien estructurada: la entrevista guarda y reutiliza el perfil, así que espera a GYM-151, GYM-152, GYM-267, GYM-269 y GYM-279 (tickets de la épica de memoria) y a la línea base de GYM-26 (ticket para implementar ReAct).",
+      "id": "memoria-agente",
+      "title": "Memoria del agente",
+      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. GYM-255 (ticket para la entrevista inicial) cierra la épica porque se apoya en todo lo anterior y en GYM-26 (ticket para implementar ReAct).",
       "tickets": [
+        "GYM-279",
+        "GYM-286",
+        "GYM-269",
+        "GYM-267",
+        "GYM-287",
+        "GYM-288",
+        "GYM-289",
         "GYM-255"
       ]
     },

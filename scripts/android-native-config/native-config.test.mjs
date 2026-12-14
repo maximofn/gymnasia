@@ -19,13 +19,15 @@ const validManifest = {
 };
 const validMainActivity = policy.mainActivity.requiredMarkers.join("\n");
 
+const R8 = "android.enableMinifyInReleaseBuilds=true\n";
+
 function validInput(overrides = {}) {
   return {
     policy,
     manifest: validManifest,
     mainActivity: validMainActivity,
     notificationSounds: [...policy.expectedNotificationSounds],
-    gradleProperties: "AsyncStorage_db_size_in_MB=64\n",
+    gradleProperties: `AsyncStorage_db_size_in_MB=64\n${R8}`,
     warnings: [],
     ...overrides,
   };
@@ -37,14 +39,28 @@ test("acepta el contrato semántico revisado", () => {
 
 test("impide volver a la cuota Android de 6 MiB o perderla durante prebuild", () => {
   for (const gradleProperties of [
-    "",
-    "# AsyncStorage_db_size_in_MB=64\n",
-    "AsyncStorage_db_size_in_MB=6\n",
-    "AsyncStorage_db_size_in_MB=64\nAsyncStorage_db_size_in_MB=6\n",
+    R8,
+    `# AsyncStorage_db_size_in_MB=64\n${R8}`,
+    `AsyncStorage_db_size_in_MB=6\n${R8}`,
+    `AsyncStorage_db_size_in_MB=64\nAsyncStorage_db_size_in_MB=6\n${R8}`,
   ]) {
     const violations = evaluateNativeConfig(validInput({ gradleProperties }));
     assert.equal(violations.length, 1);
     assert.equal(violations[0].code, "gradle-property");
+  }
+});
+
+test("impide publicar sin la reducción de código R8 que exige Google Play", () => {
+  for (const gradleProperties of [
+    "AsyncStorage_db_size_in_MB=64\n",
+    "AsyncStorage_db_size_in_MB=64\n# android.enableMinifyInReleaseBuilds=true\n",
+    "AsyncStorage_db_size_in_MB=64\nandroid.enableMinifyInReleaseBuilds=false\n",
+    `AsyncStorage_db_size_in_MB=64\n${R8}android.enableMinifyInReleaseBuilds=false\n`,
+  ]) {
+    const violations = evaluateNativeConfig(validInput({ gradleProperties }));
+    assert.equal(violations.length, 1);
+    assert.equal(violations[0].code, "gradle-property");
+    assert.match(violations[0].message, /enableMinifyInReleaseBuilds/);
   }
 });
 

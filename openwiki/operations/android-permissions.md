@@ -1,11 +1,8 @@
 ---
 type: guía operativa de Android
 title: Configuración nativa, permisos y cuota Android
-description: Contrato entre la configuración Expo, el prebuild Android y el artefacto instalado. Describe los permisos publicables, la cuota nativa compartida de AsyncStorage y las validaciones que detectan deriva antes de distribuir una actualización.
-tags: [android, permissions, native-config, expo, asyncstorage, privacy]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-08T14:36:51.071Z
+description: Contrato entre la intención Expo, el prebuild Android limpio y la inspección de APK/AAB de Production. Documenta permisos, cuota de AsyncStorage, sonidos nativos y alineación ELF de 16 KiB.
+tags: [android, permissions, native-config, expo, asyncstorage, release]
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -37,97 +34,117 @@ sources:
     resource: repo://scripts/data-inventory/inventory.json
   - id: openwiki-source-f807c3c379c670c5871c2b49
     resource: repo://scripts/data-inventory/inventory.mjs
+  - id: openwiki-source-e1969774345d15692b61b8cc
+    resource: repo://scripts/production-release/native-alignment.mjs
+  - id: openwiki-source-9871ed1a146f477133475b4a
+    resource: repo://scripts/production-release/native-alignment.test.mjs
   - id: openwiki-source-7718d8047e7c1e0a6137f6de
     resource: repo://scripts/production-release/policy.json
   - id: openwiki-source-24a206e2ad72f4f0a1502c09
     resource: repo://scripts/production-release/production-release.mjs
   - id: openwiki-source-a43fcdd54439cd4258ab69e4
     resource: repo://scripts/production-release/verify-artifact.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-08T14:36:51.071Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
 ---
 
 # Configuración nativa, permisos y cuota Android
 
-La configuración Android tiene fronteras deliberadamente distintas. `app.json` expresa la intención de Expo; `app.config.ts` la especializa para una variante; los checks de fuente inspeccionan esa configuración y las dependencias instaladas; el contrato nativo ejecuta un prebuild limpio; y la release inspecciona el manifest fusionado de APK/AAB. Ninguna frontera sustituye a otra.
+La configuración Android se verifica en fronteras distintas. `app.json` expresa la intención declarativa de Expo; `app.config.ts` la resuelve para una variante; el contrato nativo crea un proyecto Android desechable desde esa configuración; y la release examina el APK o AAB que se distribuirá. Un resultado correcto en una frontera no acredita las demás.
 
-`apps/mobile/android/` **no es fuente de verdad**: está ignorado y es resultado de `expo prebuild`. No se debe editar para corregir un permiso o la cuota, ni usarlo como evidencia de una release; el siguiente prebuild limpio puede eliminar ese cambio.
+`apps/mobile/android/` está ignorado y es salida de `expo prebuild`, no una fuente editable de verdad. Un cambio directo allí desaparecerá en el siguiente prebuild limpio. Para cambiar un permiso, un recurso generado o una propiedad Gradle hay que modificar la configuración o un config plugin y actualizar la política y pruebas que definen el contrato.
 
 ```mermaid
 flowchart TD
-  Intent["app.json y app.config.ts"] --> PermissionCheck["check:android-permissions"]
-  Dependencies["Manifests de node_modules"] --> PermissionCheck
+  Intent["app.json y app.config.ts"] --> PermissionGate["Check de permisos"]
+  Dependencies["Manifests de dependencias"] --> PermissionGate
   Intent --> Prebuild["Prebuild Android limpio"]
   CapacityPlugin["Plugin de cuota AsyncStorage"] --> Prebuild
-  PermissionCheck --> SourceGate["Gates de fuente"]
+  PermissionGate --> SourceGate["Gates de fuente"]
   Prebuild --> SourceGate
   SourceGate --> Build["Compilar AAB y APK"]
-  Build --> ArtifactCheck["Verificar manifest del artefacto"]
-  ArtifactCheck --> Play["Enviar AAB validado a Play"]
+  Build --> ArtifactCheck["Verificar artefactos"]
+  ArtifactCheck --> Publish["Publicar AAB validado"]
 ```
 
-*Cada etapa reduce una clase diferente de deriva: el artefacto, no el manifest fuente, es lo que declara permisos al dispositivo y a Play.*
+*La cadena separa configuración declarativa, código nativo generado y binario distribuible; el manifest fusionado del artefacto es la evidencia de lo que se entrega.*
 
-## Permisos: contrato de mínimo privilegio
+## Permisos: intención, merger y binario
 
-La allowlist de `expo.android.permissions` contiene exactamente `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`. `expo.android.blockedPermissions` debe contener `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`; la política también prohíbe `FOREGROUND_SERVICE`. `expo-av` se configura con `microphonePermission: false`: la aplicación reproduce avisos, no graba audio.
+La allowlist de `expo.android.permissions` tiene exactamente `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`. Los bloqueos de `expo.android.blockedPermissions` son `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`. `FOREGROUND_SERVICE` no está aprobado ni puede aparecer en el conjunto esperado del artefacto. Además, `expo-av` recibe `microphonePermission: false`: el producto reproduce avisos, no graba audio.
 
-| Permiso permitido | Finalidad aprobada |
+| Permiso explícito | Finalidad aprobada |
 | --- | --- |
 | `WAKE_LOCK` | Despertar el dispositivo para el aviso de fin de descanso. |
 | `VIBRATE` | Vibración configurable del aviso. |
-| `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos tras reiniciar. |
-| `SCHEDULE_EXACT_ALARM` | Programar el aviso exacto de descanso. |
+| `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos después de reiniciar. |
+| `SCHEDULE_EXACT_ALARM` | Programar el aviso exacto de descanso; el usuario lo concede desde Alarmas y recordatorios. |
 
-`check:android-permissions` normaliza los nombres con o sin `android.permission.`, exige igualdad entre permisos configurados y allowlist, y exige todos los bloqueos. Después busca `AndroidManifest.xml` en los `node_modules` raíz y de `apps/mobile`, sin seguir enlaces simbólicos y omitiendo ejemplos, tests e intermedios definidos por política. Si no hay manifests, falla con `scanner-empty`: correrlo sin `npm ci` no verifica las contribuciones de dependencias.
+`npm run check:android-permissions` normaliza tanto `android.permission.*` como la forma corta. Exige que la configuración coincida con la allowlist y que incluya todos los bloqueos. Después recorre `AndroidManifest.xml` bajo `node_modules` raíz y `apps/mobile/node_modules`, no sigue symlinks y omite ejemplos, tests e intermedios indicados por la política. Si no encuentra manifests, produce `scanner-empty`: ejecutar el check sin `npm ci` no acredita las contribuciones de las dependencias.
 
-El diagnóstico `dependency-contribution` identifica la dependencia que aporta un permiso bloqueado. `acknowledgedContributors` solo reconoce un origen conocido; **no autoriza** el permiso en el binario. Asimismo, una entrada con `tools:node="remove"` no es una declaración: es una instrucción para que el *manifest merger* la retire. Por tanto, el escaneo de dependencias y un `grep` del manifest fuente no demuestran el contenido final.
+Una entrada `<uses-permission tools:node="remove">` no declara el permiso: instruye al *manifest merger* para retirarlo. Por eso el scanner no la cuenta como contribución. `acknowledgedContributors` solo reconoce que se ha revisado un origen —ahora `react-native`— y evita el diagnóstico `dependency-contribution`; no autoriza el permiso resultante. En particular, el manifest debug de React Native puede aportar `SYSTEM_ALERT_WINDOW`, que sigue prohibido en Production.
 
-El verificador de producción extrae el manifest de cada APK/AAB y rechaza permisos bloqueados o un conjunto distinto de `expectedArtifactPermissions`. Ese conjunto es mayor que los cuatro permisos explícitos porque fija contribuciones revisadas de dependencias. Comprueba declaraciones empaquetadas, no que el usuario haya concedido un permiso ni que una alarma se ejecute correctamente.
+El check de dependencias es preventivo, no evidencia del producto final. Durante la verificación de release, el manifest extraído de cada APK/AAB se rechaza si contiene un permiso bloqueado o si su conjunto completo no coincide exactamente con `expectedArtifactPermissions`. Este último conjunto es mayor que los cuatro permisos explícitos porque incluye aportaciones revisadas del merger, como permisos de red, notificaciones, biometría y launchers. La inspección acredita declaraciones empaquetadas, no que el usuario haya concedido un permiso ni que una alarma funcione en un dispositivo.
 
-## Configuración Expo y prebuild reproducible
+## De Expo al contrato de prebuild
 
-`app.config.ts` parte de `app.json`, rechaza un `APP_ENV` desconocido y aplica nombre, `applicationId`, canal y namespace por variante. También reinyecta `expo-notifications` usando el catálogo de sonidos. Por ello, cambiar un plugin, una dependencia con configuración nativa, un sonido o el configurador dinámico es un cambio del contrato Android, aunque el diff sea TypeScript o JSON.
+`app.config.ts` parte de `app.json` y exige `APP_ENV` en `development`, `staging` o `production`. Para la variante resuelta fija nombre, identificador de paquete, canal de política y namespace de almacenamiento. También elimina la entrada estática de `expo-notifications` y la reinserta con los ficheros del catálogo `notifications/notificationSounds.json`. En Production el paquete es `com.maximofn.gymnasia`, el canal es `Production` y el modo de proveedor es `byok`; el verificador del binario contrasta esos valores empaquetados.
 
-`npm run check:android-native-config` copia `apps/mobile` a un temporal, excluye `.expo`, `android`, `ios`, `dist` y `node_modules`, enlaza las dependencias ya instaladas y ejecuta allí:
+Cambiar un plugin, una dependencia con configuración nativa, un sonido o el configurador dinámico puede modificar Android aunque el diff sea TypeScript o JSON. El catálogo aprobado contiene exactamente `ascending.wav`, `beep.wav`, `bell.wav`, `buzzer.wav` y `rest_finished.wav`.
+
+`npm run check:android-native-config` copia `apps/mobile` a un temporal, excluyendo `.expo`, `android`, `ios`, `dist` y `node_modules`; enlaza las dependencias instaladas y ejecuta allí:
 
 ```bash
 expo prebuild --platform android --clean --no-install
 ```
 
-Lo hace con `APP_ENV=production`, `CI=1` y `EXPO_NO_GIT_STATUS=1`; no instala dependencias ni modifica el checkout. El temporal se borra salvo que se solicite `keepTemporary`. Así detecta que Expo o un plugin hayan cambiado el Android generado, sin depender de un árbol nativo residual.
+El proceso usa `APP_ENV=production`, `CI=1` y `EXPO_NO_GIT_STATUS=1`. No instala dependencias ni escribe el checkout; borra el temporal, salvo al solicitar explícitamente conservarlo. Así no reutiliza un directorio Android residual.
 
-La política compara productos semánticos, no un snapshot completo del árbol generado:
+No compara un snapshot completo del proyecto generado: compara decisiones semánticas en `scripts/android-native-config/policy.json`.
 
-| Producto | Invariante comprobado |
+| Salida de prebuild | Invariante aplicada |
 | --- | --- |
-| Manifest fuente | Conjuntos exactos de permisos declarados y de directivas `tools:node="remove"`; ausencia de permisos fuente prohibidos. |
+| `AndroidManifest.xml` fuente | Conjuntos exactos de permisos declarados y retiradas `tools:node="remove"`; ausencia de permisos fuente prohibidos. |
 | `application` y `.MainActivity` | `enableOnBackInvokedCallback=false`, atributos de actividad y marcadores Kotlin revisados. |
-| `res/raw` | Exactamente los WAV de notificación aprobados. |
-| `gradle.properties` | Exactamente una propiedad `AsyncStorage_db_size_in_MB=64`. |
-| Salida de prebuild | Solo warnings que coincidan con `allowedPrebuildWarnings`. |
+| `res/raw` | Exactamente los cinco WAV aprobados. |
+| `gradle.properties` | Una sola definición de `AsyncStorage_db_size_in_MB=64` y de `android.enableMinifyInReleaseBuilds=true`. |
+| Salida de `expo prebuild` | Solo advertencias que satisfagan `allowedPrebuildWarnings`. |
 
-Los warnings se detectan en líneas que empiezan por `!`, `»`, `⚠`, `warning` o `warn`. La allowlist actual está vacía: cualquier warning detectado falla como `prebuild-warning`. No se debe añadir un patrón amplio para recuperar el verde; hay que investigar el cambio concreto de Expo o del plugin.
+El extractor considera advertencia una línea que empieza por `!`, `»`, `⚠`, `warning` o `warn`. La allowlist está vacía, de modo que cualquier advertencia detectada da `prebuild-warning`. Investigue la deriva concreta de Expo, Gradle o el plugin; no la oculte ampliando un patrón genérico.
 
-## Cuota de AsyncStorage y actualización segura
+## Cuota de AsyncStorage
 
-El plugin `withAsyncStorageCapacity.cjs` elimina cualquier propiedad previa `AsyncStorage_db_size_in_MB` y escribe `64` durante el prebuild. La cuota Android por defecto de AsyncStorage 2.x es 6 MiB y es compartida por el almacén principal, el snapshot de recuperación y las demás particiones; al agotarse puede aparecer `SQLITE_FULL` aunque el dispositivo tenga espacio. El ajuste eleva el máximo a 64 MiB, pero no reserva espacio, no migra ni reemplaza la base y no borra registros.
+El plugin `withAsyncStorageCapacity.cjs` elimina cualquier valor previo de `AsyncStorage_db_size_in_MB` de los resultados Gradle y añade `64`. Según su contrato, AsyncStorage 2.x usa por defecto 6 MiB en Android y el almacén principal, su snapshot de recuperación y otras particiones locales comparten esa cuota. El cambio eleva el límite generado a 64 MiB sin sustituir, migrar ni borrar la base de datos, y no reserva espacio libre en el teléfono.
 
-Es una propiedad Gradle del binario Android generado: no es un permiso, no aumenta una cuota web y no aplica a Expo Go. Tampoco elimina un disco realmente lleno ni el límite de lectura por entrada de `CursorWindow` (aproximadamente 2 MiB); un valor individual que se acerque a ese límite debe particionarse o trasladarse a otro almacenamiento. Los límites y la recuperación de datos en runtime se documentan en [Estado local, cachés y respaldo](../mobile/local-state-and-backup.md).
+Es una propiedad Gradle del proyecto Android generado: no es un permiso, no es una cuota web y no se aplica a Expo Go. La política exige una única aparición con el valor exacto, por lo que detecta ausencia, retorno a 6 MiB y duplicados. La segunda propiedad Gradle comprobada, `android.enableMinifyInReleaseBuilds=true`, corresponde a la reducción R8 de la build de release y es independiente de la cuota.
 
-La subida de cuota llega únicamente al instalar una build nueva **sobre la instalación existente y con el mismo paquete**. Para validar la actualización sin destruir evidencia:
+Para validar una actualización de cuota en un teléfono sin invalidar la evidencia de persistencia, instale la build nueva sobre una instalación existente con el mismo paquete, conserve sus datos, persista una operación y reinicie. Desinstalar o borrar datos formula otra prueba y no prueba continuidad. La propiedad configurada tampoco acredita capacidad efectiva, recuperación ante un almacenamiento lleno ni comportamiento de runtime.
 
-1. Conservar una instalación cuyos datos hayan alcanzado la cuota anterior.
-2. Instalar encima la nueva versión; no desinstalar ni borrar datos.
-3. Guardar una medición o sesión y reiniciar la aplicación para comprobar que persiste.
-4. Si el teléfono está realmente lleno, liberar espacio fuera de los datos de Gymnasia antes de reintentar.
+## APK/AAB: verificación y alineación nativa
 
-Así se verifica tanto que los datos sobreviven a la actualización como que la nueva capacidad permite persistir. El cambio solo altera la capacidad máxima del mismo almacén; no cambia por sí mismo categorías de datos, terceros, protección de copias, permisos ni acciones de borrado. Aun así, la cuota debe permanecer inventariada y una modificación de permisos exige la revisión de Data safety y Play.
+La release construye primero el AAB y después el APK en el runner de compilación. Sus binarios se transfieren a cuarentena y un runner independiente ejecuta `verify:production-artifact` para cada leg. Solo el AAB validado se usa para el envío a Play; el APK validado es el instalable directo. La verificación liga el resultado a evidencia de fuente y snapshot de política, y rechaza artefactos con tipo, tamaño, nombre, identidad Android, SDK, versión, firma o configuración empaquetada inesperados.
 
-## Gates de release y operación
+Para AAB el script verifica el SHA-256 y versión fijada de `bundletool`, ejecuta su validación, extrae el manifest y comprueba firma JAR/certificado. Para APK usa `apkanalyzer` para el manifest, `apksigner` para el certificado y `aapt2` para los recursos compilados. Ambos comprueban el conjunto exacto de sonidos; el AAB también detecta aliases `assets_` duplicados comparando sus bytes. El AAB debe incluir además el mapping de R8.
 
-Antes de una publicación, `validate-production` acredita el SHA elegido con `verify:production-source`, incluidos los checks y tests de permisos y configuración nativa. El build vuelve a obtener ese SHA, genera AAB antes que APK y un runner separado verifica los artefactos desde cuarentena. Para Play solo se restaura y envía el AAB validado al track `production`; la inspección del artefacto sigue siendo el gate que detecta deriva del manifest merger.
+```mermaid
+flowchart TD
+  Candidate["SHA de Production validado"] --> Compile["AAB primero y APK después"]
+  Compile --> Quarantine["Binarios en cuarentena"]
+  Quarantine --> VerifyAAB["Verificar AAB"]
+  Quarantine --> VerifyAPK["Verificar APK"]
+  VerifyAAB --> AABChecks["Manifest firma sonidos ELF"]
+  VerifyAPK --> APKChecks["Manifest firma sonidos ELF"]
+  AABChecks --> Validated["Evidencia y assets validados"]
+  APKChecks --> Validated
+  Validated --> Play["Solo AAB a Play"]
+```
 
-Ejecute desde la raíz, con dependencias instaladas:
+*Los dos artefactos se inspeccionan independientemente antes de que el AAB pueda enviarse a Play.*
+
+También se inspeccionan las `.so` de `arm64-v8a` y `x86_64` para páginas de 16 KiB. Todo segmento ELF `PT_LOAD` debe estar alineado a por lo menos 16 KiB. En el APK, que se instala directamente, una biblioteca además debe estar sin comprimir y su offset de datos ZIP debe ser múltiplo de 16 KiB; un AAB no requiere este layout ZIP porque Play genera los APK. La ausencia de bibliotecas de 64 bits, ELF ilegible o ZIP64 no admitido falla cerradamente, no aprueba por omisión.
+
+## Operación y cambio seguro
+
+Con dependencias instaladas, ejecute los controles focalizados desde la raíz:
 
 ```bash
 npm ci
@@ -135,22 +152,22 @@ npm run test:android-permissions
 npm run check:android-permissions
 npm run test:android-native-config
 npm run check:android-native-config
-npm run check:data-inventory
-npm run test:data-inventory
+npm run test:production-release
 ```
 
-Los tests prueban los evaluadores mediante fixtures: permisos configurados y de dependencias, semántica de `tools:node="remove"`, conjuntos exactos, atributos y marcadores de `MainActivity`, sonidos, warnings, y cuota ausente, de 6 MiB o duplicada. Son guardrails deterministas; no sustituyen pruebas en Android físico de concesión/denegación de permisos, alarmas, notificaciones, sonido, segundo plano, navegación atrás o capacidad efectiva.
+Los tests de permisos ejercitan el contrato real, códigos de infracción, walker de manifests, contribuyentes reconocidos y la semántica de `tools:node="remove"`. Los de configuración nativa verifican conjuntos exactos, atributos y marcadores de `MainActivity`, sonidos, advertencias y las propiedades Gradle ausentes, incorrectas o duplicadas. `native-alignment.test.mjs` usa fixtures ZIP/ELF para distinguir AAB y APK, segmentos de 4 KiB, bibliotecas comprimidas, offsets no alineados y fallos cerrados. Son guardrails deterministas: no sustituyen las pruebas Android en dispositivo.
 
 | Señal | Acción segura |
 | --- | --- |
 | `config-drift` o `config-missing-block` | Alinear `app.json` y la política; no retirar el gate. |
-| `dependency-contribution` | Revisar el manifest de la dependencia. Reconocer el contribuidor no autoriza el artefacto. |
+| `dependency-contribution` | Revisar el manifest de la dependencia; reconocer el contribuidor no autoriza el binario. |
 | `scanner-empty` | Ejecutar `npm ci` y repetir el check. |
-| `source-permissions`, `removal-directives` o `forbidden-source-permission` | Revisar configuración/plugin y la semántica del merger. |
-| `gradle-property` | Corregir plugin o política hasta tener una única cuota nativa de 64 MiB. |
-| `prebuild-warning`, `main-activity-*` o `notification-sounds` | Investigar el cambio específico; no ampliar una allowlist genérica. |
+| `source-permissions`, `removal-directives` o `forbidden-source-permission` | Revisar configuración, plugin y semántica del merger. |
+| `gradle-property` | Corregir plugin o política hasta tener una única cuota de 64 MiB y R8 habilitado. |
+| `prebuild-warning`, `main-activity-*` o `notification-sounds` | Investigar la deriva específica, no ampliar una allowlist genérica. |
 | `permission` o `artifact-permissions` | Detener la release: el manifest distribuible no satisface el contrato. |
+| `native-alignment` o `native-alignment-missing` | Detener la release e investigar `.so` y empaquetado. |
 
-Para un cambio intencionado, actualice en la misma revisión la fuente declarativa, las políticas afectadas y su justificación. Si cambia un permiso, actualice `scripts/data-inventory/inventory.json`, recorra el checklist de privacidad y revise las declaraciones de Play. Después ejecute también `npm run test:production-release`, `npm run check:legal`, `npm run test:legal` y `npm --workspace apps/mobile exec tsc --noEmit`; genere un artefacto Production y pruébelo en un Android físico.
+Un cambio intencionado actualiza en la misma revisión la fuente declarativa, las políticas afectadas y sus tests. Si cambia permisos, revise el inventario de datos, privacidad y declaraciones de Play; después genere un artefacto Production y ejecute una prueba física dirigida de la función afectada. Esa prueba confirma runtime, pero no reemplaza los controles de configuración y binario.
 
-Consulte [Build, release y estrategia de validación](build-release-and-testing.md) para la cadena de publicación, [Shell y navegación de la aplicación móvil](../mobile/application-shell.md) para el runtime, y [VivaGym y actualizaciones](../integrations/vivagym-and-updates.md) para el comportamiento de integraciones ante actualizaciones.
+Consulte [Build, release y estrategia de validación](build-release-and-testing.md) para el flujo de publicación, [Estado local, cachés y copias de seguridad](../mobile/local-state-and-backup.md) para persistencia y recuperación, y [VivaGym y actualizaciones](../integrations/vivagym-and-updates.md) para integraciones ante actualizaciones.

@@ -9,6 +9,7 @@ import {
   getAiTransparencyCopy,
 } from "../agent/aiTransparency";
 import { chatRoleLabel } from "../agent/chatModel";
+import { ChatExerciseCards } from "../components/ChatExerciseCards";
 import { AiIdentityDisclosure, AiIdentityPersistentDisclosure } from "../AiIdentityDisclosure";
 import { AiResponseReportAction } from "../AiResponseReportModal";
 import type { ChatScreenActions, ChatScreenModel } from "../controllers/chatController";
@@ -122,6 +123,9 @@ export const ChatScreen = memo(function ChatScreen({
                       </View>
                     ) : null}
                   </View>
+                  {message.role === "assistant" && message.exercise_cards?.length ? (
+                    <ChatExerciseCards cards={message.exercise_cards} testIDPrefix={`chat-message-${message.id}`} />
+                  ) : null}
                   <AiResponseReportAction
                     message={message}
                     onPress={() => actions.reportMessage("main-chat", message, model.messages)}

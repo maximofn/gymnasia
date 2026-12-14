@@ -1,7 +1,11 @@
 import {
   countDiscardedPersonalDataFields,
-  sanitizePersonalDataFields,
+  PersonalDataUnavailableError,
+  sanitizePersonalDataPatches,
+  type PersonalDataDeletionOutcome,
   type PersonalDataField,
+  type PersonalDataPatch,
+  type PersonalDataProvenance,
 } from "./personalData";
 import {
   DIET_MEAL_CATEGORIES,
@@ -27,8 +31,21 @@ import {
   type ToolOperationExecutionOutcome,
 } from "./toolOperationLedger";
 import { appendToolOperationReceipt, hasToolOperationReceipt, type ToolOperationReceipt } from "./toolOperationReceipts";
+import {
+  appendToolUndoEntry,
+  describeToolUndoEntry,
+  diffUndoableStore,
+  listUndoEntries,
+  removeToolUndoEntry,
+  revertToolUndoEntry,
+  toolUndoEntryStillApplies,
+  type ToolUndoEntry,
+  type ToolUndoSlice,
+} from "./toolUndoJournal";
+import type { PersonalDataUndoOutcome } from "./personalData";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
+import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
 import {
   catalogRef,
   linkedCatalog,
@@ -41,6 +58,7 @@ import {
 import {
   deleteMeasurementById,
   formatMeasurementIssues,
+  localDateKey,
   measurementDuplicateDates,
   parseMeasurementToolPatch,
   upsertMeasurementByDate,
@@ -52,6 +70,7 @@ import type { WorkoutSessionSummary } from "../training/workoutHistory";
 import {
   buildDietPeriod,
   buildMeasurementPeriod,
+  buildWorkoutExercisePeriod,
   buildWorkoutPeriod,
   isCalendarDateKey,
   PERIOD_READ_MAX_DAYS,
@@ -59,6 +78,7 @@ import {
   validatePeriod,
   type PeriodReadError,
 } from "./periodReads";
+import { buildDietSettingsReading } from "./dietSettingsRead";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
   buildWorkoutTemplateRevision,
@@ -112,9 +132,13 @@ export type ToolStore = {
   templates: ToolWorkoutTemplate[];
   dietByDate: Record<string, ToolDietDay>;
   measurements: ToolMeasurement[];
+  /** Ajustes de dieta tal como están guardados; opcional para almacenes antiguos y tests. */
+  dietSettings?: unknown;
   /** Historial de sesiones terminadas; opcional para almacenes antiguos y tests. */
   workoutHistory?: WorkoutSessionSummary[];
   toolOperationReceipts?: ToolOperationReceipt[];
+  /** Fotos de antes/después de cada cambio de Coach, para poder deshacerlo. */
+  toolUndoJournal?: ToolUndoEntry[];
 };
 
 export type ToolFoodRepoEntry = FoodCatalogEntry;
@@ -133,6 +157,8 @@ export type ToolExecutionContext = {
     secondaryMuscle: string;
     equipment: string;
     difficulty: string;
+    /** Máximo de resultados que devuelve el catálogo; por defecto, 15. */
+    limit?: number;
   }) => Promise<ToolExerciseRepoEntry[]>;
   resolveExerciseCatalogIds?: (ids: string[]) => Promise<ToolExerciseRepoEntry[]>;
   foodCatalogAvailability?: CatalogSearchAvailability;
@@ -145,6 +171,20 @@ export type ToolExecutionContext = {
    */
   getActiveWorkoutTemplateId?: () => string | null;
   operationId?: string;
+  /**
+   * Conversación desde la que Coach llama a la tool. Sin ella, el cambio no se
+   * apunta en el historial de deshacer.
+   */
+  threadId?: string;
+  /**
+   * Mensaje del usuario que llevó a Coach a llamar a la tool. Lo pone la app, no
+   * el modelo: con él, cada dato de memoria apunta al mensaje del que salió.
+   */
+  sourceMessageId?: string;
+  /** Reloj inyectable para los tests; por defecto, `Date.now`. */
+  now?: () => number;
+  /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
+  toolName?: string;
   markEffectCommitted?: () => void;
   markEffectIndeterminate?: () => void;
 };
@@ -158,7 +198,22 @@ import {
 
 export type ToolExecutorDependencies = {
   loadPersonalData: () => Promise<PersonalDataField[]>;
-  savePersonalData: (fields: PersonalDataField[], operationId?: string) => Promise<void>;
+  /**
+   * Añade o actualiza datos de la memoria sin tocar los demás. Con `undo`, apunta
+   * además en el historial de deshacer el antes y el después, en la misma escritura.
+   */
+  savePersonalData: (
+    patches: PersonalDataPatch[],
+    operationId?: string,
+    undo?: PersonalDataUndoRecord,
+    provenance?: PersonalDataProvenance,
+  ) => Promise<void>;
+  /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
+  deletePersonalData?: (
+    key: string,
+    operationId?: string,
+    undo?: PersonalDataUndoRecord,
+  ) => Promise<PersonalDataDeletionOutcome>;
   loadMeasurements: () => Promise<ToolMeasurement[]>;
   createId: (prefix: string) => string;
   getExerciseImageUrl: (exercise: ToolExerciseRepoEntry, sex: "male" | "female") => string;
@@ -177,10 +232,24 @@ export type ToolExecutorDependencies = {
    * Opcional porque los tests no tienen sistema de ficheros; si falta, la
    * limpieza de huérfanos del siguiente arranque la recoge.
    */
+  /** Memoria e historial de deshacer de la memoria, para list_recent_changes. */
+  loadPersonalDataUndoJournal?: () => Promise<{ fields: PersonalDataField[]; journal: ToolUndoEntry[] }>;
+  /** Deshace en una sola escritura un cambio de Coach en la memoria. */
+  undoPersonalDataChange?: (input: {
+    entryId: string;
+    operationId?: string;
+  }) => Promise<PersonalDataUndoOutcome>;
   releaseMeasurementPhoto?: (
     photoUri: string | null,
     remainingPhotoUris: ReadonlyArray<string | null>,
   ) => void;
+};
+
+export type PersonalDataUndoRecord = {
+  id: string;
+  toolName: string;
+  threadId: string;
+  committedAt: number;
 };
 
 export type ToolHandler = (
@@ -189,13 +258,58 @@ export type ToolHandler = (
   dependencies: ToolExecutorDependencies,
 ) => Promise<string | ToolResult>;
 
+const UNDO_TOOL_NAME = "undo_change";
+const RECENT_CHANGES_LIMIT = 20;
+
+function undoEntryId(context: ToolExecutionContext, now: number): string {
+  return context.operationId ?? `undo_${now}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Apunta en el historial de deshacer lo que cambió la escritura, dentro del
+ * mismo commit que el cambio: nunca queda un cambio sin su foto ni una foto de
+ * un cambio que no llegó a guardarse. Un reintento que no cambia nada (recibo
+ * ya presente) no añade ninguna entrada.
+ */
+function withUndoJournal(
+  context: ToolExecutionContext,
+  updater: (previous: ToolStore) => ToolStore,
+): (previous: ToolStore) => ToolStore {
+  const threadId = context.threadId;
+  const toolName = context.toolName;
+  // undo_change no se apunta: deshacer lo deshecho («rehacer») queda fuera.
+  if (!threadId || !toolName || toolName === UNDO_TOOL_NAME || agentToolEffect(toolName) !== "local_write") return updater;
+  const now = (context.now ?? Date.now)();
+  const id = undoEntryId(context, now);
+  return (previous) => {
+    const next = updater(previous);
+    if (next === previous) return next;
+    const slices = diffUndoableStore(previous, next);
+    if (slices.length === 0) return next;
+    return {
+      ...next,
+      toolUndoJournal: appendToolUndoEntry(
+        previous.toolUndoJournal,
+        { id, toolName, threadId, committedAt: now, slices },
+        now,
+      ),
+    };
+  };
+}
+
+function personalDataUndoRecord(context: ToolExecutionContext): PersonalDataUndoRecord | undefined {
+  if (!context.threadId || !context.toolName) return undefined;
+  const now = (context.now ?? Date.now)();
+  return { id: undoEntryId(context, now), toolName: context.toolName, threadId: context.threadId, committedAt: now };
+}
+
 async function commitToolStore(
   context: ToolExecutionContext,
   updater: (previous: ToolStore) => ToolStore,
 ): Promise<void> {
   if (!context.commitStore) return;
   try {
-    await context.commitStore(updater);
+    await context.commitStore(withUndoJournal(context, updater));
   } catch {
     throw new ToolOperationIndeterminateError();
   }
@@ -234,6 +348,37 @@ function normalizeExerciseNameSearch(value: string): string {
     .replace(/\s+/g, " ");
 }
 
+/**
+ * Palabras que no distinguen un ejercicio de otro. Coach describe los
+ * ejercicios con frases («marcha suave en el sitio») y el catálogo los nombra
+ * de forma más escueta, así que estas palabras solo estorban al buscar.
+ */
+const EXERCISE_SEARCH_STOPWORDS = new Set([
+  "de", "del", "la", "las", "el", "los", "lo", "con", "sin", "en", "y", "e", "o", "u",
+  "a", "al", "para", "por", "un", "una", "unos", "unas", "su", "sus",
+  "suave", "suaves", "lento", "lenta", "lentos", "lentas", "ligero", "ligera",
+  "comodo", "comoda", "dinamico", "dinamica", "dinamicos", "dinamicas",
+  "ejercicio", "ejercicios", "movimiento", "movimientos",
+]);
+
+/** Quita el plural más común para que «balanceos» encuentre «Balanceo». */
+function singularSearchTerm(word: string): string {
+  if (/^[0-9]+$/.test(word) || word.length <= 3) return word;
+  if (word.length > 4 && /[rlndz]es$/.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s")) return word.slice(0, -1);
+  return word;
+}
+
+/** Palabras con las que reintentar una búsqueda de ejercicio que no encontró nada. */
+export function significantExerciseSearchTerms(query: string): string[] {
+  const words = normalizeExerciseNameSearch(query).split(" ").filter(Boolean);
+  const terms = words
+    .filter((word) => !EXERCISE_SEARCH_STOPWORDS.has(word))
+    .filter((word) => /^[0-9]+$/.test(word) || word.length >= 3)
+    .map(singularSearchTerm);
+  return [...new Set(terms)];
+}
+
 function unavailableCatalogMetadata(): CatalogSearchAvailability {
   return { availability: "unavailable", fetchedAt: null, sources: [], warnings: ["Catálogo no disponible."] };
 }
@@ -241,9 +386,11 @@ function unavailableCatalogMetadata(): CatalogSearchAvailability {
 function serializeCatalogSearch<T>(
   metadata: CatalogSearchAvailability | undefined,
   results: T[],
+  extra: Record<string, unknown> = {},
 ): string {
   const availability = metadata ?? unavailableCatalogMetadata();
   return JSON.stringify({
+    ...extra,
     availability: availability.availability,
     fetched_at: availability.fetchedAt,
     sources: availability.sources.map((source) => ({
@@ -280,55 +427,114 @@ function parseObjectArgument(
   return { value: null, error: missingMessage };
 }
 
+// Nunca debe parecer que no hay nada guardado. Deja seguir el turno: Coach puede
+// ayudar sin la memoria, pero no debe reconstruirla por su cuenta.
+function memoryUnavailable(): ToolResult {
+  return toolFailure(
+    "memory_unavailable",
+    "La memoria del usuario existe, pero no se puede leer: no está vacía. No se ha cambiado nada. "
+      + "No lo reintentes, no supongas qué contenía ni intentes reconstruirla. Sigue ayudando sin ella y dile al usuario "
+      + "que puede recuperarla en Configuración → Memoria.",
+    "choose_alternative",
+  );
+}
+
+async function withPersonalData(
+  dependencies: ToolExecutorDependencies,
+  use: (fields: PersonalDataField[]) => string | ToolResult,
+): Promise<string | ToolResult> {
+  try {
+    return use(await dependencies.loadPersonalData());
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+}
+
 const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   const parsed = parsePersonalDataInput(args.personal_data);
   if (!Array.isArray(parsed)) {
     return toolFailure("invalid_personal_data", "No se guardaron los datos personales. Envía un array JSON válido; la memoria existente no se ha modificado.", "correct_arguments");
   }
-  const fields = sanitizePersonalDataFields(parsed);
+  const fields = sanitizePersonalDataPatches(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  if (fields.length === 0) {
+    return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
+  }
+  const undo = personalDataUndoRecord(_context);
+  const provenance = _context.threadId && _context.sourceMessageId
+    ? { threadId: _context.threadId, messageId: _context.sourceMessageId }
+    : undefined;
   try {
-    if (_context.operationId) {
+    if (provenance) {
+      await dependencies.savePersonalData(fields, _context.operationId, undo, provenance);
+    } else if (undo) {
+      await dependencies.savePersonalData(fields, _context.operationId, undo);
+    } else if (_context.operationId) {
       await dependencies.savePersonalData(fields, _context.operationId);
     } else {
       await dependencies.savePersonalData(fields);
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
     throw new ToolOperationIndeterminateError();
   }
   _context.markEffectCommitted?.();
-  // La tool reescribe el array entero: un descarte silencioso le haría creer al
-  // modelo que guardó un campo que luego list_personal_data_keys no devuelve.
-  if (discarded > 0) {
-    return `Datos personales guardados correctamente. Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`;
+  // Recordar que lo demás sigue ahí evita que el modelo dé por borrado un dato
+  // solo por no haberlo mandado.
+  const saved = "Datos personales guardados correctamente. Los demás datos se conservan.";
+  return discarded > 0
+    ? `${saved} Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`
+    : saved;
+};
+
+const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
+  if (!dependencies.deletePersonalData) {
+    return toolFailure("storage_unavailable", "No se pudo acceder a la memoria. No se ha borrado nada.", "stop_turn");
   }
-  return "Datos personales guardados correctamente.";
-};
-
-const listPersonalDataKeys: ToolHandler = async (_args, _context, dependencies) => {
-  const fields = await dependencies.loadPersonalData();
-  if (fields.length === 0) return "No hay campos guardados.";
-  return JSON.stringify(fields.map((field) => field.key));
-};
-
-const readFieldDescription: ToolHandler = async (args, _context, dependencies) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
+  let outcome: PersonalDataDeletionOutcome;
+  try {
+    outcome = await dependencies.deletePersonalData(key, context.operationId, personalDataUndoRecord(context));
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw new ToolOperationIndeterminateError();
+  }
+  if (outcome === "missing") {
+    return toolFailure("not_found", `Campo "${key}" no encontrado. No se ha borrado nada. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
+  }
+  context.markEffectCommitted?.();
+  return outcome === "replayed"
+    ? `El dato "${key}" ya se había borrado.`
+    : `Dato "${key}" borrado correctamente. Los demás datos se conservan.`;
+};
+
+const listPersonalDataKeys: ToolHandler = (_args, _context, dependencies) => withPersonalData(
+  dependencies,
+  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map((field) => field.key))),
+);
+
+const readFieldDescription: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
+  const key = args.key as string;
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.description || "(sin descripcion)";
-};
+});
 
-const readFieldValue: ToolHandler = async (args, _context, dependencies) => {
+const readFieldValue: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.value || "(sin valor)";
-};
+});
 
-const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+/** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
+function contextToday(context: ToolExecutionContext): Date {
+  return new Date((context.now ?? Date.now)());
+}
+
+const readMeasurement: ToolHandler = async (args, context, dependencies) => {
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const measurements = await dependencies.loadMeasurements();
   if (measurementDuplicateDates(measurements).includes(dateResult.value)) {
@@ -341,7 +547,7 @@ const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
 };
 
 const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const patchResult = parseMeasurementToolPatch(args.data, args.clear_fields);
   if (!patchResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(patchResult.issues), "correct_arguments");
@@ -357,6 +563,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
       date: dateResult.value,
       patch: patchResult.value,
       createId: () => measurementId,
+      today: contextToday(context),
     });
     if (!result.ok) {
       mutationError = formatMeasurementIssues(result.issues);
@@ -383,7 +590,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
 };
 
 const deleteMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const date = dateResult.value;
   if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se borró la medición.", "stop_turn");
@@ -511,14 +718,32 @@ const readDietPeriod: ToolHandler = async (args, context) => {
   );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de dieta.", "stop_turn");
-  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, { includeFoods }));
+  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, {
+    includeFoods,
+    today: localDateKey(new Date((context.now ?? Date.now)())),
+  }));
+};
+
+const readDietSettings: ToolHandler = async (_args, context, dependencies) => {
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los ajustes de dieta.", "stop_turn");
+  // El peso se relee: Coach puede haberlo registrado en este mismo turno.
+  return JSON.stringify(buildDietSettingsReading(context.store.dietSettings, await dependencies.loadMeasurements()));
 };
 
 const readWorkoutHistory: ToolHandler = async (args, context) => {
-  const period = validatePeriod(args.from, args.to, PERIOD_READ_MAX_DAYS.workouts);
+  const exercise = typeof args.exercise === "string" ? args.exercise.trim() : "";
+  const includeExercises = !exercise && args.include_exercises === true;
+  const period = validatePeriod(
+    args.from,
+    args.to,
+    includeExercises ? PERIOD_READ_MAX_DAYS.workoutsWithExercises : PERIOD_READ_MAX_DAYS.workouts,
+  );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder al historial de entrenamientos.", "stop_turn");
-  return periodOutput(buildWorkoutPeriod(context.store.workoutHistory ?? [], period.value));
+  const history = context.store.workoutHistory ?? [];
+  return periodOutput(exercise
+    ? buildWorkoutExercisePeriod(history, period.value, exercise)
+    : buildWorkoutPeriod(history, period.value, { includeExercises }));
 };
 
 type MealFoodInputFailure = {
@@ -1155,40 +1380,78 @@ const searchFoods: ToolHandler = async (args, context) => {
   })));
 };
 
+const EXERCISE_SEARCH_RESULT_LIMIT = 15;
+/** Por palabra suelta hay muchos más candidatos; se piden más para poder ordenarlos. */
+const EXERCISE_TERM_SEARCH_LIMIT = 100;
+
 const searchExercises: ToolHandler = async (args, context) => {
   const query = (args.query as string) ?? "";
   const muscleGroup = (args.muscle_group as string) ?? "";
   const secondaryMuscle = (args.secondary_muscle as string) ?? "";
   const equipment = (args.equipment as string) ?? "";
   const difficulty = (args.difficulty as string) ?? "";
-  let results = context.searchExerciseCatalog
-    ? await context.searchExerciseCatalog({ query, muscleGroup, secondaryMuscle, equipment, difficulty })
-    : [...(context.exercisesRepo ?? [])];
 
-  if (query.trim()) {
-    const needle = normalizeExerciseNameSearch(query);
-    results = results.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(needle));
-  }
-  if (muscleGroup.trim()) {
-    const needle = normalizeSearchText(muscleGroup);
-    results = results.filter((exercise) => normalizeSearchText(exercise.muscle_group).includes(needle));
-  }
-  if (secondaryMuscle.trim()) {
-    const needle = normalizeSearchText(secondaryMuscle);
-    results = results.filter((exercise) => exercise.secondary_muscles.some(
-      (muscle) => normalizeSearchText(muscle).includes(needle),
-    ));
-  }
-  if (equipment.trim()) {
-    const needle = normalizeSearchText(equipment);
-    results = results.filter((exercise) => normalizeSearchText(exercise.equipment).includes(needle));
-  }
-  if (difficulty.trim()) {
-    const needle = normalizeSearchText(difficulty);
-    results = results.filter((exercise) => normalizeSearchText(exercise.difficulty).includes(needle));
+  const applyFilters = (list: ToolExerciseRepoEntry[], nameNeedle: string): ToolExerciseRepoEntry[] => {
+    let filtered = list;
+    if (nameNeedle) {
+      filtered = filtered.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(nameNeedle));
+    }
+    if (muscleGroup.trim()) {
+      const needle = normalizeSearchText(muscleGroup);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.muscle_group).includes(needle));
+    }
+    if (secondaryMuscle.trim()) {
+      const needle = normalizeSearchText(secondaryMuscle);
+      filtered = filtered.filter((exercise) => exercise.secondary_muscles.some(
+        (muscle) => normalizeSearchText(muscle).includes(needle),
+      ));
+    }
+    if (equipment.trim()) {
+      const needle = normalizeSearchText(equipment);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.equipment).includes(needle));
+    }
+    if (difficulty.trim()) {
+      const needle = normalizeSearchText(difficulty);
+      filtered = filtered.filter((exercise) => normalizeSearchText(exercise.difficulty).includes(needle));
+    }
+    return filtered;
+  };
+
+  const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
+    const found = context.searchExerciseCatalog
+      ? await context.searchExerciseCatalog({
+        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+      })
+      : [...(context.exercisesRepo ?? [])];
+    return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+  };
+
+  let results = await lookup(query);
+  let matchMode: "exacta" | "por_palabras" = "exacta";
+
+  // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+  // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+  // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
+  // pierna adelante y atrás» aunque Coach no use el nombre exacto.
+  const terms = query.trim() ? significantExerciseSearchTerms(query) : [];
+  if (results.length === 0 && terms.length > 0) {
+    const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
+    let order = 0;
+    for (const term of terms) {
+      for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+        const key = `${exercise.sourceId}:${exercise.id}`;
+        const current = scored.get(key);
+        if (current) current.score += 1;
+        else scored.set(key, { exercise, score: 1, order: order++ });
+      }
+    }
+    results = [...scored.values()]
+      .sort((left, right) => right.score - left.score || left.order - right.order)
+      .map((entry) => entry.exercise);
+    matchMode = "por_palabras";
   }
 
-  results = results.slice(0, 15);
+  results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
   return serializeCatalogSearch(
     context.getExerciseCatalogAvailability?.() ?? context.exerciseCatalogAvailability,
     results.map((exercise) => ({
@@ -1201,7 +1464,70 @@ const searchExercises: ToolHandler = async (args, context) => {
     dificultad: exercise.difficulty,
     instrucciones: exercise.instructions,
     })),
+    matchMode === "por_palabras"
+      ? {
+        coincidencia: "por_palabras",
+        nota: "Ningún nombre contiene la frase completa: resultados ordenados por cuántas palabras coinciden. Comprueba que el ejercicio es el que buscas antes de usarlo.",
+      }
+      : {},
   );
+};
+
+const showExercises: ToolHandler = async (args, context, dependencies) => {
+  const rawItems = Array.isArray(args.exercises) ? args.exercises : [];
+  const requested: Array<{ source_id: string; item_id: string }> = [];
+  const seen = new Set<string>();
+  for (const raw of rawItems) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as Record<string, unknown>;
+    if (typeof record.source_id !== "string" || typeof record.item_id !== "string") continue;
+    const key = `${record.source_id}:${record.item_id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    requested.push({ source_id: record.source_id, item_id: record.item_id });
+  }
+  if (requested.length === 0) {
+    return toolFailure("invalid_exercises", "Indica al menos un ejercicio con su source_id e item_id.", "correct_arguments");
+  }
+  if (requested.length > SHOW_EXERCISES_MAX) {
+    return toolFailure(
+      "too_many_exercises",
+      `Solo se pueden mostrar ${SHOW_EXERCISES_MAX} fichas a la vez. Elige las más importantes.`,
+      "correct_arguments",
+    );
+  }
+  const repository = await exerciseRepositoryFor(requested, context);
+  const shown: Array<Record<string, unknown>> = [];
+  const notFound: Array<{ source_id: string; item_id: string }> = [];
+  for (const ref of requested) {
+    const entry = repository.find((exercise) => exercise.sourceId === ref.source_id && exercise.id === ref.item_id);
+    if (!entry) {
+      notFound.push(ref);
+      continue;
+    }
+    shown.push({
+      source_id: entry.sourceId,
+      item_id: entry.id,
+      nombre: entry.name,
+      musculo_principal: entry.muscle_group,
+      equipamiento: entry.equipment,
+      imagen: dependencies.getExerciseImageUrl(entry, "male"),
+    });
+  }
+  if (shown.length === 0) {
+    return toolFailure(
+      "exercises_not_found",
+      "Ninguno de esos ejercicios está en el catálogo. Búscalos con search_exercises y usa su source_id e item_id.",
+      "correct_arguments",
+      { no_encontrados: notFound },
+    );
+  }
+  return JSON.stringify({
+    status: "shown",
+    mostrados: shown,
+    no_encontrados: notFound,
+    nota: "El usuario ya ve estas fichas con imagen debajo de tu respuesta; no repitas sus datos.",
+  });
 };
 
 const readRoutines: ToolHandler = async (_args, context) => {
@@ -1863,6 +2189,186 @@ const removeRoutineExercise: ToolHandler = async (args, context) => {
   return routineExerciseResult(outcome, routineId, context, "No se quitó el ejercicio. Corrige los problemas indicados antes de volver a intentarlo.");
 };
 
+function sliceLabel(slice: ToolUndoSlice): string {
+  switch (slice.kind) {
+    case "measurement_day":
+      return `las medidas del ${slice.date}`;
+    case "diet_meal":
+      return `${slice.after[0]?.title ?? slice.before[0]?.title ?? slice.category} del ${slice.date}`;
+    case "routine": {
+      const routine = (slice.after ?? slice.before) as { name?: string } | null;
+      return `la rutina «${routine?.name ?? "sin nombre"}»`;
+    }
+    case "personal_data":
+      return "la memoria personal";
+  }
+}
+
+const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
+  if (!context.threadId) {
+    return toolFailure("unavailable", "No se puede consultar el historial de cambios fuera de una conversación.", "stop_turn");
+  }
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos del usuario.", "stop_turn");
+  const now = (context.now ?? Date.now)();
+  let personal: { fields: PersonalDataField[]; journal: ToolUndoEntry[] } = { fields: [], journal: [] };
+  let memoryNotice: { aviso?: string } = {};
+  try {
+    personal = await dependencies.loadPersonalDataUndoJournal?.() ?? personal;
+  } catch (error) {
+    if (!(error instanceof PersonalDataUnavailableError)) throw error;
+    memoryNotice = { aviso: "La memoria del usuario no se puede leer: puede haber cambios suyos que no aparecen aquí." };
+  }
+  const entries = [
+    ...listUndoEntries(context.store.toolUndoJournal, now),
+    ...listUndoEntries(personal.journal, now),
+  ].sort((left, right) => right.committedAt - left.committedAt);
+  if (entries.length === 0) {
+    return JSON.stringify({
+      cambios: [],
+      mensaje: "No hay cambios tuyos que deshacer. Solo se guardan los de los últimos 7 días.",
+      ...memoryNotice,
+    });
+  }
+  const shown = entries.slice(0, RECENT_CHANGES_LIMIT);
+  return JSON.stringify({
+    cambios: shown.map((entry) => ({
+      change_id: entry.id,
+      herramienta: entry.toolName,
+      hecho_en: new Date(entry.committedAt).toISOString(),
+      en_esta_conversacion: entry.threadId === context.threadId,
+      resumen: describeToolUndoEntry(entry),
+      estado: toolUndoEntryStillApplies(context.store!, personal.fields, entry) ? "se_puede_deshacer" : "cambiado_despues",
+    })),
+    ...(entries.length > shown.length ? { mas_antiguos_sin_mostrar: entries.length - shown.length } : {}),
+    ...memoryNotice,
+  });
+};
+
+function undoneOutput(entry: ToolUndoEntry, lostPhotos = 0): string {
+  return JSON.stringify({
+    status: "undone",
+    written: true,
+    change_id: entry.id,
+    deshecho: describeToolUndoEntry(entry),
+    ...(lostPhotos > 0
+      ? { fotos_no_recuperadas: lostPhotos, nota: "La medida ha vuelto, pero sin su foto: al borrarla se borró también el archivo." }
+      : {}),
+  });
+}
+
+function undoConflict(slices: readonly ToolUndoSlice[]): ToolResult {
+  return toolFailure(
+    "changed_since",
+    `No se ha deshecho nada: después de ese cambio se modificó ${slices.map(sliceLabel).join(" y ")} (desde la app o con otro cambio tuyo). ` +
+      "Explícaselo al usuario. Si hay un cambio tuyo más reciente sobre el mismo dato, puede deshacerse antes ese.",
+    "choose_alternative",
+    { status: "changed_since", written: false },
+  );
+}
+
+const undoChange: ToolHandler = async (args, context, dependencies) => {
+  const entryId = typeof args.change_id === "string" ? args.change_id.trim() : "";
+  if (!entryId) return toolFailure("invalid_change", "Falta change_id. Obtenlo con list_recent_changes. No se ha cambiado nada.", "correct_arguments");
+  if (!context.threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
+  if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se deshizo nada.", "stop_turn");
+  const now = (context.now ?? Date.now)();
+
+  type UndoOutcome =
+    | { kind: "replayed" }
+    | { kind: "elsewhere" }
+    | { kind: "in_session"; name: string }
+    | { kind: "conflict"; slices: ToolUndoSlice[] }
+    | { kind: "photo_only"; dates: string[] }
+    | { kind: "undone"; entry: ToolUndoEntry; lostPhotos: number };
+  let outcome: UndoOutcome = { kind: "elsewhere" };
+  await commitToolStore(context, (previous) => {
+    if (context.operationId && hasToolOperationReceipt(previous.toolOperationReceipts, context.operationId, UNDO_TOOL_NAME, now)) {
+      outcome = { kind: "replayed" };
+      return previous;
+    }
+    const entry = listUndoEntries(previous.toolUndoJournal, now)
+      .find((candidate) => candidate.id === entryId);
+    if (!entry) {
+      outcome = { kind: "elsewhere" };
+      return previous;
+    }
+    const activeTemplateId = context.getActiveWorkoutTemplateId?.() ?? null;
+    const activeSlice = entry.slices.find((slice) => slice.kind === "routine" && slice.routineId === activeTemplateId);
+    if (activeTemplateId && activeSlice) {
+      const routine = previous.templates.find((template) => template.id === activeTemplateId);
+      outcome = { kind: "in_session", name: routine?.name ?? "en curso" };
+      return previous;
+    }
+    const result = revertToolUndoEntry(previous, entry);
+    if (!result.ok) {
+      outcome = result.reason === "conflict"
+        ? { kind: "conflict", slices: result.conflicts.map((conflict) => conflict.slice) }
+        : { kind: "photo_only", dates: result.dates };
+      return previous;
+    }
+    outcome = { kind: "undone", entry, lostPhotos: result.lostPhotos };
+    return {
+      ...result.store,
+      toolUndoJournal: removeToolUndoEntry(previous.toolUndoJournal, entry.id, now),
+      toolOperationReceipts: appendToolOperationReceipt(previous.toolOperationReceipts, context.operationId, UNDO_TOOL_NAME, now),
+    };
+  });
+  const final = outcome as UndoOutcome;
+  switch (final.kind) {
+    case "replayed":
+      context.markEffectCommitted?.();
+      return ALREADY_APPLIED_OUTPUT;
+    case "undone":
+      context.markEffectCommitted?.();
+      return undoneOutput(final.entry, final.lostPhotos);
+    case "in_session":
+      return routineInSession(final.name);
+    case "conflict":
+      return undoConflict(final.slices);
+    case "photo_only":
+      return toolFailure(
+        "unrecoverable",
+        `No se ha deshecho nada: la medida del ${final.dates.join(" y del ")} solo tenía una foto, y el archivo se borró al borrarla. Explícaselo al usuario.`,
+        "choose_alternative",
+        { status: "unrecoverable", written: false },
+      );
+    case "elsewhere":
+      break;
+  }
+
+  // No está en el almacén principal: puede ser un cambio de la memoria personal.
+  let personal: PersonalDataUndoOutcome = { kind: "missing" };
+  if (dependencies.undoPersonalDataChange) {
+    try {
+      personal = await dependencies.undoPersonalDataChange({
+        entryId,
+        ...(context.operationId ? { operationId: context.operationId } : {}),
+      });
+    } catch (error) {
+      if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+      throw new ToolOperationIndeterminateError();
+    }
+  }
+  switch (personal.kind) {
+    case "replayed":
+      context.markEffectCommitted?.();
+      return ALREADY_APPLIED_OUTPUT;
+    case "undone":
+      context.markEffectCommitted?.();
+      return undoneOutput(personal.entry);
+    case "conflict":
+      return undoConflict(personal.entry.slices);
+    case "missing":
+      return toolFailure(
+        "not_found",
+        "No hay ningún cambio con ese change_id: puede que ya se deshiciera o que tenga más de 7 días. " +
+          "Vuelve a llamar a list_recent_changes. No se ha cambiado nada.",
+        "choose_alternative",
+        { status: "not_found", written: false },
+      );
+  }
+};
+
 const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => {
   const draft = sanitizeFeedbackDraft({
     kind: "feature",
@@ -1881,6 +2387,7 @@ const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => 
 
 export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object.freeze({
   save_personal_data: savePersonalData,
+  delete_personal_data: deletePersonalData,
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,
   read_field_value: readFieldValue,
@@ -1890,6 +2397,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   read_meal_foods: readMealFoods,
   read_measurements_period: readMeasurementsPeriod,
   read_diet_period: readDietPeriod,
+  read_diet_settings: readDietSettings,
   read_workout_history: readWorkoutHistory,
   search_foods: searchFoods,
   add_meal_food: addMealFood,
@@ -1899,6 +2407,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   copy_meal: copyMeal,
   clear_meal: clearMeal,
   search_exercises: searchExercises,
+  show_exercises: showExercises,
   read_routines: readRoutines,
   create_routine: createRoutine,
   update_routine: updateRoutine,
@@ -1906,6 +2415,8 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   add_routine_exercise: addRoutineExercise,
   update_routine_exercise: updateRoutineExercise,
   remove_routine_exercise: removeRoutineExercise,
+  list_recent_changes: listRecentChanges,
+  undo_change: undoChange,
   create_feature_issue: createFeatureIssue,
 });
 
@@ -1939,6 +2450,7 @@ export function createDetailedAgentToolExecutor(dependencies: ToolExecutorDepend
         args,
         {
           ...context,
+          toolName: name,
           markEffectCommitted: () => {
             effectCommitted = true;
             context.markEffectCommitted?.();

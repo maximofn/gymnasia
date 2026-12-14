@@ -921,4 +921,65 @@ describe("GYM-270: lectura por periodo en los tres proveedores", () => {
       ]);
     },
   );
+
+  it.each(["openai", "anthropic", "google"])(
+    "%s: lee el objetivo de dieta y después lo comido, y corrige argumentos inválidos (GYM-282)",
+    async (provider) => {
+      const store: ToolStore = {
+        measurements: [], templates: [], dietByDate: {},
+        dietSettings: { goal: "cut", daily_calories: "2300", macro_mode: "protein_by_weight", protein_grams_per_kg: "2" },
+      };
+      const execute = createAgentToolExecutor({
+        loadPersonalData: async () => [], savePersonalData: async () => {},
+        loadMeasurements: async () => [{
+          id: "m", measured_on: "2026-11-23", measured_at: "2026-11-23T08:00:00.000Z", weight_kg: 78.9,
+          body_fat_pct: null, photo_uri: null, neck_cm: null, chest_cm: null, waist_cm: null, hips_cm: null,
+          biceps_cm: null, quadriceps_cm: null, calf_cm: null, height_cm: null,
+        }],
+        createId: (prefix) => `${prefix}_test`, getExerciseImageUrl: () => "",
+        submitFeedbackIssue: async () => ({ status: "canceled" }),
+      });
+      const calls: string[] = [];
+      const executeTool = async (name: string, args: Record<string, unknown>) => {
+        calls.push(name);
+        return execute(name, args, { store });
+      };
+      let rounds = 0;
+      const nextFixture = (messages: unknown) => {
+        rounds += 1;
+        const sent = JSON.stringify(messages);
+        if (rounds === 1) {
+          expect(sent).toContain("invalid_tool_arguments");
+          return callFixture(provider, "read_diet_settings", {}, 2);
+        }
+        if (rounds === 2) {
+          expect(sent).toContain("157.8");
+          return callFixture(provider, "read_diet_period", { from: "2026-11-18", to: "2026-11-24" }, 3);
+        }
+        expect(sent).toContain("sin_registro");
+        return readRawFixture(`${provider}-measurement-final.sse`);
+      };
+      const initial = callFixture(provider, "read_diet_settings", { macro: "proteina" }, 1);
+      if (provider === "openai") {
+        await runOpenAIToolLoop({
+          initialInput: [], initialTurn: replayInNetworkChunks(initial, createOpenAIStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createOpenAIStreamParser()),
+        });
+      } else if (provider === "anthropic") {
+        await runAnthropicToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createAnthropicStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createAnthropicStreamParser()),
+        });
+      } else {
+        await runGoogleToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createGoogleStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createGoogleStreamParser()),
+        });
+      }
+      expect(calls).toEqual(["read_diet_settings", "read_diet_settings", "read_diet_period"]);
+    },
+  );
 });

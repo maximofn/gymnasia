@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeAlignmentViolations } from "./native-alignment.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -327,6 +328,17 @@ export function parseManifestXml(xml) {
   };
 }
 
+// R8 deja su fichero de mapeo dentro del AAB y Google Play lo lee de ahí para
+// mostrar legibles las trazas de Android vitals. Su ausencia delata un AAB
+// compilado sin reducción de código, que Play penaliza (GYM-285, ticket para
+// activar R8 y corregir el aviso de optimización DEX).
+export const AAB_R8_MAPPING_ENTRY = "BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map";
+
+export function archiveListingHasR8Mapping(archiveListing) {
+  return String(archiveListing ?? "").split(/\r?\n/)
+    .some((line) => line.trim().split(/\s+/).at(-1) === AAB_R8_MAPPING_ENTRY);
+}
+
 export function extractNotificationSoundsFromArchiveListing(archiveListing) {
   return [...String(archiveListing ?? "").matchAll(/(?:^|\s)(?:base\/)?res\/raw\/([^/\s]+\.wav)(?=\s|$)/gm)]
     .map((match) => match[1])
@@ -402,6 +414,7 @@ export function evaluateArtifactCandidate({
   certificateSha256,
   archiveListing,
   notificationSounds: inspectedNotificationSounds,
+  nativeLibraries,
   size,
   sha256,
   httpMimeType,
@@ -499,6 +512,12 @@ export function evaluateArtifactCandidate({
   if ((kind === "aab" && !looksAab) || (kind === "apk" && !looksApk)) {
     violations.push({ code: "archive-kind", message: `El contenido ZIP no corresponde a un ${kind.toUpperCase()}.` });
   }
+  if (kind === "aab" && looksAab && !archiveListingHasR8Mapping(archiveListing)) {
+    violations.push({
+      code: "aab-r8-mapping",
+      message: `El AAB no trae el mapeo de R8 (${AAB_R8_MAPPING_ENTRY}): se compiló sin reducción de código.`,
+    });
+  }
 
   const notificationSounds = inspectedNotificationSounds === undefined
     ? extractNotificationSoundsFromArchiveListing(archiveListing)
@@ -514,6 +533,8 @@ export function evaluateArtifactCandidate({
       message: `Sonidos nativos inesperados: faltan [${missingNotificationSounds.join(", ")}], sobran [${unexpectedNotificationSounds.join(", ")}].`,
     });
   }
+
+  violations.push(...nativeAlignmentViolations(nativeLibraries));
 
   if (manifest.packageName !== policy.android.packageName) {
     violations.push({ code: "package", message: `Package inesperado: ${manifest.packageName || "(vacío)"}.` });

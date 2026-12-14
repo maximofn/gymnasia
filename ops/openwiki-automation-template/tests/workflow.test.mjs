@@ -170,6 +170,10 @@ test("auto-merges only complete OpenWiki documentation from allowed paths", asyn
     /classify-openwiki-error\.mjs \\\n\s+"\$RUNNER_TEMP\/openwiki-personal\.log"/u,
   );
   assert.match(workflow, /steps\.personal\.outputs\.failure_category/u);
+  assert.match(workflow, /title=Personal Brain sources::/u);
+  assert.match(workflow, /connectors\/git-repo\/state\.json/u);
+  assert.match(workflow, /status=\(success\|skipped\|error\|none\) repos=\[0-9\]\+/u);
+  assert.match(workflow, /grep -oE '\^- \(Linear y repositorios\|Investigación técnica enfocada\): \[a-z-\]\+; \[0-9\]\+ raw file/u);
   assert.match(workflow, /\/ 86400 % 3 \)\)" -eq 0 \]; then\n\s+WIKI=personal/u);
   assert.match(workflow, /steps\.oauth\.outcome == 'success' && steps\.plan\.outputs\.wiki == 'gymnasia'/u);
   assert.match(workflow, /steps\.oauth\.outcome == 'success' && steps\.plan\.outputs\.wiki == 'personal'/u);

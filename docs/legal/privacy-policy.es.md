@@ -1,6 +1,6 @@
 ---
-version: 2026-11-v11
-effective_date: 2026-11-23
+version: 2026-12-v15
+effective_date: 2026-12-13
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -100,7 +100,10 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
 - **Copias locales de recuperación**: la aplicación conserva una única copia verificada
   del estado principal. Si encuentra datos que no puede leer con seguridad, mantiene el
   payload original en cuarentena para no sobrescribirlo. Ambas copias permanecen solo en
-  el dispositivo y se sustituyen o eliminan al completar la recuperación.
+  el dispositivo y se sustituyen o eliminan al completar la recuperación. Si lo que no
+  se puede leer es la memoria del asistente, se guarda una copia del original antes de
+  recuperarla, vaciarla o sustituirla. Esa copia se conserva hasta que la borres en
+  Configuración → Memoria, donde también puedes exportarla cifrada con una contraseña.
 - **Control de operaciones del asistente**: antes de una escritura, la app deja una marca
   técnica local. En los datos del dispositivo guarda otra marca junto con el dato cuando
   la escritura termina; para una propuesta consulta al servicio de incidencias con el
@@ -166,6 +169,12 @@ por 100 g que se resuelve con el catálogo local no genera esa petición. Cuando
 envía, la petición incluye:
 
 - las instrucciones del sistema del asistente;
+- en el Coach y en los asistentes de alimentos, **la fecha de hoy de tu dispositivo**
+  (día de la semana, día, mes y año) y **su zona horaria** (por ejemplo,
+  `Europe/Madrid (UTC+01:00)`), para que el asistente entienda «ayer» o «el martes».
+  La zona horaria revela de forma aproximada la región en la que está tu dispositivo.
+  Cada mensaje tuyo lleva delante **la fecha y la hora local en que lo escribiste** y,
+  si entonces tu dispositivo estaba en otra zona, su diferencia con UTC;
 - en el chat principal, Gymnasia selecciona **hasta los últimos 20 mensajes** con
   una misma regla local para todos los proveedores. Después adapta ese contexto al
   formato de cada API. En Google, la petición conserva los intercambios de esa
@@ -175,10 +184,13 @@ envía, la petición incluye:
   a diez intercambios en Google;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
-  o tus rutinas. Cuando preguntas por un periodo, pueden incluir de una vez las
+  o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,
+  las calorías diarias y el reparto de macros que hayas configurado, con tu último peso
+  registrado. Cuando preguntas por un periodo, pueden incluir de una vez las
   medidas de hasta un año, las calorías y macros por día de hasta tres meses (el
   detalle de alimentos, de hasta dos semanas) y los entrenamientos que has hecho en
-  hasta un año, con su fecha, rutina, duración y volumen;
+  hasta un año, con su fecha, rutina, duración y volumen, y el detalle de los
+  ejercicios (series, repeticiones y cargas);
 - en el estimador de comida, **las imágenes que le proporcionas**, codificadas dentro
   de la petición.
 - para Anthropic, el identificador del workspace, únicamente si lo has configurado
@@ -415,7 +427,9 @@ regresión de seguridad.
 reintento se elimina la cuarentena. Si eliges descartar los datos dañados, se eliminan el
 estado principal, su snapshot de recuperación y la sesión de entrenamiento dependiente;
 se conservan las particiones que siguen siendo legibles, como la memoria del asistente,
-los alimentos personales, las preferencias y las claves seguras.
+los alimentos personales, las preferencias y las claves seguras. La copia de una memoria
+del asistente dañada se borra con su propio botón, en Configuración → Memoria, o con
+"Borrar todos mis datos"; "Borrar actividad y conversaciones" la conserva.
 
 Los ficheros de copia de seguridad exportados, las fotografías de la galería, los
 permisos y canales de notificación del sistema, los registros que mantenga el sistema

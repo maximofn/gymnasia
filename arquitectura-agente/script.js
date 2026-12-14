@@ -1,15 +1,27 @@
 /**
  * Tablero de seguimiento de Gymnasia.
  *
- * Espejo manual de Linear: todo sale de data/board.json, no hay API ni backend.
- * Tres vistas sobre los mismos datos (épicas, estado, dependencias) y un layout
- * de grafo por niveles calculado aquí mismo, sin librerías.
+ * Espejo manual de Linear: los tickets salen de data/board.json, sin API ni
+ * backend. Tres vistas sobre los mismos datos (épicas, estado, dependencias) y
+ * un layout de grafo por niveles calculado aquí mismo, sin librerías.
+ *
+ * La única excepción son las pull requests abiertas: no son tickets, así que no
+ * están en Linear ni en el JSON. Se piden a la API pública de GitHub al abrir la
+ * página (el repositorio es público: sin token). Si GitHub no responde, ese
+ * bloque lo dice y el resto del tablero sigue igual.
  */
 (() => {
   "use strict";
 
   const DATA_URL = "data/board.json";
   const VIEWS = ["epics", "states", "deps"];
+
+  const GITHUB_REPO = "maximofn/gymnasia";
+  const PULLS_URL = `https://api.github.com/repos/${GITHUB_REPO}/pulls?state=open&per_page=100`;
+  // Pasado este tiempo, una PR abierta se marca como olvidada. Es el mismo plazo
+  // a partir del cual Dependabot deja de rebasar sola su PR.
+  const PULL_STALE_DAYS = 30;
+  const PULLS_COLLAPSED_KEY = "gymnasia.board.pullsCollapsed";
 
   // El punto de partida se reetiqueta en el orden recomendado: allí la lista es
   // de tickets abiertos, y un "Hecho" a secas se leería como ticket cerrado.
@@ -24,18 +36,19 @@
   // contraído al volver. De ahí que sí se persista.
   const ROADMAP_COLLAPSED_KEY = "gymnasia.board.roadmapCollapsed";
 
-  function loadRoadmapCollapsed() {
+  // El bloque de pull requests sigue la misma regla.
+  function loadCollapsed(key) {
     try {
-      return localStorage.getItem(ROADMAP_COLLAPSED_KEY) === "1";
+      return localStorage.getItem(key) === "1";
     } catch {
       return false; // modo privado o storage bloqueado: se abre, y ya está
     }
   }
 
-  function saveRoadmapCollapsed(collapsed) {
+  function saveCollapsed(key, collapsed) {
     try {
-      if (collapsed) localStorage.setItem(ROADMAP_COLLAPSED_KEY, "1");
-      else localStorage.removeItem(ROADMAP_COLLAPSED_KEY);
+      if (collapsed) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
     } catch {
       /* si no se puede guardar, el plegado dura lo que la sesión */
     }
@@ -58,6 +71,9 @@
     expandedTickets: new Set(),
     collapsedEpics: new Set(),
     roadmapCollapsed: false, // se rellena en init desde localStorage
+    pullsCollapsed: false, // ídem
+    // loading | ok | error. Llega aparte del JSON y no bloquea el tablero.
+    pulls: { status: "loading", items: [], error: null },
   };
 
   // ------------------------------------------------------------------ utils
@@ -228,7 +244,7 @@
       state.roadmapCollapsed = !state.roadmapCollapsed;
       container.classList.toggle("is-collapsed", state.roadmapCollapsed);
       setToggleState(caret, "el orden recomendado", !state.roadmapCollapsed);
-      saveRoadmapCollapsed(state.roadmapCollapsed);
+      saveCollapsed(ROADMAP_COLLAPSED_KEY, state.roadmapCollapsed);
     });
 
     container.append(head);
@@ -246,34 +262,7 @@
       header.append(el("h3", "roadmap-phase-title", phase.title));
       item.append(header);
 
-      const chips = el("div", "roadmap-tickets");
-      for (const id of phase.tickets) {
-        const chip = el("a", `roadmap-ticket state-${nodeState(id)}`);
-        chip.href = linearUrl(id);
-        chip.rel = "noopener";
-        chip.append(el("span", "dot"));
-        chip.append(el("span", "roadmap-ticket-id", id));
-        chip.append(el("span", "roadmap-ticket-title", nodeTitle(id)));
-
-        // El punto de partida es lo que decide si un ticket cuesta una tarde o
-        // una semana. Aquí se etiqueta como "código", no como "hecho": en una
-        // lista de pendientes, un "✅ Hecho" se lee como ticket cerrado y todos
-        // estos siguen abiertos (les faltan tests y artículo).
-        const baselineId = state.tickets.get(id)?.baseline;
-        const base = baselineId ? baselineInfo(baselineId) : null;
-        if (base) {
-          chip.append(
-            el(
-              "span",
-              `roadmap-ticket-base base-${base.id}`,
-              `${base.icon} ${ROADMAP_BASELINE_LABEL[base.id] ?? base.label}`,
-            ),
-          );
-        }
-
-        chips.append(chip);
-      }
-      item.append(chips);
+      item.append(roadmapChips(phase.tickets));
 
       if (phase.why) item.append(el("p", "roadmap-why", phase.why));
 
@@ -281,6 +270,179 @@
     });
 
     container.append(list);
+  }
+
+  // ------------------------------------------------------------ pull requests
+
+  const relativeTime = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+
+  function pullAge(isoDate, now) {
+    const days = Math.floor((now - Date.parse(isoDate)) / 86400000);
+    if (days < 14) return relativeTime.format(-days, "day");
+    if (days < 60) return relativeTime.format(-Math.floor(days / 7), "week");
+    return relativeTime.format(-Math.floor(days / 30), "month");
+  }
+
+  function pullDays(isoDate, now) {
+    return Math.floor((now - Date.parse(isoDate)) / 86400000);
+  }
+
+  /** Tickets del tablero que la PR menciona en el título o en la rama. */
+  function pullTickets(pull) {
+    const text = `${pull.title} ${pull.head?.ref ?? ""}`;
+    const ids = new Set();
+    for (const match of text.matchAll(/\bGYM-(\d+)\b/gi)) {
+      const id = `GYM-${match[1]}`;
+      if (state.tickets.has(id)) ids.add(id);
+    }
+    return Array.from(ids).sort((a, b) => ticketNumber(a) - ticketNumber(b));
+  }
+
+  function wantsReview(pull) {
+    return (pull.requested_reviewers?.length ?? 0) + (pull.requested_teams?.length ?? 0) > 0;
+  }
+
+  function pullRow(pull, now) {
+    const days = pullDays(pull.created_at, now);
+    const stale = days >= PULL_STALE_DAYS;
+    const row = el("li", `pull${stale ? " is-stale" : ""}${pull.draft ? " is-draft" : ""}`);
+    row.dataset.number = String(pull.number);
+
+    row.append(el("span", "pull-number", `#${pull.number}`));
+
+    const main = el("div", "pull-main");
+    const title = el("a", "pull-title", pull.title);
+    title.href = pull.html_url;
+    title.rel = "noopener";
+    title.title = `Abrir la PR #${pull.number} en GitHub`;
+    main.append(title);
+
+    const tags = el("div", "pull-tags");
+    tags.append(el("span", "pull-author", pull.user?.login ?? "desconocido"));
+    if (pull.draft) tags.append(el("span", "tag", "borrador"));
+    const reviewers = [
+      ...(pull.requested_reviewers ?? []).map((r) => r.login),
+      ...(pull.requested_teams ?? []).map((t) => t.name),
+    ];
+    if (reviewers.length) {
+      tags.append(el("span", "tag pull-review", `revisión pedida a ${reviewers.join(", ")}`));
+    }
+    for (const id of pullTickets(pull)) {
+      const link = el("a", "tag pull-ticket", id);
+      link.href = linearUrl(id);
+      link.rel = "noopener";
+      link.title = `${id}: ${nodeTitle(id)}`;
+      tags.append(link);
+    }
+    main.append(tags);
+    row.append(main);
+
+    const age = el("span", "pull-age", pullAge(pull.created_at, now));
+    age.title = `Abierta el ${pull.created_at.slice(0, 10)}${
+      stale ? ` · lleva más de ${PULL_STALE_DAYS} días abierta` : ""
+    }`;
+    row.append(age);
+    return row;
+  }
+
+  /**
+   * Pull requests abiertas en GitHub. Va justo debajo del orden recomendado
+   * porque es trabajo que espera a alguien y que Linear no enseña: una PR sin
+   * ticket solo aparece en la bandeja de entrada, y ahí se pierde.
+   */
+  function renderPulls() {
+    const container = $("#pulls");
+    container.innerHTML = "";
+    container.dataset.status = state.pulls.status;
+    container.classList.toggle("is-collapsed", state.pullsCollapsed);
+
+    const { status, items } = state.pulls;
+    const now = Date.now();
+    const review = items.filter(wantsReview);
+    const rest = items.filter((pull) => !wantsReview(pull));
+    const staleCount = items.filter((pull) => pullDays(pull.created_at, now) >= PULL_STALE_DAYS).length;
+
+    let countText = "consultando GitHub…";
+    if (status === "error") countText = "sin datos";
+    if (status === "ok") {
+      const parts = [`${items.length} abiertas`];
+      if (review.length) parts.push(`${review.length} piden revisión`);
+      if (staleCount) parts.push(`${staleCount} con más de ${PULL_STALE_DAYS} días`);
+      countText = parts.join(" · ");
+    }
+
+    const head = el("div", "pulls-head");
+    const titleRow = el("div", "pulls-title-row");
+    const caret = toggleButton("las pull requests", !state.pullsCollapsed);
+    titleRow.append(caret);
+    titleRow.append(el("h2", "pulls-title", "Pull requests abiertas"));
+    titleRow.append(el("span", `pulls-count${staleCount ? " is-warn" : ""}`, countText));
+    head.append(titleRow);
+    head.append(
+      el(
+        "p",
+        "pulls-intro",
+        "Salen de GitHub al abrir la página, la más antigua primero. Linear no las " +
+          "refleja porque una PR no es un ticket.",
+      ),
+    );
+    head.addEventListener("click", () => {
+      state.pullsCollapsed = !state.pullsCollapsed;
+      container.classList.toggle("is-collapsed", state.pullsCollapsed);
+      setToggleState(caret, "las pull requests", !state.pullsCollapsed);
+      saveCollapsed(PULLS_COLLAPSED_KEY, state.pullsCollapsed);
+    });
+    container.append(head);
+
+    const body = el("div", "pulls-body");
+    if (status === "loading") {
+      body.append(el("p", "pulls-note", "Consultando GitHub…"));
+    } else if (status === "error") {
+      const note = el(
+        "p",
+        "pulls-note is-error",
+        `No se pudo consultar GitHub (${state.pulls.error}). Puede ser el límite de ` +
+          "peticiones sin clave, que se recupera en menos de una hora. El resto del tablero no depende de esto. ",
+      );
+      const link = el("a", null, "Ver las PRs en GitHub");
+      link.href = `https://github.com/${GITHUB_REPO}/pulls`;
+      link.rel = "noopener";
+      note.append(link);
+      body.append(note);
+    } else if (items.length === 0) {
+      body.append(el("p", "pulls-note", "No hay ninguna pull request abierta."));
+    } else {
+      const byAge = (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at);
+      for (const [label, group] of [
+        ["Piden revisión", review],
+        ["Sin revisión pedida", rest],
+      ]) {
+        if (!group.length) continue;
+        const section = el("div", "pulls-group");
+        section.append(el("h3", "pulls-group-title", `${label} · ${group.length}`));
+        const list = el("ul", "pulls-list");
+        for (const pull of [...group].sort(byAge)) list.append(pullRow(pull, now));
+        section.append(list);
+        body.append(section);
+      }
+    }
+    container.append(body);
+  }
+
+  async function loadPulls() {
+    try {
+      const response = await fetch(PULLS_URL, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-cache",
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const items = await response.json();
+      if (!Array.isArray(items)) throw new Error("respuesta inesperada");
+      state.pulls = { status: "ok", items, error: null };
+    } catch (error) {
+      state.pulls = { status: "error", items: [], error: error.message };
+    }
+    renderPulls();
   }
 
   function renderSummary() {
@@ -438,6 +600,59 @@
     return row;
   }
 
+  // Un chip por ticket: estado, identifier, título y punto de partida. Lo usan
+  // el orden recomendado y el orden de trabajo de cada épica.
+  function roadmapChips(ids) {
+    const chips = el("div", "roadmap-tickets");
+    for (const id of ids) {
+      const chip = el("a", `roadmap-ticket state-${nodeState(id)}`);
+      chip.href = linearUrl(id);
+      chip.rel = "noopener";
+      chip.append(el("span", "dot"));
+      chip.append(el("span", "roadmap-ticket-id", id));
+      chip.append(el("span", "roadmap-ticket-title", nodeTitle(id)));
+
+      // El punto de partida es lo que decide si un ticket cuesta una tarde o
+      // una semana. Aquí se etiqueta como "código", no como "hecho": en una
+      // lista de pendientes, un "✅ Hecho" se lee como ticket cerrado y todos
+      // estos siguen abiertos (les faltan tests y artículo).
+      const baselineId = state.tickets.get(id)?.baseline;
+      const base = baselineId ? baselineInfo(baselineId) : null;
+      if (base) {
+        chip.append(
+          el(
+            "span",
+            `roadmap-ticket-base base-${base.id}`,
+            `${base.icon} ${ROADMAP_BASELINE_LABEL[base.id] ?? base.label}`,
+          ),
+        );
+      }
+
+      chips.append(chip);
+    }
+    return chips;
+  }
+
+  // Orden de trabajo de una épica: los mismos pasos numerados que las fases del
+  // orden recomendado, pero dentro de la tarjeta de la épica.
+  function epicOrder(steps) {
+    const box = el("div", "epic-order");
+    box.append(el("h3", "epic-order-title", "Orden de trabajo"));
+    const list = el("ol", "roadmap-phases");
+    steps.forEach((step, index) => {
+      const item = el("li", "roadmap-phase");
+      const header = el("div", "roadmap-phase-head");
+      header.append(el("span", "roadmap-step", String(index + 1)));
+      header.append(el("h4", "roadmap-phase-title", step.title));
+      item.append(header);
+      item.append(roadmapChips(step.tickets));
+      if (step.why) item.append(el("p", "roadmap-why", step.why));
+      list.append(item);
+    });
+    box.append(list);
+    return box;
+  }
+
   // ------------------------------------------------------------- vista épicas
 
   // Una épica está terminada cuando todos sus tickets están cerrados (hechos o
@@ -502,6 +717,7 @@
       });
 
       if (group.summary) head.append(el("p", "epic-summary", group.summary));
+      if (group.order?.length) head.append(epicOrder(group.order));
 
       // El progreso se calcula sobre la épica entera, no sobre lo filtrado:
       // si no, filtrar por "Done" mostraría siempre 100%.
@@ -946,12 +1162,15 @@
 
     state.data = data;
     state.activeStates = new Set(data.states.map((s) => s.id));
-    state.roadmapCollapsed = loadRoadmapCollapsed();
+    state.roadmapCollapsed = loadCollapsed(ROADMAP_COLLAPSED_KEY);
+    state.pullsCollapsed = loadCollapsed(PULLS_COLLAPSED_KEY);
     state.collapsedEpics = new Set(data.groups.filter(isEpicFinished).map((g) => g.id));
     indexData(data);
 
     renderMeta();
     renderRoadmap();
+    renderPulls();
+    loadPulls(); // sin await: GitHub no debe retrasar el tablero
     renderSummary();
     renderStateFilters();
     renderEpics();

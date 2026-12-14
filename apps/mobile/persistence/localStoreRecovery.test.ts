@@ -36,6 +36,7 @@ function validStore(overrides: Record<string, unknown> = {}): Record<string, unk
     messagesByThread: {},
     keys: [],
     toolOperationReceipts: [],
+    toolUndoJournal: [],
     ...overrides,
   };
 }
@@ -134,6 +135,20 @@ describe("LocalStore structural validation", () => {
         code: "normalization_failed",
       }],
     });
+  });
+
+  it("acepta el historial de deshacer y no trata una entrada dañada como corrupción", () => {
+    const parsed = parseLocalStoreRaw(JSON.stringify(validStore({
+      toolUndoJournal: [{ id: "roto" }],
+    })));
+    expect(parsed.ok).toBe(true);
+    const missing = parseLocalStoreRaw(JSON.stringify(validStore()));
+    expect(missing).toMatchObject({ ok: true, value: { toolUndoJournal: [] } });
+  });
+
+  it("rechaza un historial de deshacer que no es una lista", () => {
+    const parsed = parseLocalStoreRaw(JSON.stringify(validStore({ toolUndoJournal: "x" })));
+    expect(parsed).toMatchObject({ ok: false, issues: [{ path: "$.toolUndoJournal" }] });
   });
 
   it("keeps migrations idempotent for arbitrary JSON trees", () => {

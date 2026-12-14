@@ -84,6 +84,7 @@ const SECTIONS: Record<string, string> = {
   chatProvider: "Selección de proveedor de chat",
   foodAIProvider: "Selección de proveedor de alimentos",
   toolOperationReceipts: "Recibos de operaciones",
+  toolUndoJournal: "Historial para deshacer cambios del coach",
 };
 
 const CATALOG_SECTIONS = {

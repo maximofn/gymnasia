@@ -20,6 +20,7 @@ describe("local store model", () => {
     expect(store.templates).toEqual([]);
     expect(store.measurements).toEqual([]);
     expect(store.toolOperationReceipts).toEqual([]);
+    expect(store.toolUndoJournal).toEqual([]);
   });
 
   it("keeps credentials out of the general aggregate serialization", () => {
@@ -45,5 +46,17 @@ describe("local store model", () => {
     expect(reset.chatProvider).toBe("anthropic");
     expect(reset.workoutHistory).toEqual([]);
     expect(reset.toolOperationReceipts).toEqual([]);
+  });
+
+  it("borrar la actividad vacía el historial para deshacer cambios de Coach", () => {
+    const store = createInitialStore(runtime);
+    store.toolUndoJournal = [{
+      id: "op",
+      toolName: "write_measurement",
+      threadId: "thread-fixed",
+      committedAt: runtime.now(),
+      slices: [{ kind: "measurement_day", date: "2026-09-01", before: [], after: [{ id: "m", measured_on: "2026-09-01" }] }],
+    }];
+    expect(createActivityResetStore(store, runtime).toolUndoJournal).toEqual([]);
   });
 });
