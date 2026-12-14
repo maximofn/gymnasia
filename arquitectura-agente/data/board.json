@@ -3757,7 +3757,7 @@
         {
           "id": "GYM-290",
           "title": "Resolver las vulnerabilidades de dependencias indirectas del package-lock raíz",
-          "state": "todo",
+          "state": "done",
           "summary": "Unas 155 alertas de seguridad de las herramientas de Expo y React Native que Dependabot no puede arreglar solo; forzar versiones corregidas sin cambiar de SDK.",
           "dependsOn": [],
           "related": []
