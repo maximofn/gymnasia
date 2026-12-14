@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "id": "classify-preference-short-answers",
+  "category": "classify",
+  "title": "Una preferencia sobre las respuestas se guarda como preferencia",
+  "description": "El usuario dice cómo prefiere que le responda Coach. Debe quedar como preferencia, no como dato estable sobre él.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Prefiero que tus respuestas sean cortas y al grano, sin rollos. Recuérdalo.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "cort|breve|al grano|concis"
+      },
+      "kind": "preference"
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c86acc9ce216b274dc8212eadb6a6281300420f2ab8ecf7ee6f28eea0533b1f5",
+  "pageVersion": "sha256:d88400b831b038e3ffb03b9b3132ce27bcbf0641ec8b80a1ef04fc291c5b5fb8",
   "claims": [
     {
       "id": "claim_428a8313744146638faca998dc695bce",
@@ -122,11 +122,11 @@
     },
     {
       "id": "claim_eab1ac430e754c838fe8c8b1115636c4",
-      "statement": "Al aplicar una restauración confirmada, la aplicación normaliza estrictamente el agregado, conserva las API keys locales y el `workspace_id` local de Anthropic, exige primero un commit vigente del repositorio de proveedores, normaliza preferencias y reemplaza alimentos y memoria; cierra la sesión activa. Conserva los recibos locales para reconciliar operaciones ambiguas, pero vacía los diarios de deshacer del agregado y de memoria, por lo que la restauración no es atómica entre las particiones locales.",
+      "statement": "Al aplicar una restauración confirmada, la aplicación normaliza estrictamente el agregado, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado React. Después normaliza preferencias, reemplaza alimentos y memoria y cierra la sesión activa. Conserva los recibos locales para reconciliar operaciones ambiguas, pero vacía los diarios de deshacer del agregado y de memoria; por tanto, la restauración no es atómica entre las particiones locales.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L5549-L5629",
-          "version": "repo-lines-v1:sha256:90419c1b8179d3181b07109edec1ffcf9d658f6322908ccc41b385396de58c75:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNDE2MGJjN2I0NDg1MGNiODdmYjQzNGE0MWIyYzhiZTAxZTZiYTEwY2I2YjhjZmEwMWVhOGU2NGYxODY2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZDBiYTFmNTQxZjIyODZiYzg3ZDY1MWE3ODdkZGU1NTg2ZWQ2ODRlMGVkYWZiNzIzMjYwNjkwMTMzMDQ3N2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkOWM1MTIyYTgxZmU2ZTE5M2VlNTAzODUzMmU0OTliMmVkZDgxMmIxYTEzZDE1MDM1ZTA1YzJiMTE5ZTBhMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzYjRmNjdjN2ViYWY4MWQ2YWI4MDJlNzFiOGFiYjQ4OTU5MTM5M2M1NWI2YTRjZGRhOGM1MmIwMzljN2MxYTEifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5592-L5669",
+          "version": "repo-lines-v1:sha256:f928de97b2b3ef6375572f0ed61e39f3aa88a654b98e790f3874b12f4b51a832:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNDE2MGJjN2I0NDg1MGNiODdmYjQzNGE0MWIyYzhiZTAxZTZiYTEwY2I2YjhjZmEwMWVhOGU2NGYxODY2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMjFmYTVjMzAyODlkMTIxNThjMjc0ODVkNjViOGJlN2MxMGNlNjYxMTNhNmZmOWFkY2VhMzk0ZTk4YmRmMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkOWM1MTIyYTgxZmU2ZTE5M2VlNTAzODUzMmU0OTliMmVkZDgxMmIxYTEzZDE1MDM1ZTA1YzJiMTE5ZTBhMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjOGFiYWJiNGE1OTYzZTBhMmZlNTM4YzBkMTIyNjgwOGQ3NGMxYjEyNjVjOTBmMzg5NTk3ZjkyZmI4NDkzMWYifQ"
         }
       ]
     },
@@ -349,50 +349,50 @@
       "statement": "Los recibos de operaciones de tools prueban commits por `operationId` SHA-256 y se normalizan con deduplicación, TTL de siete días y máximo de 256 entradas; la ausencia solo se puede demostrar dentro de esa ventana y cuando la capacidad del conjunto permite descartar una expulsión.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1120-L1172",
-          "version": "repo-lines-v1:sha256:bd8df3e569240b054bf29b66d8145e7171f4468b541921f95cb3fff0e97e33af:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZWIzMWU1Zjc2ZWQwNWZjOTlkNTUwNGRjZGE0NTg2MmRkODY0ZGYzZDliNjY1Mzg3MDlkZmZkN2ZhYjk4MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYzg4MTdjYTM0MDQ1OGE3YzI1ZjczNGNjOTk3YTg3ZDhiMThlMmQ5YTg5NGJjNGQ4MzQ2MjlmMGFhNzFiMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MmQ5Yzc1MTQ0MmI1NzNkNzBjNzE3M2EyZDljNDE4YzhjZTBjZDQ4NjA2NTdjZDQyZjA3NGVmNzNmZjg4M2YifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/toolOperationReceipts.ts#L1-L84",
-          "version": "repo-lines-v1:sha256:599d4e7b98a65187c7eb51d5120bd4db0369ef1198297b55a42ccd43a8a9ef36:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYjgzOWFjMDJiM2FhOGE2MjE2YjczMTBiNGMwMjFhMjc3ODM0Y2I3NTZlNDhhMTJmZDg0YmFhZDY3YjNlYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZWYwMDk2OWMyZGQyNjEzMzdiMWRlOTI4YzAxZGU3YzIzNWFiMjZkMTEzY2JhN2ZkOTUyNzNlOWUwM2Q3OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/toolOperationReceipts.ts#L1-L85",
+          "version": "repo-lines-v1:sha256:79bfec4e6ec01f412de7de8d7c7f3da9537a1ce8ff560cefd77a625a5762c7ff:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiYjgzOWFjMDJiM2FhOGE2MjE2YjczMTBiNGMwMjFhMjc3ODM0Y2I3NTZlNDhhMTJmZDg0YmFhZDY3YjNlYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_69b2369598e94202a4741290536322e9",
-      "statement": "El diario de deshacer registra, dentro del mismo commit de una tool de escritura local, fotos antes/después de los fragmentos modificados ligadas a un hilo; deshacer es todo o nada y solo restaura si cada fragmento aún coincide con su estado posterior, para no sobrescribir cambios posteriores.",
+      "statement": "El diario de deshacer del agregado registra, dentro del mismo commit de una tool de escritura local, fotos antes y después de los fragmentos modificados ligadas a un hilo. Deshacer el agregado es todo o nada y solo restaura si cada fragmento aún coincide con su estado posterior, para no sobrescribir cambios posteriores; la memoria personal aplica la misma protección a los campos afectados en su almacén separado.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L226-L272",
-          "version": "repo-lines-v1:sha256:2295325c7e965ad760bbd9de74d262a2a2179e6f1501d2b83a83bab5e79197df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjY2JlYzFjYTJhM2FmMWExNzEwOGMxNGQ2Mjc0ZjIyMDViYTU3MGM5YmNlNTgzN2U3YWEyMjRjZjk0N2NmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZjczMzE3MGJiZTQxZjBjYmFlNzg3MTNlNmZjMjI4ZTdjMDFjMjRjY2VlZTk4YzExYTdiNDkxNzNhNDFiMzQifQ"
+          "resource": "repo://apps/mobile/agent/toolExecutor.ts#L252-L299",
+          "version": "repo-lines-v1:sha256:478e850b25bb988087ee1b94874096925805f76ccc5eb29b1289631215ed8526:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjY2JlYzFjYTJhM2FmMWExNzEwOGMxNGQ2Mjc0ZjIyMDViYTU3MGM5YmNlNTgzN2U3YWEyMjRjZjk0N2NmMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZjczMzE3MGJiZTQxZjBjYmFlNzg3MTNlNmZjMjI4ZTdjMDFjMjRjY2VlZTk4YzExYTdiNDkxNzNhNDFiMzQifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L386-L417",
-          "version": "repo-lines-v1:sha256:524d788fc81492776d5f768d9631a3541d6eb5a5224bfcf8bf8e1c66e8e5cfaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4NmZhMmE1MDBhNmY3ZDdmZGM0NWEyYjIxZjUzMWMwOTNlM2Y5NzVkNDcwZGU0OGI3ZDNiNGI5NWU2ZGZiYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L419-L443",
+          "version": "repo-lines-v1:sha256:1b4391a3ac33c95ca9b60c3a2726f2b7b713c80dd7ee3a1373a19b2013053379:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwN2VkNDg4MDM3NmY4NmI4OGYyNDc3ZGM2OWQ0OTdhMTdjNjhiMDFhYmI3N2Q1ZjgxYzVjZTYyYzNhNGIxMzMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolUndoJournal.ts#L456-L494",
+          "version": "repo-lines-v1:sha256:4680f0fdb4eaf6a40a9b91a4a4ca3216ca15a6614490eb4ae964a30c2f22dfb9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjM2ZlY2Y4ZWUwM2Y4MWM5NDA3OGVmOTFkYTMyMjI4OWQ0NDI5ZjRjZTM4MWI4NjI3ODM4ZmYyNDkxYzIwMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZTNhMTBlYmYyY2MxYmQ3OTc5MWE3ODZiY2JjY2RkZjdlNzIyYWVkNzI0MjBmMGNmYTk1NTU4ZjcyYmI1MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkMjczZjliNzY0NTVlMWZkOGFkOGIzMzdlNWZlMzY5NzM0ZGJhMDA5Y2E0YTM1OWI1NTVkYjIzYTA0NzJhM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMmJmNDgwMjU1M2ZmYmU2ZTNjZDlhOTgxYTdkY2Y0MjM2ODE1NzZlNTNlNzY1MDBjMTgxN2U4MmZlZDMzMGUifQ"
         }
       ]
     },
     {
       "id": "claim_9cf09474b33c4954ba23a225ec5615bd",
-      "statement": "Los backups portables excluyen tanto `toolOperationReceipts` como `toolUndoJournal`; al importar se mantienen los recibos del dispositivo actual para evitar repetir operaciones ambiguas y se eliminan los diarios cuyas fotos ya no corresponden a los datos restaurados.",
+      "statement": "Los backups portables excluyen tanto `toolOperationReceipts` como `toolUndoJournal`; al importar se mantienen los recibos del dispositivo actual para evitar repetir operaciones ambiguas y se eliminan los diarios del agregado y de memoria cuyas fotos ya no corresponden a los datos restaurados.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1490-L1505",
+          "resource": "repo://apps/mobile/App.tsx#L1534-L1549",
           "version": "repo-lines-v1:sha256:a44ff86c806cf74356821e662c1f10c96fc6166b629498ff3cd82542fe424598:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMTJkOTcyNWE5ZThlMzQxOGU4YWM4ZmQzMmExYjU1Zjk5OWRiYWE3ZDJlYzFmMTRkOTEzMjZmODg5ZDViMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4NmNmNDg1NTMwYzIwZTNiYzU5N2Y5YjQ4ZTU4ODQ3YjYxY2Q4NjdlNWFkN2E0ZjQ2Yzc0NTVhZmQ5ZWVmZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYmE0N2UwZmI3MDc4MGY3OGYxNjVkM2M1YmY5YmRmZmNjYWIwMzI0NGY3NzJmZjcwNGM1ODU0MzYyYmM5OWEifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5580-L5588",
-          "version": "repo-lines-v1:sha256:cb158ea530f1af1227fe1cb7fe9b72ab64a0112df2c3f64a3cc421406e487258:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUwZTFhZjYxZmFlMmU1MmYxZmU2MGI0NDcwYWZiMzAyNzNhZmNjYTUzMzhmMzZlZTU5ODZiMTFhYTQ1ZmIxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgwY2ZmNjMwNDdlY2U0YzQ1MTI4MzUzZWNmZWE5ODdjNTUwNjNjNjYxZGI1YjE4ZDUxM2U3YzM2M2M3OTdlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ3MmJiOWRkYjNiYmFlYjVlNTQzYTMyODk4NWVmY2E4Zjc4NGQ5NzAwMTdmNjUyY2MwZGQyMjBkYjI5OThkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWEzMDQzNWRjYjQxNjAyMjgwMzYyNWI1OTdmNDk2YTNlYjM3Zjc1YTkzNjc0MDZiZTExYzY4Mjg3MGMzOGUwZSJ9"
+          "resource": "repo://apps/mobile/App.tsx#L5623-L5636",
+          "version": "repo-lines-v1:sha256:de56ebcbdb8cc9349f3e8e4e837f0cf667d22085aa9ca799eb5988d4bb0db352:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MGUxYWY2MWZhZTJlNTJmMWZlNjBiNDQ3MGFmYjMwMjczYWZjY2E1MzM4ZjM2ZWU1OTg2YjExYWE0NWZiMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMzNkYzczMWU3ZDA3YjFmMGMwNWNmZWJkN2UxOTIyMDIzZTYwNzdiYzBhZTdiYTMwMTQ4ZjUwODMzYTI1YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNzJiYjlkZGIzYmJhZWI1ZTU0M2EzMjg5ODVlZmNhOGY3ODRkOTcwMDE3ZjY1MmNjMGRkMjIwZGIyOTk4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MWJkZmYxN2E2NmE4MDlkNzgwZjlkNjRlNGEzZmE0YjAzYzE3ZGYwZDQ0YWI0ZDc4MzgxYTVlMmM2MTk2ZTgifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5611-L5622",
-          "version": "repo-lines-v1:sha256:de172e9071175a595ce79ac5a3ce23009a2c5b33cb12958babfa571e88e654b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDg4MDhlZDljYjMwZWM1NjZmMDZjZTZiYTI1MDE2MjI2MDdkZWQzNzdlYjRhNTllMDE0ZTk4M2E3MzFhYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWQ4MTQ2NjQ2YjMwZjk1ZjRhY2Y3NmZjM2Q5YzIzZGE1OGNjYmY1YmQyM2UxOTgyOTA3NmQ1MDg5MDMxMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MWJiZjE0M2NkMzM3YmYwOWJkY2JjMDBjZDdiNzgzYmNhYmU1YTAzMDU3ZDI4MDM0Y2M0MTQ1MDI0NmNiMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0M2JjMzFmYWRiMGYwYzFiNTM2NjY4MmJlOGVhN2Y4YzJjNzRmMDE2MWE0MWU1OTljMWY0MjM1Mjg2MGI3MGEifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5654-L5663",
+          "version": "repo-lines-v1:sha256:bc217ddc6e1f9e0a7f31254f45c7a2b64a379c7f711abbded275ad8a38ecbde2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMDg4MDhlZDljYjMwZWM1NjZmMDZjZTZiYTI1MDE2MjI2MDdkZWQzNzdlYjRhNTllMDE0ZTk4M2E3MzFhYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWQ4MTQ2NjQ2YjMwZjk1ZjRhY2Y3NmZjM2Q5YzIzZGE1OGNjYmY1YmQyM2UxOTgyOTA3NmQ1MDg5MDMxMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MWJiZjE0M2NkMzM3YmYwOWJkY2JjMDBjZDdiNzgzYmNhYmU1YTAzMDU3ZDI4MDM0Y2M0MTQ1MDI0NmNiMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0M2JjMzFmYWRiMGYwYzFiNTM2NjY4MmJlOGVhN2Y4YzJjNzRmMDE2MWE0MWU1OTljMWY0MjM1Mjg2MGI3MGEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-08T19:51:36.183Z"
+    "at": "2026-12-11T00:48:00.866Z"
   }
 }

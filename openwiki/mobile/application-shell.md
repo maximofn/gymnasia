@@ -43,9 +43,6 @@ sources:
   - id: openwiki-source-f5a826b1adfe83cfcc01ce9c
     resource: repo://apps/mobile/vercel.json
 generated: { by: "openwiki/0.6.0", at: "2026-10-29T14:43:04.676Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-10-29T14:43:04.676Z
 ---
 
 # Shell y navegación de la aplicación móvil

@@ -107,7 +107,9 @@ function validateRecoveryPayload(plaintext: Uint8Array): void {
     || typeof parsed !== "object"
     || Array.isArray(parsed)
     || (parsed as Record<string, unknown>).app !== "gymnasia"
-    || (parsed as Record<string, unknown>).type !== "local-store-recovery"
+    || !["local-store-recovery", "personal-memory-recovery"].includes(
+      String((parsed as Record<string, unknown>).type),
+    )
     || (parsed as Record<string, unknown>).schemaVersion !== 1
     || !(parsed as Record<string, unknown>).recovery
   ) {

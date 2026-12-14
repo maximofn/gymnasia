@@ -173,20 +173,38 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "save_personal_data",
     effect: "local_write",
     description:
-      "Guarda o actualiza los datos personales del usuario. " +
+      "Añade o actualiza datos personales del usuario. " +
       "Usa esta herramienta SIEMPRE que el usuario comparta informacion personal como nombre, edad, peso, altura, objetivos de fitness, lesiones, experiencia, etc. " +
-      "El campo personal_data debe contener TODOS los datos personales conocidos del usuario como un array JSON completo, no solo los nuevos. " +
+      "El campo personal_data es un array JSON con SOLO los datos nuevos o que cambian; los que no incluyas se conservan. " +
+      "Para actualizar un dato usa exactamente su key actual. Para borrarlo usa delete_personal_data. " +
       "Cada elemento del array tiene: key (nombre del campo), description (para que sirve este campo), value (el valor). " +
       'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"}]',
     inputSchema: {
       type: "object",
       properties: {
         personal_data: stringProperty(
-          "Array JSON completo con todos los datos personales. Cada objeto tiene key, description y value. " +
+          "Array JSON con los datos nuevos o que cambian. Cada objeto tiene key, description y value. " +
           'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"},{"key":"Objetivo","description":"Objetivo principal de fitness","value":"Ganar masa muscular"}]',
         ),
       },
       required: ["personal_data"],
+    },
+  },
+  {
+    name: "delete_personal_data",
+    effect: "local_write",
+    description:
+      "Borra un dato de la memoria personal del usuario y conserva los demás. " +
+      "Úsala cuando el usuario pida olvidar o borrar un dato, nunca por iniciativa propia. " +
+      "Para cambiar un dato no lo borres: usa save_personal_data con la misma key. " +
+      "Si no existe, no se borra nada.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        key: stringProperty("El key (nombre) exacto del campo que hay que borrar"),
+      },
+      required: ["key"],
+      additionalProperties: false,
     },
   },
   {
@@ -369,18 +387,41 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     },
   },
   {
+    name: "read_diet_settings",
+    effect: "read",
+    restrictedOnElevatedHealthRisk: true,
+    description:
+      "Lee los objetivos de dieta que el usuario ha configurado en la app: objetivo (definición, mantenimiento o volumen), " +
+      "calorías diarias y gramos diarios de cada macro, ya calculados por la app. " +
+      "Úsala siempre que haya que valorar si el usuario come suficiente, demasiado o cuánto le falta (calorías, proteína, carbohidratos o grasa), " +
+      "y compara con su objetivo en vez de con una referencia general: di cuánto come, cuál es su objetivo y la diferencia en cifras. " +
+      "Lo comido se lee aparte con read_diet_period: compara el objetivo con su media_por_dia_sin_hoy, " +
+      "que excluye el día a medias, o con media_por_dia_registrado si no aparece. " +
+      "Lo que figure en sin_configurar no lo ha puesto el usuario: dilo, no lo inventes ni lo trates como 0.",
+    inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
+  },
+  {
     name: "read_workout_history",
     effect: "read",
     description:
       "Lee los entrenamientos que el usuario ha realizado en un periodo (from y to incluidos, máximo 366 días). " +
       "Devuelve cada sesión con fecha, rutina, duración, si se completó o quedó parcial, series hechas, volumen y repeticiones, " +
       "y un resumen con el número de sesiones y de días entrenados. " +
+      "Para el progreso, los kilos, la mejor serie o el volumen de un ejercicio, pasa exercise: devuelve sus series por sesión y el progreso ya calculado; " +
+      "usa esas cifras en vez de calcularlas tú. " +
       "Usa esta herramienta para preguntas sobre entrenamientos hechos; read_routines solo devuelve las rutinas planificadas.",
     inputSchema: {
       type: "object",
       properties: {
         from: stringProperty("Primer día del periodo, en formato YYYY-MM-DD."),
         to: stringProperty("Último día del periodo, en formato YYYY-MM-DD."),
+        exercise: stringProperty(
+          "Nombre del ejercicio, por ejemplo 'press banca' (opcional). Devuelve solo los ejercicios cuyo nombre contiene esas palabras; si ninguno encaja, devuelve los nombres que sí hay.",
+        ),
+        include_exercises: {
+          type: "boolean",
+          description: "Si es true, incluye todos los ejercicios y series de cada sesión. Úsalo solo si necesitas saber qué se hizo en el entreno (máximo 31 días).",
+        },
       },
       required: ["from", "to"],
       additionalProperties: false,
@@ -801,10 +842,10 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "list_recent_changes",
     effect: "read",
     description:
-      "Lista los cambios que has hecho tú (Coach) en los datos del usuario desde esta conversación durante los últimos 7 días y que aún se pueden deshacer: " +
+      "Lista los cambios que has hecho tú (Coach) en los datos del usuario durante los últimos 7 días, también en conversaciones anteriores, y que aún se pueden deshacer: " +
       "medidas, alimentos y comidas, rutinas y memoria personal. Del más reciente al más antiguo, cada uno con su change_id y un resumen. " +
       "Úsala cuando el usuario pida deshacer, revertir o anular algo que hiciste («deshaz lo último», «quita el peso que acabas de apuntar»). " +
-      "No incluye los cambios que el usuario hizo desde la app ni los de otras conversaciones. " +
+      "en_esta_conversacion indica si el cambio se hizo en esta conversación o en otra anterior. No incluye los cambios que el usuario hizo desde la app. " +
       "estado 'cambiado_despues' significa que ese dato se modificó luego y no se puede deshacer tal cual.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },

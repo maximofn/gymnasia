@@ -1,6 +1,6 @@
 ---
-version: 2026-11-v11
-effective_date: 2026-11-23
+version: 2026-12-v15
+effective_date: 2026-12-13
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -98,7 +98,10 @@ All of the following is stored on your device only:
 - **Local recovery copies**: the app keeps one verified copy of its main state. If it
   finds data that it cannot read safely, it quarantines the original payload instead of
   overwriting it. Both copies remain on the device and are replaced or removed when the
-  recovery is completed.
+  recovery is completed. If the assistant's memory is what cannot be read, a copy of the
+  original is kept before recovering, clearing or replacing it. That copy remains until
+  you delete it under Settings → Memory, where you can also export it encrypted with a
+  password.
 - **Assistant operation control**: before a write, the app leaves a local technical mark.
   For data on the device, it stores another mark with the data when the write finishes;
   for a suggestion, it queries the issue service with the technical identifier described
@@ -159,6 +162,12 @@ provider you chose. An explicit calories per 100 g lookup answered from the loca
 catalogue does not make that request. When sent, the request includes:
 
 - the assistant's system instructions;
+- in the Coach and the food assistants, **your device's current date** (weekday, day,
+  month and year) and **its time zone** (for example, `Europe/Madrid (UTC+01:00)`),
+  so the assistant understands "yesterday" or "Tuesday". The time zone roughly
+  reveals the region your device is in. Each of your messages is prefixed with **the
+  local date and time you wrote it** and, if your device was in a different time
+  zone then, its offset from UTC;
 - in the main chat, Gymnasia selects **up to the last 20 messages** using the same
   local rule for every provider. It then adapts that context to each API's format.
   For Google, the request keeps the exchanges from that selection, including
@@ -167,10 +176,12 @@ catalogue does not make that request. When sent, the request includes:
   session history, limited to ten exchanges on Google;
 - the results of the tools the assistant uses at your request, which may include your
   weight, your body fat percentage, your measurements, the day's meals or your routines.
+  If you ask whether your diet matches your plan, also the goal, daily calories and
+  macro split you have configured, along with your latest recorded weight.
   When you ask about a period, they may include at once up to a year of measurements,
   daily calories and macros for up to three months (food details for up to two weeks)
   and the workouts you have completed over up to a year, with their date, routine,
-  duration and volume;
+  duration and volume, and the exercise details (sets, reps and loads);
 - in the food estimator, **the images you provide**, encoded within the request.
 - for Anthropic, the workspace identifier, only when you configured one because the key
   type requires it.
@@ -396,7 +407,9 @@ data or responses and is retained specifically to protect you from a security ro
 **Storage recovery**: recovering a valid copy or completing a retry removes the
 quarantine. If you discard the damaged data, the main state, its recovery snapshot and
 the dependent training session are removed; partitions that remain readable, such as
-assistant memory, personal foods, preferences and secure keys, are preserved.
+assistant memory, personal foods, preferences and secure keys, are preserved. The copy of
+a damaged assistant memory is deleted with its own button, under Settings → Memory, or
+with "Delete all my data"; "Delete activity and conversations" keeps it.
 
 Exported backup files, photographs in your library, operating-system permissions and
 notification channels, logs kept by the operating system, and Android or browser

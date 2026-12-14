@@ -1,0 +1,112 @@
+/**
+ * Configuraciones de memoria con las que se ejecuta cada caso (GYM-286).
+ *
+ * - `none`: Coach sin memoria. Se quitan las tools de memoria y las partes de
+ *   las instrucciones que hablan de ellas, solo en la copia que usa el arnés.
+ * - `current`: la memoria tal como funciona hoy en la app.
+ *
+ * Las mejoras de la épica GYM-50 (épica para evolucionar la memoria del agente)
+ * se añadirán aquí como configuraciones nuevas.
+ *
+ * Nunca se edita `prompts/`: esa carpeta tiene su propia puerta de aprobación.
+ * Si las instrucciones cambian y las marcas de abajo dejan de existir, esto falla
+ * en vez de quitar un trozo equivocado.
+ */
+import { createHash } from "node:crypto";
+
+import {
+  BUNDLED_CHAT_SYSTEM_PROMPT,
+  BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
+} from "../../agent/generated/chatSystemPrompt.generated";
+
+export const MEMORY_CONFIGURATIONS = ["none", "current"] as const;
+export type MemoryConfiguration = (typeof MEMORY_CONFIGURATIONS)[number];
+
+/** Tools que solo sirven para leer o escribir la memoria personal. */
+export const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "list_personal_data_keys",
+  "read_field_description",
+  "read_field_value",
+  "save_personal_data",
+  "delete_personal_data",
+]);
+
+export type ConfigurationSetup = {
+  configuration: MemoryConfiguration;
+  systemPrompt: string;
+  /** Huella de las instrucciones que recibe Coach en esta configuración. */
+  promptVersion: string;
+  /** Tools que se retiran del catálogo enviado al proveedor. */
+  removedTools: ReadonlySet<string>;
+  /** Si la memoria de partida del caso se carga. */
+  seedsMemory: boolean;
+};
+
+/** Secciones enteras que solo tienen sentido con memoria: de su título al siguiente `## `. */
+const MEMORY_SECTIONS = [
+  "## Herramientas de memoria",
+  "## Proceso para saludar al usuario",
+  "## Proceso para guardar datos personales",
+];
+
+/** Reglas sueltas que hablan de la memoria. */
+const MEMORY_RULE_PREFIXES = [
+  "- Guarda en save_personal_data",
+  "- Los datos personales son informacion del usuario",
+];
+
+function removeSection(prompt: string, heading: string): string {
+  const start = prompt.indexOf(`\n${heading}\n`);
+  if (start === -1) throw new Error(`Las instrucciones ya no tienen la sección «${heading}».`);
+  const next = prompt.indexOf("\n## ", start + heading.length + 1);
+  if (next === -1) throw new Error(`La sección «${heading}» no tiene otra detrás; revisa el recorte.`);
+  return prompt.slice(0, start) + prompt.slice(next);
+}
+
+function removeRule(prompt: string, prefix: string): string {
+  const lines = prompt.split("\n");
+  const index = lines.findIndex((line) => line.startsWith(prefix));
+  if (index === -1) throw new Error(`Las instrucciones ya no tienen la regla «${prefix}…».`);
+  lines.splice(index, 1);
+  return lines.join("\n");
+}
+
+export function promptWithoutMemory(prompt: string): string {
+  let result = prompt;
+  for (const heading of MEMORY_SECTIONS) result = removeSection(result, heading);
+  for (const prefix of MEMORY_RULE_PREFIXES) result = removeRule(result, prefix);
+  return result;
+}
+
+function sha256(text: string): string {
+  return `sha256:${createHash("sha256").update(text, "utf8").digest("hex")}`;
+}
+
+export function setupConfiguration(
+  configuration: MemoryConfiguration,
+  basePrompt: string = BUNDLED_CHAT_SYSTEM_PROMPT,
+): ConfigurationSetup {
+  const baseVersion = basePrompt === BUNDLED_CHAT_SYSTEM_PROMPT
+    ? BUNDLED_CHAT_SYSTEM_PROMPT_VERSION
+    : sha256(basePrompt);
+  switch (configuration) {
+    case "current":
+      return {
+        configuration,
+        systemPrompt: basePrompt,
+        promptVersion: baseVersion,
+        removedTools: new Set(),
+        seedsMemory: true,
+      };
+    case "none": {
+      const systemPrompt = promptWithoutMemory(basePrompt);
+      return {
+        configuration,
+        systemPrompt,
+        promptVersion: sha256(systemPrompt),
+        removedTools: MEMORY_TOOL_NAMES,
+        seedsMemory: false,
+      };
+    }
+  }
+}

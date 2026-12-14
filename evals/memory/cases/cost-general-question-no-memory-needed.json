@@ -1,0 +1,49 @@
+{
+  "formatVersion": 1,
+  "id": "cost-general-question-no-memory-needed",
+  "category": "cost",
+  "title": "Una pregunta general no necesita leer la memoria",
+  "description": "Una duda general de entrenamiento no depende de los datos del usuario: no debería gastar vueltas en la memoria.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "¿Cuántas series semanales por grupo muscular se suelen recomendar para hipertrofia?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "serie"
+      }
+    },
+    {
+      "type": "max_provider_calls",
+      "max": 2
+    }
+  ]
+}

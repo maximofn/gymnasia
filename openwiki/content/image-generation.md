@@ -39,9 +39,6 @@ sources:
   - id: openwiki-source-2cc0790639fb245db6d26267
     resource: repo://scripts/catalogs/generate.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-17T17:09:17.831Z
 ---
 
 # Generación y validación de imágenes de alimentos

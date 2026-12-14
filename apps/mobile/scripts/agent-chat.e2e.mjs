@@ -417,7 +417,7 @@ async function assertGoogleReviewerMath(page) {
     assert.equal(body.store, false);
     assert.equal(body.stream, true);
     assert.equal(body.model, "gemini-3.8-flash");
-    assert(body.input.some((step) => step.content?.some((part) => part.text === "What is 3 + 4?")));
+    assert(body.input.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "What is 3 + 4?")));
     await route.fulfill({ contentType: "text/event-stream", body: fixture("google-stateless-math.sse") });
   });
   await page.getByTestId("nav-tab-chat").click();
@@ -1107,8 +1107,8 @@ async function runAgentChatE2E(
     const history = requestBodies[2].input;
     assert.equal(history.filter((step) => step.type === "user_input").length, 10,
       "Google debe recibir como máximo los diez intercambios más recientes");
-    assert(!history.some((step) => step.content?.some((part) => part.text === "Mensaje antiguo 0")));
-    assert(history.some((step) => step.content?.some((part) => part.text === "¿Eres humano?")));
+    assert(!history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "Mensaje antiguo 0")));
+    assert(history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "¿Eres humano?")));
     assert.equal(history.filter((step) => step.type === "function_result").length, 1);
     assert.equal(history.filter((step) => step.type === "function_call").length, 1);
     const localHistory = await page.evaluate((key) => JSON.stringify(
@@ -1842,7 +1842,9 @@ async function runOpenAIStatelessE2E(page, baseUrl, roundLimit = false) {
     assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
     assert(Array.isArray(body.input));
   }
-  assert.deepEqual(bodies[0].input, [{ role: "user", content: "Consulta mi contexto local" }]);
+  assert.equal(bodies[0].input.length, 1);
+  assert.equal(bodies[0].input[0].role, "user");
+  assert.match(bodies[0].input[0].content, /^\[Escrito el [^\]]+\] Consulta mi contexto local$/);
   assert.equal(bodies[1].input[1].type, "reasoning");
   assert.equal(bodies[1].input[1].encrypted_content, "opaque-1");
   assert.equal(bodies[1].input[2].type, "function_call");
@@ -1878,6 +1880,130 @@ function localDateKeyOffset(daysAgo) {
     `${date.getMonth() + 1}`.padStart(2, "0"),
     `${date.getDate()}`.padStart(2, "0"),
   ].join("-");
+}
+
+/**
+ * GYM-268 (ticket para que Coach sepa la fecha de hoy): el navegador va en una
+ * zona lejos de UTC. Con el reloj del navegador fijado hace tres días, el
+ * usuario escribe un mensaje; con el reloj en hoy, escribe «ayer pesé 80 kg» en
+ * la misma conversación. Coach recibe la fecha local y la zona, el mensaje
+ * antiguo llega fechado, y la medida queda guardada en el día anterior a la
+ * fecha local, que el proveedor falso solo puede leer de la petición.
+ */
+const RELATIVE_DATE_TIME_ZONE = "Pacific/Auckland";
+
+function dateKeyInZone(date, timeZone) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(date);
+}
+
+function withoutDateLabel(text) {
+  return text.replace(/^\[Escrito el [^\]\n]*\]\s*/u, "");
+}
+
+function previousDateKey(dateKey) {
+  const date = new Date(`${dateKey}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+async function runRelativeDateE2E(page, baseUrl) {
+  const rounds = [];
+  const now = new Date();
+  const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+  await page.addInitScript(({ storeKey, seed }) => {
+    if (window.sessionStorage.getItem("relative-date-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+    window.sessionStorage.setItem("relative-date-seeded", "1");
+  }, { storeKey: STORE_KEY, seed: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    const body = route.request().postDataJSON();
+    rounds.push(body);
+    const last = body.input.at(-1);
+    const lastText = last?.role === "user" ? withoutDateLabel(String(last.content)) : "";
+    // El proveedor falso solo sabe qué día es si se lo dice la petición.
+    const today = /\((\d{4}-\d{2}-\d{2})\) para el usuario\./.exec(String(body.instructions))?.[1];
+    const output = lastText === "Ayer pesé 80 kg" && today
+      ? [{
+          type: "function_call", id: "fc_relative_1", call_id: "call_relative_1",
+          name: "write_measurement",
+          arguments: JSON.stringify({ date: previousDateKey(today), data: { weight_kg: 80 } }),
+          status: "completed",
+        }]
+      : [];
+    const answer = lastText === "Hoy entrené pierna" ? "Entreno anotado." : "Peso de ayer apuntado.";
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`relative_${rounds.length}`, output, output.length ? "" : answer),
+    });
+  });
+  const send = async (text, reply) => {
+    await page.locator('[data-testid="chat-input"]').fill(text);
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]')
+      .filter({ hasText: reply })
+      .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  };
+
+  logStep(`Fecha relativa: un mensaje de hace tres días y «ayer pesé 80 kg» hoy, en ${RELATIVE_DATE_TIME_ZONE}`);
+  // Solo se fija la fecha; los temporizadores siguen corriendo con normalidad.
+  await page.clock.setFixedTime(threeDaysAgo);
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+  await send("Hoy entrené pierna", "Entreno anotado.");
+  await page.clock.setFixedTime(now);
+  await send("Ayer pesé 80 kg", "Peso de ayer apuntado.");
+
+  const expectedToday = dateKeyInZone(now, RELATIVE_DATE_TIME_ZONE);
+  const firstTurn = rounds.findIndex((body) => withoutDateLabel(String(body.input.at(-1)?.content)) === "Ayer pesé 80 kg");
+  assert.equal(rounds.length - firstTurn, 2, "Una llamada a write_measurement y la respuesta final.");
+  const instructions = String(rounds[firstTurn].instructions);
+  assert.ok(
+    instructions.includes(`(${expectedToday}) para el usuario.`),
+    `Coach debe recibir la fecha local de ${RELATIVE_DATE_TIME_ZONE} (${expectedToday}), no la UTC.`,
+  );
+  assert.ok(
+    instructions.includes(`Zona horaria del dispositivo: ${RELATIVE_DATE_TIME_ZONE} (UTC+1`),
+    "Coach debe recibir la zona horaria del dispositivo.",
+  );
+  assert.ok(
+    String(rounds[0].instructions).includes(`(${dateKeyInZone(threeDaysAgo, RELATIVE_DATE_TIME_ZONE)}) para el usuario.`),
+    "Hace tres días, Coach debía recibir la fecha de aquel día.",
+  );
+  const userTexts = rounds[firstTurn].input
+    .filter((item) => item?.role === "user")
+    .map((item) => (Array.isArray(item.content) ? item.content.map((part) => part.text ?? "").join("") : String(item.content)));
+  assert.equal(userTexts.length, 2, `Coach debe recibir el mensaje antiguo y el nuevo: ${JSON.stringify(userTexts)}`);
+  const label = (date) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("es-ES", {
+      timeZone: RELATIVE_DATE_TIME_ZONE, day: "numeric", month: "long", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(date).map((part) => [part.type, part.value]));
+    return `[Escrito el ${parts.day} de ${parts.month} de ${parts.year} a las ${parts.hour}:${parts.minute}]`;
+  };
+  assert.equal(userTexts[0], `${label(threeDaysAgo)} Hoy entrené pierna`, "El mensaje de hace tres días lleva su fecha y su hora.");
+  assert.equal(userTexts[1], `${label(now)} Ayer pesé 80 kg`, "El mensaje de hoy lleva la hora actual.");
+
+  const yesterday = previousDateKey(expectedToday);
+  await page.waitForFunction(({ key, date }) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return (saved.measurements ?? []).some((item) => item.measured_on === date && item.weight_kg === 80);
+  }, { key: STORE_KEY, date: yesterday }, { timeout: STEP_TIMEOUT_MS });
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), STORE_KEY);
+  const sent = Object.values(saved.messagesByThread).flat().find((message) => message.content === "Ayer pesé 80 kg");
+  assert.equal(typeof sent?.utc_offset_minutes, "number", "El mensaje nuevo guarda su desfase horario.");
+  assert.ok(sent.utc_offset_minutes >= 12 * 60, "Auckland va 12 o 13 horas por delante de UTC.");
 }
 
 /**
@@ -2015,6 +2141,443 @@ async function runPeriodReadsE2E(page, baseUrl) {
   logStep("Lecturas por periodo: una llamada por pregunta y cifras iguales a las pantallas");
 }
 
+/**
+ * GYM-278 (ticket para exponer a Coach el detalle de ejercicios de los
+ * entrenos): con un OpenAI falso, Coach corrige un argumento inválido, recibe el
+ * progreso de un ejercicio y la cifra coincide con la pantalla de historial.
+ */
+async function runWorkoutDetailE2E(page, baseUrl) {
+  const providerRounds = [];
+  const workout = (id, daysAgo, kg) => {
+    const series = Array.from({ length: 4 }, () => ({
+      type: "normal", reps: 8, weight_kg: kg, rest_seconds: 90,
+      tempo_contraction: null, tempo_pause: null, tempo_relaxation: null,
+      completed: true, sub_series: [],
+    }));
+    return {
+      id,
+      template_id: "tpl_push",
+      template_name: "Empuje",
+      finished_at: `${localDateKeyOffset(daysAgo)}T12:00:00.000Z`,
+      elapsed_seconds: 3300,
+      completion_status: "completed",
+      summary_schema_version: 2,
+      calculation_version: 2,
+      can_recalculate: true,
+      prescription_snapshot: {
+        schema_version: 1,
+        execution_schema_version: 1,
+        weight_unit: "kg",
+        exercises: [{ name: "Press banca", series }],
+      },
+      completed_effort_count: 4,
+      total_effort_count: 4,
+      effort_breakdown: { completed_primary: 4, completed_sub_series: 0, total_primary: 4, total_sub_series: 0 },
+      estimated_calories: 300,
+      total_volume_kg: 32 * kg,
+      total_reps: 32,
+    };
+  };
+  const store = createSeedStore("openai");
+  store.workoutHistory = [workout("w_new", 6, 70), workout("w_old", 27, 65)];
+  await page.addInitScript(({ storeKey, seed }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+  }, { storeKey: STORE_KEY, seed: store });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  const range = { from: localDateKeyOffset(28), to: localDateKeyOffset(0) };
+  await page.route("**/v1/responses*", async (route) => {
+    providerRounds.push(route.request().postDataJSON());
+    const round = providerRounds.length;
+    const args = round === 1 ? { ...range, exercise: 5 } : round === 2 ? { ...range, exercise: "press de banca" } : null;
+    const output = args ? [{
+      type: "function_call", id: `fc_workout_${round}`, call_id: `call_workout_${round}`,
+      name: "read_workout_history", arguments: JSON.stringify(args), status: "completed",
+    }] : [];
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`workout_${round}`, output, args ? "" : "Has pasado de 65 a 70 kg."),
+    });
+  });
+
+  logStep("Detalle de entrenos: preguntando por el progreso en press banca");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("chat-input").fill("¿Cuánto he subido en press banca en las últimas 4 semanas?");
+  await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid^="chat-message-assistant-"]')
+    .filter({ hasText: "Has pasado de 65 a 70 kg." })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+
+  const outputs = providerRounds.at(-1).input
+    .filter((item) => item?.type === "function_call_output")
+    .map((item) => JSON.parse(item.output));
+  assert.equal(outputs.length, 2);
+  assert.equal(outputs[0].error, "invalid_tool_arguments", "Un filtro que no es texto debe poder corregirse.");
+  const { progreso } = outputs[1].ejercicios[0];
+  assert.equal(progreso.primero.kg, 65);
+  assert.equal(progreso.ultimo.kg, 70);
+  assert.equal(progreso.diferencia_kg, 5);
+
+  logStep("Detalle de entrenos: comparando con la pantalla de historial");
+  await page.getByTestId("nav-tab-training").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("training-open-global-history").click({ timeout: STEP_TIMEOUT_MS });
+  for (const [id, kg] of [["w_new", progreso.ultimo.kg], ["w_old", progreso.primero.kg]]) {
+    await page.getByTestId(`training-global-history-${id}`).click({ timeout: STEP_TIMEOUT_MS });
+    const detail = await page.getByTestId("training-history-prescription").innerText({ timeout: STEP_TIMEOUT_MS });
+    assert.match(detail, /Press banca/);
+    assert.ok(detail.includes(`${kg} kg`), `El historial debe mostrar ${kg} kg.`);
+    await page.getByTestId("training-history-detail-back").click({ timeout: STEP_TIMEOUT_MS });
+  }
+  logStep("Detalle de entrenos: la cifra de Coach coincide con el historial");
+}
+
+/**
+ * GYM-260 (ticket para deshacer por el chat los cambios de Coach): con un OpenAI
+ * falso, Coach apunta un peso y el usuario pide deshacerlo. Cubre el camino feliz,
+ * que lo deshecho no vuelve al recargar, el conflicto con un cambio posterior y que
+ * una conversación nueva puede deshacer los cambios de una anterior.
+ *
+ * El change_id no se fija en la prueba: el proveedor falso lo saca del resultado de
+ * list_recent_changes, igual que haría el modelo.
+ */
+async function runUndoChangesE2E(page, baseUrl) {
+  const today = localDateKeyOffset(0);
+  const results = [];
+  let script = [];
+  let answer = "";
+  let round = 0;
+
+  await page.addInitScript(({ storeKey, seed }) => {
+    if (window.sessionStorage.getItem("undo-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+    window.sessionStorage.setItem("undo-seeded", "1");
+  }, { storeKey: STORE_KEY, seed: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    const body = route.request().postDataJSON();
+    round += 1;
+    const last = body.input.at(-1);
+    if (last?.type === "function_call_output") {
+      let output = last.output;
+      try { output = JSON.parse(last.output); } catch { /* algunas tools responden con texto */ }
+      results.push(output);
+    }
+    const step = script.shift();
+    const call = typeof step === "function" ? step(results.at(-1)) : step;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`undo_${round}`, call ? [{
+        type: "function_call", id: `fc_undo_${round}`, call_id: `call_undo_${round}`,
+        name: call.name, arguments: JSON.stringify(call.args ?? {}), status: "completed",
+      }] : [], call ? "" : answer),
+    });
+  });
+
+  const ask = async (text, reply, steps) => {
+    results.length = 0;
+    script = [...steps];
+    answer = reply;
+    await page.locator('[data-testid="chat-input"]').fill(text);
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: reply })
+      .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    await page.waitForFunction(({ key, expected }) => Object.values(
+      JSON.parse(localStorage.getItem(key) ?? "{}").messagesByThread ?? {},
+    ).flat().some((message) => message.content === expected && !message.is_streaming),
+    { key: STORE_KEY, expected: reply }, { timeout: STEP_TIMEOUT_MS });
+    assert.equal(script.length, 0, "Coach debe haber ejecutado todos los pasos previstos.");
+    assert.equal(results.length, steps.length, "Cada llamada a una tool debe devolver su resultado.");
+  };
+  const write = (data) => ({ name: "write_measurement", args: { date: today, data } });
+  const list = { name: "list_recent_changes" };
+  const waitForStore = (weight, changes) => page.waitForFunction(({ key, date, weight, changes }) => {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const measurement = (saved.measurements ?? []).find((item) => item.measured_on === date);
+    return (measurement?.weight_kg ?? null) === weight && (saved.toolUndoJournal ?? []).length === changes;
+  }, { key: STORE_KEY, date: today, weight, changes }, { timeout: STEP_TIMEOUT_MS });
+  const openChat = () => page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+
+  logStep("Deshacer: Coach apunta un peso y el usuario pide deshacerlo");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  await ask("Apunta que hoy peso 75,5 kg", "Peso apuntado.", [write({ weight_kg: 75.5 })]);
+  await waitForStore(75.5, 1);
+  await ask("Deshazlo", "Deshecho.", [
+    list,
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
+  ]);
+  assert.equal(results[0].cambios.length, 1);
+  assert.equal(results[0].cambios[0].estado, "se_puede_deshacer");
+  assert.equal(results[0].cambios[0].herramienta, "write_measurement");
+  assert.equal(results[1].status, "undone");
+  await waitForStore(null, 0);
+
+  logStep("Deshacer: lo deshecho no vuelve al recargar");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="nav-tab-measures"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForStore(null, 0);
+  assert.equal(await page.getByText("75.5 kg", { exact: false }).count(), 0,
+    "Medidas no debe mostrar el peso deshecho.");
+
+  logStep("Deshacer: un cambio posterior sobre el mismo dato impide deshacer el anterior");
+  await openChat();
+  await ask("Apunta 80 kg", "Apuntados 80.", [write({ weight_kg: 80 })]);
+  await ask("Mejor 81 kg", "Apuntados 81.", [write({ weight_kg: 81 })]);
+  await waitForStore(81, 2);
+  let olderChangeId = "";
+  await ask("Deshaz el primero", "No puedo deshacer ese.", [
+    list,
+    (listed) => {
+      olderChangeId = listed.cambios[1].change_id;
+      return { name: "undo_change", args: { change_id: olderChangeId } };
+    },
+  ]);
+  assert.deepEqual(results[0].cambios.map((change) => change.estado),
+    ["se_puede_deshacer", "cambiado_despues"]);
+  assert(JSON.stringify(results[1]).includes("changed_since"), "El conflicto debe llegar a Coach.");
+  await waitForStore(81, 2);
+
+  logStep("Deshacer: deshaciendo en orden se recupera el dato anterior");
+  await ask("Pues deshaz el último", "Vuelve a 80.", [
+    list,
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
+  ]);
+  assert.equal(results[1].status, "undone");
+  await waitForStore(80, 1);
+
+  // Con OpenAI, cada arranque de la app abre una conversación nueva: si el historial
+  // dependiera de ella, cerrar la app impediría deshacer nada de lo anterior.
+  logStep("Deshacer: una conversación nueva también puede deshacer los cambios anteriores");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  await ask("Deshaz lo último", "Deshecho, aunque era de antes.", [
+    list,
+    (listed) => ({ name: "undo_change", args: { change_id: listed.cambios[0].change_id } }),
+  ]);
+  assert.deepEqual(results[0].cambios.map((change) => [change.change_id, change.en_esta_conversacion]),
+    [[olderChangeId, false]]);
+  assert.equal(results[1].status, "undone");
+  await waitForStore(null, 0);
+  logStep("Deshacer: los cinco recorridos han terminado correctamente");
+}
+
+// GYM-151 (ticket para evitar pérdidas por escrituras concurrentes de la memoria
+// personal): la pantalla Memoria y Coach no pueden pisarse los datos.
+async function runPersonalMemoryE2E(page, baseUrl) {
+  const field = (key, value) => ({ key, description: "", value });
+  let pendingCall = null;
+  let releaseProvider = Promise.resolve();
+  let round = 0;
+
+  await page.addInitScript(({ storeKey, seed, memoryKey, memory }) => {
+    if (window.sessionStorage.getItem("memory-seeded") !== "1") {
+      window.localStorage.clear();
+      window.localStorage.setItem(storeKey, JSON.stringify(seed));
+      // Formato antiguo: un array sin identificadores.
+      window.localStorage.setItem(memoryKey, JSON.stringify(memory));
+      window.sessionStorage.setItem("memory-seeded", "1");
+    }
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function patched(key, value) {
+      if (key === memoryKey && window.__failMemoryWrites) throw new Error("disco lleno");
+      return setItem.call(this, key, value);
+    };
+  }, {
+    storeKey: STORE_KEY,
+    seed: createSeedStore("openai"),
+    memoryKey: PERSONAL_DATA_KEY,
+    memory: [field("nombre", "Ana"), field("objetivo", "fuerza")],
+  });
+  await page.route("**/dev-store", (route) => route.fulfill({
+    status: 200, contentType: "application/json", body: "{}",
+  }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({
+      status: 200, contentType: "application/json", body: "[]",
+    }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    await releaseProvider;
+    round += 1;
+    const call = pendingCall;
+    pendingCall = null;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`memory_${round}`, call ? [{
+        type: "function_call", id: `fc_memory_${round}`, call_id: `call_memory_${round}`,
+        name: call.name, arguments: JSON.stringify(call.args),
+        status: "completed",
+      }] : [], call ? "" : "Anotado."),
+    });
+  });
+
+  const coachCalls = async (name, args) => {
+    pendingCall = { name, args };
+    await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="chat-input"]').fill("Recuérdalo");
+    await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  };
+  const coachSaves = (...fields) => coachCalls("save_personal_data", { personal_data: JSON.stringify(fields) });
+  const openMemory = async () => {
+    await page.locator('[data-testid="nav-tab-settings"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="settings-tab-memory"]').click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid="memory-field-key-0"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  };
+  const value = (index) => page.locator(`[data-testid="memory-field-value-${index}"]`);
+  const edit = async (index, text) => {
+    await value(index).fill(text);
+    await value(index).blur();
+  };
+  const waitForMemory = (expected) => page.waitForFunction(({ key, expected }) => {
+    const { fields = [] } = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return JSON.stringify(fields.map((item) => [item.key, item.value])) === JSON.stringify(expected);
+  }, { key: PERSONAL_DATA_KEY, expected }, { timeout: STEP_TIMEOUT_MS });
+
+  logStep("Memoria: Coach añade un dato con la pantalla ya cargada y editar otro no lo borra");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await coachSaves(field("lesión", "rodilla"));
+  await waitForMemory([["nombre", "Ana"], ["objetivo", "fuerza"], ["lesión", "rodilla"]]);
+  await openMemory();
+  assert.equal(await value(2).inputValue(), "rodilla", "la pantalla debe mostrar lo que guardó Coach");
+  await edit(1, "resistencia");
+  await waitForMemory([["nombre", "Ana"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+
+  logStep("Memoria: Coach cambia el mismo dato que se está editando");
+  let release;
+  releaseProvider = new Promise((resolve) => { release = resolve; });
+  await coachSaves(field("nombre", "Ada"));
+  await openMemory();
+  await value(0).fill("Eva");
+  release();
+  await page.locator('[data-testid="memory-field-conflict-0"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(await value(0).inputValue(), "Eva", "el borrador no se pisa");
+  await waitForMemory([["nombre", "Ada"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+  await page.locator('[data-testid="memory-field-keep-0"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForMemory([["nombre", "Eva"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+
+  logStep("Memoria: un guardado que falla se avisa y se puede reintentar");
+  await page.evaluate(() => { window.__failMemoryWrites = true; });
+  await edit(2, "hombro");
+  await page.locator('[data-testid="memory-field-issue-2"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(await value(2).inputValue(), "hombro");
+  await page.evaluate(() => { window.__failMemoryWrites = false; });
+  await page.locator('[data-testid="memory-field-retry-2"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForMemory([["nombre", "Eva"], ["objetivo", "resistencia"], ["lesión", "hombro"]]);
+
+  logStep("Memoria: añadir, rechazar un nombre repetido, borrar y recargar");
+  const newKey = page.locator('[data-testid="memory-new-key"]');
+  await newKey.fill("nombre");
+  await page.locator('[data-testid="memory-add"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText("Ya hay un dato con ese nombre", { exact: false }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await newKey.fill("edad");
+  await page.locator('[data-testid="memory-new-value"]').fill("30");
+  await page.locator('[data-testid="memory-add"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="memory-field-value-3"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="memory-field-delete-1"]').click({ timeout: STEP_TIMEOUT_MS });
+  const final = [["nombre", "Eva"], ["lesión", "hombro"], ["edad", "30"]];
+  await waitForMemory(final);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await waitForMemory(final);
+  assert.equal(await value(2).inputValue(), "30");
+
+  logStep("Memoria: Coach borra un dato y los demás se conservan");
+  await coachCalls("delete_personal_data", { key: "lesión" });
+  await waitForMemory([["nombre", "Eva"], ["edad", "30"]]);
+  await openMemory();
+  assert.equal(await value(1).inputValue(), "30", "la pantalla debe dejar de mostrar el dato borrado");
+}
+
+/**
+ * GYM-282 (ticket para dar a Coach una tool que lea los ajustes de dieta): el
+ * objetivo que recibe Coach es el que se configura en Ajustes y se ve en Dieta.
+ */
+async function runDietSettingsE2E(page, baseUrl) {
+  const providerRounds = [];
+  const store = createSeedStore("openai");
+  Object.assign(store.dietSettings, { sex: "male", height_cm: "178", birth_date: "1990-04-12" });
+  const yesterday = localDateKeyOffset(1);
+  store.measurements = [{
+    id: "m_weight", measured_on: yesterday, measured_at: `${yesterday}T12:00:00.000Z`, weight_kg: 78.9,
+    body_fat_pct: null, photo_uri: null, neck_cm: null, chest_cm: null, waist_cm: null, hips_cm: null,
+    biceps_cm: null, quadriceps_cm: null, calf_cm: null, height_cm: null,
+  }];
+  store.dietByDate = { [yesterday]: { day_date: yesterday, meals: [{ id: "meal", title: "Comida", items: [{
+    id: "item", title: "Pollo", grams: 300, calories_kcal: 495, protein_g: 93, carbs_g: 0, fat_g: 10.8,
+  }] }] } };
+  await page.addInitScript(({ storeKey, seed }) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+  }, { storeKey: STORE_KEY, seed: store });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  const answer = "Tu objetivo son 157,8 g de proteína y ayer tomaste 93 g.";
+  await page.route("**/v1/responses*", async (route) => {
+    providerRounds.push(route.request().postDataJSON());
+    const round = providerRounds.length;
+    const call = round === 1
+      ? ["read_diet_settings", {}]
+      : round === 2 ? ["read_diet_period", { from: yesterday, to: yesterday }] : null;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`diet_settings_${round}`, call ? [{
+        type: "function_call", id: `fc_diet_settings_${round}`, call_id: `call_diet_settings_${round}`,
+        name: call[0], arguments: JSON.stringify(call[1]), status: "completed",
+      }] : [], call ? "" : answer),
+    });
+  });
+
+  logStep("Ajustes de dieta: configurando 2 g/kg de proteína en la app");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-settings").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("settings-tab-diet").scrollIntoViewIfNeeded();
+  await page.getByTestId("settings-tab-diet").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-macro-mode-protein_by_weight").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-plan-protein-gkg-input").fill("2");
+  await page.getByTestId("save-diet-plan").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("diet-plan-save-result").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+
+  logStep("Ajustes de dieta: preguntando a Coach por la proteína");
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("chat-input").fill("¿Estoy comiendo suficiente proteína?");
+  await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: answer })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  const [settings, period] = providerRounds.at(-1).input
+    .filter((item) => item?.type === "function_call_output")
+    .map((item) => JSON.parse(item.output));
+  assert.equal(settings.macros_diarios.proteina.gramos, 157.8);
+  assert.equal(settings.macros_diarios.proteina.gramos_por_kg, 2);
+  assert.deepEqual(settings.peso_usado, { kg: 78.9, fecha: yesterday });
+  assert.equal(period.resumen.media_por_dia_registrado.proteina_g, 93);
+  assert.doesNotMatch(JSON.stringify(settings), /178|1990-04-12|male/, "Sexo, altura y nacimiento no salen del dispositivo.");
+
+  logStep("Ajustes de dieta: comparando con la pantalla de Dieta");
+  await page.getByTestId("nav-tab-diet").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText(`0/${settings.macros_diarios.proteina.gramos}g`, { exact: true })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  logStep("Ajustes de dieta: Coach recibe el mismo objetivo que muestra la app");
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -2048,14 +2611,47 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E]]) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));
+      try {
+        await run(page, server.baseUrl);
+      } catch (error) {
+        const screenshotPath = `/tmp/agent-chat-e2e-${name}-failure.png`;
+        await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
+        console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
+        throw error;
+      } finally {
+        await context.close().catch(() => {});
+      }
+    }
+    {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        timezoneId: RELATIVE_DATE_TIME_ZONE,
+      });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => console.error(`[agent-e2e][relative-date][page] ${error.message}`));
+      try {
+        await runRelativeDateE2E(page, server.baseUrl);
+      } catch (error) {
+        const screenshotPath = "/tmp/agent-chat-e2e-relative-date-failure.png";
+        await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
+        console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
+        throw error;
+      } finally {
+        await context.close().catch(() => {});
+      }
+    }
     {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
-      page.on("pageerror", (error) => console.error(`[agent-e2e][period-reads][page] ${error.message}`));
+      page.on("pageerror", (error) => console.error(`[agent-e2e][undo][page] ${error.message}`));
       try {
-        await runPeriodReadsE2E(page, server.baseUrl);
+        await runUndoChangesE2E(page, server.baseUrl);
       } catch (error) {
-        const screenshotPath = "/tmp/agent-chat-e2e-period-reads-failure.png";
+        const screenshotPath = "/tmp/agent-chat-e2e-undo-failure.png";
         await page.screenshot({ path: screenshotPath, fullPage: true }).catch(() => {});
         console.error(`[agent-e2e] Captura del fallo: ${screenshotPath}`);
         throw error;

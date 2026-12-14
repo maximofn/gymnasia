@@ -20,6 +20,7 @@ import {
   type MeasurementMetricKey,
 } from "../measurements/measurementContract";
 import type { WorkoutSessionSummary } from "../training/workoutHistory";
+import { buildExerciseHistory, listSessionExercises, type NamedExerciseDetail } from "./workoutExerciseDetail";
 
 /** Días máximos por llamada. Un periodo mayor se rechaza; nunca se recorta. */
 export const PERIOD_READ_MAX_DAYS = {
@@ -27,6 +28,7 @@ export const PERIOD_READ_MAX_DAYS = {
   diet: 92,
   dietWithFoods: 14,
   workouts: 366,
+  workoutsWithExercises: 31,
 } as const;
 
 /** Red de seguridad sobre el tamaño del resultado serializado. */
@@ -141,7 +143,7 @@ export function serializePeriodResult(
       code: "result_too_large",
       message:
         "El resultado de este periodo es demasiado grande para enviarlo de una vez. " +
-        "Pide un periodo más corto o, en dieta, consulta sin el detalle de alimentos.",
+        "Pide un periodo más corto o, en dieta, consulta sin el detalle de alimentos; en entrenamientos, filtra por un ejercicio concreto.",
       details: { max_chars: maxChars },
     },
   };
@@ -287,6 +289,8 @@ export type DietPeriodResult = {
     dias_sin_registro: number;
     total: NutritionTotals;
     media_por_dia_registrado: NutritionTotals | null;
+    /** Solo si hoy tiene registro y hay más días: hoy puede estar a medias y baja la media. */
+    media_por_dia_sin_hoy?: NutritionTotals;
   };
   nota: string;
 };
@@ -318,7 +322,7 @@ function roundTotals(totals: RawNutritionTotals): NutritionTotals {
 export function buildDietPeriod(
   dietByDate: Readonly<Record<string, DietDay | undefined>>,
   period: ValidatedPeriod,
-  options: { includeFoods?: boolean } = {},
+  options: { includeFoods?: boolean; today?: string } = {},
 ): DietPeriodResult {
   const total: RawNutritionTotals = {
     calorias_kcal: 0,
@@ -327,6 +331,7 @@ export function buildDietPeriod(
     grasa_g: 0,
   };
   let recordedDays = 0;
+  let todayTotals: RawNutritionTotals | null = null;
   const dias: DietPeriodDay[] = enumeratePeriodDates(period).map((date) => {
     const day = Object.hasOwn(dietByDate, date) ? dietByDate[date] : undefined;
     if (!isDietDayRecorded(day)) return { fecha: date, sin_registro: true };
@@ -336,6 +341,7 @@ export function buildDietPeriod(
     total.proteina_g += raw.proteina_g;
     total.carbohidratos_g += raw.carbohidratos_g;
     total.grasa_g += raw.grasa_g;
+    if (date === options.today) todayTotals = raw;
     return {
       fecha: date,
       sin_registro: false,
@@ -361,6 +367,8 @@ export function buildDietPeriod(
     };
   });
 
+  // TypeScript no ve la asignación hecha dentro de `map`.
+  const todayRaw = todayTotals as RawNutritionTotals | null;
   return {
     from: period.from,
     to: period.to,
@@ -378,6 +386,16 @@ export function buildDietPeriod(
             carbohidratos_g: total.carbohidratos_g / recordedDays,
             grasa_g: total.grasa_g / recordedDays,
           }),
+      ...(todayRaw && recordedDays > 1
+        ? {
+            media_por_dia_sin_hoy: roundTotals({
+              calorias_kcal: (total.calorias_kcal - todayRaw.calorias_kcal) / (recordedDays - 1),
+              proteina_g: (total.proteina_g - todayRaw.proteina_g) / (recordedDays - 1),
+              carbohidratos_g: (total.carbohidratos_g - todayRaw.carbohidratos_g) / (recordedDays - 1),
+              grasa_g: (total.grasa_g - todayRaw.grasa_g) / (recordedDays - 1),
+            }),
+          }
+        : {}),
     },
     nota:
       "Los días con sin_registro: true no tienen nada apuntado: no significa que el usuario no comiera. " +
@@ -398,6 +416,8 @@ export type WorkoutPeriodSession = {
   series_totales: number;
   volumen_kg: number;
   repeticiones: number;
+  /** Solo si se pide el detalle; null si el entreno se guardó sin él. */
+  ejercicios?: NamedExerciseDetail[] | null;
 };
 
 export type WorkoutPeriodResult = {
@@ -413,6 +433,7 @@ export type WorkoutPeriodResult = {
     volumen_total_kg: number;
     repeticiones_totales: number;
   };
+  nota?: string;
 };
 
 /** Fecha civil local en que terminó la sesión: un entreno a las 23:30 cuenta ese día. */
@@ -422,11 +443,17 @@ export function workoutSessionLocalDate(session: Pick<WorkoutSessionSummary, "fi
   return localDateKey(finished);
 }
 
-export function buildWorkoutPeriod(
+const WORKOUT_DETAIL_NOTE =
+  "Repeticiones y kg son los que figuraban en la rutina al terminar el entreno. " +
+  "Solo cuentan para las cifras las series con completada: true; mejor_serie excluye además el calentamiento. " +
+  "kg null significa que no se apuntó peso. " +
+  "De los entrenos sin detalle (antiguos) no se sabe qué ejercicios se hicieron: dilo si afecta a la respuesta.";
+
+function workoutsInPeriod(
   history: readonly WorkoutSessionSummary[],
   period: ValidatedPeriod,
-): WorkoutPeriodResult {
-  const inPeriod = history
+): Array<{ session: WorkoutSessionSummary; date: string }> {
+  return history
     .map((session) => ({ session, date: workoutSessionLocalDate(session) }))
     .filter((entry): entry is { session: WorkoutSessionSummary; date: string } => (
       entry.date !== null && entry.date >= period.from && entry.date <= period.to
@@ -434,17 +461,54 @@ export function buildWorkoutPeriod(
     .sort((a, b) => (
       new Date(a.session.finished_at).getTime() - new Date(b.session.finished_at).getTime()
     ));
+}
+
+function workoutStatus(session: WorkoutSessionSummary): "completado" | "parcial" {
+  return session.completion_status === "completed" ? "completado" : "parcial";
+}
+
+/** Historial de los ejercicios cuyo nombre encaja con `exercise`, con su progreso ya calculado. */
+export function buildWorkoutExercisePeriod(
+  history: readonly WorkoutSessionSummary[],
+  period: ValidatedPeriod,
+  exercise: string,
+) {
+  const sessions = workoutsInPeriod(history, period);
+  return {
+    from: period.from,
+    to: period.to,
+    ejercicio_buscado: exercise,
+    sesiones_del_periodo: sessions.length,
+    ...buildExerciseHistory(sessions.map(({ session, date }) => ({
+      fecha: date,
+      rutina: session.template_name,
+      estado: workoutStatus(session),
+      snapshot: session.prescription_snapshot,
+    })), exercise),
+    nota: WORKOUT_DETAIL_NOTE,
+  };
+}
+
+export function buildWorkoutPeriod(
+  history: readonly WorkoutSessionSummary[],
+  period: ValidatedPeriod,
+  options: { includeExercises?: boolean } = {},
+): WorkoutPeriodResult {
+  const inPeriod = workoutsInPeriod(history, period);
   const sesiones = inPeriod
     .map(({ session, date }): WorkoutPeriodSession => ({
       fecha: date,
       terminado_en: session.finished_at,
       rutina: session.template_name,
       duracion_minutos: Math.round(Math.max(0, session.elapsed_seconds) / 60),
-      estado: session.completion_status === "completed" ? "completado" : "parcial",
+      estado: workoutStatus(session),
       series_completadas: session.completed_effort_count,
       series_totales: session.total_effort_count,
       volumen_kg: roundMetric(session.total_volume_kg),
       repeticiones: session.total_reps,
+      ...(options.includeExercises
+        ? { ejercicios: session.prescription_snapshot ? listSessionExercises(session.prescription_snapshot) : null }
+        : {}),
     }));
 
   const completed = sesiones.filter((session) => session.estado === "completado").length;
@@ -461,5 +525,6 @@ export function buildWorkoutPeriod(
       volumen_total_kg: roundMetric(inPeriod.reduce((sum, { session }) => sum + session.total_volume_kg, 0)),
       repeticiones_totales: sesiones.reduce((sum, session) => sum + session.repeticiones, 0),
     },
+    ...(options.includeExercises ? { nota: WORKOUT_DETAIL_NOTE } : {}),
   };
 }

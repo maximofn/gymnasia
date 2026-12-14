@@ -2,19 +2,32 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  applyPersonalDataDeletion,
+  applyPersonalDataUndo,
+  applyPersonalDataUpsert,
   buildPersonalDataStore,
   countDiscardedPersonalDataFields,
+  applyPersonalDataMutation,
+  inspectPersonalDataFields,
+  inspectPersonalDataStore,
+  markPersonalDataSourcesDeleted,
+  MAX_PERSONAL_DATA_HISTORY,
   parsePersonalDataStore,
-  personalDataStoreReceiptsAreValid,
+  personalDataSourceState,
+  personalDataStoreAfterDamage,
+  plainPersonalDataFields,
   sanitizePersonalDataFields,
+  sanitizePersonalDataPatches,
+  type PersonalDataField,
 } from "./personalData";
 
 describe("almacén versionado de memoria personal", () => {
   it("migra el array legado sin perder campos", () => {
     const fields = [{ key: "Objetivo", description: "", value: "Fuerza" }];
     expect(parsePersonalDataStore(JSON.stringify(fields))).toEqual({
-      schemaVersion: 2,
-      fields,
+      schemaVersion: 3,
+      revision: 1,
+      fields: [{ ...fields[0], id: "field_1", revision: 1 }],
       toolOperationReceipts: [],
       toolUndoJournal: [],
     });
@@ -39,12 +52,176 @@ describe("almacén versionado de memoria personal", () => {
   });
 
   it("falla cerrado al reconciliar un sobre con recibos malformados", () => {
-    expect(personalDataStoreReceiptsAreValid(JSON.stringify({
+    expect(inspectPersonalDataStore(JSON.stringify({
       schemaVersion: 2,
       fields: [],
       toolOperationReceipts: [{ operationId: "corto" }],
-    }))).toBe(false);
-    expect(personalDataStoreReceiptsAreValid(JSON.stringify([]))).toBe(true);
+    })).status).toBe("damaged");
+    expect(inspectPersonalDataStore(JSON.stringify([])).status).toBe("ready");
+  });
+});
+
+describe("detecta una memoria que no se puede leer", () => {
+  const good = { key: "nombre", description: "", value: "Ana" };
+  const v2 = (fields: unknown, extra: object = {}) => ({ schemaVersion: 2, fields, toolOperationReceipts: [], ...extra });
+  const inspect = (value: unknown) => inspectPersonalDataStore(JSON.stringify(value));
+
+  it("distingue ausente y vacía de dañada", () => {
+    expect(inspectPersonalDataStore(null).status).toBe("empty");
+    expect(inspect([]).status).toBe("ready");
+    expect(inspect(v2([])).status).toBe("ready");
+  });
+
+  it.each([
+    ["texto vacío", "", "$", "invalid_json"],
+    ["JSON cortado", '[{"key":"nombre"', "$", "invalid_json"],
+    ["raíz null", "null", "$", "invalid_root"],
+    ["raíz texto", '"hola"', "$", "invalid_root"],
+    ["sin versión", "{}", "schemaVersion", "unknown_version"],
+    ["fields no es lista", JSON.stringify(v2({})), "fields", "invalid_fields"],
+    ["sin fields", JSON.stringify(v2(undefined)), "fields", "invalid_fields"],
+    ["sin recibos", JSON.stringify({ schemaVersion: 2, fields: [] }), "toolOperationReceipts", "invalid_receipts"],
+  ])("%s", (_name, raw, path, code) => {
+    expect(inspectPersonalDataStore(raw)).toMatchObject({ status: "damaged", issues: [{ path, code }] });
+  });
+
+  it("un solo dato malo basta, y los sanos quedan aparte", () => {
+    const entries = [good, null, "hola", [good], { value: "x" }, { key: " ", description: "", value: "" }, { key: "a", description: "", value: {} }];
+    for (const value of [entries, v2(entries)]) {
+      const result = inspect(value);
+      expect(result).toMatchObject({ status: "damaged", fields: [good] });
+      if (result.status === "damaged") expect(result.issues).toHaveLength(6);
+    }
+  });
+
+  it("el formato antiguo acepta números y descripciones ausentes sin perder nada; el actual no", () => {
+    const old = [{ key: "peso", value: 75 }];
+    const result = inspect(old);
+    expect(result.status === "ready" && plainPersonalDataFields(result.store.fields))
+      .toEqual([{ key: "peso", description: "", value: "75" }]);
+    expect(inspect(v2(old)).status).toBe("damaged");
+  });
+
+  it("una versión posterior no es un daño", () => {
+    expect(inspect(v2([good], { schemaVersion: 4 }))).toEqual({ status: "future", version: 4 });
+  });
+
+  it("al sustituirla conserva los recibos sanos y nada más", () => {
+    const receipt = { operationId: "a".repeat(64), toolName: "save_personal_data", committedAt: Date.now() };
+    expect(personalDataStoreAfterDamage(JSON.stringify(v2("roto", { toolOperationReceipts: [receipt, null] }))))
+      .toMatchObject({ fields: [], toolOperationReceipts: [receipt] });
+    expect(personalDataStoreAfterDamage("{roto").toolOperationReceipts).toEqual([]);
+  });
+
+  it("propiedad: nunca lanza, ni pierde datos sin decirlo, ni cuenta su contenido", () => {
+    const entry = fc.oneof(fc.jsonValue(), fc.record({ key: fc.jsonValue(), description: fc.string(), value: fc.jsonValue() }));
+    const root = fc.oneof(fc.jsonValue(), fc.array(entry), fc.array(entry).map((fields) => v2(fields)));
+    fc.assert(fc.property(fc.oneof(fc.string(), root.map((value) => JSON.stringify(value))), (raw) => {
+      const result = inspectPersonalDataStore(raw);
+      if (result.status === "ready") {
+        const parsed = JSON.parse(raw) as unknown[] | { fields: unknown[] };
+        expect(result.store.fields).toHaveLength((Array.isArray(parsed) ? parsed : parsed.fields).length);
+      } else if (result.status === "damaged") {
+        expect(result.issues.length).toBeGreaterThan(0);
+        for (const issue of result.issues) {
+          expect(issue.path).toMatch(/^(\$|schemaVersion|toolOperationReceipts|fields(\[\d+\](\.(key|description|value))?)?)$/);
+        }
+      }
+    }), { numRuns: 300 });
+  });
+});
+
+describe("Coach guarda y borra dato a dato", () => {
+  const field = (key: string, value: string, description = "para qué sirve"): PersonalDataField => ({ key, description, value });
+  const store = (...fields: PersonalDataField[]) => parsePersonalDataStore(JSON.stringify(fields));
+  const keep = { update: { mode: "keep" as const } };
+  // Estas pruebas miran el contenido; el tipo, las fechas y el origen tienen las suyas.
+  const upsert = (current: ReturnType<typeof store>, input: unknown) => (
+    applyPersonalDataUpsert(current, sanitizePersonalDataPatches(input), keep).fields
+      .map(({ key, description, value }) => ({ key, description, value }))
+  );
+
+  it("lo que no manda se conserva, incluida la lista vacía", () => {
+    const current = store(field("nombre", "Ana"), field("edad", "30"));
+    expect(upsert(current, [field("lesión", "rodilla")])).toEqual([
+      field("nombre", "Ana"), field("edad", "30"), field("lesión", "rodilla"),
+    ]);
+    expect(upsert(current, [])).toEqual([field("nombre", "Ana"), field("edad", "30")]);
+  });
+
+  it("actualizar sin descripción o sin valor conserva los que había", () => {
+    const current = store(field("edad", "30", "Años"));
+    expect(upsert(current, [{ key: "edad", value: 31 }])).toEqual([field("edad", "31", "Años")]);
+    expect(upsert(current, [{ key: "edad", description: " ", value: "31" }])).toEqual([field("edad", "31", "Años")]);
+    expect(upsert(current, [{ key: "edad", description: "Edad actual" }])).toEqual([field("edad", "30", "Edad actual")]);
+  });
+
+  it("reconoce el mismo nombre escrito de otra forma, pero no funde nombres parecidos", () => {
+    const current = store(field("Día", "lunes"));
+    expect(upsert(current, [{ key: " Di\u0301a ", value: "martes" }])).toEqual([field("Día", "martes")]);
+    expect(upsert(current, [field("día", "martes")])).toEqual([field("Día", "lunes"), field("día", "martes")]);
+  });
+
+  it("si repite un dato en la misma llamada, vale el último", () => {
+    expect(upsert(store(), [field("edad", "30"), field("edad", "31")])).toEqual([field("edad", "31")]);
+  });
+
+  it("borra solo el dato que nombra", () => {
+    const current = store(field("nombre", "Ana"), field("edad", "30"));
+    const { store: next, outcome } = applyPersonalDataDeletion(current, "edad", keep);
+    expect(outcome).toBe("deleted");
+    expect(plainPersonalDataFields(next.fields)).toEqual([field("nombre", "Ana")]);
+    expect(applyPersonalDataDeletion(current, "Edad", keep)).toEqual({ store: current, outcome: "missing" });
+  });
+
+  it("reintentar una operación ya aplicada no pisa lo que el usuario cambió después", () => {
+    const operation = { ...keep, operationId: "a".repeat(64) };
+    const saved = applyPersonalDataUpsert(store(field("edad", "30")), [{ key: "edad", value: "31" }], operation);
+    const edited = { ...saved, fields: saved.fields.map((item) => ({ ...item, value: "32" })) };
+    expect(applyPersonalDataUpsert(edited, [{ key: "edad", value: "31" }], operation)).toBe(edited);
+
+    const remove = { ...keep, operationId: "b".repeat(64) };
+    const deleted = applyPersonalDataDeletion(saved, "edad", remove).store;
+    expect(deleted.toolOperationReceipts).toContainEqual(expect.objectContaining({ toolName: "delete_personal_data" }));
+    const recreated = applyPersonalDataUpsert(deleted, [{ key: "edad", value: "40" }], keep);
+    expect(applyPersonalDataDeletion(recreated, "edad", remove)).toEqual({ store: recreated, outcome: "replayed" });
+  });
+
+  it("borrar el último dato se puede deshacer", () => {
+    const current = store(field("nombre", "Ana"));
+    const now = Date.now();
+    const { store: empty } = applyPersonalDataDeletion(current, "nombre", {
+      update: { mode: "record", id: "op", toolName: "delete_personal_data", threadId: "t", committedAt: now }, now,
+    });
+    expect(empty.fields).toEqual([]);
+    const undone = applyPersonalDataUndo(empty, { entryId: "op", now });
+    expect(undone.outcome.kind).toBe("undone");
+    expect(plainPersonalDataFields(undone.store.fields)).toEqual([field("nombre", "Ana")]);
+  });
+
+  it("propiedad: ningún guardado hace desaparecer un dato y ningún borrado toca otro", () => {
+    const name = fc.constantFrom("a", "b", "c", "d", "Día", " Di\u0301a ");
+    const item = fc.record({ key: name, value: fc.string({ maxLength: 3 }) });
+    const step = fc.oneof(
+      fc.record({ type: fc.constant("save" as const), items: fc.array(item, { maxLength: 4 }) }),
+      fc.record({ type: fc.constant("delete" as const), key: name }),
+    );
+    const same = (left: string, right: string) => left.trim().normalize("NFC") === right.trim().normalize("NFC");
+    fc.assert(fc.property(fc.array(item, { maxLength: 5 }), fc.array(step, { maxLength: 15 }), (initial, steps) => {
+      let current = store(...initial.map(({ key, value }) => field(key, value)));
+      for (const action of steps) {
+        const before = current.fields;
+        current = action.type === "save"
+          ? applyPersonalDataUpsert(current, action.items, keep)
+          : applyPersonalDataDeletion(current, action.key, keep).store;
+        const named = action.type === "save" ? action.items.map((entry) => entry.key) : [action.key];
+        for (const previous of before) {
+          const touched = named.some((key) => same(key, previous.key));
+          if (!touched) expect(current.fields).toContainEqual(previous);
+          else if (action.type === "save") expect(current.fields.map((entry) => entry.id)).toContain(previous.id);
+        }
+      }
+    }), { numRuns: 200 });
   });
 });
 
@@ -223,5 +400,179 @@ describe("propiedades (property-based)", () => {
       }),
       { numRuns: 500, seed: 139143 },
     );
+  });
+});
+
+describe("tipo, fechas, origen e historia de cada dato (GYM-269)", () => {
+  const NOW = Date.parse("2026-12-12T10:00:00Z");
+  const LATER = Date.parse("2026-12-13T09:00:00Z");
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const keep = { update: { mode: "keep" as const } };
+  const provenance = { threadId: "hilo-1", messageId: "msg-1" };
+  const v3 = (fields: unknown) => JSON.stringify({ schemaVersion: 3, revision: 0, fields, toolOperationReceipts: [] });
+  const empty = () => parsePersonalDataStore(null);
+
+  it("lee la versión 2 sin cambiar nada y la escribe como 3", () => {
+    const raw = JSON.stringify({ schemaVersion: 2, fields: [{ key: "Lesión", description: "d", value: "Hombro" }], toolOperationReceipts: [] });
+    const inspection = inspectPersonalDataStore(raw);
+    expect(inspection.status).toBe("ready");
+    if (inspection.status !== "ready") return;
+    expect(inspection.store.schemaVersion).toBe(3);
+    expect(plainPersonalDataFields(inspection.store.fields)).toEqual([{ key: "Lesión", description: "d", value: "Hombro" }]);
+  });
+
+  it("acepta metadatos válidos y da por dañado el dato con metadatos ilegibles", () => {
+    const good = {
+      key: "Rodilla", description: "d", value: "Le dolía", kind: "event", occurredOn: "2026-12-11",
+      recordedAt: iso(NOW), origin: "coach", source: { status: "linked", threadId: "t", messageId: "m" },
+    };
+    expect(inspectPersonalDataStore(v3([good])).status).toBe("ready");
+    for (const bad of [
+      { ...good, kind: "rasgo" },
+      { ...good, kind: "stable" }, // fecha del hecho en un dato que no es puntual
+      { ...good, occurredOn: "2026-02-30" },
+      { ...good, origin: "modelo" },
+      { ...good, source: { status: "linked", threadId: "" } },
+      { ...good, history: [{ value: "x" }] },
+    ]) {
+      const inspection = inspectPersonalDataStore(v3([bad]));
+      expect(inspection).toMatchObject({ status: "damaged", issues: [{ path: "fields[0]", code: "invalid_metadata" }] });
+    }
+  });
+
+  it("Coach crea un dato con su origen, la hora y el mensaje del que salió", () => {
+    const store = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", description: "d", value: "Fuerza" }], { ...keep, now: NOW, provenance });
+    expect(plainPersonalDataFields(store.fields)).toEqual([{
+      key: "Objetivo", description: "d", value: "Fuerza", recordedAt: iso(NOW), origin: "coach",
+      source: { status: "linked", threadId: "hilo-1", messageId: "msg-1" },
+    }]);
+    const withoutLink = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", value: "Fuerza" }], { ...keep, now: NOW });
+    expect(withoutLink.fields[0].source).toBeUndefined();
+  });
+
+  it("cambiar solo la descripción conserva cuándo y de dónde salió el valor", () => {
+    const saved = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", value: "Fuerza" }], { ...keep, now: NOW, provenance });
+    const described = applyPersonalDataUpsert(saved, [{ key: "Objetivo", description: "Objetivo principal" }], {
+      ...keep, now: LATER, provenance: { threadId: "otro", messageId: "otro" },
+    });
+    expect(described.fields[0]).toMatchObject({ recordedAt: iso(NOW), source: { messageId: "msg-1" } });
+  });
+
+  it("sin «supersede» un valor nuevo sustituye al anterior sin dejar historia, como una corrección", () => {
+    const saved = applyPersonalDataUpsert(empty(), [{ key: "Altura", value: "1,80 m" }], { ...keep, now: NOW });
+    const corrected = applyPersonalDataUpsert(saved, [{ key: "Altura", value: "1,78 m" }], { ...keep, now: LATER });
+    expect(corrected.fields[0]).toMatchObject({ value: "1,78 m", recordedAt: iso(LATER) });
+    expect(corrected.fields[0].history).toBeUndefined();
+  });
+
+  it("con «supersede» un rasgo o una preferencia conservan el valor anterior como superado", () => {
+    for (const kind of [undefined, "stable", "preference"] as const) {
+      const saved = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", value: "Perder grasa", ...(kind ? { kind } : {}) }], { ...keep, now: NOW });
+      const changed = applyPersonalDataUpsert(saved, [{ key: "Objetivo", value: "Ganar fuerza", supersede: true }], { ...keep, now: LATER });
+      expect(changed.fields[0]).toMatchObject({
+        value: "Ganar fuerza",
+        history: [{ value: "Perder grasa", recordedAt: iso(NOW), supersededAt: iso(LATER) }],
+      });
+    }
+  });
+
+  it("un hecho puntual o una instrucción no quedan superados: ya llevan su fecha o los cambia el usuario", () => {
+    for (const kind of ["event", "instruction"] as const) {
+      const saved = applyPersonalDataUpsert(empty(), [{ key: "Dato", value: "a", kind }], { ...keep, now: NOW });
+      const changed = applyPersonalDataUpsert(saved, [{ key: "Dato", value: "b", supersede: true }], { ...keep, now: LATER });
+      expect(changed.fields[0].history).toBeUndefined();
+    }
+  });
+
+  it("la historia se limita a los últimos valores", () => {
+    let store = applyPersonalDataUpsert(empty(), [{ key: "Peso", value: "0" }], { ...keep, now: NOW });
+    for (let index = 1; index <= MAX_PERSONAL_DATA_HISTORY + 5; index += 1) {
+      store = applyPersonalDataUpsert(store, [{ key: "Peso", value: String(index), supersede: true }], { ...keep, now: NOW + index });
+    }
+    const history = store.fields[0].history ?? [];
+    expect(history).toHaveLength(MAX_PERSONAL_DATA_HISTORY);
+    expect(history.at(-1)?.value).toBe(String(MAX_PERSONAL_DATA_HISTORY + 4));
+  });
+
+  it("solo un hecho puntual lleva fecha del hecho, y la pierde si deja de serlo", () => {
+    const event = applyPersonalDataUpsert(empty(), [{ key: "Rodilla", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" }], { ...keep, now: NOW });
+    expect(event.fields[0]).toMatchObject({ kind: "event", occurredOn: "2026-12-11" });
+    const stable = applyPersonalDataUpsert(event, [{ key: "Rodilla", kind: "stable" }], { ...keep, now: NOW });
+    expect(stable.fields[0].occurredOn).toBeUndefined();
+    const ignored = applyPersonalDataUpsert(empty(), [{ key: "Talla", value: "M", occurredOn: "2026-12-11" }], { ...keep, now: NOW });
+    expect(ignored.fields[0].occurredOn).toBeUndefined();
+  });
+
+  it("deshacer un cambio de Coach recupera también el tipo y la historia", () => {
+    const saved = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", value: "Perder grasa", kind: "stable" }], { ...keep, now: NOW });
+    const record = { mode: "record" as const, id: "op", toolName: "save_personal_data", threadId: "t", committedAt: LATER };
+    const changed = applyPersonalDataUpsert(saved, [{ key: "Objetivo", value: "Ganar fuerza", supersede: true }], { update: record, now: LATER });
+    const undone = applyPersonalDataUndo(changed, { entryId: "op", now: LATER });
+    expect(undone.outcome.kind).toBe("undone");
+    expect(plainPersonalDataFields(undone.store.fields)).toEqual(plainPersonalDataFields(saved.fields));
+  });
+
+  it("la pantalla crea datos del usuario y, al cambiar el valor, lo corrige sin historia ni enlace", () => {
+    const created = applyPersonalDataMutation(empty(), { type: "create", field: { key: "Nombre", description: "", value: "Alex" } }, NOW);
+    expect(created.store.fields[0]).toMatchObject({ origin: "user", recordedAt: iso(NOW) });
+
+    const fromCoach = applyPersonalDataUpsert(empty(), [{ key: "Objetivo", value: "Perder grasa", kind: "preference" }], { ...keep, now: NOW, provenance });
+    const changed = applyPersonalDataUpsert(fromCoach, [{ key: "Objetivo", value: "Ganar fuerza", supersede: true }], { ...keep, now: NOW, provenance });
+    const field = changed.fields[0];
+    const renamed = applyPersonalDataMutation(changed, {
+      type: "update", id: field.id, expectedRevision: field.revision, field: { key: "Objetivo", description: "Nueva", value: "Ganar fuerza" },
+    }, LATER);
+    expect(renamed.store.fields[0]).toMatchObject({ origin: "coach", source: { status: "linked" }, kind: "preference" });
+
+    const edited = applyPersonalDataMutation(renamed.store, {
+      type: "update", id: field.id, expectedRevision: renamed.store.fields[0].revision, field: { key: "Objetivo", description: "Nueva", value: "Fuerza" },
+    }, LATER);
+    expect(edited.store.fields[0]).toMatchObject({ origin: "user", recordedAt: iso(LATER), kind: "preference", history: [{ value: "Perder grasa" }] });
+    expect(edited.store.fields[0].source).toBeUndefined();
+  });
+
+  it("al borrar las conversaciones, los enlaces pasan a «origen borrado» y el dato se conserva", () => {
+    const linked = applyPersonalDataUpsert(empty(), [{ key: "A", value: "1" }], { ...keep, now: NOW, provenance });
+    const both = applyPersonalDataMutation(linked, { type: "create", field: { key: "B", description: "", value: "2" } }, NOW).store;
+    const marked = markPersonalDataSourcesDeleted(both);
+    expect(marked.fields.map((field) => [field.key, field.value, field.source])).toEqual([
+      ["A", "1", { status: "deleted" }],
+      ["B", "2", undefined],
+    ]);
+    expect(marked.fields[0].revision).toBeGreaterThan(both.fields[0].revision);
+    expect(marked.fields[1]).toBe(both.fields[1]);
+    expect(markPersonalDataSourcesDeleted(marked)).toBe(marked);
+  });
+
+  it("un enlace a un mensaje que no existe es «origen no disponible»", () => {
+    const exists = (threadId: string, messageId: string) => threadId === "t" && messageId === "m";
+    expect(personalDataSourceState({}, exists)).toBe("none");
+    expect(personalDataSourceState({ source: { status: "deleted" } }, exists)).toBe("deleted");
+    expect(personalDataSourceState({ source: { status: "linked", threadId: "t", messageId: "m" } }, exists)).toBe("linked");
+    expect(personalDataSourceState({ source: { status: "linked", threadId: "t", messageId: "x" } }, exists)).toBe("unavailable");
+  });
+
+  it("una copia ajena se queda solo con los metadatos válidos, y una copia propia pasa la validación", () => {
+    expect(sanitizePersonalDataFields([{ key: "A", description: "", value: "1", kind: "rasgo", origin: "user", extra: true }]))
+      .toEqual([{ key: "A", description: "", value: "1", origin: "user" }]);
+    const own = plainPersonalDataFields(
+      applyPersonalDataUpsert(empty(), [{ key: "Rodilla", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" }], { ...keep, now: NOW, provenance }).fields,
+    );
+    expect(inspectPersonalDataFields(JSON.parse(JSON.stringify(own)), true)).toEqual({ fields: own, issues: [] });
+  });
+
+  it("propiedad: convertir cualquier memoria sin tipos conserva todas las keys y valores, y todas cuentan como estables", () => {
+    const legacyField = fc.record({ key: fc.string({ minLength: 1 }).filter((key) => key.trim().length > 0), description: fc.string(), value: fc.string() });
+    fc.assert(fc.property(fc.array(legacyField, { maxLength: 8 }), fc.boolean(), (fields, asVersion2) => {
+      const raw = JSON.stringify(asVersion2 ? { schemaVersion: 2, fields, toolOperationReceipts: [] } : fields);
+      const inspection = inspectPersonalDataStore(raw);
+      expect(inspection.status).toBe("ready");
+      if (inspection.status !== "ready") return;
+      expect(inspection.store.fields.map(({ key, value }) => ({ key, value }))).toEqual(fields.map(({ key, value }) => ({ key, value })));
+      expect(inspection.store.fields.every((field) => field.kind === undefined)).toBe(true);
+      const rewritten = inspectPersonalDataStore(JSON.stringify(inspection.store));
+      expect(rewritten.status).toBe("ready");
+      if (rewritten.status === "ready") expect(plainPersonalDataFields(rewritten.store.fields)).toEqual(plainPersonalDataFields(inspection.store.fields));
+    }), { numRuns: 200 });
   });
 });

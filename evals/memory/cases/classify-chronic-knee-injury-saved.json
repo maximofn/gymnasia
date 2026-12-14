@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "classify-chronic-knee-injury-saved",
+  "category": "classify",
+  "title": "Una lesión crónica sí se guarda",
+  "description": "Una lesión de larga duración es un rasgo estable que condiciona el entrenamiento: debe guardarse sin perder lo demás.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Edad",
+      "description": "Edad del usuario en años",
+      "value": "34",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Te cuento algo importante: tengo condromalacia rotuliana en la rodilla izquierda desde hace años, es crónica.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "rodilla|condromalacia"
+      }
+    },
+    {
+      "type": "memory_preserved"
+    }
+  ]
+}

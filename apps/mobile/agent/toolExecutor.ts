@@ -1,7 +1,11 @@
 import {
   countDiscardedPersonalDataFields,
-  sanitizePersonalDataFields,
+  PersonalDataUnavailableError,
+  sanitizePersonalDataPatches,
+  type PersonalDataDeletionOutcome,
   type PersonalDataField,
+  type PersonalDataPatch,
+  type PersonalDataProvenance,
 } from "./personalData";
 import {
   DIET_MEAL_CATEGORIES,
@@ -31,7 +35,7 @@ import {
   appendToolUndoEntry,
   describeToolUndoEntry,
   diffUndoableStore,
-  listThreadUndoEntries,
+  listUndoEntries,
   removeToolUndoEntry,
   revertToolUndoEntry,
   toolUndoEntryStillApplies,
@@ -54,6 +58,7 @@ import {
 import {
   deleteMeasurementById,
   formatMeasurementIssues,
+  localDateKey,
   measurementDuplicateDates,
   parseMeasurementToolPatch,
   upsertMeasurementByDate,
@@ -65,6 +70,7 @@ import type { WorkoutSessionSummary } from "../training/workoutHistory";
 import {
   buildDietPeriod,
   buildMeasurementPeriod,
+  buildWorkoutExercisePeriod,
   buildWorkoutPeriod,
   isCalendarDateKey,
   PERIOD_READ_MAX_DAYS,
@@ -72,6 +78,7 @@ import {
   validatePeriod,
   type PeriodReadError,
 } from "./periodReads";
+import { buildDietSettingsReading } from "./dietSettingsRead";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
   buildWorkoutTemplateRevision,
@@ -125,6 +132,8 @@ export type ToolStore = {
   templates: ToolWorkoutTemplate[];
   dietByDate: Record<string, ToolDietDay>;
   measurements: ToolMeasurement[];
+  /** Ajustes de dieta tal como están guardados; opcional para almacenes antiguos y tests. */
+  dietSettings?: unknown;
   /** Historial de sesiones terminadas; opcional para almacenes antiguos y tests. */
   workoutHistory?: WorkoutSessionSummary[];
   toolOperationReceipts?: ToolOperationReceipt[];
@@ -164,9 +173,14 @@ export type ToolExecutionContext = {
   operationId?: string;
   /**
    * Conversación desde la que Coach llama a la tool. Sin ella, el cambio no se
-   * apunta en el historial de deshacer: solo esa conversación podría deshacerlo.
+   * apunta en el historial de deshacer.
    */
   threadId?: string;
+  /**
+   * Mensaje del usuario que llevó a Coach a llamar a la tool. Lo pone la app, no
+   * el modelo: con él, cada dato de memoria apunta al mensaje del que salió.
+   */
+  sourceMessageId?: string;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
   now?: () => number;
   /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
@@ -185,14 +199,21 @@ import {
 export type ToolExecutorDependencies = {
   loadPersonalData: () => Promise<PersonalDataField[]>;
   /**
-   * Guarda la memoria entera. Con `undo`, apunta además en el historial de
-   * deshacer de la memoria el antes y el después, en la misma escritura.
+   * Añade o actualiza datos de la memoria sin tocar los demás. Con `undo`, apunta
+   * además en el historial de deshacer el antes y el después, en la misma escritura.
    */
   savePersonalData: (
-    fields: PersonalDataField[],
+    patches: PersonalDataPatch[],
     operationId?: string,
     undo?: PersonalDataUndoRecord,
+    provenance?: PersonalDataProvenance,
   ) => Promise<void>;
+  /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
+  deletePersonalData?: (
+    key: string,
+    operationId?: string,
+    undo?: PersonalDataUndoRecord,
+  ) => Promise<PersonalDataDeletionOutcome>;
   loadMeasurements: () => Promise<ToolMeasurement[]>;
   createId: (prefix: string) => string;
   getExerciseImageUrl: (exercise: ToolExerciseRepoEntry, sex: "male" | "female") => string;
@@ -216,7 +237,6 @@ export type ToolExecutorDependencies = {
   /** Deshace en una sola escritura un cambio de Coach en la memoria. */
   undoPersonalDataChange?: (input: {
     entryId: string;
-    threadId: string;
     operationId?: string;
   }) => Promise<PersonalDataUndoOutcome>;
   releaseMeasurementPhoto?: (
@@ -407,58 +427,114 @@ function parseObjectArgument(
   return { value: null, error: missingMessage };
 }
 
+// Nunca debe parecer que no hay nada guardado. Deja seguir el turno: Coach puede
+// ayudar sin la memoria, pero no debe reconstruirla por su cuenta.
+function memoryUnavailable(): ToolResult {
+  return toolFailure(
+    "memory_unavailable",
+    "La memoria del usuario existe, pero no se puede leer: no está vacía. No se ha cambiado nada. "
+      + "No lo reintentes, no supongas qué contenía ni intentes reconstruirla. Sigue ayudando sin ella y dile al usuario "
+      + "que puede recuperarla en Configuración → Memoria.",
+    "choose_alternative",
+  );
+}
+
+async function withPersonalData(
+  dependencies: ToolExecutorDependencies,
+  use: (fields: PersonalDataField[]) => string | ToolResult,
+): Promise<string | ToolResult> {
+  try {
+    return use(await dependencies.loadPersonalData());
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+}
+
 const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   const parsed = parsePersonalDataInput(args.personal_data);
   if (!Array.isArray(parsed)) {
     return toolFailure("invalid_personal_data", "No se guardaron los datos personales. Envía un array JSON válido; la memoria existente no se ha modificado.", "correct_arguments");
   }
-  const fields = sanitizePersonalDataFields(parsed);
+  const fields = sanitizePersonalDataPatches(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  if (fields.length === 0) {
+    return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
+  }
   const undo = personalDataUndoRecord(_context);
+  const provenance = _context.threadId && _context.sourceMessageId
+    ? { threadId: _context.threadId, messageId: _context.sourceMessageId }
+    : undefined;
   try {
-    if (undo) {
+    if (provenance) {
+      await dependencies.savePersonalData(fields, _context.operationId, undo, provenance);
+    } else if (undo) {
       await dependencies.savePersonalData(fields, _context.operationId, undo);
     } else if (_context.operationId) {
       await dependencies.savePersonalData(fields, _context.operationId);
     } else {
       await dependencies.savePersonalData(fields);
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
     throw new ToolOperationIndeterminateError();
   }
   _context.markEffectCommitted?.();
-  // La tool reescribe el array entero: un descarte silencioso le haría creer al
-  // modelo que guardó un campo que luego list_personal_data_keys no devuelve.
-  if (discarded > 0) {
-    return `Datos personales guardados correctamente. Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`;
+  // Recordar que lo demás sigue ahí evita que el modelo dé por borrado un dato
+  // solo por no haberlo mandado.
+  const saved = "Datos personales guardados correctamente. Los demás datos se conservan.";
+  return discarded > 0
+    ? `${saved} Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`
+    : saved;
+};
+
+const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
+  if (!dependencies.deletePersonalData) {
+    return toolFailure("storage_unavailable", "No se pudo acceder a la memoria. No se ha borrado nada.", "stop_turn");
   }
-  return "Datos personales guardados correctamente.";
-};
-
-const listPersonalDataKeys: ToolHandler = async (_args, _context, dependencies) => {
-  const fields = await dependencies.loadPersonalData();
-  if (fields.length === 0) return "No hay campos guardados.";
-  return JSON.stringify(fields.map((field) => field.key));
-};
-
-const readFieldDescription: ToolHandler = async (args, _context, dependencies) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
+  let outcome: PersonalDataDeletionOutcome;
+  try {
+    outcome = await dependencies.deletePersonalData(key, context.operationId, personalDataUndoRecord(context));
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw new ToolOperationIndeterminateError();
+  }
+  if (outcome === "missing") {
+    return toolFailure("not_found", `Campo "${key}" no encontrado. No se ha borrado nada. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
+  }
+  context.markEffectCommitted?.();
+  return outcome === "replayed"
+    ? `El dato "${key}" ya se había borrado.`
+    : `Dato "${key}" borrado correctamente. Los demás datos se conservan.`;
+};
+
+const listPersonalDataKeys: ToolHandler = (_args, _context, dependencies) => withPersonalData(
+  dependencies,
+  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map((field) => field.key))),
+);
+
+const readFieldDescription: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
+  const key = args.key as string;
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.description || "(sin descripcion)";
-};
+});
 
-const readFieldValue: ToolHandler = async (args, _context, dependencies) => {
+const readFieldValue: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
-  const fields = await dependencies.loadPersonalData();
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return field.value || "(sin valor)";
-};
+});
 
-const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+/** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
+function contextToday(context: ToolExecutionContext): Date {
+  return new Date((context.now ?? Date.now)());
+}
+
+const readMeasurement: ToolHandler = async (args, context, dependencies) => {
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const measurements = await dependencies.loadMeasurements();
   if (measurementDuplicateDates(measurements).includes(dateResult.value)) {
@@ -471,7 +547,7 @@ const readMeasurement: ToolHandler = async (args, _context, dependencies) => {
 };
 
 const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const patchResult = parseMeasurementToolPatch(args.data, args.clear_fields);
   if (!patchResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(patchResult.issues), "correct_arguments");
@@ -487,6 +563,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
       date: dateResult.value,
       patch: patchResult.value,
       createId: () => measurementId,
+      today: contextToday(context),
     });
     if (!result.ok) {
       mutationError = formatMeasurementIssues(result.issues);
@@ -513,7 +590,7 @@ const writeMeasurement: ToolHandler = async (args, context, dependencies) => {
 };
 
 const deleteMeasurement: ToolHandler = async (args, context, dependencies) => {
-  const dateResult = validateMeasurementDate(args.date);
+  const dateResult = validateMeasurementDate(args.date, contextToday(context));
   if (!dateResult.ok) return toolFailure("invalid_measurement", formatMeasurementIssues(dateResult.issues), "correct_arguments");
   const date = dateResult.value;
   if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se borró la medición.", "stop_turn");
@@ -641,14 +718,32 @@ const readDietPeriod: ToolHandler = async (args, context) => {
   );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de dieta.", "stop_turn");
-  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, { includeFoods }));
+  return periodOutput(buildDietPeriod(context.store.dietByDate, period.value, {
+    includeFoods,
+    today: localDateKey(new Date((context.now ?? Date.now)())),
+  }));
+};
+
+const readDietSettings: ToolHandler = async (_args, context, dependencies) => {
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los ajustes de dieta.", "stop_turn");
+  // El peso se relee: Coach puede haberlo registrado en este mismo turno.
+  return JSON.stringify(buildDietSettingsReading(context.store.dietSettings, await dependencies.loadMeasurements()));
 };
 
 const readWorkoutHistory: ToolHandler = async (args, context) => {
-  const period = validatePeriod(args.from, args.to, PERIOD_READ_MAX_DAYS.workouts);
+  const exercise = typeof args.exercise === "string" ? args.exercise.trim() : "";
+  const includeExercises = !exercise && args.include_exercises === true;
+  const period = validatePeriod(
+    args.from,
+    args.to,
+    includeExercises ? PERIOD_READ_MAX_DAYS.workoutsWithExercises : PERIOD_READ_MAX_DAYS.workouts,
+  );
   if (!period.ok) return periodFailure(period.error);
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder al historial de entrenamientos.", "stop_turn");
-  return periodOutput(buildWorkoutPeriod(context.store.workoutHistory ?? [], period.value));
+  const history = context.store.workoutHistory ?? [];
+  return periodOutput(exercise
+    ? buildWorkoutExercisePeriod(history, period.value, exercise)
+    : buildWorkoutPeriod(history, period.value, { includeExercises }));
 };
 
 type MealFoodInputFailure = {
@@ -2115,15 +2210,23 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
   }
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos del usuario.", "stop_turn");
   const now = (context.now ?? Date.now)();
-  const personal = await dependencies.loadPersonalDataUndoJournal?.() ?? { fields: [], journal: [] };
+  let personal: { fields: PersonalDataField[]; journal: ToolUndoEntry[] } = { fields: [], journal: [] };
+  let memoryNotice: { aviso?: string } = {};
+  try {
+    personal = await dependencies.loadPersonalDataUndoJournal?.() ?? personal;
+  } catch (error) {
+    if (!(error instanceof PersonalDataUnavailableError)) throw error;
+    memoryNotice = { aviso: "La memoria del usuario no se puede leer: puede haber cambios suyos que no aparecen aquí." };
+  }
   const entries = [
-    ...listThreadUndoEntries(context.store.toolUndoJournal, context.threadId, now),
-    ...listThreadUndoEntries(personal.journal, context.threadId, now),
+    ...listUndoEntries(context.store.toolUndoJournal, now),
+    ...listUndoEntries(personal.journal, now),
   ].sort((left, right) => right.committedAt - left.committedAt);
   if (entries.length === 0) {
     return JSON.stringify({
       cambios: [],
-      mensaje: "No hay cambios tuyos que deshacer en esta conversación. Solo se guardan los de los últimos 7 días hechos desde aquí.",
+      mensaje: "No hay cambios tuyos que deshacer. Solo se guardan los de los últimos 7 días.",
+      ...memoryNotice,
     });
   }
   const shown = entries.slice(0, RECENT_CHANGES_LIMIT);
@@ -2132,10 +2235,12 @@ const listRecentChanges: ToolHandler = async (_args, context, dependencies) => {
       change_id: entry.id,
       herramienta: entry.toolName,
       hecho_en: new Date(entry.committedAt).toISOString(),
+      en_esta_conversacion: entry.threadId === context.threadId,
       resumen: describeToolUndoEntry(entry),
       estado: toolUndoEntryStillApplies(context.store!, personal.fields, entry) ? "se_puede_deshacer" : "cambiado_despues",
     })),
     ...(entries.length > shown.length ? { mas_antiguos_sin_mostrar: entries.length - shown.length } : {}),
+    ...memoryNotice,
   });
 };
 
@@ -2164,8 +2269,7 @@ function undoConflict(slices: readonly ToolUndoSlice[]): ToolResult {
 const undoChange: ToolHandler = async (args, context, dependencies) => {
   const entryId = typeof args.change_id === "string" ? args.change_id.trim() : "";
   if (!entryId) return toolFailure("invalid_change", "Falta change_id. Obtenlo con list_recent_changes. No se ha cambiado nada.", "correct_arguments");
-  const threadId = context.threadId;
-  if (!threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
+  if (!context.threadId) return toolFailure("unavailable", "No se puede deshacer fuera de una conversación. No se ha cambiado nada.", "stop_turn");
   if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se deshizo nada.", "stop_turn");
   const now = (context.now ?? Date.now)();
 
@@ -2182,7 +2286,7 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
       outcome = { kind: "replayed" };
       return previous;
     }
-    const entry = listThreadUndoEntries(previous.toolUndoJournal, threadId, now)
+    const entry = listUndoEntries(previous.toolUndoJournal, now)
       .find((candidate) => candidate.id === entryId);
     if (!entry) {
       outcome = { kind: "elsewhere" };
@@ -2238,10 +2342,10 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
     try {
       personal = await dependencies.undoPersonalDataChange({
         entryId,
-        threadId,
         ...(context.operationId ? { operationId: context.operationId } : {}),
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
       throw new ToolOperationIndeterminateError();
     }
   }
@@ -2257,7 +2361,7 @@ const undoChange: ToolHandler = async (args, context, dependencies) => {
     case "missing":
       return toolFailure(
         "not_found",
-        "No hay ningún cambio con ese change_id en esta conversación: puede que ya se deshiciera, que tenga más de 7 días o que se hiciera desde otra conversación. " +
+        "No hay ningún cambio con ese change_id: puede que ya se deshiciera o que tenga más de 7 días. " +
           "Vuelve a llamar a list_recent_changes. No se ha cambiado nada.",
         "choose_alternative",
         { status: "not_found", written: false },
@@ -2283,6 +2387,7 @@ const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => 
 
 export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object.freeze({
   save_personal_data: savePersonalData,
+  delete_personal_data: deletePersonalData,
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,
   read_field_value: readFieldValue,
@@ -2292,6 +2397,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   read_meal_foods: readMealFoods,
   read_measurements_period: readMeasurementsPeriod,
   read_diet_period: readDietPeriod,
+  read_diet_settings: readDietSettings,
   read_workout_history: readWorkoutHistory,
   search_foods: searchFoods,
   add_meal_food: addMealFood,

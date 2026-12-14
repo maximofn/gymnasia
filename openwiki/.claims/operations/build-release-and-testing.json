@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:34524410befbeeda9805473e11a5adaa97bfe8d3ee7d3f9e2297914ad9029587",
+  "pageVersion": "sha256:00606b171000a3960498e300c9e04d7da986ba8cbc3c91472209c82c5281bc75",
   "claims": [
     {
       "id": "claim_b6ce0be648324cb693c61680ef4a75d1",
@@ -486,23 +486,27 @@
     },
     {
       "id": "claim_f6c5e4d62fcd43519c590ec953cb416f",
-      "statement": "La salida del guest no se considera evidencia suficiente: el verificador independiente comprueba AAB con bundletool y firma JAR, APK con herramientas Android, y para ambos contrasta bytes, metadatos locales, manifest, certificado, permisos, configuración y snapshot contra la fuente y transacción exactas.",
+      "statement": "La salida del guest no se considera evidencia suficiente: `verify-artifacts` descarga AAB/APK en cuarentena y los liga a los intentos antes de invocar un verificador independiente. Para AAB éste fija el SHA/versión de bundletool, valida el bundle, extrae manifest y exige firma JAR y mapeo R8; para APK usa apkanalyzer, apksigner y aapt2. En ambos contrasta bytes, metadatos locales, fuente/transacción, manifest, certificado, permisos, configuración, snapshot, sonidos, MIME/nombre y alineación de bibliotecas nativas de 64 bits a 16 KB.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/build-apk.yml#L493-L571",
-          "version": "repo-lines-v1:sha256:22c3b43c376a06cb278672bf9a5370d2243c2a5ff0cae1d3f771c4f13a273894:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzM4NGQ1YTM3NzI0NGI3NjJkNTM5ZjlmODcwYTZmOTFhZmQ5MjhlODJjODBlOTljYzFmODFmNGQyZTJhNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NjlmNzIzZGFiOWUwYjk3ODg2Mjg2NzFlM2M3ZWQ1YjcwYWIzZWI4NWJiZDdjZDA3MzU2ZjBiZjFjY2U3MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4YzRkMDY1ZTRiZTQzYmRhYmY2YTZlMzZjOWViMzRiZmE1NGM1NmViZDVhNzgwZTAxZDkzODhjMWIzNjYzYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwODEzZDI0NGE0NTc2Y2I1NTZkNzdmODE3ODFlMzM4MTAwNjI1YmEwMjY2ZDBmZjkzN2ZjNTBhOTg1MzkxNmYifQ"
+          "resource": "repo://.github/workflows/build-apk.yml#L491-L590",
+          "version": "repo-lines-v1:sha256:50a27cca1252344197a7813af41156ce014bf3aa64ce0570112f887aa4aca46a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwNTVmMTdmMjkzMmIxNTNjNTIwZjdiMDRiOWUxOTQzZmQ1ZGYyZGVjNjg0NWMwNGRhM2ZiNDZkMzlmOWQyNjJkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODY5ZjcyM2RhYjllMGI5Nzg4NjI4NjcxZTNjN2VkNWI3MGFiM2ViODViYmQ3Y2QwNzM1NmYwYmYxY2NlNzAwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZmRmYzEwMGZlZDU4MTI3NmYwYzA0OWVhMjA5MjJiM2YwYmQzYWY0ZDg0MGFjNjM3OTQxY2QxZGIxODZiOTlhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNjkxYzZkNWNjM2JhNjZiZjE3M2JiZDNjMjkzODU0NjM0MTFmNWEyZDFlNDBjMjhhNzZlMTMwNzE4MzcxNGViIn0"
         },
         {
-          "resource": "repo://scripts/production-release/verify-artifact.mjs#L149-L217",
-          "version": "repo-lines-v1:sha256:793dba71756426d431aef87c052ce0c63ebef539aea11d52cc535cf2b4eaefdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2YmQ2ODg0YThlNGY4Y2NjNzNmOTNmNjdmYmY1MzczMDg0Y2M0ZDgxZWM1ZGUxYjY3OGJkZDE0ZjcxNmUyNzcifQ"
+          "resource": "repo://scripts/production-release/native-alignment.test.mjs#L85-L145",
+          "version": "repo-lines-v1:sha256:82154b21d3472fef72c1d9082c1a7233c7b6f287e8f772b53ef315dee45ae91d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZDE1YzhmYTM5YzI4MjE4Y2FlNzI3NWY4NDBiNWU4MTk3YmMyZGIzYTEyNGFmY2ExMDQ5NmIxMWE3ZTViMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NjYwODYxOGNmYzczNGZjNGY1YmIxYmVhZDc0YWJkY2RkNjIyMjBjOWVlNTY3NGEzOWNmZWIwMjk3NTUzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMjYwYTE4NzJiOTM1OWY1YTMyMGNmYjE3NmMxMWE0NDM0OTM1NmNlYzQwYWVlOWRmMGE1YTI0OWQ1N2M4NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNmNmOTJhZTA5NDcxYjFjNTJjMGMyYjA4MjcwYWJiMjUwNWZjYzhiZWI3NjkyMWIxZjQ5MDUzZjU2Zjc2NjYifQ"
         },
         {
-          "resource": "repo://scripts/production-release/verify-artifact.mjs#L65-L87",
-          "version": "repo-lines-v1:sha256:3c6f0f07da920d17a6d62ae6670c33053f8fc976dd51341ce8031019a9bad4a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2N2Y1ZTE4MjRmM2Y0ZjE2M2U5YzJmODUxMzdiNTliZjVlYTgyYzNmZWViZGNiZmNlOGRjNjU4ZTUyNGJiZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYmFiYzNmMDExNTA1NmNjZTA0MWY0NDA1MjY5NWVkYjhkZmEzMGNkZmM1YTg0YjEzNzdlZDBhMjk2ZWRlZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiOTJkYjQwNjZjMWFjZGZmODgwYTkxYjIzYmI5OGJmMWU1OWExMzk0ODE1OTM3NzM5YTZhYjYxODA1MzJiNGYifQ"
+          "resource": "repo://scripts/production-release/production-release.mjs#L406-L609",
+          "version": "repo-lines-v1:sha256:6c307c1884122aacc062a798d40ff169a3a6c677fc419af59c1e303904bdef18:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NmZiODRlNjVjNjgyYTM5ZGNjYmIwYjVjNzQyMDE2N2NlMTZhYTBkZDc2YjIzNTJkNGZlNGNhMzI3YmYzYmJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMDcwMzE3YTE0ODY1MmQ4MzdjZjNkNzBmNWI4MGY4Y2QxYzNlODJlZWRjNzVjNTU0OWFjMjVhMTY0M2QyYWIxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhZGFlMzEyZmVkMzE3YTAxNjNhMTVhN2ZiZjgxOWFiZjYxMWNlODhlZjdmNTUzOGE0MTMzMTFiNDAxNDE5Mzc4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkYTQ2NzllZWI4ZDBjMTg1ZGVhMmRjNDYwZGM0NmJlYjk0YjFiMWQwODkzZTk5YmI1ZWE4NDQyN2U5MzgxMWQwIn0"
         },
         {
-          "resource": "repo://scripts/production-release/verify-artifact.mjs#L93-L146",
-          "version": "repo-lines-v1:sha256:e34782698daf044d2d8f784c28c7e534ae051660515e81af1cfd75cc5da4ff95:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjdlMGZmMDhlYjI2Y2U0YjJkMDI4Yzk3ZmNlZGM5ODM4ZmI4YzkzYzY3NWUzMjMyN2E0N2JhNzViYjY1ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNGE0MGViMzFkOGM3N2ZlMTM0ZmRkMmViNWM4YmJiYjFhYmFkOTJhYjMxOGYzZDUzNzgwYTg4ZTRjMDRkMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZmZhM2FmNWFlZjgwOGI0YTAwOWZiNGUyY2I0M2JjZmZmOTVhMmRiZGQyYWQzODE4YjNhYThkMmI3YjllYjIifQ"
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L171-L257",
+          "version": "repo-lines-v1:sha256:649ff75ca986e94be56c732a62279bc89b9fe64e7bf3c43479c404345b5d04d5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2I5Mjc1MTIyZDJmYzViNTU2YTVmZjM4YzdkN2NhNTVhNGY4ZTliZGI1MDU4Y2M2NWNjYmVhYTNkNmI1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZGRmMWE3ODZiZDQwZGJhZGRkODI0OTk0NTgxZmQxYjBkNGViYmU1NmFjY2M0NTExMGI2ZjYzOGUwMTNkYWYifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L77-L168",
+          "version": "repo-lines-v1:sha256:e5709e630931f4e986bffcc7c1f84f54e770e73dd1aa14b1ae05f9688a9be41e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNThhZTI0NWI0YWVkNjE0YTZhMzI3YjMzNTc4OTYyNDlkYzI0YWQyZDk0ZmNhMzk2Mzk1MGViMDMzYTJiYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzN2E4ZmM4Y2UwODMzYjhjZDllN2I2ZmI0NDllYTNkZjljODI3ODY2MzYzNzAwNGQ1OWEwZTA5OTMyZTViNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZmZhM2FmNWFlZjgwOGI0YTAwOWZiNGUyY2I0M2JjZmZmOTVhMmRiZGQyYWQzODE4YjNhYThkMmI3YjllYjIifQ"
         }
       ]
     },
@@ -526,27 +530,31 @@
     },
     {
       "id": "claim_f1def42e49b844f3be33dcac44c89144",
-      "statement": "Las capas de validación no son equivalentes: `npm test` encadena Vitest móvil, dev-store y límites; las E2E web son entradas separadas; los gates de fuente de release añaden políticas, permisos, configuración nativa, inventario, legales, tipado y una exportación Android previa a Gradle; y la verificación de AAB/APK opera sobre los bytes compilados, sin sustituir una prueba de instalación y comportamiento en dispositivo.",
+      "statement": "Las capas de validación no son equivalentes: `npm test` encadena Vitest móvil, dev-store y límites, mientras que las E2E web son entradas separadas; los gates de fuente de release añaden políticas, permisos, configuración nativa, inventario, legales, tipado, exportación Android y las E2E web de agente y entrenamiento. La verificación AAB/APK inspecciona bytes compilados y su contrato de publicación, pero no sustituye una instalación, actualización, migración o prueba de comportamiento en dispositivo.",
       "evidence": [
         {
           "resource": "repo://apps/mobile/package.json#L13-L22",
           "version": "repo-lines-v1:sha256:bf35e616c65efa532114d8c76f7dbbd7a03ea883b54ad13aabe31f9366c2c213:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YzUyZjY1NDYwYThiOTZiZjExMTZiODAzYjcwZTUzNmQxMzkwMDgyNTNhYTM1MDFmYWMzNWRkYjhlOWE4ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NzMyYjg2MzkzODYzMjA5NGEzZjZlYmM1NTNjZDI1NWNlMTdhN2E5MzVlYmYzYzVlZmEzMGY4ZWYyMTgwNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNDc3YjE0ODMwMDU0YjI4NDJjY2Q1MjFkMmEyNzg0YzU0MjQzYjExMGQzNmU4M2U2ZTIwZDYyZjZjNDQ0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMGMxZmVkZGViOTg2YjhkZTYyYmZjNzNiYjY0OTI5NmNhOWRkZDEzMjk5NmU5MGMxMDBkYjc5YmY3ODlhMjMifQ"
         },
         {
-          "resource": "repo://apps/mobile/vitest.config.mts#L3-L21",
-          "version": "repo-lines-v1:sha256:196731ab23dde5c6fb0ec23cc76b700a711c017e2eba3a38534de158ec48a025:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyY2VjYjE0NGE0NmY1ZGNmMTJhNjE2OWZjZWVkNzY5NWU4Mjk0YjA5MGRlNzZmMzY2MWNkZDAyNDkzMDAxNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNmQ1NjlkMTVkZjJlMGU3NTI1MmRmNWIxZjRmZGRlOTI1MDM0NjE2OTVhYjMwYzY0ZTEwYTVhYTExMGRkNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+          "resource": "repo://apps/mobile/scripts/agent-chat.e2e.mjs#L80-L149",
+          "version": "repo-lines-v1:sha256:a426faee5687c36741cc56ad92b645deeccab3a7e6ab800706fc3ea525ac7f87:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmYTkwNjg1YmRkNWNkMjAzNTdhZWMyZDY5M2MzYWVjZDM5M2M2NWJkNTNhMGI4OWRkZTY4NjBmMjhiYTc0ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MjQwY2YwZGYxNWZlNWYyMDk4YTFjYzI5ZWQzMjAzODA0OTIyZjhhNDczNzQ0NDIwMjMxZTU0ODJkYWZiNmUifQ"
         },
         {
-          "resource": "repo://package.json#L47-L88",
-          "version": "repo-lines-v1:sha256:1a034bf01c94fd8ca60774c050c01426be853b89fe6cc1ad551a21ab048ffe60:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YzI3ZjNjNWJjOTJkYzU0YjAxYjQ0YTk1YTFjYWVkZDM4YzQyZTVmM2JiMGMzNDlkZDAwZTg0MzcyYjM2ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2OTRlY2NhNzkyMjVlNGY1ZGZmMzViZmNlYzhkOThiNTlhZGJmMTUzOWRkMzkxNzQ2NjE2NGQzOWI5NzFmNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+          "resource": "repo://apps/mobile/scripts/storage-recovery.e2e.mjs#L80-L145",
+          "version": "repo-lines-v1:sha256:e409bd87ecb827bd98f7f55334893a88ebe04ecb58d1e0148f6c3373553034c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZjM1MDUxNWM0YTM4NGY5OGM2OGE4MWZmMWU3NzYwZDkzMDk5YmY5NzZmMzZkODhkNmVkYzE1M2Y4OTg1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZmExYTU3N2E1Y2FhYWZkNzc3MGVjYTEwMTA3OTcxNjdhMmEyMWM1ZDY3NDExN2YzZDZjZmM0MmRhYzgxNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5OGQ1OWE3MDZjNTE1YWYxYWUyMzNkMDYzNmZkMWUyYmY1OWY5MzBmMTYwY2FhNTFmOWUzNjk1OGZlZjhjZTEifQ"
         },
         {
-          "resource": "repo://scripts/production-release/production-release.mjs#L22-L47",
+          "resource": "repo://package.json#L28-L97",
+          "version": "repo-lines-v1:sha256:03aa12d5f5cee5f0a9a6e58cc441d917c4abfc861d24bd7b325463f43836c6bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/production-release.mjs#L23-L48",
           "version": "repo-lines-v1:sha256:c852761381ce44231fce166d3d0cb4c9ca564de8e574c06562e404b8b2a1c405:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYTdlZDQ5NTg5OTEzNWMxYjc0Zjc5YjU3YjY0YWQwM2I1MDIwZTU2YzU5YWQzYjg1YTI3NTQ0NTIwMmMxZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZTI2Y2Q5MjM2NmY2MGQ4ZWQ5MmQwMjM5ZjA3ZmVmNzRjYWMxNGFhNjlhZGRmOWMyY2MwZDExZWIwMGE0NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1OWMwOTA2MDI0YmRiZjMxOWI3Y2MzYjU5NWVjZjVkYTI1NGI2YzQ0YjY2ZWY1ZmYzNGMzZTZlZWZkMTMyOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0MmIxNWM2ZjkxMjg0MTBiMTFmNDNkZDg1MGM5NTE0ZmIxNzNhYTBhNzhjMWI1NTUzODljZjEzZWJmMjA2MDIifQ"
         },
         {
-          "resource": "repo://scripts/production-release/verify-artifact.mjs#L93-L146",
-          "version": "repo-lines-v1:sha256:b5adfc5150fcac9405bc4981bf48c23ec16f24cbb5973b2f7bbdb638571f4462:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZTkzYTBkNmMzNzE1NGM2OGExMjJiYjkyM2I1NGY2NmVlNWNiODM0NDliOWViNGIyZDQxMjg4MGJiY2NjMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxYmZmNTEzNGFlNDE4NzVjNDAwN2RmNjI5NmExN2M3NjFhNGIwZmNlNWExYmJmZjlkY2NjYWNmYjc5OThkZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2IzMTY0YTQ2YTBiZTk5YzQxZTkzODkyZGRkZmI5ZTQ1ZTc2OTM5NDM4N2RmMDFkNzM0N2M4MjE0Nzg4OGIifQ"
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L171-L257",
+          "version": "repo-lines-v1:sha256:649ff75ca986e94be56c732a62279bc89b9fe64e7bf3c43479c404345b5d04d5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2I5Mjc1MTIyZDJmYzViNTU2YTVmZjM4YzdkN2NhNTVhNGY4ZTliZGI1MDU4Y2M2NWNjYmVhYTNkNmI1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZGRmMWE3ODZiZDQwZGJhZGRkODI0OTk0NTgxZmQxYjBkNGViYmU1NmFjY2M0NTExMGI2ZjYzOGUwMTNkYWYifQ"
         }
       ]
     },
@@ -681,10 +689,28 @@
           "version": "repo-lines-v1:sha256:968673d2ff75979ae5e265c801556ee53f3b2de6e6cdd5d13cde1ab0f6e426a2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JlMmMyOTZmMGFkNmU5MTY5MTYzOTM3MDgyMGIyNGJmNDAwMDhiZTIzZDNiYjUwODJiMjQ3OTNjOWNlYzQwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWM3MTY5MGQ2N2EyODA0ZDQ4NDI4ZmYxYTI2ODlhMTQ5Mzg5YzdjMWM0NWJhMWY3MzU3ZjdkZmI0MDQ3ZDQ4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzEyNGE4Nzk0NGExZjMzMmVlNWZmZTE2YzcyNGFmYWIyMDdhNGM2MjljZWE0NDE4YTE3Yjc0Yjc0NDdiNDIzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_1e57167a83b24a85be949f16d3aa6e85",
+      "statement": "El verificador de artefactos falla cerrado si no hay bibliotecas de 64 bits inspeccionables y alineadas a 16 KB; en APK exige además que estén sin comprimir y con el offset ZIP alineado, mientras que en AAB puede inspeccionarlas aunque estén comprimidas.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/production-release/native-alignment.mjs",
+          "version": "repo-file-v1:sha256:b6366d09f00c2504b01493bd39f0b5bb8b8e374740a14a3fc7c2d6ab3292bff8"
+        },
+        {
+          "resource": "repo://scripts/production-release/native-alignment.test.mjs#L85-L145",
+          "version": "repo-lines-v1:sha256:82154b21d3472fef72c1d9082c1a7233c7b6f287e8f772b53ef315dee45ae91d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZDE1YzhmYTM5YzI4MjE4Y2FlNzI3NWY4NDBiNWU4MTk3YmMyZGIzYTEyNGFmY2ExMDQ5NmIxMWE3ZTViMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NjYwODYxOGNmYzczNGZjNGY1YmIxYmVhZDc0YWJkY2RkNjIyMjBjOWVlNTY3NGEzOWNmZWIwMjk3NTUzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMjYwYTE4NzJiOTM1OWY1YTMyMGNmYjE3NmMxMWE0NDM0OTM1NmNlYzQwYWVlOWRmMGE1YTI0OWQ1N2M4NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNmNmOTJhZTA5NDcxYjFjNTJjMGMyYjA4MjcwYWJiMjUwNWZjYzhiZWI3NjkyMWIxZjQ5MDUzZjU2Zjc2NjYifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/production-release.mjs#L537-L538",
+          "version": "repo-lines-v1:sha256:20d7f50a7341a9ec23ece40f8e5e8440f8f48fac6a5dc6a4975587905c8db657:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ0ODY0ZWRmY2VkOTM5NWNlMjI5MjZlNDkyODg0YjFhMTkxOTIyNTU2NTk2ODBiYWM4ZGQ1YTlkNGVkMGY2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUxMmI2MTE4OTQzZTMwYzAwNjgzM2U3ODE2MzBhNTNiMzJmNDE3ZWY1Zjk3OTVjM2YxMmYzMzA4MDI0YzVkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzA2MTBjODRmYjRkMThiZTlhMzE1NThmMGNlMGNjOTEzMjJiMjg3MmRjYWRkOWMwNzExZDMyN2VhZjIwNWU4MyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-07T21:06:02.321Z"
+    "at": "2026-12-11T00:48:00.866Z"
   }
 }

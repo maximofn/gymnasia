@@ -109,6 +109,13 @@ Para un ticket nuevo, añadirlo a mano al array `tickets` de su grupo:
 
 Notas sobre el modelo de datos:
 
+- Una épica puede declarar `order`: su orden de trabajo, que se pinta como una
+  lista numerada dentro de su tarjeta, bajo el resumen. Cada paso tiene `title`,
+  `tickets` (los identifiers, en orden) y `why` opcional. Puede nombrar tickets de
+  otras épicas cuando el paso depende de ellos; el test exige que existan en el
+  tablero y que no se repitan. Es distinto de `recommendedOrder`, que ordena todo
+  el proyecto entre épicas.
+
 - `dependsOn` y `related` pueden apuntar a un ticket o a una épica. Toda referencia
   debe existir en el propio JSON — el test lo comprueba.
 - `baseline` (✅ hecho / 🟡 parcial / ❌ sin hacer) es el estado de partida en el

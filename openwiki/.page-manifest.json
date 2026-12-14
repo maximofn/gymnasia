@@ -2,39 +2,39 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/agent/provider-configuration.md": {
-      "pageVersion": "sha256:226151efd7bb3c3069bf5cb14c10aa65caaeb2c75da410066af8a16281feef49",
+      "pageVersion": "sha256:abca7cdbd8d0fbd1bc7e580c59fce843684da4451746add986b12310dfda7c6d",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "5e3858f1-c505-4f87-a6b2-3a5ae0fd954d",
+      "gitHead": "79e4139b18c4730c7435e38a814b022ae6ddf967",
+      "sourceFingerprint": "sha256:89767540253bae0a2e2b55e2fca5b7e6b367473bddb91489c489d834f2201fe1"
     },
     "/openwiki/agent/provider-streaming.md": {
-      "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
-      "sourceFingerprint": "sha256:7fdb7fd5895066cfe7a3445b20099d361eb2de84ba7eed47d025d32ab318f08e",
-      "pageVersion": "sha256:c7e408fd9f3b799fdfad5ba96f38a52c5bb3b8d8b13431d7f192fec47179d3fe",
+      "pageVersion": "sha256:a7266388475b93e7dc1f7c1c70fd6959b7dc98040afd59e6d47261bf4478247f",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "8554a327-b55c-456c-9e45-1e7545c96004"
+      "completedRunId": "5e3858f1-c505-4f87-a6b2-3a5ae0fd954d",
+      "gitHead": "79e4139b18c4730c7435e38a814b022ae6ddf967",
+      "sourceFingerprint": "sha256:89767540253bae0a2e2b55e2fca5b7e6b367473bddb91489c489d834f2201fe1"
     },
     "/openwiki/agent/runtime.md": {
-      "pageVersion": "sha256:04068ada03bf0e10f63069218d152699ef4426d5cfd92db6f287329dd16bd1ca",
+      "pageVersion": "sha256:0a153cbed004830490bb28a5bd1e4a332253084a1d2eae118fe40b19aafc39af",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "5e3858f1-c505-4f87-a6b2-3a5ae0fd954d",
+      "gitHead": "79e4139b18c4730c7435e38a814b022ae6ddf967",
+      "sourceFingerprint": "sha256:89767540253bae0a2e2b55e2fca5b7e6b367473bddb91489c489d834f2201fe1"
     },
     "/openwiki/architecture/overview.md": {
-      "pageVersion": "sha256:b7c202da04d61af13fdece1fe13380130a6077ca8cac132b9b7c8130ca9e08db",
+      "pageVersion": "sha256:c42778bc3c577d6e94e1e97be19f14fa162ca0c31bc5d6a8e3317567cb05a451",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "5e3858f1-c505-4f87-a6b2-3a5ae0fd954d",
+      "gitHead": "79e4139b18c4730c7435e38a814b022ae6ddf967",
+      "sourceFingerprint": "sha256:89767540253bae0a2e2b55e2fca5b7e6b367473bddb91489c489d834f2201fe1"
     },
     "/openwiki/architecture/policy-delivery.md": {
-      "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
-      "sourceFingerprint": "sha256:7fdb7fd5895066cfe7a3445b20099d361eb2de84ba7eed47d025d32ab318f08e",
-      "pageVersion": "sha256:a0eb58747b07a7db509c03bbee17856dcda60f1e555aa47679be6d0539a7d3a2",
+      "pageVersion": "sha256:b55bc46f52aacf797091941039d1b4eafc240b6f5797c9f1b50b8061f6676e35",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "d11a484c-50f3-4224-a128-bb385eddd58f"
+      "completedRunId": "5e3858f1-c505-4f87-a6b2-3a5ae0fd954d",
+      "gitHead": "79e4139b18c4730c7435e38a814b022ae6ddf967",
+      "sourceFingerprint": "sha256:89767540253bae0a2e2b55e2fca5b7e6b367473bddb91489c489d834f2201fe1"
     },
     "/openwiki/content/image-generation.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
@@ -51,11 +51,11 @@
       "completedRunId": "b29ff7d9-5e6f-4812-999a-4ac62b8a5a91"
     },
     "/openwiki/integrations/vivagym-and-updates.md": {
-      "pageVersion": "sha256:9fa824ae41e30be60491744d614fab1db71b8ab5372e7bae4994cd93bb1e7852",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:a6fbae9c4a9f4c9e39e98c6fba937b41405b6e9a0a4189cd2a9594c9d0ea3ed4",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/mobile/application-shell.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
@@ -72,25 +72,25 @@
       "completedRunId": "f2c7e676-7180-4d29-a058-eba594b4b8df"
     },
     "/openwiki/mobile/local-state-and-backup.md": {
-      "pageVersion": "sha256:c86acc9ce216b274dc8212eadb6a6281300420f2ab8ecf7ee6f28eea0533b1f5",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:d88400b831b038e3ffb03b9b3132ce27bcbf0641ec8b80a1ef04fc291c5b5fb8",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/mobile/measurements.md": {
-      "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
-      "sourceFingerprint": "sha256:7fdb7fd5895066cfe7a3445b20099d361eb2de84ba7eed47d025d32ab318f08e",
-      "pageVersion": "sha256:bc9cd960a89a038142b08f57576c6aa99cb5f29b5f4eecbc492e984eab298354",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:f60956eb502b215da5dacea9014bc75f768ba1f54f802e6241fb198f3cc7d775",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "8554a327-b55c-456c-9e45-1e7545c96004"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/mobile/portable-encryption-and-recovery.md": {
-      "pageVersion": "sha256:cb245e4f5eca9d3e5a56ef3a2681b11073953679ecb04edd923f38e0113ce871",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:7f9c3a22ef45554203054ca4caf504f83198affca739aa798ece2a23e42b7a8f",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/mobile/training.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
@@ -100,18 +100,18 @@
       "completedRunId": "c62e50e3-0fd8-4b61-b23f-49b00a4c99d8"
     },
     "/openwiki/operations/android-permissions.md": {
-      "pageVersion": "sha256:6aabb9f8bb9b6d3877ba421707d15f87622a5e1ed9b7cd6fadf799fc4a50e640",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:03f1ac34c4a2cfd7f88386256808ada1b3c9c49d66591050023610be16024d03",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "a0ff7ac4-f6a3-428e-bfd4-1cef8d8f9968",
-      "gitHead": "0be4aac99ce8fa36d3388c18ca9e72bfc7a216f8",
-      "sourceFingerprint": "sha256:b9b0a7466de72958efb217d89da604123cac8f34dd404b0989b9d4b5269f247c"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/operations/build-release-and-testing.md": {
-      "gitHead": "08ab8612a1a22de28e683010b59b4b646c2dbc8d",
-      "sourceFingerprint": "sha256:5bcadf0ffc79720dc40bfcf8a91bb145302be66657e6fb838cf45698bf934406",
-      "pageVersion": "sha256:34524410befbeeda9805473e11a5adaa97bfe8d3ee7d3f9e2297914ad9029587",
+      "gitHead": "314bbe45195c46e6acd3178df8e61f833482a2ac",
+      "sourceFingerprint": "sha256:ea3721b39c8f149339fe5d97d15790eab741400cb4389e351911651a20c551d0",
+      "pageVersion": "sha256:00606b171000a3960498e300c9e04d7da986ba8cbc3c91472209c82c5281bc75",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "f2c7e676-7180-4d29-a058-eba594b4b8df"
+      "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/operations/openwiki-automation.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",

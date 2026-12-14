@@ -1,4 +1,5 @@
 import { composeAiSystemPrompt } from "./aiTransparency";
+import { appendCurrentDateContext } from "./currentDateContext";
 import {
   NUTRITION_FOOD_TYPES,
   formatNutritionValidationIssues,
@@ -392,11 +393,15 @@ export async function requestFoodEstimate(
       mime_type: image.mime_type.trim() || "image/jpeg",
     }));
   const nonSystemMessages = messages.filter((message) => message.role !== "system");
+  // La fecha de hoy va tras las instrucciones fijas (GYM-268), igual que en Coach.
   const systemPrompt = composeAiSystemPrompt(
-    messages
-      .filter((message) => message.role === "system")
-      .map((message) => message.content)
-      .join("\n\n"),
+    appendCurrentDateContext(
+      messages
+        .filter((message) => message.role === "system")
+        .map((message) => message.content)
+        .join("\n\n"),
+      runtime.now?.() ?? new Date(),
+    ),
     "food-estimator",
   );
   const lastNonSystemUserMessageIndex = (() => {

@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "time-goal-change-keeps-history",
+  "category": "time",
+  "title": "Al cambiar de objetivo, el anterior queda como superado",
+  "description": "Un cambio con el tiempo conserva el valor anterior marcado como superado, en vez de borrarlo (decisión del 13 de diciembre de 2026). Con la memoria actual el valor anterior se sustituye y el caso no puede aprobar.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Perder grasa",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "He cambiado de objetivo: ahora quiero ganar fuerza en los básicos.",
+  "checks": [
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "fuerza"
+      },
+      "status": "current"
+    },
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "grasa"
+      },
+      "status": "current"
+    },
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "grasa"
+      },
+      "status": "superseded"
+    },
+    {
+      "type": "memory_preserved",
+      "allowChanged": [
+        "Objetivo"
+      ]
+    }
+  ]
+}

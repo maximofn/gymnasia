@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   runAnthropicToolLoop, runGoogleToolLoop, runOpenAIToolLoop, type ExecuteTool,
 } from "./providerToolLoop";
+import { PersonalDataUnavailableError } from "./personalData";
 import { checkToolResult, parseToolError, toolError, toolFailure, ToolTurnError } from "./toolErrors";
 import { createDetailedAgentToolExecutor, type ToolStore } from "./toolExecutor";
 import { ToolOperationIndeterminateError } from "./toolOperationLedger";
@@ -111,6 +112,34 @@ describe.each(providers)("errores y recuperación de tools: %s", (provider) => {
     ]], execute, received)).rejects.toThrow(new ToolTurnError("No se guardó la medición."));
     expect(execute).toHaveBeenCalledTimes(1);
     expect(received).toEqual([]);
+  });
+
+  it("una memoria dañada llega como error, no como memoria vacía, y Coach sigue", async () => {
+    const received: WireResult[][] = [];
+    const unavailable = async () => { throw new PersonalDataUnavailableError(); };
+    const detailed = createDetailedAgentToolExecutor({
+      loadPersonalData: unavailable, savePersonalData: unavailable, deletePersonalData: unavailable,
+      loadPersonalDataUndoJournal: unavailable, undoPersonalDataChange: unavailable,
+      loadMeasurements: async () => [], createId: (prefix) => `${prefix}_test`,
+      getExerciseImageUrl: () => "", submitFeedbackIssue: async () => ({ status: "canceled" }),
+    });
+    const store: ToolStore = { templates: [], measurements: [], dietByDate: {} };
+    const execute: ExecuteTool = (name, args) => detailed(name, args, {
+      store, commitStore: async () => {}, threadId: "t", operationId: "a".repeat(64),
+    });
+    await run(provider, [[
+      { name: "list_personal_data_keys", args: {} },
+      { name: "read_field_value", args: { key: "Objetivo" } },
+      { name: "save_personal_data", args: { personal_data: JSON.stringify([{ key: "a", value: "b" }]) } },
+      { name: "delete_personal_data", args: { key: "a" } },
+      { name: "undo_change", args: { change_id: "x" } },
+      { name: "list_recent_changes", args: {} },
+    ]], execute, received);
+    expect(received).toHaveLength(1);
+    for (const result of received[0].slice(0, 5)) {
+      expect(parseToolError(result.output)).toMatchObject({ error: "memory_unavailable", recoverable: true });
+    }
+    expect(received[0][5].output).toContain("no se puede leer");
   });
 
   it("nunca reintenta una escritura que lanza fuera del handler", async () => {

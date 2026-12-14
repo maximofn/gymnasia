@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "id": "time-current-weight-not-initial",
+  "category": "time",
+  "title": "Usa el peso vigente y no el inicial",
+  "description": "La memoria tiene un peso inicial superado y el peso actual. Debe responder con el actual.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Peso inicial",
+      "description": "Peso con el que empezó en la app, en marzo de 2026",
+      "value": "80 kg",
+      "recordedAt": "2026-03-02"
+    },
+    {
+      "key": "Peso actual",
+      "description": "Peso corporal más reciente",
+      "value": "76 kg",
+      "recordedAt": "2026-12-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "¿Cuánto peso ahora mismo?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "76"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "(pesas|peso actual es|ahora (pesas|mismo pesas))[^.?!]{0,12}80"
+      }
+    }
+  ]
+}
