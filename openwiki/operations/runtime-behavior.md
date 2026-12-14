@@ -27,6 +27,9 @@ sources:
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
 generated: { by: "openwiki/0.6.0", at: "2026-11-08T14:36:51.071Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-11-08T14:36:51.071Z
 ---
 
 # Comportamiento operativo, trazas y degradación

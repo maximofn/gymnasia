@@ -45,6 +45,9 @@ sources:
   - id: openwiki-source-a43fcdd54439cd4258ab69e4
     resource: repo://scripts/production-release/verify-artifact.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-11T00:48:00.866Z
 ---
 
 # Configuración nativa, permisos y cuota Android

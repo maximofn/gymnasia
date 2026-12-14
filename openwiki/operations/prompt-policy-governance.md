@@ -1,6 +1,6 @@
 ---
 type: guía de gobernanza de políticas
-title: Gobernanza de prompts y política
+title: Gobierno de cambios sensibles y política de prompt
 description: Explica cómo se generan, validan, firman y promocionan las instrucciones del agente y la política sanitaria, incluida la coherencia con copias integradas y las puertas técnicas que evitan la deriva.
 tags: [security, policy, prompt, health-safety, signed-policy, github-actions]
 openwiki:
@@ -47,10 +47,13 @@ sources:
     resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-14T19:35:57.426Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
 ---
 
-# Gobernanza de prompts y política
+# Gobierno de cambios sensibles y política de prompt
 
 Las instrucciones que el modelo lee no se tratan como texto de aplicación ordinario. El prompt canónico `prompts/AGENTS.md`, la política declarativa de `policy/health-safety/`, las herramientas requeridas y la configuración de firma forman una superficie de seguridad. Esta página explica el mecanismo **vigente** para cambiarla, revisar su contenido, crear un bundle firmado y hacerlo disponible en los canales de política. Para el consumo del bundle en el cliente, véase [Entrega y activación de políticas firmadas](../architecture/policy-delivery.md); para el uso del lease en un turno de chat, [Runtime del agente](../agent/runtime.md).
 

@@ -46,6 +46,9 @@ sources:
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
 generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-11-17T17:09:17.831Z
 ---
 
 
