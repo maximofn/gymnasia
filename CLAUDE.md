@@ -462,10 +462,30 @@ Only non-obvious gotchas that could recur are kept here.
   el comportamiento. Para identificar el bundle usado, leer el `src` de `index.html`:
   el directorio de salida puede conservar otros bundles de exports anteriores.
 
-### npm audit warnings from Expo/RN transitive dependencies
-- State: `npm install` reports ~34 vulnerabilities from transitive deps (`fast-xml-parser`, `minimatch`, `tar`, `send`) in the Expo/RN toolchain.
-- `npm audit fix --force` fails with `EOVERRIDE` due to pinned `react-native` override.
-- Resolution: keep current stack; plan a dedicated Expo/RN major upgrade branch to reduce findings.
+### Vulnerabilidades de dependencias indirectas: `overrides` en el `package.json` raíz, con tres trampas
+- Dependabot no abre PR para las dependencias indirectas de Expo/RN, y `npm audit fix --force`
+  quiere bajar Expo o React Native de major. Se corrigen con `overrides` en el `package.json`
+  raíz, **solo dentro del mismo major** (`"ws@^7": "^7.5.14"`). Lo que necesita un salto de
+  major (`tar` 8, `css-what` 8, `uuid` 11, `image-size` 2, `minimatch` 11, `glob` 14,
+  `postcss` 8.5 dentro de `@expo/metro-config`) espera al upgrade de Expo/RN.
+- **`npm audit fix` sin `--force` duplica `@babel/core`**: anida una copia en cada paquete de
+  `babel-preset-expo`, Metro y React Native, y el lockfile crece en miles de líneas. Varias
+  copias de Babel pueden romper el bundle. No usarlo en la raíz.
+- **npm no aplica un `override` a lo que ya está en el lockfile.** El síntoma es que la
+  auditoría no baja tras añadirlo. Lo que funciona es `npm update <paquetes>` desde el lockfile
+  original. Borrar sus entradas del lockfile y hacer `npm install` deja 447 dependencias
+  `missing` (incluida `@babel/core`) y una auditoría falsamente limpia: compruébalo siempre con
+  `npm ls --all | grep -c "missing\|invalid\|UNMET"` antes y después.
+- **No hagas `override` de una dependencia compartida (peer) como `@babel/core`**: npm deja
+  de instalar la copia común y decenas de plugins quedan con `UNMET DEPENDENCY`. Tampoco de
+  un paquete que otro fija con `~` (`postcss ~8.4.32` en `@expo/metro-config`): npm lo deja
+  `missing` en vez de sustituirlo.
+- Generar el lockfile con Node 22 y npm 10, lo que usa CI. Validar con `npm ci`, `npm test`,
+  el type-check, `expo export --platform android --dev` y `--platform web` con
+  `APP_ENV=development`, y `npm run check:android-permissions`: la siguiente build de Android
+  usará estas versiones aunque la PR no la lance.
+- Aplicado el 14 de diciembre de 2026 en GYM-290 (ticket para resolver las vulnerabilidades
+  de las dependencias indirectas del `package-lock.json` raíz): 119 de 153 alertas cerradas.
 
 ### JS timers pause in mobile background — workout timer must use wall-clock sync
 - Gotcha: `setInterval` stops ticking when the app goes to background or the screen locks. A naive `elapsed += 1` per tick will drift or freeze.
