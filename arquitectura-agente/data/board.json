@@ -398,6 +398,16 @@
           ]
         },
         {
+          "id": "GYM-291",
+          "title": "Migrar a Expo SDK 58 para compilar con el complemento de Android para Gradle 9",
+          "state": "backlog",
+          "summary": "Play recomienda compilar con una versión más nueva de las herramientas de Android, y esa versión solo llega con Expo 58: subir cuatro versiones de Expo, cambiar la librería de sonido y volver a probar la app en un móvil.",
+          "dependsOn": [],
+          "related": [
+            "GYM-285"
+          ]
+        },
+        {
           "id": "GYM-225",
           "title": "Verificar que la promoción a Production no puede saltarse los gates de pruebas",
           "state": "done",
@@ -3820,7 +3830,8 @@
         "GYM-201",
         "GYM-257",
         "GYM-283",
-        "GYM-285"
+        "GYM-285",
+        "GYM-291"
       ]
     },
     {
