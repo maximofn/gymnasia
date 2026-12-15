@@ -1,7 +1,7 @@
 ---
 type: referencia de persistencia
-title: Estado local, cachés y copias de seguridad
-description: Contrato local-first para hidratar, confirmar, recuperar, respaldar y borrar el estado local de Gymnasia Mobile sin sobrescribir datos no verificables.
+title: Estado local y copias
+description: Contrato local-first para cargar, normalizar, recuperar, respaldar y borrar el estado local de Gymnasia Mobile sin sobrescribir datos no verificables.
 tags: [local-first, persistence, backup, recovery, mobile]
 openwiki_generated: true
 sources:
@@ -51,17 +51,15 @@ sources:
     resource: repo://apps/mobile/storage/storageUsage.ts
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-  - id: openwiki-source-3ab934c3755042efcadeb0bc
-    resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
+    at: 2026-12-14T19:35:57.426Z
 ---
 
-# Estado local, cachés y copias de seguridad
+# Estado local y copias
 
 Gymnasia Mobile es **local-first**: actividad, dieta, mediciones y conversaciones se mantienen localmente. Una exportación puede contener datos de salud y conversaciones; debe tratarse como información sensible. El principio que gobierna arranque y persistencia es **no reemplazar un estado que no se haya podido leer y validar**: un fallo de lectura no equivale a un almacén vacío.
 
@@ -114,7 +112,7 @@ Las salidas son deliberadas:
 - **Restaurar** hace commit verificado del snapshot y después elimina cuarentena.
 - **Reintentar** permite aceptar un primario reparado externamente y actualizar el snapshot.
 - **Descartar** elimina la familia administrada y claves de sesión dependientes, crea un estado inicial con la configuración actual de proveedores y conserva las particiones independientes.
-- **Guardar copia dañada** cifra el registro de cuarentena como `local-store-recovery`; no es un backup importable.
+- **Guardar copia dañada** cifra el registro de cuarentena como `local-store-recovery`; no es un backup importable. Para inspeccionarlo fuera de la app, `npm run decrypt:recovery -- --input <archivo.gymnasia> --output <destino.json>` solicita la contraseña sin eco (o usa `--password-stdin` solo en automatización), rechaza sobrescribir el destino y lo crea con permisos `0600`. La herramienta admite exportaciones de recuperación de almacén local y de memoria personal, no paquetes de backup normales.
 
 ## Recibos de tools y diario de deshacer
 

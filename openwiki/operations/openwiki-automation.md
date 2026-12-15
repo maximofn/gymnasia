@@ -36,7 +36,10 @@ sources:
     resource: repo://ops/openwiki-automation-template/tests/private-state.test.mjs
   - id: openwiki-source-e204cf07a21df797f3596f66
     resource: repo://ops/openwiki-automation-template/tests/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-26T17:57:31.517Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-14T19:35:57.426Z
 ---
 
 # Automatización de OpenWiki
@@ -48,6 +51,8 @@ La evidencia observada del runner —muestra, fallos, latencia, rondas y coste�
 ## Entrada y publicación del update
 
 `OpenWiki Update` se programa a las 08:00 UTC y también admite despacho manual. Serializa actualizaciones en el grupo `openwiki-update`, sin cancelar una ya iniciada, y tiene un límite de 120 minutos. Antes de instalar dependencias, exige que el repositorio de automatización sea privado y que existan los secretos requeridos. Después instala el grafo bloqueado con `npm ci`, clona Gymnasia sin tags y crea `openwiki/update` forzada desde `origin/main`.
+
+El preflight exige `GYMNASIA_REPO_TOKEN`, `LANGSMITH_API_KEY`, `OPENWIKI_LANGSMITH_API_KEY` y `OPENWIKI_OAUTH_PASSPHRASE`; la ausencia de cualquiera impide los pasos posteriores. Son configuración del runner privado, no variables ni credenciales del runtime de Gymnasia. El token de Gymnasia se usa para gestionar la rama y la PR, mientras que el workflow separa la clave de trazado de LangSmith de la clave de solo lectura que recoge los agregados. Las entradas opcionales de Personal Brain —`LINEAR_READONLY_API_KEY`, `MAXIMOFN_REPOSITORY` con su token si procede y `TAVILY_API_KEY`— solo habilitan sus fuentes; si se habilita alguna, también se exige `OPENWIKI_PERSONAL_STATE_PASSPHRASE`.
 
 El despacho manual acepta `wiki=auto`, `gymnasia` o `personal`; `auto` selecciona Personal Brain cuando el número de día UTC desde el epoch es divisible por tres y Gymnasia en los demás días. La selección ocurre después de restaurar OAuth: una ejecución de Gymnasia invoca `openwiki code --update --language es --print`, mientras que una de Personal Brain prepara e ingiere sus fuentes. Por tanto, la programación diaria no actualiza ambos ámbitos en paralelo; el comentario del workflow explica esta cadencia como ajuste a la cuota de ChatGPT Plus.
 
@@ -107,17 +112,17 @@ La categoría `oauth` cambia el estado abstracto de autenticación y las demás 
 <!-- OPENWIKI_RUNTIME_TELEMETRY:START -->
 ## Telemetría agregada de los últimos 7 días
 
-Muestra recogida el **7 dic 2026, 22:13**, desde el 30 nov 2026, 22:13 hasta el 7 dic 2026, 22:13.
+Muestra recogida el **14 dic 2026, 20:46**, desde el 7 dic 2026, 20:46 hasta el 14 dic 2026, 20:46. La consulta alcanzó el límite de 900 spans; los conteos son una cota inferior.
 
 | Señal | Resultado |
 | --- | --- |
-| Ejecuciones raíz | 7 totales · 7 correctas · 0 fallidas · 0 sin resultado |
-| Fallos por categoría | ninguno |
-| Duración de ejecución | p50 1 min 24 s · p95 2 min 27 s · máximo 2 min 27 s |
-| Duración de modelo | p50 8 s · p95 43 s |
-| Duración de herramientas | p50 17 ms · p95 125 ms |
-| Llamadas de modelo | 53 · p50 7 por ejecución |
-| Herramientas | búsqueda 0 · lectura 152 · escritura 6 · comandos 0 · otras 48 |
+| Ejecuciones raíz | 9 totales · 6 correctas · 3 fallidas · 0 sin resultado |
+| Fallos por categoría | límite de uso: 3 |
+| Duración de ejecución | p50 1 min 27 s · p95 3 min 12 s · máximo 3 min 12 s |
+| Duración de modelo | p50 8 s · p95 33 s |
+| Duración de herramientas | p50 17 ms · p95 359 ms |
+| Llamadas de modelo | 67 · p50 9 por ejecución |
+| Herramientas | búsqueda 0 · lectura 170 · escritura 11 · comandos 0 · otras 63 |
 | Tokens | no disponibles |
 | Coste | no disponible |
 

@@ -1,7 +1,7 @@
 ---
 type: concepto
-title: Mediciones y métricas corporales
-description: Contrato, edición, borrado y persistencia local de las mediciones corporales móviles. Cubre la pantalla, el borrador del plan de dieta, las herramientas del agente, los recibos de operación, fotos privadas y límites de rendimiento.
+title: Medidas y fotos de progreso
+description: Contrato, edición, borrado y persistencia local de medidas corporales y fotos de progreso en móvil. Cubre la pantalla, el borrador del plan de dieta, las herramientas del Coach, los recibos de operación, la privacidad de medios y los límites de rendimiento.
 tags: [mobile, measurements, validation, persistence, diet, performance]
 okf:
   version: 1
@@ -13,9 +13,6 @@ related:
   - ./local-state-and-backup.md
   - ./diet-and-food-estimation.md
   - ../agent/runtime.md
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-404a4ecb653d0577876809d2
     resource: repo://apps/mobile/agent/measurementDeletion.test.ts
@@ -49,10 +46,13 @@ sources:
     resource: repo://apps/mobile/scripts/measurement-performance.e2e.mjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-14T19:35:57.426Z
 ---
 
-# Mediciones y métricas corporales
+# Medidas y fotos de progreso
 
 `apps/mobile/measurements/measurementContract.ts` es el límite de dominio del historial. Centraliza la forma almacenada, normalización, mutaciones y proyecciones derivadas; la pantalla Medidas, los ajustes, el borrador del plan de dieta y las herramientas del agente deben pasar por él. El plan no crea una copia nueva de peso o altura en `dietSettings`: los edita como borrador y los guarda en la medición de hoy. Como compatibilidad y para cálculos, el runtime aún puede usar un `dietSettings.height_cm` positivo cuando no existe altura medida.
 

@@ -1,6 +1,6 @@
 ---
 type: arquitectura de shell móvil
-title: Shell y navegación de la aplicación móvil
+title: Shell y navegación móvil
 description: El shell Expo de Gymnasia coordina la landing HTML pública del export web y, tras JavaScript, el arranque local-first, los destinos React y el retorno de Atrás. Esta página separa el contrato indexable previo a React de los datos y controles privados del runtime.
 tags: [mobile, application-shell, expo, navigation, hydration, react-native, web-export, seo]
 sources:
@@ -42,13 +42,13 @@ sources:
     resource: repo://apps/mobile/shell/shellRegistry.ts
   - id: openwiki-source-f5a826b1adfe83cfcc01ce9c
     resource: repo://apps/mobile/vercel.json
-generated: { by: "openwiki/0.6.0", at: "2026-10-29T14:43:04.676Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-10-29T14:43:04.676Z
+    at: 2026-12-14T19:35:57.426Z
 ---
 
-# Shell y navegación de la aplicación móvil
+# Shell y navegación móvil
 
 Hay dos superficies web con responsabilidades distintas. Antes de que cargue JavaScript, `apps/mobile/public/index.html` entrega una **landing HTML pública** para navegador, previsualizadores sociales y rastreadores. Cuando el bundle Expo arranca, `apps/mobile/index.js` registra `App` con `registerRootComponent` y React sustituye el contenido inicial de `#root`; desde ahí `App` y `GymnasiaApp` ejecutan el shell de producto local-first. La landing no es una pantalla React, una ruta ni un origen de estado del usuario.
 

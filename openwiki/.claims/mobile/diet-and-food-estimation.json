@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:014dfedd44ccf21cb1a74fed24da750361cfc47ef8002424b30bc05d0e4ec2ba",
+  "pageVersion": "sha256:9f0032aace23f91a0c74bc4a6182ec6cfa1a3fa9dea2ef343b3246abc4fc3b94",
   "claims": [
     {
       "id": "claim_9404cf5a7ee8470eadc02c568d6c9af9",
@@ -122,7 +122,7 @@
         },
         {
           "resource": "repo://apps/mobile/App.tsx#L5809-L5903",
-          "version": "repo-lines-v1:sha256:4ca4dc3893e90f510ff524cf0ac10b271586f80efbb14510b427be9395452bd7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MmM0YTExNGJjNGM0YzQ4ZDU4YjAwNTI1M2M5NGFjNmMyNDk1OGJjYTQ0YzUyYWJhZDBmYmI1M2YzMjQ2ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MjFiMTk4NTMxNTM4YjE1YWViOTA1ODczOWUwYTUyNjdlYWE3ZTMwZjU1Yzk0MzY3MTM5ZjczNDZmZGViYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwOGU1OTc5ZDBhZTRkNDZiOGFhY2M3MTdiMzcwOTIxMmJlYzQ1NThhOWNiN2M4MTM2ODQ2OWYwNTZmMzhmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MDk4ZjA2M2RlY2VlYmM0Y2VjNzNlZTFkN2FmZjdlMjU0ODBlZDhlZDc3NzhmMWMwMWUxY2M2ZjNjOGFjMjcifQ"
+          "version": "repo-lines-v1:sha256:a34e3af5a2de148864340a4de46bad13c8bbe591c0548987dbdcfbdbf5cd6b76:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MmM0YTExNGJjNGM0YzQ4ZDU4YjAwNTI1M2M5NGFjNmMyNDk1OGJjYTQ0YzUyYWJhZDBmYmI1M2YzMjQ2ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MjFiMTk4NTMxNTM4YjE1YWViOTA1ODczOWUwYTUyNjdlYWE3ZTMwZjU1Yzk0MzY3MTM5ZjczNDZmZGViYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwOGU1OTc5ZDBhZTRkNDZiOGFhY2M3MTdiMzcwOTIxMmJlYzQ1NThhOWNiN2M4MTM2ODQ2OWYwNTZmMzhmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MDk4ZjA2M2RlY2VlYmM0Y2VjNzNlZTFkN2FmZjdlMjU0ODBlZDhlZDc3NzhmMWMwMWUxY2M2ZjNjOGFjMjcifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/foodEstimatorClient.ts#L150-L198",
@@ -196,7 +196,7 @@
         },
         {
           "resource": "repo://package.json#L65-L72",
-          "version": "repo-lines-v1:sha256:7a9c1b84e74f4bf7ee07c7a5ae37492868c7709b02dcf4aa2e6da60ebed399fb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk0OWU0MDcwOTc3NTM4MTY5OTI3NjcwMzJiNmViYmI1NmRkMmMzNjgxYTAyNzk1ZjE2OGE2ZGY4NWJhYmNlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM4OTI4MjM0ZDc2YzM4ZmMwMDZiODAyY2ZhMTNkYzU4N2ZmYzE5MmJiZjU2M2U0NTE3YTZhYWZhYzFkMjJlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTgxODc5MmQ5NDhiOGEzMjNmOWNlMjE1NjNkZjRmNjJlZDQyNmNmNTFkMzljNTNhNTE5OTIxYzY2YTRkOTBiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFhODFlMWYwMTQ5NjQxMGU4OTM3MjhlZWNmYjU3NDA4MGI5NzBlYjNjOTc3ZTEyOWMyY2FjMWI2YTIxMjU1OSJ9"
+          "version": "repo-lines-v1:sha256:bb09f58389d3c3e9650de17cb5189182e7ce233d7aabb433e94f8c0b9c28598d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk0OWU0MDcwOTc3NTM4MTY5OTI3NjcwMzJiNmViYmI1NmRkMmMzNjgxYTAyNzk1ZjE2OGE2ZGY4NWJhYmNlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM4OTI4MjM0ZDc2YzM4ZmMwMDZiODAyY2ZhMTNkYzU4N2ZmYzE5MmJiZjU2M2U0NTE3YTZhYWZhYzFkMjJlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTgxODc5MmQ5NDhiOGEzMjNmOWNlMjE1NjNkZjRmNjJlZDQyNmNmNTFkMzljNTNhNTE5OTIxYzY2YTRkOTBiZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFhODFlMWYwMTQ5NjQxMGU4OTM3MjhlZWNmYjU3NDA4MGI5NzBlYjNjOTc3ZTEyOWMyY2FjMWI2YTIxMjU1OSJ9"
         }
       ]
     },
@@ -401,10 +401,38 @@
           "version": "repo-lines-v1:sha256:a4f69aeef511539ca6e12fed1cbfc74647a42ab0b0bcc60b79aea97084fc7847:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MTg4YjEzNGU1NjNiZjI4NzgxYTZmOWI2MmY1MzIwOGQzY2I0NGJkNGM4YjAwOGYyN2Q1Y2YyZWQ3ZDEwZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NGJlNzUzYTg0NThkYzI5YzhkOTE3NGIwZmViMGUxZDJmOTI4MGRhMTc5YzUzMjRiZTg5MjVhNDZjYTliZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhZGZmYzkwYzA1M2M5ZWRhOGYxNDZhMjU4OWFjYzFjMDA4NzlmN2IzN2YxZjM5NWZhYTBiZTViNWVjZmE1NDAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_bba0c84d080544b0b26ae1dd194ba2e0",
+      "statement": "`read_diet_settings` proyecta al agente los objetivos con el mismo `evaluateDietPlan` de la pantalla y el último peso válido cuando el reparto es por kg; no expone sexo, fecha de nacimiento, altura ni actividad, distingue objetivos no configurados de valores de fábrica y comunica macros o peso sin configurar y el exceso de presupuesto.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/dietSettingsRead.test.ts#L61-L154",
+          "version": "repo-lines-v1:sha256:e531db1d1958d950791ed53e1a336dd24fd83e5c09bfac40ada1cb6e6f744868:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MmVlOGQ3NWI2ODczZDkwNmE3Zjc4YjQ0ZGUwMGU4NmVmYWZjZmIyNzc3MjA3YjI0ZTIwNWQ3NjFlNzVlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNjQ4YmMyYWEyODlkNmM2YzcwZmQ2ZjIxMmY1OGQwMDU5YmYzMjUzMWU0YTQ1M2RlNzc2NjMyOTZmZDE1MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/dietSettingsRead.ts#L14-L18",
+          "version": "repo-lines-v1:sha256:f540a5d5588648c6710dfbc676efb7df3ac8407371c20b3894dd4b74c0bf234a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU4MDgwYTU0MTczMTRlNzA1YmRhYjA3YjA5MzI2NTNjMTBkNTlhN2Q4OGI2YzY4YjllNDRhYWRjM2M5YzMzOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTIyNDI4YTFiMTY2MWU4MWFkZjQ0YTg5OTVhMWU3N2Y0YjZkNDI3YjVmYmUxMzk5M2E2NTI1YTAwZTQxYjVlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjA4Y2Y4OTJkMTIwOWU5Mjc5MWQ3ODJiODFlMWI2NmJjYjdjNjczM2RlZDIxNTU0MTc4MDM3MDYxNmZlYmE4NiJ9"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/dietSettingsRead.ts#L81-L136",
+          "version": "repo-lines-v1:sha256:ea16e1bed334a408270bae8861bb9e5a54ff903e8199ec3eff7967e21d848f89:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwODNiNTdhMDQ3ZTc3YThhZmE2MDdlNWViMzM3MzYyNTk0OTQ0NTU1NTgzMDhjYjA3Y2Q2YjFkZGI5OTExZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_810f4c1f2ac249068292f9f3a4eab499",
+      "statement": "La definición de `read_diet_settings` es una tool de solo lectura restringida ante riesgo de salud elevado y ordena comparar la ingesta con los objetivos configurados, tratando los campos `sin_configurar` como desconocidos en vez de cero.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/toolDefinitions.ts#L390-L401",
+          "version": "repo-lines-v1:sha256:10c775300c5deea4552d3957c59c378063ee6ddc5672ed5ef7b8566d1297041d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNTNjMmZiNDNmZDgyYjY4YzBlNmIwZDdjMmJlZDVhNmVhNTc5NDljMGQ0NDgyZDZiY2IwMDIyODY4NjBmNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNGY2ZjM0M2RhNjc2YTEzZDllNTE1MThkMzQ5ZDU4N2U0MTRkNTk4NDRlNjFiMjNmYjlhMDMxOTFmMjhiOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmOGUxYmI3N2IzYTI4MDUxMWRkYWVjZmNlZjBjODk3ZWI4OGUxY2RkOThhNTMxNGE2NGFlZDM4MjhjZGYwNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MjQ2YWRmNDhiNmU0MTQ0YzUyOWFmNmUyOWZlYjA2MDkyOTUxZTcwMWQ4NmVlZWJkZmI3ZGY5MzIwOGRhNWYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-07T21:06:02.321Z"
+    "at": "2026-12-14T19:35:57.426Z"
   }
 }

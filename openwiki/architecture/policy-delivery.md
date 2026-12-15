@@ -1,6 +1,6 @@
 ---
 type: arquitectura de entrega de políticas
-title: Entrega y activación de políticas
+title: Entrega y activación de política firmada
 description: Explica cómo se generan, firman, promocionan y capturan los snapshots de política, y cómo el cliente móvil los verifica y activa de forma segura. Cubre la resolución por canal, la caché anti-rollback y la degradación segura.
 tags: [agent-policy, signed-policy, mobile, security, deployment, health-safety]
 sources:
@@ -18,8 +18,6 @@ sources:
     resource: repo://apps/mobile/agent/policyDeployment.test.ts
   - id: openwiki-source-2d700f6a4bc31347c3488941
     resource: repo://apps/mobile/agent/policyDeployment.ts
-  - id: openwiki-source-d46310587be1c93ed124f3f5
-    resource: repo://apps/mobile/agent/signedPolicy.test.ts
   - id: openwiki-source-0c63120d58188f63614c7f7c
     resource: repo://apps/mobile/agent/signedPolicy.ts
   - id: openwiki-source-a9edace0149f999b4868ad8d
@@ -42,13 +40,13 @@ sources:
     resource: repo://scripts/policy-promotion/sign-policy.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-10-20T13:07:24.686Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-10-20T13:07:24.686Z
+    at: 2026-12-13T23:17:09.498Z
 ---
 
-# Entrega y activación de políticas
+# Entrega y activación de política firmada
 
 La política ejecutable no es un prompt remoto arbitrario: es un **bundle canónico firmado** que reúne el prompt, el runtime de salud-seguridad, las herramientas requeridas y metadatos de compatibilidad. Una activación firmada lo asocia con un canal (`Staging` o `Production`) y una secuencia. La aplicación solo puede usar un paquete cuya cadena verifique contra raíces públicas integradas en la build.
 

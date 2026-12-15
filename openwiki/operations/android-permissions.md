@@ -3,9 +3,6 @@ type: guía operativa de Android
 title: Configuración nativa, permisos y cuota Android
 description: Contrato entre la intención Expo, el prebuild Android limpio y la inspección de APK/AAB de Production. Documenta permisos, cuota de AsyncStorage, sonidos nativos y alineación ELF de 16 KiB.
 tags: [android, permissions, native-config, expo, asyncstorage, release]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -48,6 +45,9 @@ sources:
   - id: openwiki-source-a43fcdd54439cd4258ab69e4
     resource: repo://scripts/production-release/verify-artifact.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-11T00:48:00.866Z
 ---
 
 # Configuración nativa, permisos y cuota Android
