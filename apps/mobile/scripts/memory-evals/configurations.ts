@@ -47,6 +47,7 @@ const MEMORY_SECTIONS = [
   "## Herramientas de memoria",
   "## Proceso para saludar al usuario",
   "## Proceso para guardar datos personales",
+  "## Proceso para usar la memoria al responder",
 ];
 
 /** Reglas sueltas que hablan de la memoria. */

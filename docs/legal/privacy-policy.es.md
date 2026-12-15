@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v16
+version: 2026-12-v17
 effective_date: 2026-12-15
 locale: es
 lang: es
@@ -188,6 +188,10 @@ envía, la petición incluye:
   tamaño de la API, retira intercambios completos empezando por el más antiguo.
   Los asistentes de alimentos envían el historial reciente de su sesión, limitado
   a diez intercambios en Google;
+- las notas de la memoria del asistente que necesite para responderte, con su tipo, el
+  día en que ocurrieron, cuándo se guardaron y sus valores anteriores. No se envía quién
+  las escribió ni el enlace a la conversación de la que salieron. Si no quieres que un
+  valor anterior se envíe, bórralo en Configuración → Memoria;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
   o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,

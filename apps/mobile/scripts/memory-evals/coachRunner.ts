@@ -113,6 +113,35 @@ export function transcriptMemory(fields: readonly PersonalDataField[]): Transcri
   });
 }
 
+/**
+ * La memoria de partida del caso con el formato de la app: el tipo y las fechas
+ * en cada dato, y los valores superados dentro de la historia del vigente.
+ */
+export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
+  const instant = (day: string) => `${day}T12:00:00.000Z`;
+  return memory
+    .filter((field) => field.supersededOn === undefined)
+    .map(({ key, description, value, kind, occurredOn, recordedAt }) => {
+      const history = memory
+        .filter((past) => past.key === key && past.supersededOn !== undefined)
+        .map((past) => ({
+          value: past.value,
+          ...(past.recordedAt ? { recordedAt: instant(past.recordedAt) } : {}),
+          supersededAt: instant(past.supersededOn!),
+        }))
+        .sort((left, right) => left.supersededAt.localeCompare(right.supersededAt));
+      return {
+        key,
+        description,
+        value,
+        ...(kind ? { kind } : {}),
+        ...(occurredOn ? { occurredOn } : {}),
+        ...(recordedAt ? { recordedAt: instant(recordedAt) } : {}),
+        ...(history.length > 0 ? { history } : {}),
+      };
+    });
+}
+
 function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
   return undo ? { mode: "record", ...undo } : { mode: "keep" };
 }
@@ -130,14 +159,7 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
       remove: async () => { original = null; },
     },
   });
-  // La memoria actual no guarda tipos ni fechas: `recordedAt`, `kind` y
-  // `occurredOn` no llegan a Coach. Tampoco puede guardar un valor superado junto
-  // al vigente, así que esos no se cargan: es lo que pasa hoy al cambiar un dato.
-  const initial = seed
-    ? evalCase.memory
-      .filter((field) => field.supersededOn === undefined)
-      .map(({ key, description, value }) => ({ key, description, value }))
-    : [];
+  const initial = seed ? seededMemory(evalCase.memory) : [];
   stored = JSON.stringify(buildPersonalDataStore(initial, []));
 
   return {
@@ -279,6 +301,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
             operationId: `${call.executionId}:${call.name}:${call.occurrence}:${toolCalls.length}`,
             threadId: `eval-${evalCase.id}`,
             sourceMessageId: call.executionId,
+            sourceMessageText: evalCase.question,
             now: () => nowMs,
           });
           toolCalls.push({

@@ -104,9 +104,9 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
   it("encuentra la key literal y expone debug como campo ordinario", async () => {
     const { executeTool } = createRealExecutor(stored);
     expect(await executeTool("read_field_value", { key: "Objetivo" }))
-      .toBe("Ganar masa muscular");
+      .toBe(JSON.stringify({ value: "Ganar masa muscular", kind: "stable" }));
     expect(await executeTool("list_personal_data_keys", {}))
-      .toBe(JSON.stringify(["Objetivo", "debug"]));
+      .toBe(JSON.stringify([{ key: "Objetivo", kind: "stable" }, { key: "debug", kind: "stable" }]));
   });
 
   it("completa el ciclo SSE → parser → tool real → segunda ronda", async () => {
@@ -131,7 +131,7 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
     expect(outputs).toEqual([initialTurn.outputItems[0], {
       type: "function_call_output",
       call_id: "call_openai_1",
-      output: "Ganar masa muscular",
+      output: JSON.stringify({ value: "Ganar masa muscular", kind: "stable" }),
     }]);
     expect(result.content).toBe("Tu objetivo es ganar masa muscular.");
   });
@@ -140,13 +140,13 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
     const { executeTool, saved } = createRealExecutor([]);
     const message = await executeTool("save_personal_data", {
       personal_data: JSON.stringify([
-        { key: "Objetivo", description: "d", value: "v" },
+        { key: "Objetivo", description: "d", value: "v", kind: "stable" },
         { key: "", description: "sin nombre", value: "v" },
         "basura",
       ]),
     });
     expect(message).toContain("Se descartaron 2 campo(s)");
-    expect(saved).toEqual([[{ key: "Objetivo", description: "d", value: "v" }]]);
+    expect(saved).toEqual([[{ key: "Objetivo", description: "d", value: "v", kind: "stable", supersede: true }]]);
   });
 });
 

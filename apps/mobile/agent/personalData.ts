@@ -138,7 +138,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const CIVIL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function isCivilDate(value: unknown): value is string {
+export function isCivilDate(value: unknown): value is string {
   const match = typeof value === "string" ? CIVIL_DATE.exec(value) : null;
   if (!match) return false;
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
@@ -268,8 +268,8 @@ export function sanitizePersonalDataFields(input: unknown): PersonalDataField[] 
  * Lo que Coach quiere guardar de un dato. Lo que no manda queda ausente, para
  * conservar lo que ya hubiera en vez de vaciarlo.
  *
- * `kind`, `occurredOn` y `supersede` todavía no los envía Coach: los lee la tool
- * cuando sus instrucciones los expliquen (GYM-269).
+ * `kind`, `occurredOn` y `supersede` los rellena `personalDataClassification.ts`
+ * después de comprobar lo que manda el modelo.
  */
 export type PersonalDataPatch = {
   key: string;
@@ -790,6 +790,14 @@ function matchesKey(fields: readonly PersonalDataField[], key: string): (field: 
   return fields.some((field) => field.key === key)
     ? (field) => field.key === key
     : (field) => comparableKey(field.key) === comparableKey(key);
+}
+
+/** El dato que Coach nombra con esa key, con la misma tolerancia que al guardar. */
+export function findPersonalDataField(
+  fields: readonly PersonalDataField[],
+  key: string,
+): PersonalDataField | undefined {
+  return fields.find(matchesKey(fields, key));
 }
 
 /**

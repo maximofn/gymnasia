@@ -82,8 +82,10 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
         providerCalls: 4,
         response: /Hola, Alex/,
       },
+      // Grabada antes de que cada dato nuevo necesitara tipo: la app rechaza ese
+      // guardado sin `kind` y la memoria no cambia. Al regrabar debe aprobar.
       "save-keeps-other-data": {
-        passed: true,
+        passed: false,
         tools: ["list_personal_data_keys", "save_personal_data", "read_field_description", "read_field_value"],
         providerCalls: 4,
         response: /fuerza en sentadilla/,

@@ -1013,7 +1013,7 @@ async function runAgentChatE2E(
     }, {
       type: "function_call_output",
       call_id: "call_openai_1",
-      output: "Ganar masa muscular",
+      output: JSON.stringify({ value: "Ganar masa muscular", kind: "stable" }),
     }]);
   }
   assert.equal(await page.locator('[data-testid^="chat-message-user-"]').last().innerText(),
@@ -2432,7 +2432,10 @@ async function runPersonalMemoryE2E(page, baseUrl) {
     await page.locator('[data-testid="chat-input"]').fill("Recuérdalo");
     await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
   };
-  const coachSaves = (...fields) => coachCalls("save_personal_data", { personal_data: JSON.stringify(fields) });
+  // Un dato nuevo necesita tipo; en los que ya existen, repetirlo no cambia nada.
+  const coachSaves = (...fields) => coachCalls("save_personal_data", {
+    personal_data: JSON.stringify(fields.map((item) => ({ kind: "stable", ...item }))),
+  });
   const openMemory = async () => {
     await page.locator('[data-testid="nav-tab-settings"]').click({ timeout: STEP_TIMEOUT_MS });
     await page.locator('[data-testid="settings-tab-memory"]').click({ timeout: STEP_TIMEOUT_MS });
@@ -2502,6 +2505,29 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   await waitForMemory([["nombre", "Eva"], ["edad", "30"]]);
   await openMemory();
   assert.equal(await value(1).inputValue(), "30", "la pantalla debe dejar de mostrar el dato borrado");
+
+  // GYM-269 (ticket para distinguir los hechos puntuales de los rasgos estables).
+  logStep("Memoria: un dolor de hoy queda como hecho puntual con su fecha, también al recargar");
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  await coachSaves({ ...field("molestia rodilla", "Le duele la rodilla"), kind: "event", occurred_on: today });
+  const withPain = [["nombre", "Eva"], ["edad", "30"], ["molestia rodilla", "Le duele la rodilla"]];
+  await waitForMemory(withPain);
+  const storedPain = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).fields[2], PERSONAL_DATA_KEY);
+  const pain = await storedPain();
+  assert.equal(pain.kind, "event");
+  assert.equal(pain.occurredOn, today);
+  assert.equal(pain.origin, "coach");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await waitForMemory(withPain);
+  assert.equal((await storedPain()).occurredOn, today);
+
+  logStep("Memoria: una orden solo se guarda si la ha dicho el usuario");
+  // El mensaje que envía la prueba es «Recuérdalo»: la cita no está en él.
+  await coachSaves({ ...field("rutinas", "Nunca propongas descanso"), kind: "instruction", user_quote: "nunca propongas descanso" });
+  await page.waitForTimeout(1500);
+  await waitForMemory(withPain);
 }
 
 /**

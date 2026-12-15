@@ -135,6 +135,7 @@ import {
   createHealthSafetyChatMessage,
   normalizeMessagesByThread,
   normalizeThreadTitle,
+  stripMessageDateLabel,
   utcOffsetMinutes,
   withMessageDate,
   type ChatMessage,
@@ -1314,6 +1315,7 @@ function createToolExecutionContext(
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
   sourceMessageId?: string,
+  sourceMessageText?: string,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1334,6 +1336,7 @@ function createToolExecutionContext(
     getActiveWorkoutTemplateId,
     threadId,
     sourceMessageId,
+    sourceMessageText,
   };
 }
 
@@ -1354,6 +1357,7 @@ async function executeChatTool(
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
   sourceMessageId?: string,
+  sourceMessageText?: string,
 ) {
   return executeAgentTool(
     name,
@@ -1373,6 +1377,7 @@ async function executeChatTool(
       getActiveWorkoutTemplateId,
       threadId,
       sourceMessageId,
+      sourceMessageText,
     ),
   );
 }
@@ -1879,6 +1884,7 @@ async function callProviderChatAPIWithTools(
           options?.threadId,
           // El id de la ejecución es el del mensaje del usuario que la lanzó.
           call.executionId === "legacy-execution" ? undefined : call.executionId,
+          stripMessageDateLabel(latestUserInput),
         );
       },
       reconcileToolOperation,
