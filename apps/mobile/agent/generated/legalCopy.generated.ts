@@ -6,7 +6,7 @@
 // para que el texto legal tenga un único origen (GYM-190).
 
 export const PRIVACY_POLICY_VERSION = "2026-12-v16";
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-13";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-15";
 export const PRIVACY_POLICY_CONTACT = "maximofn@maximofn.com";
 
 export const PRIVACY_POLICY_URLS = {
@@ -15,8 +15,8 @@ export const PRIVACY_POLICY_URLS = {
 } as const;
 
 export const PRIVACY_POLICY_DIGESTS = {
-  es: "sha256:3083ebfe362ed1554ffe259313a2171f3f7dae41cb8dbf03a38a3ad165cf53d0",
-  en: "sha256:235e227c696faebb17abc3bd72e24248d0fe6658c62ea0ed3b85f8b8423ace0e",
+  es: "sha256:60e1e7ce8acdad0b4bbd7e03afd66c18d836b45987b9f36e0b6e8bcf8eb3dc5e",
+  en: "sha256:1e8de801810515d44b32db791110eff10a9e589b8ab3eb257c6d9fe5710c05dd",
 } as const;
 
 export const MEDICAL_DISCLAIMER = {

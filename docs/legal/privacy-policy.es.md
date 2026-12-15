@@ -1,6 +1,6 @@
 ---
 version: 2026-12-v16
-effective_date: 2026-12-13
+effective_date: 2026-12-15
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
