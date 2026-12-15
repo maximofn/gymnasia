@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-14",
+    "updated": "2026-12-15",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -390,11 +390,21 @@
         {
           "id": "GYM-285",
           "title": "Activar la reducción de código (R8) para corregir el aviso de Play sobre optimización DEX",
-          "state": "todo",
+          "state": "done",
           "summary": "Play avisa de que el código Android de la 1.67.0 apenas está optimizado (ofuscación al 1 %) y pide corregirlo antes de febrero de 2027: activar R8 en las builds de release, subir el fichero de mapeo y probar en un móvil que nada se rompe.",
           "dependsOn": [],
           "related": [
             "GYM-283"
+          ]
+        },
+        {
+          "id": "GYM-291",
+          "title": "Migrar a Expo SDK 58 para compilar con el complemento de Android para Gradle 9",
+          "state": "backlog",
+          "summary": "Play recomienda compilar con una versión más nueva de las herramientas de Android, y esa versión solo llega con Expo 58: subir cuatro versiones de Expo, cambiar la librería de sonido y volver a probar la app en un móvil.",
+          "dependsOn": [],
+          "related": [
+            "GYM-285"
           ]
         },
         {
@@ -3820,7 +3830,8 @@
         "GYM-201",
         "GYM-257",
         "GYM-283",
-        "GYM-285"
+        "GYM-285",
+        "GYM-291"
       ]
     },
     {
