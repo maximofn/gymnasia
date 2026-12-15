@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
-import type { EditablePersonalDataProperty } from "../agent/personalData";
+import type { EditablePersonalDataProperty, PersonalDataKind } from "../agent/personalData";
 import {
   createMemoryEditor,
   type MemoryEditorState,
@@ -838,6 +838,16 @@ export function useDataSettingsController(
   return useMemo(() => ({ model, actions, back }), [actions, back, model]);
 }
 
+export {
+  MEMORY_KIND_OPTIONS,
+  civilDateFromLocalDate,
+  formatMemoryCivilDate,
+  memoryKindHint,
+  memoryPastValueText,
+  memoryProvenanceText,
+  memorySourceText,
+} from "./memoryFieldPresentation";
+
 export type MemorySettingsModel = MemoryEditorState;
 
 export type MemorySettingsActions = {
@@ -846,6 +856,10 @@ export type MemorySettingsActions = {
   keepDraft(id: string): void;
   discardDraft(id: string): void;
   deleteField(id: string): void;
+  setKind(id: string, kind: PersonalDataKind): void;
+  /** AAAA-MM-DD; vacía la quita. */
+  setOccurredOn(id: string, occurredOn: string): void;
+  forgetPastValue(id: string, index: number): void;
   changeNewField(property: EditablePersonalDataProperty, value: string): void;
   addField(): void;
   clearAll(): void;
@@ -888,6 +902,9 @@ export function useMemorySettingsRuntime(input: {
     keepDraft: (id) => { void editor.keepDraft(id); },
     discardDraft: editor.discardDraft,
     deleteField: (id) => { void editor.deleteField(id); },
+    setKind: (id, kind) => { void editor.setKind(id, kind); },
+    setOccurredOn: (id, occurredOn) => { void editor.setOccurredOn(id, occurredOn); },
+    forgetPastValue: (id, index) => { void editor.forgetPastValue(id, index); },
     changeNewField: editor.changeNewField,
     addField: () => { void editor.addField(); },
     clearAll: () => confirmClearRef.current(() => { void editor.clearAll(); }),

@@ -313,6 +313,51 @@ async function run() {
       await context.close();
     }
 
+    // GYM-269 (ticket para distinguir los hechos puntuales de los rasgos estables).
+    logStep("Enseña el tipo, el origen y los valores anteriores, y deja cambiarlos");
+    {
+      const typed = JSON.stringify({
+        schemaVersion: 3,
+        revision: 2,
+        fields: [{
+          key: "Objetivo", description: "", value: "Ganar fuerza",
+          recordedAt: "2026-12-12T12:00:00.000Z", origin: "coach", source: { status: "deleted" },
+          history: [{ value: "Perder grasa", supersededAt: "2026-12-12T12:00:00.000Z" }],
+        }],
+        toolOperationReceipts: [],
+      });
+      const { context, page } = await open(browser, baseUrl, typed);
+      await openTab(page, "memory");
+      await page.getByTestId("memory-field-details-0").waitFor();
+      assert.match(await page.getByTestId("memory-field-provenance-0").innerText(), /^Lo guardó el coach el 1[23] dic 2026\.$/);
+      assert.match(await page.getByTestId("memory-field-source-0").innerText(), /se ha borrado/);
+      assert.match(await page.getByTestId("memory-field-history-0").innerText(), /«Perder grasa», hasta el/);
+      await screenshot(page, "4-tipos");
+
+      await page.getByTestId("memory-field-kind-0-event").click();
+      await page.getByTestId("memory-field-occurred-0").fill("2026-02-30");
+      await page.getByTestId("memory-field-key-0").focus();
+      await page.getByTestId("memory-field-detail-issue-0").waitFor();
+      await page.getByTestId("memory-field-occurred-0").fill("2026-12-11");
+      await page.getByTestId("memory-field-key-0").focus();
+      await page.getByTestId("memory-field-detail-issue-0").waitFor({ state: "detached" });
+      await page.getByTestId("memory-field-history-delete-0-0").click();
+      await page.getByTestId("memory-field-history-0").waitFor({ state: "detached" });
+      await screenshot(page, "5-tipos-cambiados");
+
+      const [stored] = JSON.parse(await read(page, MEMORY_KEY)).fields;
+      assert.equal(stored.kind, "event");
+      assert.equal(stored.occurredOn, "2026-12-11");
+      assert.equal(stored.value, "Ganar fuerza");
+      assert.equal(stored.origin, "coach", "cambiar el tipo no cambia quién escribió el valor");
+      assert.equal(stored.history, undefined);
+      await page.reload();
+      await openTab(page, "memory");
+      // La fecha solo se pide en un hecho puntual: que aparezca prueba que el tipo se conservó.
+      assert.equal(await page.getByTestId("memory-field-occurred-0").inputValue(), "2026-12-11");
+      await context.close();
+    }
+
     logStep("Recorrido de la memoria dañada completado");
   } catch (error) {
     const page = browser.contexts().at(-1)?.pages().at(-1);

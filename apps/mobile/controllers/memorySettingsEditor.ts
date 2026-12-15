@@ -11,6 +11,7 @@ import {
   sameEditableContent,
   type EditablePersonalDataProperty,
   type PersonalDataField,
+  type PersonalDataKind,
   type PersonalDataMutation,
   type PersonalDataMutationOutcome,
   type StoredPersonalDataField,
@@ -27,9 +28,16 @@ export type MemoryFieldStatus =
   | "duplicate_key"
   | "invalid_key";
 
+/**
+ * Lo que falló al cambiar el tipo, la fecha o los valores anteriores de un dato.
+ * `changed`: el dato cambió por debajo; se muestra el nuevo y se puede repetir.
+ */
+export type MemoryDetailIssue = "failed" | "invalid_date" | "changed";
+
 export type MemoryFieldRow = PersonalDataField & {
   id: string;
   status: MemoryFieldStatus;
+  detailIssue: MemoryDetailIssue | null;
   /** En un conflicto, lo que hay guardado ahora; `null` si se borró. */
   saved: PersonalDataField | null;
 };
@@ -73,6 +81,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
   let stored: readonly StoredPersonalDataField[] = [];
   const drafts = new Map<string, Draft>();
   const savedIds = new Set<string>();
+  const detailIssues = new Map<string, MemoryDetailIssue>();
   let newField = EMPTY_FIELD;
   let addIssue: MemoryAddIssue = null;
   let deleteFailed = false;
@@ -90,12 +99,16 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
     const row = (id: string, current: StoredPersonalDataField | null): MemoryFieldRow => {
       const draft = drafts.get(id);
       const shown = draft?.field ?? current ?? EMPTY_FIELD;
+      // El tipo, las fechas y la historia no se editan como borrador: siempre lo guardado.
+      const { id: _id, revision: _revision, key: _key, description: _description, value: _value, ...metadata } = current ?? { id, revision: 0, ...EMPTY_FIELD };
       return {
+        ...metadata,
         id,
         key: shown.key,
         description: shown.description,
         value: shown.value,
         status: draft?.status ?? (savedIds.has(id) ? "saved" : "idle"),
+        detailIssue: detailIssues.get(id) ?? null,
         saved: current && { key: current.key, description: current.description, value: current.value },
       };
     };
@@ -137,6 +150,9 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
     }
     for (const id of savedIds) {
       if (!fields.some((field) => field.id === id)) savedIds.delete(id);
+    }
+    for (const id of detailIssues.keys()) {
+      if (!fields.some((field) => field.id === id)) detailIssues.delete(id);
     }
     emit();
   }
@@ -194,7 +210,38 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       } else if (!outcome || outcome.status === "applied") {
         draft.status = "failed";
       } else {
-        draft.status = outcome.status;
+        draft.status = outcome.status === "invalid_date" ? "failed" : outcome.status;
+      }
+      emit();
+      await refresh();
+    });
+  }
+
+  /** Tipo, fecha o valores anteriores: se guardan al momento, sin borrador. */
+  function changeDetails(
+    id: string,
+    build: (field: StoredPersonalDataField) => PersonalDataMutation,
+  ): Promise<void> {
+    return enqueue(async (startedIn) => {
+      const field = stored.find((item) => item.id === id);
+      if (!field) return;
+      let outcome: PersonalDataMutationOutcome | null = null;
+      try {
+        outcome = await storage.mutate(build(field));
+      } catch {
+        // Se avisa en el dato; lo guardado no cambia.
+      }
+      if (startedIn !== generation) return;
+      if (outcome?.status === "applied") {
+        detailIssues.delete(id);
+        // Un borrador de ese dato no debe verlo como un conflicto: el cambio es suyo.
+        const draft = drafts.get(id);
+        if (draft && outcome.field && draft.base.revision === field.revision) draft.base = outcome.field;
+      } else {
+        detailIssues.set(
+          id,
+          outcome?.status === "invalid_date" ? "invalid_date" : outcome?.status === "conflict" ? "changed" : "failed",
+        );
       }
       emit();
       await refresh();
@@ -251,6 +298,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       stored = [];
       drafts.clear();
       savedIds.clear();
+      detailIssues.clear();
       newField = EMPTY_FIELD;
       addIssue = null;
       deleteFailed = false;
@@ -303,7 +351,7 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
         }
         if (startedIn !== generation || drafts.get(id) !== draft) return;
         if (outcome?.status === "applied") drafts.delete(id);
-        else if (outcome) draft.status = outcome.status;
+        else if (outcome) draft.status = outcome.status === "invalid_date" ? "failed" : outcome.status;
         emit();
         await refresh();
       });
@@ -313,6 +361,21 @@ export function createMemoryEditor(storage: MemoryEditorStorage) {
       drafts.delete(id);
       emit();
     },
+    /** Cambia el tipo. Al pasar a hecho puntual conserva la fecha que tuviera. */
+    setKind: (id: string, kind: PersonalDataKind): Promise<void> => changeDetails(id, (field) => ({
+      type: "classify", id, expectedRevision: field.revision, kind,
+    })),
+    /** Fecha de un hecho puntual (AAAA-MM-DD); vacía la quita. */
+    setOccurredOn: (id: string, occurredOn: string): Promise<void> => changeDetails(id, (field) => ({
+      type: "classify",
+      id,
+      expectedRevision: field.revision,
+      kind: "event",
+      occurredOn: occurredOn.trim() || null,
+    })),
+    forgetPastValue: (id: string, index: number): Promise<void> => changeDetails(id, (field) => ({
+      type: "forget_past_value", id, expectedRevision: field.revision, index,
+    })),
     deleteField: (id: string): Promise<void> => enqueue(async () => {
       drafts.delete(id);
       await mutateOrReport({ type: "delete", id });

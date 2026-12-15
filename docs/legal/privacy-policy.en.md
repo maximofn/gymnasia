@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v15
-effective_date: 2026-12-13
+version: 2026-12-v16
+effective_date: 2026-12-15
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -77,7 +77,13 @@ All of the following is stored on your device only:
   do not contain the API key.
 - **Assistant memory**: free-text notes that you or the assistant save in order to
   remember things between conversations. It may contain anything you have mentioned in
-  the chat, including health data.
+  the chat, including health data. Each note may also carry its type (trait, one-off
+  event, preference or an instruction of yours), the day it happened if it is a one-off
+  event, who wrote it and when, a link to the conversation it came from, and up to 20
+  earlier values that are no longer true. You can see this under Settings → Memory,
+  where you can change the type and the date and delete each earlier value. When you
+  delete your activity, the note is kept and its link records that the conversation
+  was deleted.
 - **Legacy credentials from removed features**: if an earlier version stored credentials
   in the secure keystore, a normal update may keep them encrypted so they can be reused
   if the feature returns. The current version neither reads nor transmits them. “Delete
