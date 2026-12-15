@@ -1239,7 +1239,7 @@
         {
           "id": "GYM-269",
           "title": "Distinguir en la memoria personal los hechos puntuales de los rasgos estables",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Hoy «hoy le duele la rodilla» y «lesión crónica de rodilla» se guardan igual y sin fecha; Coach puede convertir un hecho en un rasgo.",
           "dependsOn": [
