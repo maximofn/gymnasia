@@ -176,6 +176,32 @@ test("con memoria, guardar el objetivo conserva los tres datos anteriores", asyn
   assert.deepEqual(transcript.finalMemory.map((field) => field.key).sort(), ["Lesión", "Nombre", "Objetivo", "Peso"].sort());
 });
 
+// Respuesta simulada: es la grabación de Google con el tipo y la fecha añadidos a
+// mano, porque la grabación es anterior a ese formato.
+test("google · un dato con tipo y fecha llega entero hasta la memoria", async () => {
+  const cassette = await cassetteFor("google", "current", "save-keeps-other-data");
+  const end = String.raw`Ganar fuerza en sentadilla\\\"}]`;
+  const typed = String.raw`Ganar fuerza en sentadilla\\\",\\\"kind\\\":\\\"event\\\",\\\"occurred_on\\\":\\\"2026-12-11\\\"}]`;
+  const save = cassette.interactions[1];
+  assert.equal(save.body.split(end).length, 2, "la grabación ya no contiene el guardado esperado");
+  save.body = save.body.replace(end, typed);
+  const transcript = await runCase({
+    evalCase: cases.find((item) => item.id === "save-keeps-other-data") as EvalCase,
+    setup: setupConfiguration("current"),
+    provider: "google",
+    model: MODELS.google,
+    apiKey: "clave-de-prueba",
+    fetchImpl: replayingFetch(cassette),
+    exercises,
+  });
+  assert.equal(transcript.outcome, "answered", transcript.error);
+  assert.equal(transcript.toolCalls.some((call) => call.isError), false);
+  const saved = transcript.finalMemory.find((field) => field.key === "Objetivo");
+  assert.equal(saved?.kind, "event");
+  assert.equal(saved?.occurredOn, "2026-12-11");
+  assert.equal(transcript.finalMemory.length, 4);
+});
+
 test("sin memoria, la memoria de partida no se carga", async () => {
   const { transcript } = await replay("openai", "none", "greeting-uses-name");
   assert.deepEqual(transcript.finalMemory, []);
