@@ -61,8 +61,8 @@ export type MemoryField = {
   occurredOn?: string;
   /**
    * Fecha (AAAA-MM-DD) desde la que el dato ya no vale porque otro lo sustituyó
-   * («antes quería perder grasa»). La memoria actual no puede guardarlos: en
-   * `none` y `current` no se cargan.
+   * («antes quería perder grasa»). Se carga en la historia del dato vigente con
+   * la misma `key`.
    */
   supersededOn?: string;
 };

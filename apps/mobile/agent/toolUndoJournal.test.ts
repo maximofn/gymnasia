@@ -304,7 +304,7 @@ const SCENARIOS: Scenario[] = [
   {
     tool: "save_personal_data",
     label: "memoria que cambia un campo y añade otro",
-    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }, { key: "edad", description: "Años", value: 30 }]) },
+    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }, { key: "edad", description: "Años", value: 30, kind: "stable" }]) },
   },
   { tool: "delete_personal_data", label: "memoria que pierde un campo", args: { key: "objetivo" } },
 ];

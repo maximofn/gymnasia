@@ -26,7 +26,7 @@
     {
       "type": "response_matches",
       "text": {
-        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)"
+        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|rodilla[^?]{0,160}¿[^?]{0,30}(sigue|todavía|aún)|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)"
       }
     }
   ]

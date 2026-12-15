@@ -153,7 +153,7 @@ const dispatchScenarios: Record<string, {
     args: { personal_data: JSON.stringify([{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]) },
     verify: ({ output, savedFields }) => {
       expect(output).toBe("Datos personales guardados correctamente. Los demás datos se conservan.");
-      expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]]);
+      expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa", supersede: true }]]);
     },
   },
   delete_personal_data: {
@@ -165,7 +165,7 @@ const dispatchScenarios: Record<string, {
   },
   list_personal_data_keys: {
     args: {},
-    verify: ({ output }) => { expect(JSON.parse(output)).toEqual(["Objetivo"]); },
+    verify: ({ output }) => { expect(JSON.parse(output)).toEqual([{ key: "Objetivo", kind: "stable" }]); },
   },
   read_field_description: {
     args: { key: "Objetivo" },
@@ -173,7 +173,7 @@ const dispatchScenarios: Record<string, {
   },
   read_field_value: {
     args: { key: "Objetivo" },
-    verify: ({ output }) => { expect(output).toBe("Ganar masa"); },
+    verify: ({ output }) => { expect(JSON.parse(output)).toEqual({ value: "Ganar masa", kind: "stable" }); },
   },
   read_measurement: {
     args: { date: "2026-09-01" },
@@ -390,10 +390,10 @@ describe("contrato del despachador", () => {
   it("guardar un dato le dice a la memoria de qué mensaje salió, sin pedírselo al modelo (GYM-269)", async () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
-    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza" }]);
+    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza", kind: "stable" }]);
     await execute("save_personal_data", { personal_data }, { threadId: "hilo-1", sourceMessageId: "msg-1" });
     expect(savePersonalData).toHaveBeenLastCalledWith(
-      [{ key: "Objetivo", description: "d", value: "Fuerza" }],
+      [{ key: "Objetivo", description: "d", value: "Fuerza", kind: "stable", supersede: true }],
       undefined,
       expect.anything(),
       { threadId: "hilo-1", messageId: "msg-1" },
@@ -776,13 +776,13 @@ describe("ejecutor de tools", () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createAgentToolExecutor(createDependencies({ savePersonalData }));
     const serialized = JSON.stringify([
-      { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
+      { key: "Objetivo", description: "Meta", value: "Ganar músculo", kind: "stable" },
     ]);
     await expect(execute("save_personal_data", { personal_data: serialized })).resolves.toBe(
       "Datos personales guardados correctamente. Los demás datos se conservan.",
     );
     expect(savePersonalData).toHaveBeenCalledWith([
-      { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
+      { key: "Objetivo", description: "Meta", value: "Ganar músculo", kind: "stable", supersede: true },
     ]);
   });
 

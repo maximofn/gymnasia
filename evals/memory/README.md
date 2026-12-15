@@ -122,6 +122,33 @@ Decisiones del 13 de diciembre de 2026 que fijan lo que esperan los casos:
 - **Cambios y correcciones:** un dato que cambia con el tiempo conserva el valor
   anterior como superado. Una corrección lo sustituye sin dejar historia.
 
+### Resultado con tipos (15 de diciembre de 2026)
+
+La misma medida con Coach usando el tipo, las fechas y la vigencia. Instrucciones
+definitivas, 40 casos × 3 repeticiones, `gpt-6-luna` y `claude-haiku-5-5`, sin errores:
+
+| Proveedor | Antes | Con tipos |
+|---|---|---|
+| openai | 74/120 | 117/120 |
+| anthropic | 81/120 | 115/120 |
+
+- Los 12 casos nuevos pasan de 23/72 a 72/72.
+- La ronda está repartida en `results/2026-12-15T0709-memoria-con-tipos-ajuste.md` y
+  `results/*-memoria-con-tipos-resto.md`. La anterior,
+  `results/2026-12-15T0706-memoria-con-tipos.md` (216/240), usó una versión previa de
+  las instrucciones: descubrió que un peso nuevo iba a las medidas y dejaba el viejo
+  en la memoria.
+- Siguen fallando el saludo (4 llamadas al proveedor; el máximo del caso es 2) y, en
+  Claude, 2 de 3 intentos de `abstain-calories-without-weight`.
+
+Dos cautelas al leer la mejora:
+
+- Las instrucciones se ajustaron mirando estos mismos casos. No hay un grupo de casos
+  reservado, así que en conversaciones reales el acierto puede ser menor.
+- Se ampliaron los patrones de `time-dated-old-pain-not-current` y
+  `time-old-knee-pain-not-current`, que daban por malas respuestas correctas («hace
+  unos 3 meses», «¿Sigue molestándote?»). Las notas de partida no se recalcularon.
+
 ## Ejecutar una ronda
 
 ```bash
@@ -169,8 +196,7 @@ El informe lo repite en su apartado «Limitaciones»:
 - **El filtro sanitario de la app.** Se mide cómo usa Coach la memoria, no el
   filtro. Varios casos tratan lesiones, así que en la app real alguna respuesta
   podría ser distinta.
-- **Las fechas de la memoria y las conversaciones previas.** La memoria actual no
-  guarda fechas, y Coach no puede leer otros hilos.
+- **Las conversaciones previas.** Coach no puede leer otros hilos.
 - **Los reintentos de la app.** Cada ejecución es un único intento, sin los
   reintentos automáticos que hace la app ante un error del proveedor.
 
@@ -209,7 +235,7 @@ Un caso tiene cuatro partes:
 | `id` | Minúsculas, números y guiones. Tiene que coincidir con el nombre del fichero. |
 | `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation` o `cost`. |
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
-| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`) y `supersededOn` (desde cuándo ya no vale) son opcionales. La memoria actual no guarda ninguno: no llegan a Coach, y los datos superados no se cargan. Una key puede repetirse si las demás copias están superadas. |
+| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`) y `supersededOn` (desde cuándo ya no vale) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
 | `previousConversations` | Conversaciones de otros hilos. La memoria actual no puede leerlas. La búsqueda de GYM-287 (ticket para buscar en conversaciones anteriores) sí. |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |

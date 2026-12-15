@@ -173,18 +173,26 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "save_personal_data",
     effect: "local_write",
     description:
-      "Añade o actualiza datos personales del usuario. " +
-      "Usa esta herramienta SIEMPRE que el usuario comparta informacion personal como nombre, edad, peso, altura, objetivos de fitness, lesiones, experiencia, etc. " +
+      "Añade o actualiza datos en la memoria personal del usuario. " +
+      "Úsala cuando el usuario comparta algo que convenga recordar: nombre, edad, peso, altura, objetivos, lesiones, molestias, experiencia, gustos o cómo quiere que le respondas. " +
+      "No guardes episodios sobre comida o imagen corporal salvo que pida expresamente que los recuerdes. " +
       "El campo personal_data es un array JSON con SOLO los datos nuevos o que cambian; los que no incluyas se conservan. " +
       "Para actualizar un dato usa exactamente su key actual. Para borrarlo usa delete_personal_data. " +
-      "Cada elemento del array tiene: key (nombre del campo), description (para que sirve este campo), value (el valor). " +
-      'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"}]',
+      "Cada elemento lleva key (nombre), description (para qué sirve), value (el valor) y kind (el tipo, obligatorio en los datos nuevos): " +
+      "stable (algo que sigue siendo cierto con el tiempo), event (algo que pasó un día concreto), preference (un gusto o una forma de hacer las cosas) " +
+      "o instruction (una orden que te ha dado el usuario). Ante la duda entre stable y event, usa event. " +
+      "Un event lleva además occurred_on, el día en que ocurrió (AAAA-MM-DD), y una key propia. " +
+      "Una instruction lleva además user_quote, las palabras literales del último mensaje del usuario. " +
+      "Si el valor anterior era un error, añade change con el valor correction; si no, el anterior se conserva como antiguo. " +
+      'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan","kind":"stable"}]',
     inputSchema: {
       type: "object",
       properties: {
         personal_data: stringProperty(
-          "Array JSON con los datos nuevos o que cambian. Cada objeto tiene key, description y value. " +
-          'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan"},{"key":"Objetivo","description":"Objetivo principal de fitness","value":"Ganar masa muscular"}]',
+          "Array JSON con los datos nuevos o que cambian. Cada objeto tiene key, description, value y kind (stable, event, preference o instruction), " +
+          "y según el caso occurred_on, user_quote o change. " +
+          'Ejemplo: [{"key":"Objetivo","description":"Objetivo principal de fitness","value":"Ganar masa muscular","kind":"stable"},' +
+          '{"key":"Molestia hombro 2026-03-05","description":"Molestia física puntual","value":"Le dolía el hombro al hacer press","kind":"event","occurred_on":"2026-03-05"}]',
         ),
       },
       required: ["personal_data"],
@@ -211,7 +219,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     name: "list_personal_data_keys",
     effect: "read",
     description:
-      "Devuelve la lista de todos los campos (keys) guardados en la memoria personal del usuario. " +
+      "Devuelve la lista de todos los datos guardados en la memoria personal del usuario: la key de cada uno, su tipo (kind) y, si es un hecho puntual, el día en que ocurrió (occurred_on). " +
       "Usa esta herramienta como primer paso para descubrir que datos hay guardados.",
     inputSchema: { type: "object", properties: {}, required: [] },
   },
@@ -235,7 +243,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     effect: "read",
     description:
       "Lee el valor de un campo especifico de la memoria personal. " +
-      "Recibe el key del campo y devuelve su value. " +
+      "Recibe el key del campo y devuelve su value, su tipo (kind), cuándo se guardó (saved_on) y, si los tiene, el día en que ocurrió (occurred_on, days_ago) y los valores anteriores que ya no son ciertos (previous_values). " +
       "Usa esta herramienta una vez que hayas identificado el campo correcto mediante su description.",
     inputSchema: {
       type: "object",

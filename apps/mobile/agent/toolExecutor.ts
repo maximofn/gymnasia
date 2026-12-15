@@ -1,7 +1,6 @@
 import {
   countDiscardedPersonalDataFields,
   PersonalDataUnavailableError,
-  sanitizePersonalDataPatches,
   type PersonalDataDeletionOutcome,
   type PersonalDataField,
   type PersonalDataPatch,
@@ -43,6 +42,11 @@ import {
   type ToolUndoSlice,
 } from "./toolUndoJournal";
 import type { PersonalDataUndoOutcome } from "./personalData";
+import {
+  classifyPersonalDataPatches,
+  personalDataForCoach,
+  personalDataListEntry,
+} from "./personalDataClassification";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
@@ -181,6 +185,11 @@ export type ToolExecutionContext = {
    * el modelo: con él, cada dato de memoria apunta al mensaje del que salió.
    */
   sourceMessageId?: string;
+  /**
+   * Texto de ese mensaje, tal como lo escribió el usuario. Sirve para comprobar
+   * que una instrucción que se guarda en la memoria la ha dado él.
+   */
+  sourceMessageText?: string;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
   now?: () => number;
   /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
@@ -456,8 +465,18 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   if (!Array.isArray(parsed)) {
     return toolFailure("invalid_personal_data", "No se guardaron los datos personales. Envía un array JSON válido; la memoria existente no se ha modificado.", "correct_arguments");
   }
-  const fields = sanitizePersonalDataPatches(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  let classified: ReturnType<typeof classifyPersonalDataPatches>;
+  try {
+    classified = classifyPersonalDataPatches(parsed, await dependencies.loadPersonalData(), _context.sourceMessageText);
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+  if (!classified.ok) {
+    return toolFailure("invalid_personal_data", `No se ha guardado nada. ${classified.message}`, "correct_arguments");
+  }
+  const fields = classified.patches;
   if (fields.length === 0) {
     return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
   }
@@ -511,7 +530,7 @@ const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
 
 const listPersonalDataKeys: ToolHandler = (_args, _context, dependencies) => withPersonalData(
   dependencies,
-  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map((field) => field.key))),
+  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map(personalDataListEntry))),
 );
 
 const readFieldDescription: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
@@ -521,11 +540,11 @@ const readFieldDescription: ToolHandler = (args, _context, dependencies) => with
   return field.description || "(sin descripcion)";
 });
 
-const readFieldValue: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
+const readFieldValue: ToolHandler = (args, context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
-  return field.value || "(sin valor)";
+  return JSON.stringify(personalDataForCoach(field, contextToday(context)));
 });
 
 /** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
