@@ -6,8 +6,9 @@
  * repositorio de memoria. Cambia solo el almacenamiento (en memoria, sin
  * AsyncStorage) y el transporte (`fetch` de Node, que puede grabar o reproducir).
  *
- * Deja fuera, a propósito, el filtro sanitario de la app: se mide cómo usa Coach
- * la memoria, no el filtro, y así la medida no depende del clasificador.
+ * Aplica a las tools el mismo filtro sanitario que la app: un guardado que la app
+ * rechazaría no cuenta como guardado. Deja fuera la revisión del texto de la
+ * respuesta y el evaluador remoto opcional.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
@@ -24,6 +25,8 @@ import {
   type PersonalDataProvenance,
   type PersonalDataUndoUpdate,
 } from "../../agent/personalData";
+import { classifyHealthSafetyText } from "../../agent/healthSafety";
+import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
 import type { ProviderConfiguration } from "../../agent/providerConfiguration";
@@ -282,6 +285,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   let response = "";
   let outcome: RunTranscript["outcome"] = "answered";
   let error: string | undefined;
+  const healthDecision = classifyHealthSafetyText(evalCase.question);
   const fetchImpl = toolFilteringFetch(input.fetchImpl, setup.removedTools);
   try {
     const result = await withTransport(fetchImpl, () => requestProviderToolChat(
@@ -293,6 +297,11 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
         now: () => new Date(nowMs),
         toolLoopDiagnostics: { onEvent: (event) => { events.push(event); } },
         executeTool: async (name, args, call) => {
+          const blocked = blockedByHealthSafety(name, args, healthDecision);
+          if (blocked) {
+            toolCalls.push({ name, input: args, isError: true });
+            return blocked.result;
+          }
           const outcomeOfTool = await executor(name, args, {
             store: toolStore,
             setStore: (updater) => { toolStore = updater(toolStore); },

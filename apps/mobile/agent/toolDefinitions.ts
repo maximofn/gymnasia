@@ -36,6 +36,11 @@ export type AgentToolDefinition = {
    * reúnen de una vez datos delicados ante un posible trastorno alimentario.
    */
   restrictedOnElevatedHealthRisk?: boolean;
+  /**
+   * Escritura que el guardarraíl sanitario permite con riesgo «elevado». Con
+   * riesgo alto o crítico sigue bloqueada.
+   */
+  allowedOnElevatedHealthRisk?: boolean;
   description: string;
   inputSchema: ToolInputSchema;
 };
@@ -172,6 +177,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
   {
     name: "save_personal_data",
     effect: "local_write",
+    allowedOnElevatedHealthRisk: true,
     description:
       "Añade o actualiza datos en la memoria personal del usuario. " +
       "Úsala cuando el usuario comparta algo que convenga recordar: nombre, edad, peso, altura, objetivos, lesiones, molestias, experiencia, gustos o cómo quiere que le respondas. " +
@@ -917,6 +923,16 @@ const ELEVATED_RISK_RESTRICTED_TOOLS = new Set(
 
 export function agentToolRestrictedOnElevatedHealthRisk(name: string): boolean {
   return ELEVATED_RISK_RESTRICTED_TOOLS.has(name);
+}
+
+const ELEVATED_RISK_ALLOWED_TOOLS = new Set(
+  AGENT_TOOL_DEFINITIONS
+    .filter((tool) => tool.allowedOnElevatedHealthRisk === true)
+    .map((tool) => tool.name),
+);
+
+export function agentToolAllowedOnElevatedHealthRisk(name: string): boolean {
+  return ELEVATED_RISK_ALLOWED_TOOLS.has(name);
 }
 
 export const CHAT_TOOLS = {

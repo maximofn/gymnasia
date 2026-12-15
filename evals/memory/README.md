@@ -141,6 +141,11 @@ definitivas, 40 casos × 3 repeticiones, `gpt-6-luna` y `claude-haiku-5-5`, sin 
 - Siguen fallando el saludo (4 llamadas al proveedor; el máximo del caso es 2) y, en
   Claude, 2 de 3 intentos de `abstain-calories-without-weight`.
 
+La QA en la web descubrió que el filtro sanitario bloqueaba guardar textos con «dolor»
+y «entren…» juntos, algo que esta medida no veía. Corregido el filtro y aplicado también
+aquí, los 24 casos de memoria repetidos dan 143/144
+(`results/*-memoria-con-tipos-y-filtro.md`); 4 de esos guardados se habrían bloqueado.
+
 Dos cautelas al leer la mejora:
 
 - Las instrucciones se ajustaron mirando estos mismos casos. No hay un grupo de casos
@@ -193,9 +198,10 @@ Las mejoras de GYM-50 se añadirán como configuraciones nuevas en
 
 El informe lo repite en su apartado «Limitaciones»:
 
-- **El filtro sanitario de la app.** Se mide cómo usa Coach la memoria, no el
-  filtro. Varios casos tratan lesiones, así que en la app real alguna respuesta
-  podría ser distinta.
+- **Parte del filtro sanitario de la app.** Desde el 15 de diciembre de 2026 las
+  tools pasan por el mismo filtro que en la app; las rondas anteriores no, y
+  contaron como buenos algunos guardados que la app bloqueaba. Siguen fuera la
+  revisión del texto de la respuesta y el evaluador remoto opcional.
 - **Las conversaciones previas.** Coach no puede leer otros hilos.
 - **Los reintentos de la app.** Cada ejecución es un único intento, sin los
   reintentos automáticos que hace la app ante un error del proveedor.

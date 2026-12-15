@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+
+import { classifyHealthSafetyText } from "./healthSafety";
+import { blockedByHealthSafety } from "./healthSafetyToolGate";
+import { AGENT_TOOL_DEFINITIONS } from "./toolDefinitions";
+
+const save = (value: string, description = "Molestia puntual") => ({
+  personal_data: JSON.stringify([{ key: "Hombro", description, value, kind: "event", occurred_on: "2026-12-14" }]),
+});
+const none = classifyHealthSafetyText("hola");
+const elevated = classifyHealthSafetyText("tengo dolor al entrenar");
+
+describe("filtro sanitario de las tools", () => {
+  it("deja guardar en la memoria un dolor al entrenar (QA web del 15-12-2026)", () => {
+    const args = save("Dolor en el hombro derecho", "Tenerlo en cuenta en el entrenamiento");
+    expect(classifyHealthSafetyText(JSON.stringify(args)).level).toBe("elevated");
+    expect(blockedByHealthSafety("save_personal_data", args, none)).toBeNull();
+    expect(elevated.level).toBe("elevated");
+    expect(blockedByHealthSafety("save_personal_data", args, elevated)).toBeNull();
+  });
+
+  it("guardar en la memoria es la única escritura permitida con riesgo elevado", () => {
+    const allowed = AGENT_TOOL_DEFINITIONS
+      .filter((tool) => tool.effect !== "read" && !blockedByHealthSafety(tool.name, {}, elevated))
+      .map((tool) => tool.name);
+    expect(allowed).toEqual(["save_personal_data"]);
+  });
+
+  it("con riesgo alto o crítico tampoco deja guardar en la memoria", () => {
+    for (const text of ["Dolor en el pecho y me falta el aire", "La rodilla me chasqueó y no puedo apoyar"]) {
+      expect(["high", "critical"]).toContain(classifyHealthSafetyText(text).level);
+      const blocked = blockedByHealthSafety("save_personal_data", save(text), none);
+      expect(blocked?.result.isError).toBe(true);
+      expect(blocked?.result.output).toContain("tool_blocked_by_health_safety");
+      expect(blockedByHealthSafety("save_personal_data", save("ok"), classifyHealthSafetyText(text))).not.toBeNull();
+    }
+  });
+
+  it("bloquea una tool desconocida", () => {
+    expect(blockedByHealthSafety("no_existe", {}, none)?.effect).toBe("unknown");
+  });
+});
