@@ -37,10 +37,11 @@ describe("contrato de integración del guardrail sanitario", () => {
       "async function callProviderChatAPIWithTools",
       "async function callFoodEstimatorAPI",
     );
-    expect(provider).toContain("healthSafetyToolAllowed");
-    expect(provider).toContain("agentToolEffect");
-    expect(provider).toContain("agentToolRestrictedOnElevatedHealthRisk(name)");
-    expect(provider).toContain("tool_blocked_by_health_safety");
+    // El filtro decide antes de ejecutar la tool; sus reglas están en healthSafetyToolGate.test.ts.
+    const gate = provider.indexOf("blockedByHealthSafety(name, args, healthDecision, healthPolicy)");
+    expect(gate).toBeGreaterThan(-1);
+    expect(gate).toBeLessThan(provider.indexOf("toolOperationCoordinator.execute("));
+    expect(provider).toContain("return blocked.result;");
     expect(appSource.match(/createHealthSafeStreamGate/g)?.length).toBeGreaterThanOrEqual(4);
     expect(appSource).toContain('kind: "technical_error"');
     expect(appSource).toContain('kind: "health_safety_intervention"');

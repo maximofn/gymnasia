@@ -2507,11 +2507,12 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   assert.equal(await value(1).inputValue(), "30", "la pantalla debe dejar de mostrar el dato borrado");
 
   // GYM-269 (ticket para distinguir los hechos puntuales de los rasgos estables).
+  // «dolor» y «entrenar» juntos son riesgo elevado: el filtro debe dejar guardarlo.
   logStep("Memoria: un dolor de hoy queda como hecho puntual con su fecha, también al recargar");
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-  await coachSaves({ ...field("molestia rodilla", "Le duele la rodilla"), kind: "event", occurred_on: today });
-  const withPain = [["nombre", "Eva"], ["edad", "30"], ["molestia rodilla", "Le duele la rodilla"]];
+  await coachSaves({ ...field("molestia rodilla", "Dolor de rodilla al entrenar"), kind: "event", occurred_on: today });
+  const withPain = [["nombre", "Eva"], ["edad", "30"], ["molestia rodilla", "Dolor de rodilla al entrenar"]];
   await waitForMemory(withPain);
   const storedPain = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).fields[2], PERSONAL_DATA_KEY);
   const pain = await storedPain();

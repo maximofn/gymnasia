@@ -40,8 +40,9 @@ import {
   type PlatformDocumentPickerAsset,
 } from "./platform";
 import { pushTrace, pushAppStartTrace, clearTraces, getTraces } from "./trace";
-import { agentToolEffect, agentToolRestrictedOnElevatedHealthRisk } from "./agent/toolDefinitions";
-import { toolFailure, ToolTurnError } from "./agent/toolErrors";
+import { blockedByHealthSafety } from "./agent/healthSafetyToolGate";
+import { agentToolEffect } from "./agent/toolDefinitions";
+import { ToolTurnError } from "./agent/toolErrors";
 import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
@@ -154,7 +155,6 @@ import {
   classifyHealthSafetyText,
   createHealthSafeStreamGate,
   createLocalHealthSafetyResponse,
-  healthSafetyToolAllowed,
   isBlockingHealthRisk,
   maxHealthRisk,
   parseHealthSafetyEvaluatorResult,
@@ -1843,23 +1843,16 @@ async function callProviderChatAPIWithTools(
     call: ToolCallEnvelope,
   ) => {
     const effect = agentToolEffect(name);
-    const argumentDecision = classifyHealthSafetyText(
-      `${name} ${JSON.stringify(args)}`,
-      "input",
-      healthPolicy,
-    );
-    if (!effect || !healthSafetyToolAllowed(effect, healthDecision, argumentDecision, {
-      restrictedOnElevatedRisk: agentToolRestrictedOnElevatedHealthRisk(name),
-    })) {
+    const blocked = blockedByHealthSafety(name, args, healthDecision, healthPolicy);
+    if (blocked) {
       void pushTrace("healthSafety", "tool-blocked", {
         name,
-        effect: effect ?? "unknown",
+        effect: blocked.effect,
         inputLevel: healthDecision.level,
-        argumentLevel: argumentDecision.level,
+        argumentLevel: blocked.argumentDecision.level,
         policyVersion: healthPolicy.policyVersion,
       });
-      return toolFailure("tool_blocked_by_health_safety",
-        "La herramienta no está permitida para esta consulta.", "stop_turn");
+      return blocked.result;
     }
     const outcome = await toolOperationCoordinator.execute(
       call,
