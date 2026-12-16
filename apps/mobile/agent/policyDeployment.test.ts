@@ -5,6 +5,7 @@ import {
   clearPolicyDeploymentResolutionCache,
   fetchActivePolicyDeployment,
   parsePolicyDeploymentPayload,
+  policyAssetUrls,
 } from "./policyDeployment";
 
 const SHA = "a".repeat(40);
@@ -56,6 +57,29 @@ describe("policy deployment contract", () => {
       fc.pre(bundleUrl !== payload().bundleUrl);
       expect(parsePolicyDeploymentPayload(payload({ bundleUrl }))).toBeNull();
     }));
+  });
+
+  it("en web descarga el commit exacto y en móvil la release", () => {
+    const deployment = payload();
+    const base = `https://raw.githubusercontent.com/maximofn/gymnasia/${SHA}/policy/signing`;
+    expect(policyAssetUrls(deployment, "web")).toEqual({
+      bundleUrl: `${base}/current.bundle.json`,
+      signatureUrl: `${base}/current.bundle.signature.json`,
+    });
+    for (const platform of ["android", "ios"]) {
+      expect(policyAssetUrls(deployment, platform)).toEqual({
+        bundleUrl: deployment.bundleUrl,
+        signatureUrl: deployment.signatureUrl,
+      });
+    }
+  });
+
+  it("en web nunca acepta una rama ni una ruta en lugar de un commit", () => {
+    fc.assert(fc.property(fc.string(), (sourceCommit) => {
+      fc.pre(!/^[a-f0-9]{40}$/.test(sourceCommit));
+      expect(() => policyAssetUrls({ ...payload(), sourceCommit }, "web")).toThrow();
+    }));
+    expect(() => policyAssetUrls({ ...payload(), sourceCommit: "main" }, "web")).toThrow();
   });
 
   it("resuelve el último deployment firmado exitoso y lo cachea cinco minutos", async () => {

@@ -64,8 +64,16 @@ describe("tarjeta de estado de política", () => {
       lastCheckOutcome: "offline",
       state: "degraded",
     }));
-    expect(offline.degradationMessage).toContain("Sin conexión");
+    expect(offline.degradationMessage).toContain("puede que no haya conexión");
     expect(offline.tone).toBe("warning");
+
+    const download = policyStatusPresentation(status({
+      degradation: "download-failed",
+      lastCheckOutcome: "offline",
+      state: "degraded",
+    }));
+    expect(download.degradationMessage).toContain("no se pudieron descargar");
+    expect(download.degradationMessage).not.toContain("conexión");
 
     const rejected = policyStatusPresentation(status({
       degradation: "invalid-remote",
