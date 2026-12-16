@@ -282,6 +282,10 @@ The agent has a deterministic Vitest suite isolated from Expo and provider APIs:
   interceptado; comprueba «Sin clave», la migración del consentimiento heredado y que
   el clasificador solo recibe la consulta con el interruptor activo;
   `HEALTH_SAFETY_E2E_SKIP_EXPORT=1` reutiliza `dist/`)
+- instrucciones de Coach en la web E2E: `npm run test:policy-freshness:e2e` (copia
+  antigua guardada, descarga bloqueada y descarga correcta con políticas firmadas
+  reales; necesita red, pero ninguna clave; `POLICY_FRESHNESS_E2E_SKIP_EXPORT=1`
+  reutiliza `dist/` de una ejecución anterior de esta misma prueba)
 - migración de series avanzadas E2E: `npm run test:train:series:e2e` (siembra un
   almacén con tempo, drop-set y un tipo de serie inexistente; comprueba que la app
   arranca sin pantalla de recuperación y que nada se pierde al recargar;
