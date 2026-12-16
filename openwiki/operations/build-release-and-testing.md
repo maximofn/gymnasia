@@ -1,10 +1,11 @@
 ---
-type: "Referencia"
-title: "Build, release y estrategia de pruebas"
-openwiki_generated: true
+type: guía operativa
+title: Build, release y estrategia de pruebas
+description: Guía para elegir y operar las comprobaciones deterministas, E2E web, contratos nativos Android, verificación de artefactos y validación en dispositivo de Gymnasia.
+tags: [android, expo, release, testing]
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-14T19:35:57.426Z
+    at: 2026-12-16T03:17:17.876Z
 sources:
   - id: openwiki-source-338e77d1d6cb373155f08ceb
     resource: repo://.github/workflows/agent-tests.yml
@@ -104,40 +105,38 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
 ---
-
 
 # Build, release y estrategia de pruebas
 
-## Principio: cada puerta aporta una evidencia distinta
+## Principio: cada puerta produce una evidencia distinta
 
-No trate un resultado verde como evidencia genérica de calidad. El repositorio separa deliberadamente lógica determinista, recorridos web, configuración Android generada, bytes de un binario y promoción remota. Una E2E web no valida APIs nativas; un AAB validado no acredita una actualización sobre un teléfono; y un test local no autoriza una publicación.
+No interprete un resultado verde como evidencia genérica de calidad. El repositorio separa la lógica determinista, los recorridos de cliente en web, la configuración Android que genera Expo, los bytes de un AAB/APK y el comportamiento de una instalación real. Cada comprobación reduce un riesgo diferente; ninguna sustituye a otra.
 
 ```mermaid
 flowchart TD
-    Change["Cambio candidato"] --> Focus["Pruebas focalizadas"]
-    Focus --> Types["Tipos y límites de arquitectura"]
-    Types --> Web{"¿Cambia un flujo web?"}
-    Web -->|"Sí"| E2E["E2E web con Chromium"]
-    Web -->|"No"| Native{"¿Cambia Android?"}
-    E2E --> Native
-    Native -->|"Sí"| Config["Permisos y prebuild nativo"]
-    Native -->|"No"| Ready["Listo para revisión"]
-    Config --> Ready
-    Ready --> Release{"¿Release Production?"}
-    Release -->|"No"| Done["Validación del cambio"]
-    Release -->|"Sí"| Source["Evidencia de fuente y gates"]
-    Source --> Build["AAB y APK locales"]
-    Build --> Verify["Cuarentena y verificación de bytes"]
-    Verify --> Publish["Play o GitHub APK"]
+    Change["Cambio candidato"] --> Deterministic["Pruebas deterministas"]
+    Deterministic --> Decision{"¿Cambia un flujo web?"}
+    Decision -->|"Sí"| Web["E2E web con Chromium"]
+    Decision -->|"No"| NativeDecision{"¿Cambia Android?"}
+    Web --> NativeDecision
+    NativeDecision -->|"Sí"| Native["Permisos y prebuild Android"]
+    NativeDecision -->|"No"| Review["Revisión del cambio"]
+    Native --> Review
+    Review --> ReleaseDecision{"¿Es una release Production?"}
+    ReleaseDecision -->|"No"| Done["Evidencia suficiente para el cambio"]
+    ReleaseDecision -->|"Sí"| Source["Gates y evidencia de fuente"]
+    Source --> Build["Build local AAB y APK"]
+    Build --> Artifact["Verificación independiente"]
+    Artifact --> Device["Instalación y prueba en dispositivo"]
 ```
 
-*La secuencia muestra puertas acumulativas: una puerta posterior no sustituye la señal específica de una anterior.*
+*Puertas acumulativas: la E2E web no acredita APIs nativas, y un artefacto válido no acredita una actualización o migración en un teléfono.*
 
-## Entradas locales y alcance
+## Entradas locales y selección mínima de pruebas
 
-El monorepo usa workspaces `apps/*`. Tras una instalación limpia con `npm ci`, el punto de entrada de la aplicación es `npm run dev:mobile`; el workspace móvil ofrece `start`, `android`, `ios`, `web` y `build:web`. Los scripts de desarrollo fijan `APP_ENV=development`, mientras que `build:web` permite conservar otro `APP_ENV` si se proporciona.
+Después de `npm ci`, el monorepo expone la app mediante el workspace `apps/mobile`. Los comandos de desarrollo fijan `APP_ENV=development`; `build:web` conserva un `APP_ENV` ya definido o usa desarrollo. `app.config.ts` exige que `APP_ENV` sea `development`, `staging` o `production`, y deriva de esa variante el identificador de paquete, nombre, canal de política y espacio de almacenamiento. No use una exportación web como prueba de la variante Android de producción.
 
 ```bash
 npm ci
@@ -146,46 +145,28 @@ npm --workspace apps/mobile run build:web
 npm --workspace apps/mobile exec tsc --noEmit
 ```
 
-`expo run:android` o `expo run:ios` sí ejercitan un runtime de desarrollo nativo. En cambio, `build:web` produce una exportación para navegador que las E2E sirven localmente: es útil para detectar empaquetado web y flujos de cliente, pero no verifica permisos fusionados, SecureStore, notificaciones, alarmas, selector de archivos, compartir ni instalación.
-
-### Suite base y comandos focalizados
-
-`npm test` es la base reproducible para cambios de lógica: ejecuta la suite Vitest móvil, el check y tests del dev store, los tests de límites arquitectónicos y los *memory evals*. Las E2E son comandos explícitos, no una consecuencia de `npm test`.
-
-| Cambio | Ejecutar | Evidencia y límite |
+| Si cambia | Ejecutar como mínimo | Qué demuestra y qué no |
 | --- | --- | --- |
-| Lógica móvil importable | `npm test` | Regresiones deterministas, dev store, límites de arquitectura y memoria; no UI de navegador ni Android instalado. |
-| Tipos móviles | `npm --workspace apps/mobile exec tsc --noEmit` | Compatibilidad estática; no ejecuta la aplicación. |
-| Chat o proveedor de desarrollo | `npm run test:agent:e2e` | Recorrido web con respuestas controladas; no disponibilidad de proveedores reales ni APIs nativas. |
-| Recuperación web o descarga | `npm run test:storage-recovery:e2e` | Cuarentena y recuperación en navegador; no selector, almacenamiento ni compartición nativos. |
-| Herramienta de descifrado | `npm run test:recovery-cli` | Contrato de CLI Node; no una sesión interactiva real ni la UI. |
-| Privacidad, borrado o consentimiento web | `npm run test:privacy:e2e`, `npm run test:data-deletion:e2e` o `npm run test:health-safety:e2e` | Página o flujo web publicado localmente; no prueba de dispositivo. |
-| Catálogos y sus consumidores | `npm run check:catalogs && npm run test:catalogs && npm run test:catalogs:e2e` | Artefactos generados y consumidores con fixtures; añadir checks BLS/CIQUAL pertinentes. |
-| Permiso, plugin o dependencia Android | comandos de la sección siguiente | Política, dependencias y prebuild; completar con build y prueba nativa cuando cambie el comportamiento. |
-| Controlador o transacción de release | `npm run test:production-release` | Contratos de implementación; no firma ni publicación reales. |
+| Lógica móvil importable | `npm test` | Suite reproducible de lógica, dev store, límites móviles y *memory evals*. No abre navegador ni instala Android. |
+| Tipos o integración TypeScript | `npm --workspace apps/mobile exec tsc --noEmit` | Compatibilidad estática; no ejecuta la aplicación. |
+| Un flujo que se representa en web | La E2E específica, por ejemplo `npm run test:agent:e2e`, `npm run test:train:e2e` o `npm run test:storage-recovery:e2e` | DOM y estado del cliente con fixtures; no proveedor real ni APIs Expo/Android. |
+| Recuperación mediante la utilidad Node | `npm run test:recovery-cli` | Contrato de la CLI; no la pantalla ni un selector de archivos nativo. |
+| Plugin, permiso, notificación o dependencia Android | Los cuatro comandos de contrato nativo siguientes | Política y resultado de `prebuild`; completar con artefacto y dispositivo si se publica o cambia el comportamiento. |
+| Controlador, transacción o verificador de release | `npm run test:production-release` | Contratos simulados de release; no firma, build o publicación reales. |
 
-Para copias portables, Vitest incluye `backup/**/*.test.ts` en Node. Las pruebas cubren compatibilidad de formatos v1/v2/v3, validación de paquetes y medios, límites, el vector estable del sobre cifrado v3, fragmentos autenticados, alteración, truncamiento y reglas de contraseña. Esta señal no abre un navegador, no descarga un fichero, no invoca la CLI ni cruza fronteras Expo/Android/iOS. Si cambia el flujo web de recuperación, ejecute además `npm run test:storage-recovery:e2e`; si cambia la utilidad, añada `npm run test:recovery-cli`.
+`npm test` encadena `test:deterministic`, `test:dev-store`, `test:mobile-boundaries` y `test:memory-evals`. La parte determinista móvil ejecuta Vitest en Node y solo incluye los patrones declarados en `apps/mobile/vitest.config.mts`; una prueba nueva fuera de esos directorios no se ejecutará hasta que se incorpore al patrón adecuado.
 
-## E2E web: evidencia controlada, no nativa
+Para copias portables, Vitest incluye `backup/**/*.test.ts`. Las pruebas cubren compatibilidad de formatos v3/v2/v1, límites y validación de medios, y el vector, fragmentos autenticados y fallos de integridad del sobre v3. No ejercitan navegador, descarga, CLI ni fronteras nativas. Si cambia la recuperación web, ejecute además `npm run test:storage-recovery:e2e`; si cambia la utilidad, añada `npm run test:recovery-cli`.
 
-Las E2E de la aplicación son scripts Playwright separados. Normalmente exportan React Native Web, sirven `apps/mobile/dist` en loopback y conducen Chromium. El agente y los catálogos interceptan o inyectan respuestas de red; por diseño prueban estados de éxito, error y degradación sin depender de proveedores externos.
+## E2E web: recorrido de cliente controlado
 
-Use la E2E concreta del flujo afectado, por ejemplo `test:train:e2e`, `test:diet:e2e`, `test:shell:e2e` o `test:user-preferences:e2e`. Una E2E verde acredita el DOM, estado y contrato de cliente para sus fixtures. No acredita el proveedor real, Google Play, una publicación web remota ni capacidades nativas.
+Las E2E son scripts explícitos de Playwright, no una consecuencia de `npm test`. Los scripts exportan la app para web, sirven el resultado localmente y usan Chromium. Para mantenerlas deterministas, los recorridos de agente y catálogos controlan o interceptan las respuestas que consumen. Una E2E verde es evidencia del flujo web y de sus fixtures, no de la disponibilidad de un proveedor externo, de una publicación remota ni de capacidades nativas como permisos, SecureStore, alarmas, selector de documentos o compartir.
 
-El tablero estático usa una cadena aparte:
+El workflow `.github/workflows/agent-tests.yml` ejecuta en PR y `main` solo cuando cambian las rutas declaradas. Su job `deterministic` instala con `npm ci` sobre Node 22, comprueba snapshots y política, ejecuta `npm test`, límites móviles, la E2E Metro del dev store, tests del *feedback worker*, automatización OpenWiki, tests de release y el typecheck. Los tests del controlador Android y del proxy Python viven en jobs separados. Que este workflow no se active por un filtro de rutas no implica que otro job haya validado el cambio.
 
-```bash
-npm run test:linear
-npm run test:board-automation
-npm run test:board
-npm run test:board:e2e
-```
+## Frontera Android: política, prebuild y artefacto
 
-`test:board:e2e` sirve `arquitectura-agente` en `127.0.0.1`, usa Chromium y contrasta grupos, tickets, orden, estados y dependencias de `board.json` con las vistas. También prueba plegados persistentes, búsqueda, enlaces y anchura móvil; intercepta la consulta de PRs de GitHub. Por tanto es evidencia del tablero local y de sus fixtures, no de Vercel, Linear ni GitHub remotos.
-
-## Configuración nativa y permisos Android
-
-Antes de una compilación, combine dos guard rails:
+Antes de compilar Android, ejecute los dos contratos complementarios:
 
 ```bash
 npm run check:android-permissions
@@ -194,36 +175,21 @@ npm run check:android-native-config
 npm run test:android-native-config
 ```
 
-`check:android-permissions` lee `apps/mobile/app.json`, compara sus permisos permitidos y bloqueados con la política, y recorre los `AndroidManifest.xml` de dependencias instaladas. Si no encuentra manifests falla: `npm ci` es requisito para que la comprobación tenga cobertura. La política permite `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, y bloquea `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`. El bloqueo evita que una dependencia reintroduzca permisos prohibidos mediante el manifest merger; no demuestra por sí solo la aceptación de Google Play.
+`check:android-permissions` contrasta `apps/mobile/app.json` con la política y examina los `AndroidManifest.xml` de las dependencias instaladas para detectar aportes del *manifest merger*. Por tanto `npm ci` es un prerrequisito: sin los manifests no hay cobertura real de dependencias. La política permite `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, y bloquea, entre otros, `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`. El chequeo evita regresiones de configuración y dependencias, pero no demuestra una decisión de Google Play.
 
-`check:android-native-config` copia el proyecto móvil a un temporal y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Evalúa el manifest generado, `gradle.properties`, `MainActivity`, sonidos de notificación y advertencias de prebuild contra `scripts/android-native-config/policy.json`; el temporal se elimina al terminar. Es el contrato de las decisiones nativas generables, no un AAB firmado ni una prueba en hardware. Véase también [Validación de permisos Android publicables](android-permissions.md).
+`check:android-native-config` copia el proyecto móvil a un temporal y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Evalúa contra la política el manifest fuente generado, propiedades Gradle, atributos y marcadores de `MainActivity`, sonidos de notificación y advertencias de prebuild; finalmente limpia el temporal. Es un contrato del resultado generable de Expo, no un AAB firmado ni una ejecución en hardware. Las pruebas `native-config.test.mjs` cubren, entre otros fallos, pérdida de la cuota AsyncStorage, R8, permisos, directivas de retirada, sonidos, `MainActivity` y advertencias inesperadas. Para el detalle de permisos, consulte [Validación de permisos Android publicables](android-permissions.md).
 
-## Integración continua
+## Release Production: fuente, bytes y promoción
 
-`agent-tests.yml` se activa en pull requests y en `main` únicamente para sus rutas declaradas. Su job Node 22 instala con `npm ci` y ejecuta el snapshot del prompt, política y tests de salud, `npm test`, límites móviles, E2E Metro del dev store, feedback worker, automatización OpenWiki, pruebas de release y typecheck. Hay jobs separados: `android-controller` prueba aprovisionamiento, registro y canal de smoke sin credenciales ni host; `anthropic-proxy` instala `uv` y ejecuta pytest sin `npm ci`.
+Los perfiles EAS usan `appVersionSource: remote`. `production` crea el AAB con `APP_ENV=production` y `autoIncrement`; `production-apk` lo extiende, desactiva el incremento y fuerza APK. Ambos perfiles deben representar la misma variante Production y el mismo `versionCode`; el perfil de submit declara el track `production` y el estado `completed`.
 
-Los workflows de catálogos y tablero tienen filtros de rutas y gates propios. Esta separación es importante: que `agent-tests.yml` no se active para un cambio no incluido en sus filtros no significa que ese cambio haya sido validado por otra suite.
+El workflow `build-apk.yml` se inicia manualmente o por cambios empaquetables bajo `apps/mobile/**` en `main`, serializa la cadena con el grupo `android-production-release` y conserva la ejecución activa. La transacción selecciona el destino `play` o `github-apk` y soporta reconciliación, reintento, adopción de una submission conocida o sustitución auditada de una fallida.
 
-## Release Android: fuente, build, artefacto y promoción
+1. **Fuente.** `validate-production` hace checkout del commit seleccionado y `verify:production-source` exige la fuente autorizada para los perfiles `production`/AAB y `production-apk`/APK. Sus gates incluyen política de prompt, permisos y configuración nativa, salud, inventario, legales, prompt integrado, `npm test`, OpenWiki, tests de release, TypeScript, exportación Android y las E2E de agente y entrenamiento. Un gate que falle, o que ensucie el checkout, invalida la evidencia.
+2. **Build.** Tras la aprobación del environment `Production`, `compile-android` hace checkout del SHA ya validado en el runner exclusivo y construye primero AAB y después APK con `eas build --local` dentro de la VM desechable. Los binarios y sus metadatos se tratan como entradas no confiables para el siguiente job.
+3. **Artefacto.** `verify-artifacts` descarga los resultados a cuarentena y ejecuta `verify:production-artifact`. Para AAB verifica el hash y versión fijados de `bundletool`, valida el bundle, extrae manifest y comprueba la firma JAR; para APK usa `apkanalyzer`, `apksigner` y `aapt2`. El verificador enlaza el artefacto con la evidencia de fuente y revisa tipo, tamaño, SHA-256, MIME, nombre publicado, package, SDK, versión, certificado, permisos fusionados, sonidos, snapshot de política, R8 en AAB y alineación de bibliotecas nativas.
+4. **Promoción.** Solo un resultado de artefacto aprobado puede continuar. Para `play`, la transacción conserva la intención antes del envío y los estados inciertos requieren adoptar el `submissionId` correcto, en vez de volver a subir bytes desconocidos. Para `github-apk`, se validan ambos formatos pero se publica únicamente el APK. Ningún destino prueba por sí mismo la instalación ni garantiza la disponibilidad pública final.
 
-`build-apk.yml` se dispara manualmente o, en `main`, para cambios empaquetables en `apps/mobile/**`; excluye scripts, documentación, recursos públicos y tests. Serializa releases con el grupo `android-production-release` y no cancela una ejecución activa. El dispatch elige `publication_target` (`play` o `github-apk`) y una operación de reconciliación, reintento, adopción de submission o sustitución; las operaciones sensibles exigen los datos adicionales correspondientes.
+La verificación de artefacto es una comprobación de bytes y de contrato de publicación. Tras una release —y siempre que cambien permisos, alarmas, notificaciones, audio, persistencia, migraciones o intercambio de archivos— instale o actualice en un dispositivo representativo. Compruebe versión, conservación y migración de datos, solicitudes de permisos y comportamiento de sistema. Esa prueba en dispositivo es la evidencia que falta a los tests, al prebuild y al análisis del AAB/APK.
 
-### Gates de fuente
-
-La selección conserva una transacción durable y `validate-production` genera una `ProductionSourceEvidenceV2` para la misma fuente y ambos perfiles: `production` AAB y `production-apk` APK. Además de controles remotos del candidato, ejecuta los gates ordenados de política de prompt, permisos y configuración nativa, salud, inventario, legales, prompt integrado, `npm test`, OpenWiki, pruebas de release, TypeScript, exportación Android y E2E de agente y entrenamiento. El proceso falla si un gate falla o ensucia el checkout.
-
-Los perfiles EAS tienen `appVersionSource: remote`. `production` incrementa el contador al construir el AAB; `production-apk` lo extiende pero desactiva el incremento y fuerza APK, por lo que ambos deben acabar con el mismo `versionCode`. El perfil de submit apunta al track `production` y estado `completed`.
-
-### Build local y verificación independiente
-
-Tras la aprobación del environment `Production`, solo `compile-android` corre en el runner autoalojado exclusivo. Hace checkout del SHA validado y ejecuta `eas build --local` dentro de una VM desechable: primero AAB y después APK. No envía una build a la infraestructura remota de EAS. Los binarios y metadatos salen como artefactos de Actions no confiables.
-
-`verify-artifacts` los descarga en `/tmp/quarantine`, exige ficheros regulares, liga cada resultado a su intento de transacción y solo después ejecuta el verificador. Para AAB fija y verifica `bundletool`, valida el bundle, extrae el manifest y comprueba firma JAR; para APK usa `apkanalyzer`, `apksigner` y `aapt2`. Ambos formatos se contrastan con evidencia de fuente, snapshot de política, metadatos del build, manifest, certificado, permisos, sonidos, MIME, nombre, tamaño, SHA-256 y bibliotecas nativas de 64 bits alineadas a 16 KB. Es una comprobación de bytes y contrato de publicación, no una instalación, actualización, migración o prueba funcional en dispositivo.
-
-### Destinos y fallos seguros
-
-Para `play`, se persiste la intención antes de contactar EAS Submit. Solo se envía el AAB ya validado; una vez que EAS informa un estado terminal, la cuenta de servicio comprueba que Google Play recibió ese AAB en `production` con estado `completed`, se liga el recibo a la evidencia y se verifica la cadena de digests antes de publicar el draft. Un resultado incierto sin `submissionId` bloquea una nueva subida hasta adoptar manualmente el ID correcto; un reintento conocido reutiliza ese ID y los bytes ya verificados.
-
-Para `github-apk`, se compilan y validan igualmente AAB y APK porque comparten contador, pero el publicador no contacta Play: publica solo el APK y las evidencias requeridas. Ninguno de los destinos acredita la revisión de Google ni disponibilidad pública final.
-
-Al terminar una release, instale o actualice manualmente en un dispositivo representativo, especialmente si cambian permisos, alarmas, notificaciones, audio, persistencia, migraciones o intercambio de archivos. Compruebe versión, conservación de datos y comportamiento de sistema. Para la autorización de promoción de política consulte [Gobierno de cambios sensibles y política de prompt](prompt-policy-governance.md); para el arranque local, [Inicio rápido](../quickstart.md).
+Para gobierno de política consulte [Gobierno de cambios sensibles y política de prompt](prompt-policy-governance.md); para iniciar el entorno local, [Inicio rápido](../quickstart.md); y para el contexto de la aplicación, [Shell de aplicación móvil](../mobile/application-shell.md).

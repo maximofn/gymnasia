@@ -18,6 +18,10 @@ sources:
     resource: repo://apps/mobile/agent/googleInteractions.ts
   - id: openwiki-source-c8058179f2f675901a8caa09
     resource: repo://apps/mobile/agent/healthSafety.ts
+  - id: openwiki-source-2d64f770407eafbd0bd400bf
+    resource: repo://apps/mobile/agent/healthSafetyToolGate.test.ts
+  - id: openwiki-source-9626169b20db6a3603d6ea98
+    resource: repo://apps/mobile/agent/healthSafetyToolGate.ts
   - id: openwiki-source-1120d27174dc5514893a227c
     resource: repo://apps/mobile/agent/personalData.contract.test.ts
   - id: openwiki-source-f0c2a422cec47f5791d6713d
@@ -62,8 +66,8 @@ sources:
     resource: repo://apps/mobile/trace.ts
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-13T23:17:09.498Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+    at: 2026-12-16T03:17:17.876Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
 ---
 
 # Runtime del agente Coach y observabilidad
@@ -115,7 +119,7 @@ La llamada principal tiene como máximo tres intentos. Solo firmas transitorias 
 
 ## Rondas y tools
 
-`AGENT_TOOL_DEFINITIONS` centraliza nombre, esquema y efecto `read`, `local_write` o `external_write`; de ahí se derivan los catálogos de OpenAI, Anthropic y Google. Antes de invocar un handler, `executeGuardedTool` vuelve a clasificar `nombre + argumentos`, lo combina con el riesgo de entrada y bloquea tanto herramientas desconocidas como las no permitidas. Con riesgo `elevated` solo deja lecturas no restringidas; con `high` o `critical`, ninguna.
+`AGENT_TOOL_DEFINITIONS` centraliza nombre, esquema y efecto `read`, `local_write` o `external_write`; de ahí se derivan los catálogos de OpenAI, Anthropic y Google. Antes de invocar un handler, `executeGuardedTool` vuelve a clasificar `nombre + argumentos`, combina ese resultado con el riesgo de entrada y bloquea tanto herramientas desconocidas como las no permitidas. Con riesgo `elevated` deja lecturas no restringidas y la excepción declarada `allowedOnElevatedRisk` —actualmente `save_personal_data`; con `high` o `critical`, ninguna.
 
 Las rutas OpenAI, Anthropic, Google y OpenAI compatible asignan `occurrence` por nombre y argumentos JSON canónicos antes de iniciar el lote. Reenvían los resultados anteriores conservando orden. Los IDs nativos sirven para el protocolo y para detectar repeticiones en los adaptadores que lo soportan, pero no identifican durablemente una escritura.
 
