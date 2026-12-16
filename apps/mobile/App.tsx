@@ -2404,7 +2404,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               : "Actualización verificada. Se aplicará al iniciar una conversación nueva.",
           );
         } else if (lease.status.degradation === "offline") {
-          setPolicyRefreshResult("No hubo conexión. La política segura activa no ha cambiado.");
+          setPolicyRefreshResult("No se pudo consultar la versión vigente; puede que no haya conexión. La política segura activa no ha cambiado.");
+        } else if (lease.status.degradation === "download-failed") {
+          setPolicyRefreshResult("Se encontró la versión vigente, pero no se pudieron descargar sus instrucciones. La política segura activa no ha cambiado.");
         } else if (lease.status.degradation !== "none") {
           setPolicyRefreshResult("La actualización no superó la comprobación. La política segura activa no ha cambiado.");
         } else {

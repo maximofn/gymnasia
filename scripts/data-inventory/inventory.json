@@ -457,7 +457,7 @@
       "host": "raw.githubusercontent.com",
       "trigger": "automatic",
       "requiresUserKey": false,
-      "sends": "Descarga los catálogos públicos de ejercicios, alimentos, productos y recetas y sus imágenes, incluidas las ilustraciones CIQUAL solicitadas al mostrarse en catálogo, búsqueda o dieta. Las peticiones identifican el recurso público, sin enviar registros de dieta, mensajes, fotos personales ni credenciales. GitHub ve la dirección IP, el User-Agent y la ruta del recurso solicitado.",
+      "sends": "Descarga los catálogos públicos de ejercicios, alimentos, productos y recetas y sus imágenes, incluidas las ilustraciones CIQUAL solicitadas al mostrarse en catálogo, búsqueda o dieta. En la versión web descarga además el bundle público de política y su firma Ed25519 del commit promocionado, porque GitHub Releases no permite leerlos desde un navegador. Las peticiones identifican el recurso público, sin enviar registros de dieta, mensajes, fotos personales ni credenciales. GitHub ve la dirección IP, el User-Agent y la ruta del recurso solicitado.",
       "thirdParty": "GitHub"
     },
     {
@@ -471,7 +471,7 @@
       "host": "github.com",
       "trigger": "automatic",
       "requiresUserKey": false,
-      "sends": "Nada del usuario. Descarga el bundle público de política y su firma Ed25519 desde una release inmutable.",
+      "sends": "Nada del usuario. En Android e iOS descarga el bundle público de política y su firma Ed25519 desde una release inmutable; la versión web los obtiene de raw.githubusercontent.com.",
       "thirdParty": "GitHub"
     },
     {

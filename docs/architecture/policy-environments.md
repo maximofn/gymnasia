@@ -260,7 +260,33 @@ En ejecución, la app selecciona en este orden:
 1. bundle remoto con activación y firmas válidas y secuencia admisible;
 2. copia firmada actual del mismo entorno y canal;
 3. segunda copia firmada anterior si la actual se ha corrompido;
-4. snapshot firmado integrado en el APK.
+4. snapshot firmado integrado en el APK o en la web.
+
+La copia guardada no gana por antigüedad: si el snapshot integrado tiene una secuencia
+mayor, queda pendiente como cualquier otra actualización. Se activa en la siguiente
+conversación nueva, o en el siguiente envío si es crítico o un rollback, y la copia
+reemplazada pasa a ser la anterior. Una pendiente más antigua que el snapshot se descarta,
+salvo que sea urgente: esa se aplica en el siguiente envío y el snapshot espera detrás. Un
+rollback firmado después del snapshot tiene una secuencia mayor y sigue ganando.
+
+### De dónde descarga la web
+
+GitHub Releases no envía cabeceras CORS, así que un navegador no puede leer sus ficheros.
+La web descarga los mismos bytes de `policy/signing/` en `raw.githubusercontent.com`,
+siempre en el `sourceCommit` exacto del deployment y nunca en una rama. El workflow de
+promoción publica la Release copiando esos dos ficheros. El digest, las firmas y la
+protección anti-rollback se comprueban igual que en el móvil, que sigue usando la Release.
+
+Ajustes → Trazas distingue dos fallos: no poder consultar la versión vigente (posible falta
+de conexión) y encontrarla pero no poder descargarla. La diferencia solo viaja en el estado
+mostrado; la caché conserva su formato para que una versión anterior de la app la lea.
+
+### QA en la web
+
+Antes de dar por buena una prueba de Coach en el navegador, abre Ajustes → Trazas y
+comprueba que la versión activa es la vigente en Production. Si aparece pendiente, empieza
+una conversación nueva. `npm run test:policy-freshness:e2e` cubre estos casos con tres
+políticas firmadas reales; necesita red para descargarlas, pero ninguna clave.
 
 Los bundles activo, anterior y pendiente, la mayor secuencia observada y la última
 comprobación viven juntos en
