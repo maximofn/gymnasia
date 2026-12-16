@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:53e066e7a21946f85ba18f553b60c4c289c3a424d26a51a6d32d8481a68f393e",
+  "pageVersion": "sha256:cde0a991da9269f30413c994a7d9cf254f822495498a5c71a07ddde0131ebd92",
   "claims": [
     {
       "id": "claim_b549c7104ecd4a7d85357931e153c001",
@@ -60,7 +60,7 @@
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolClient.ts",
-          "version": "repo-file-v1:sha256:55ca2193362ad85cf1286471453f6f379c1da0b6a31803b2a3b9c8920085c417"
+          "version": "repo-file-v1:sha256:451af74d9a3a1a4fbbed1dc24f698f1b29393f694d194a6472765b5735f0dad4"
         }
       ]
     },
@@ -142,7 +142,7 @@
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolClient.ts",
-          "version": "repo-file-v1:sha256:55ca2193362ad85cf1286471453f6f379c1da0b6a31803b2a3b9c8920085c417"
+          "version": "repo-file-v1:sha256:451af74d9a3a1a4fbbed1dc24f698f1b29393f694d194a6472765b5735f0dad4"
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolLoop.ts",
@@ -242,7 +242,7 @@
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolClient.ts",
-          "version": "repo-file-v1:sha256:55ca2193362ad85cf1286471453f6f379c1da0b6a31803b2a3b9c8920085c417"
+          "version": "repo-file-v1:sha256:451af74d9a3a1a4fbbed1dc24f698f1b29393f694d194a6472765b5735f0dad4"
         }
       ]
     },
@@ -342,7 +342,7 @@
     },
     {
       "id": "claim_fe61866d0b274394a8aaf4c25070d616",
-      "statement": "Las peticiones Fetch de OpenAI y Google usan `AbortController` para cancelar al superar 120 segundos y traducen ese aborto a un error de timeout; la entrada pública del chat con herramientas no acepta una señal de cancelación de usuario.",
+      "statement": "Las peticiones Fetch de OpenAI y Google usan `AbortController` para cancelar al superar 120 segundos y traducen ese aborto a un error de timeout.",
       "evidence": [
         {
           "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L246-L305",
@@ -351,10 +351,6 @@
         {
           "resource": "repo://apps/mobile/agent/providerStreamTransport.ts#L233-L294",
           "version": "repo-lines-v1:sha256:e453aa2534fe4920cff490a23d723d6ea69d8946fc88cf74b4721f263b0e1070:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNzQ4ZDZhMTAxZWRlNjJhOTEwYTA3Y2ZkNGQyYTg5MDkzOGVjYWE2MTQ4MjBmMDNiODExMDhmMGEyYmNkMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/providerToolClient.ts#L63-L74",
-          "version": "repo-lines-v1:sha256:9605c975fcc87ab673d0eb6b94dbc5f8a7aecf3a19b8ac06825d72b94599d218:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZWUzZjY0ZGJlZDhmZTNiNTA0YTllMmQ2NDUyN2M1Mjg3MmJhOTRkMmFhYTU3MGQ0MzZjMWI1MjAxZGE1N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NGJlNDY0YTk1ZWUwNWQyNmNjNzI5OTA4YWI3NjU0MTFhZjNlMjJhY2RiZjE3MjFiZTVjZjMwZWMwNTI2MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzY2Y5Y2Q4MDVlYjlhMWFkZTFiYTk4N2Y4Y2EyYWQ3MWJhM2JiNzNhNWU1NjU5M2M1YjlhNGI3ODE4NzJjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YzVjNGVlNjdiOTM3YmUxNWJkYzM2OTg4OGRlYTg1NjFiZTlkYzEwZTM3OTEwMTI1ZjgzNjFlMGQ2N2FmYTIifQ"
         }
       ]
     },
@@ -409,6 +405,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-16T03:17:17.876Z"
+    "at": "2026-12-16T18:29:32.759Z"
   }
 }

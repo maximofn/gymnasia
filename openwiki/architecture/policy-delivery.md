@@ -40,10 +40,10 @@ sources:
     resource: repo://scripts/policy-promotion/sign-policy.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-13T23:17:09.498Z
+    at: 2026-12-16T18:29:32.759Z
 ---
 
 # Entrega y activación de política firmada
@@ -69,14 +69,14 @@ flowchart TD
     Sign --> Release["Release inmutable"]
     Activation["Activación firmada por canal"] --> Deployment["GitHub Deployment"]
     Release --> Deployment
-    Deployment --> Snapshot["Snapshot integrado en build"]
+    Deployment --> Snapshot["Snapshot firmado integrado en build"]
     Roots["Raíces públicas integradas"] --> Snapshot
     Deployment --> Client["Cliente móvil"]
     Release --> Client
     Roots --> Client
     Client --> Verify["Verificación local"]
     Snapshot --> Verify
-    Verify --> Select["Selección y caché"]
+    Verify --> Select["Selección y caché anti-rollback"]
     Select --> Lease["Lease inmutable del agente"]
 ```
 
@@ -134,7 +134,7 @@ flowchart TD
 4. Digest y formato del prompt y runtime sanitario, protocolo mínimo compatible y una lista ordenada, única y conocida de `requiredTools`.
 5. Fusión del runtime sanitario firmado con la política compilada. Las reglas existentes solo pueden elevar riesgo o restringir tools; una regla nueva requiere un `fallbackRuleId` compilado. Un contrato inválido descarta el paquete entero.
 
-El descargador remoto resuelve primero el deployment y solo descarga las URLs exactas de GitHub Releases previstas para el candidato. Comprueba el SHA-256 del asset antes de montar el paquete. La resolución de deployments, incluidos errores, y el paquete remoto se conservan en memoria cinco minutos; `force` limpia ambas cachés. Las cargas se serializan para que resoluciones concurrentes no reordenen la selección.
+El descargador remoto resuelve primero el deployment. En Android e iOS descarga únicamente las URLs exactas de GitHub Releases previstas para el candidato; en web usa los mismos ficheros `current.*` del `sourceCommit` hexadecimal exacto, porque GitHub Releases no ofrece CORS. En ambos casos comprueba el SHA-256 del bundle antes de montar el paquete y la verificación local vuelve a comprobar sus firmas. La resolución de deployments, incluidos errores, y el paquete remoto se conservan en memoria cinco minutos; `force` limpia ambas cachés. Las cargas se serializan para que resoluciones concurrentes no reordenen la selección.
 
 ## Selección, caché y degradación segura
 
@@ -147,10 +147,10 @@ flowchart TD
     Active --> Remote["Resolver y descargar remoto"]
     Remote --> Valid{"Paquete válido"}
     Valid -->|"No"| Keep["Conservar activa o fallback"]
-    Valid -->|"Sí"| Sequence{"Secuencia admisible"}
+    Valid -->|"Sí"| Sequence{"Secuencia mayor o misma identidad"}
     Sequence -->|"No"| Reject["Rechazar anti-rollback"]
     Sequence -->|"Sí"| Boundary{"Frontera permite activar"}
-    Boundary -->|"No"| Pending["Guardar pendiente"]
+    Boundary -->|"No"| Pending["Guardar pendiente por frontera"]
     Boundary -->|"Sí"| Promote["Activar y conservar anterior"]
     Keep --> Result["Estado degradado"]
     Reject --> Result

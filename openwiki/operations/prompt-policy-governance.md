@@ -58,9 +58,6 @@ sources:
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
 generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
 ---
 
 # Gobierno de cambios sensibles y política de prompt

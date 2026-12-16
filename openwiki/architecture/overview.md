@@ -62,16 +62,20 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-92ee27e969d35b12e4aae573
+    resource: repo://scripts/data-inventory/check.mjs
+  - id: openwiki-source-913526c7e32c0e351cbf2431
+    resource: repo://scripts/data-inventory/inventory.json
   - id: openwiki-source-3a6fcd656a0c5c85a01f8e48
     resource: repo://scripts/mobile-boundaries/check.mjs
   - id: openwiki-source-ccc4d57151a4dc51ade16829
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
+    at: 2026-12-16T18:29:32.759Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -193,6 +197,6 @@ El último comando recorre los archivos `.ts`, `.tsx`, `.js` y `.mjs` de `apps/m
 
 Las pruebas de `scripts/mobile-boundaries/check.test.mjs` construyen árboles temporales para comprobar que se aceptan entradas públicas y `import()` dinámicos, y que se rechazan un acceso privado entre capas, una API externa prohibida y un ciclo. Al extender la política, añada una prueba de ese tipo para que una modificación del analizador no relaje inadvertidamente la frontera.
 
-Después seleccione el control según el límite modificado, sin convertir esta página en un inventario de scripts: política y seguridad sanitaria requieren sus checks de artefactos y reglas; catálogos, privacidad/persistencia, permisos o configuración nativa, proxy y release tienen controles propios. La [guía de inicio](../quickstart.md) enlaza cada superficie con su validación mínima y las páginas de [runtime del agente](../agent/runtime.md), [repositorios de contenido](../content/repositories.md), [shell móvil](../mobile/application-shell.md) y [build, release y pruebas](../operations/build-release-and-testing.md) especifican qué prueba focalizada corresponde.
+Después seleccione el control según el límite modificado, sin convertir esta página en un inventario de scripts: política y seguridad sanitaria requieren sus checks de artefactos y reglas; catálogos, privacidad/persistencia, permisos o configuración nativa, proxy y release tienen controles propios. Ante un cambio que añada una clave, un destino de red o un permiso, ejecute `npm run check:data-inventory`: contrasta el código móvil con `scripts/data-inventory/inventory.json` y falla si el inventario publicable ya no describe esos tres tipos de superficie. La [guía de inicio](../quickstart.md) enlaza cada superficie con su validación mínima y las páginas de [runtime del agente](../agent/runtime.md), [repositorios de contenido](../content/repositories.md), [shell móvil](../mobile/application-shell.md) y [build, release y pruebas](../operations/build-release-and-testing.md) especifican qué prueba focalizada corresponde.
 
 Para una modificación del Worker, ejecute `npm --workspace apps/feedback-worker run test`. La suite construye un entorno con D1 falso, token, sal y repositorio de prueba, y sustituye `fetch`; por ello verifica el contrato y los fallos del Worker sin usar la credencial ni la red reales. Para una ruta web, añada `npm --workspace apps/mobile run build:web`; la exportación no acredita por sí misma capacidades nativas.

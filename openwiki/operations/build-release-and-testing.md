@@ -3,9 +3,6 @@ type: guía operativa
 title: Build, release y estrategia de pruebas
 description: Guía para elegir y operar las comprobaciones deterministas, E2E web, contratos nativos Android, verificación de artefactos y validación en dispositivo de Gymnasia.
 tags: [android, expo, release, testing]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
 sources:
   - id: openwiki-source-338e77d1d6cb373155f08ceb
     resource: repo://.github/workflows/agent-tests.yml

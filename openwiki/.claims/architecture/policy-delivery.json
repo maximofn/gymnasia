@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b55bc46f52aacf797091941039d1b4eafc240b6f5797c9f1b50b8061f6676e35",
+  "pageVersion": "sha256:6bc01b55235120c0c51a740f504216394785cdf1f8b6a556a375af9938a870ca",
   "claims": [
     {
       "id": "claim_531b0801ff69469ba48c4b25cec7318c",
@@ -74,23 +74,23 @@
     },
     {
       "id": "claim_4336c5feb08749c7b698be3c631c89cb",
-      "statement": "El cliente solo resuelve deployments de GitHub con tarea gymnasia-policy, payload v3 exacto, URLs exactas de la release del candidato y estado success; cachea tanto el resultado como el error cinco minutos por canal.",
+      "statement": "Para Staging y Production, el cliente resuelve solo deployments de GitHub con tarea gymnasia-policy, payload v3 exacto, URLs de release exactas para el candidato y último estado success; cachea resultado o error cinco minutos por canal. Android e iOS descargan esos assets de release, mientras que web obtiene los mismos current.bundle.json y current.bundle.signature.json desde el sourceCommit hexadecimal exacto por la limitación CORS de Releases.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/policyDeployment.test.ts#L35-L114",
-          "version": "repo-lines-v1:sha256:d504db6475d64186d553f9aafbbb591f871137fb3481237ee84c5ef65ebc5b36:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwOThkM2U1YjI0MDhhYzZkYjY4NmZjMzFlZjFjNzRjYmQ4ZjIwNWFhNzkyODM5MDVmMDhiOWE4ZTllODk4N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+          "resource": "repo://apps/mobile/agent/policyDeployment.test.ts#L62-L137",
+          "version": "repo-lines-v1:sha256:d1dbfb9e586ecf9af23733f3c98bb6272871138cdde27e76a7fc24402317d4d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZGNiNzQwODc1MWIzODM3Yzg3ZjYzMDgwYTVlNDg3M2UwMzNlMDg4MmZiMjQ1NGM0ZGZjNjk2NWJjZjBiMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjU1OWM3YzZiZDc4NGU3NjU0NjMxZmUzNDMwOTNlMTJmMjQ3MDZiOWY5NzQyZGY0OTQzNDQ4ODliZGI2MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMTc4ZWZmZTExMmFiN2Q3MTVmYmM0ZDllNTkxYTk2MzhkMmYxYjE4NWM1Nzk1NmFjODZjM2VlMGU2YjgzNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTdmYmI3M2M5MmIzNmQ1ZTQ4OTZmZjUxYzFiNThlZWMzMzBiYmU5NjFiYTA1ZmM2MjA1Zjg2N2VhMWJjZjYifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L127-L183",
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L149-L205",
           "version": "repo-lines-v1:sha256:24e05e576871c60641c8b9e83e376ee7e639cc467fb3f982ccf5e162f808c244:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMzliYzY3MTNjYmU0YzRiZmFiZmI2YzcxODEzMGY2YzliMzJlOTc2MzkxNzY2OTlhYWU0YjNjYzZkNjhmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4M2YyMDVmZWFmZDc2M2ZkYjc3Y2Y4M2JlYzUzODcyYjRhZWZjNjE1MzRkZmU2MzY3ZTk0MmE3NzM5ZWM2NWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MzhlMjhmNjRkYjQwYzJkNTFlNzJmMmYzZDdiOTJmMTFiMWI0OWNlYTRiMDFkMTIyNjU2YmRhMWI2OWEzY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L4-L12",
-          "version": "repo-lines-v1:sha256:5231230418878a56a1294a42404515fed054d17681af3b969053dfb7a3c59812:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA1NzMzNjVhMzAwNzBmMzkwYmRjMDU4ODUwYTllZTg2MzJjODIxNDM5Mzg1ZTk3NzdhMDI1NTNlZTdjZDE5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdkOGQ2YjIzMjY4NTE3OWVjYjRmNzUwYTI1NmNhOTIzMmQwZWQ1Nzc2NzVhYmU0YjEzNjFkNGYzZDdjMTNmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRmZmFiYWU2MGU3OTg1ZjQwNTk1OGI0OWU0NjAzMDNmMDM5MGVlNDJiMDExZDM2NmY3ZWVmMTc1Zjg2M2RkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNThlOTIyNGU4N2Y4ZDZhNmNmNzU3MTQ2YTYwYWJlNTFmMGM5MGQ3YmZlNzA1YjhiMzZmYTY1YjAxNzMwMzAzYSJ9"
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L46-L78",
+          "version": "repo-lines-v1:sha256:66e685f1e4d3ebb97594a4ddd9861512d26b8d2b6d4c5505a454bf9e9e19112a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwN2UxYjdlN2FmM2EzMDJlYzE3ODcxZjIyNzZlNDBmMGNhYmFlOWNmZDg4NDBlNzUwMmUwZGQxODc4YmZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGY1NTZlZDhmYTY4OGIyNTRhMjNhZGZmODk0ODM3YzE3MGVkOWU1M2NjZjFlYjYxY2Y1NDQ5ZTdmMjMxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxZjY4N2QyMjNmNGYzN2UxMDcwZmY4ZjU1NGEwOWY4ODFkM2VhNWE4NmNiMGRhMGIxMDQxNmUyMDM0Y2Q0NzgifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L46-L106",
-          "version": "repo-lines-v1:sha256:b1bcbe52b68149a91aab8de25a44e5914a0071cd5a58b04d207a5fbe383d99e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwN2UxYjdlN2FmM2EzMDJlYzE3ODcxZjIyNzZlNDBmMGNhYmFlOWNmZDg4NDBlNzUwMmUwZGQxODc4YmZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYTU0NjEyNWQ1YTA2ZmE1NjhkYTdkZGRhZDc2OGNlZWVhYjUxNWQwYmE3YTIwNDc5NjI2NmI3MDAyY2U3ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGY1NTZlZDhmYTY4OGIyNTRhMjNhZGZmODk0ODM3YzE3MGVkOWU1M2NjZjFlYjYxY2Y1NDQ5ZTdmMjMxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZjVmY2JjN2U3ZjkyYjkzZTczYWQwM2MxNTM4ODhlMTRmODljNmQ1ZDYwODljOWY5NTgyYzllNDc4ODk2N2UifQ"
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L80-L129",
+          "version": "repo-lines-v1:sha256:6beac07b6db4e31921c9cb28419eeed887d6d71916a0fb765cf85fa2eb40f730:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYWUwMzgzNDI1ZjBjN2RmNDJhM2I2NzdjNzZmODk2NzczZTU2ODdjZjgwZWE4NzJkMzJiYjA1YWUwMjE5NzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDkxYTg0NjEzNjZlZmNhZjdhMTZhZmM2MjBiMDIyYTU3MDg3MjYxNTNiMmRhOWFhNmQxZWIxYWZiYzc3OTQifQ"
         }
       ]
     },
@@ -135,24 +135,24 @@
       "statement": "La selección mantiene caché activa, anterior y pendiente ligada a entorno/canal y la máxima secuencia; una actualización normal se activa al iniciar conversación, mientras que una crítica o rollback puede activarse al comienzo de un turno, y las activaciones con secuencia inferior o mismo número e id distinto se rechazan como anti-rollback.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L213-L276",
-          "version": "repo-lines-v1:sha256:d7b1cbb62f3808d1303c5a45bb2ec2aa2d5d55c7834bc3076a54e24e45814da6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNzZhZmM5OWE4MjRhYzBhNTU0NDMyNWRhMzE5ODdhN2JjOTM0MTdhNzBiOGNiMjc0N2QwNjE0NGNkNGZjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwY2VkMTg5YzNlYWI3N2I2Y2U5MjE4Nzc3YWY5N2I4ODYzN2ViNjdkNzVkYzFmNWRhNGY2ZTgyZjQ1YjgwYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2ZThhNzUzZmMzODNjYTAyMjU5Yjg5YmRiM2VkZDNiOWUxODVhZTcyYjUyMzZjNzIyNmRmZDk2NDFlNmE0N2MifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L214-L276",
+          "version": "repo-lines-v1:sha256:638ce6d97c79cb857d6daf94dafeaec6e40bf07f2c1232e4e78720f0c1119acb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNzZhZmM5OWE4MjRhYzBhNTU0NDMyNWRhMzE5ODdhN2JjOTM0MTdhNzBiOGNiMjc0N2QwNjE0NGNkNGZjODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZTI5NzVmOTI0NDIxOTc2NjkwZGU3ZThmZTk5OGNjYjQyMDA5MWJkYjZiNDczZjM0Y2I3MjUyYmM1NmVkNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwY2VkMTg5YzNlYWI3N2I2Y2U5MjE4Nzc3YWY5N2I4ODYzN2ViNjdkNzVkYzFmNWRhNGY2ZTgyZjQ1YjgwYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzU4YmE2MmViMDU3NzAwNGEyNGE5MzM2YTU4ZGQ0ZjA1OTUwZGY4NDk4OGNkMGVlMmVlMjhlMTZkMTk3ZWEifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L351-L369",
-          "version": "repo-lines-v1:sha256:2605689ed4987e43b97324eceba587568078b00801141e68a35b2db9bf86011e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNTViMDc1NjEzNjU5NjJiMTZiMzRmYmM1ZDZlMjI5ZTBjM2Q4OGVhM2FkZjZhZjIwNzViYzNjOGQzOTFlMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4OTE5OWIxYjEwYjI4NGY4ZWIzNTk4YWIzZWYwNzkzZTllNjdmMzc2NTgwMTRhZGRlMDM5MjFhNTM3YjU1MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L352-L369",
+          "version": "repo-lines-v1:sha256:e52e6927c17852af91feed3b7189999d7de9dc9a67773fbf7cd59baa53088444:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNTViMDc1NjEzNjU5NjJiMTZiMzRmYmM1ZDZlMjI5ZTBjM2Q4OGVhM2FkZjZhZjIwNzViYzNjOGQzOTFlMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ODViNWZmNDU3ZDMxYmM0ZWJiOWFhZmE1MWRhOTMxYmRlYWQ2ZWJiM2YwNjMxMzMwZWQ1NTJhYjI4ZjM0YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4OTE5OWIxYjEwYjI4NGY4ZWIzNTk4YWIzZWYwNzkzZTllNjdmMzc2NTgwMTRhZGRlMDM5MjFhNTM3YjU1MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzOTQ5N2E1ZjNlMjM4ZWZkZWY3MmNkMDc4YjE3ZDg2NGQ5NDgwZWU5NWEwODVjOWZjMDFlMmZmM2JiNThhMDUifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L104-L127",
-          "version": "repo-lines-v1:sha256:3aa84d00a5ff18388536b92344fa367f8eca07267a024d6d57b6904a50ba1ef3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NTA5ZmEyNWNmNjgxMGE4ZDFlNWUzNTQyMDQyOGE0ZmUyZDNmY2RlOGMwOTQzOTEwMWNmMDI3ZThkNmUzNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MzdlMGQzZDgwZWUzMTVhOTllYTQxNmU2MDQzNDY4OTBhNjFjMGE1YmEzNWExNzk3N2I2ZTE5ZjYwZDhiMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ZTIxNDU4Y2RhMjE2Y2YwMWM1ZWZjN2NmNzlmNTAxODlmN2Q4MGRmZTViOGYzZmRiOTNlOGMyM2IyZmNlNGUifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L123-L136",
+          "version": "repo-lines-v1:sha256:facdab201035552ebcb9f892fa6d6207f68ac339d20bad3ed1f82f252def0529:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OGU5ZjM2MjliYTQzMjY4MjZhYmFlOWFjMzc4NWY4MjAxNWMwNjZlNzQyZjgzMzE1NzUwNjk1NWVjZDU5MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZDUzYjE0YzFlZWVhYjA3Y2ExY2M1YmYyZmMzYTM5Y2Y2MjQxYTg1M2I5ODk1ZmFhODg3YjY2MTJhMjM0Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1ZTIxNDU4Y2RhMjE2Y2YwMWM1ZWZjN2NmNzlmNTAxODlmN2Q4MGRmZTViOGYzZmRiOTNlOGMyM2IyZmNlNGUifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L349-L353",
-          "version": "repo-lines-v1:sha256:6b61f981aa0ab7c60528ff0648d8d311b38d632b31d02eabb1de20fb634706bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZiMTI5NzRmMmUzNmQ5OTI2OTFhYzc3M2MzMzBkODdiMjM0NDgxNDAzZTNkZjg4ZWE4OTRkYzU2OGE3OGNlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY2YzMyMjFkOGMyMzY0NmQwZTA4NjBiZTg4NGU4NmQzMzM2Y2NhZGY0NmYxY2VhYjU5MjQ5NTI3NTE5NDA0NSJ9"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L358-L384",
+          "version": "repo-lines-v1:sha256:c903952b02a20594ae777fe30098537c95193b0ef7e8e184de1b64d03a385143:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjEyOTc0ZjJlMzZkOTkyNjkxYWM3NzNjMzMwZDg3YjIzNDQ4MTQwM2UzZGY4OGVhODk0ZGM1NjhhNzhjZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNmMzMjIxZDhjMjM2NDZkMGUwODYwYmU4ODRlODZkMzMzNmNjYWRmNDZmMWNlYWI1OTI0OTUyNzUxOTQwNDUifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L446-L592",
-          "version": "repo-lines-v1:sha256:85d91fcb1c70686feb6586382a6ab8ce5ff3ae78be4d8968386b3cecf877d179:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTUxNmUxNGUyMjdiOGU4MWE0YmYxM2FkZTUzMmJkNGQ4ZGE5NmFkM2U1MmJkNDFiYjU0ZDllM2M4MTBhZTViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NmEyZWRlYmYyNGVjZDdiMjQ5MmFlNTFlZmVmMDZmZTQzYmVjOGY4MzdlNDkzMDQ4Y2RhNjg3YzIzYjhlYTJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L477-L629",
+          "version": "repo-lines-v1:sha256:f150d97d796ef795978dab6d5fc19aa7cc196c2c083c5d7780d6a9acf247fc04:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTUxNmUxNGUyMjdiOGU4MWE0YmYxM2FkZTUzMmJkNGQ4ZGE5NmFkM2U1MmJkNDFiYjU0ZDllM2M4MTBhZTViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NmEyZWRlYmYyNGVjZDdiMjQ5MmFlNTFlZmVmMDZmZTQzYmVjOGY4MzdlNDkzMDQ4Y2RhNjg3YzIzYjhlYTJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -161,16 +161,20 @@
       "statement": "Ante red no disponible, caché corrupta o fallos de almacenamiento, la selección conserva una política verificable mediante activa, anterior o snapshot integrado y expone degradación y códigos de fallo; un fallo de persistencia no invalida la selección verificada de la petición.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L278-L314",
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L279-L315",
           "version": "repo-lines-v1:sha256:a16d0440901fa3d7b978327c2f2179e60d1faf14531868a206c814db3b5a9da3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyYjk3MjRjMmIwMGQ1MDM3ZWZjNDZlYWFkNjQyMjZlNmJlZjJhZGUwZDRmMDQ1NDliMjEzYmVhNmYzYThlNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NTkxZDM4NTA5ZDI1ZjMyZjdiODNhZDY0M2QzNzYxODgwYjMxNWUwNGE0ZmM3OWQwZDM2YzRiMzAwNzY1NWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYWRkMWRkNmIwZTYxMDZiOThlZDY1MTNlZWMxY2FmZWVlMDIzNzBmY2RiNjlkZDExNDY5ZWViZjJkZWYwYjQifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L369-L385",
-          "version": "repo-lines-v1:sha256:f7649cec8856bd5bb88cffe10afb1a1f9600c4e21d9ee6ad86daad213e467cbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZmUzMjQwOGYyMWUyY2RjOTg1ZTMwNjgwMGZhZjgxMWM5Y2JlZTI4NTNjNjA1MDhkOTQxODgxNDJkNDFhMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZmMxOTdlZmM1ZDIwNThkODg0MDQxMjFlMjVjOGViMjlmNjNkMjA5NDMzNmE0OTI2YjBmM2EyMGViYTA1Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MjIyYzQxYWY2ZGRjMTI1Y2FmMzZjNDkzMTkzZDEzZWQ1ZDg0OGU0ZTIzNDk0ZDNhYTM1NzIxNjc4MzhkOGUifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L280-L355",
+          "version": "repo-lines-v1:sha256:04920287ce9a827a0f5878dcf8f54ece2ad4a0304f4ae2299eb40eb3d4a04385:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlY2U4ZjUwNGIzZmI0YTNmMTk3OTEwNDdiYmUwNzBmMGNiMWNiNjFhZDhmZDc5YzFiODY4NGQ2NmU4NWUwMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MzQ3ZDY0YTI2YzY1YzhlNGY4NTc4YzgzODliMTc5YWUxNGI0ODQ5YThjNWIzMWU3M2M1OWM5M2Q2Yjk3YWUifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L490-L592",
-          "version": "repo-lines-v1:sha256:ea32bb3f6e000db0870cf88a737f0c2b1712a70594fa5351122a222db6e2f783:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3YmNlYjg1MDA0ZjFkYjAyZGM3Nzc3OGZlYWY1OTk5NjRjYmQyMGMxMjI0MzBlNjAxYTEyNmJjZjNhMmZlZmM5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NmEyZWRlYmYyNGVjZDdiMjQ5MmFlNTFlZmVmMDZmZTQzYmVjOGY4MzdlNDkzMDQ4Y2RhNjg3YzIzYjhlYTJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODMzNDdmMzQ4NGQyZjI2ZjE0YTJmNTQwMTcyMjU4NmJjNjJhOTVjNDEzMTMyZDZmZGM4OGE2ZDAxNDBkNmUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L400-L417",
+          "version": "repo-lines-v1:sha256:c9d1a21126c50c178f35d6d977967d46fc24a4fee3386cca5d59d4ccca3a69cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZmUzMjQwOGYyMWUyY2RjOTg1ZTMwNjgwMGZhZjgxMWM5Y2JlZTI4NTNjNjA1MDhkOTQxODgxNDJkNDFhMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NThmMTg1ZTQ1YWY2OGUzMDE5OTE0YWExYzljN2EzYzkxNTgxMWQ4YWY1OWRjMDgwMjc0MWM0MTNlYTZlMWIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L477-L629",
+          "version": "repo-lines-v1:sha256:f150d97d796ef795978dab6d5fc19aa7cc196c2c083c5d7780d6a9acf247fc04:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTUxNmUxNGUyMjdiOGU4MWE0YmYxM2FkZTUzMmJkNGQ4ZGE5NmFkM2U1MmJkNDFiYjU0ZDllM2M4MTBhZTViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NmEyZWRlYmYyNGVjZDdiMjQ5MmFlNTFlZmVmMDZmZTQzYmVjOGY4MzdlNDkzMDQ4Y2RhNjg3YzIzYjhlYTJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
         }
       ]
     },
@@ -323,34 +327,38 @@
       "statement": "Ante fallo de red el selector conserva una política verificable de caché o el snapshot integrado y marca el resultado como offline; ante error de persistencia la selección sigue devolviéndose pero se marca storage-error.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L369-L385",
-          "version": "repo-lines-v1:sha256:f7649cec8856bd5bb88cffe10afb1a1f9600c4e21d9ee6ad86daad213e467cbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZmUzMjQwOGYyMWUyY2RjOTg1ZTMwNjgwMGZhZjgxMWM5Y2JlZTI4NTNjNjA1MDhkOTQxODgxNDJkNDFhMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZmMxOTdlZmM1ZDIwNThkODg0MDQxMjFlMjVjOGViMjlmNjNkMjA5NDMzNmE0OTI2YjBmM2EyMGViYTA1Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MjIyYzQxYWY2ZGRjMTI1Y2FmMzZjNDkzMTkzZDEzZWQ1ZDg0OGU0ZTIzNDk0ZDNhYTM1NzIxNjc4MzhkOGUifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.test.ts#L295-L315",
+          "version": "repo-lines-v1:sha256:b9ecd9d9d580465b696b7fe9d7394287355ea0bc66af99b77a0c1f5b6e2f3251:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YzYxNDRjN2FlZjk0MzhiMjNiMzQ4OWVkM2Q2NWRmOTRmY2Q5NDYxZDVjOGFiZWJmMGZlNDA3YTI0MTUyZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZDM3N2RjMmIwYWZjNDZlYjI0OWYzNTBhN2I5M2Q5ZWM2OTg1ZmZjZGM2MjExMjllMzZlZDY3MTZkMWFkM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYWRkMWRkNmIwZTYxMDZiOThlZDY1MTNlZWMxY2FmZWVlMDIzNzBmY2RiNjlkZDExNDY5ZWViZjJkZWYwYjQifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L490-L503",
-          "version": "repo-lines-v1:sha256:91311366a709a0817682a96a6d4bac16b29f541249e7fcacdcfb630d8243a3ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiY2ViODUwMDRmMWRiMDJkYzc3Nzc4ZmVhZjU5OTk2NGNiZDIwYzEyMjQzMGU2MDFhMTI2YmNmM2EyZmVmYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MzM0N2YzNDg0ZDJmMjZmMTRhMmY1NDAxNzIyNTg2YmM2MmE5NWM0MTMxMzJkNmZkYzg4YTZkMDE0MGQ2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YWE5N2FlZDM3NmEzNGIyMDRjNjJiMjAzZDMxYTgzM2RjMDVmMjdkYWQyYTliNDEzZTkzYTRjZmY3NWE4YzQifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L477-L541",
+          "version": "repo-lines-v1:sha256:0fa3f24cc3a0adb8ae29f97d6b5966fc26826bcd8b7b66bd9b26d0a5599af746:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTE2ZTE0ZTIyN2I4ZTgxYTRiZjEzYWRlNTMyYmQ0ZDhkYTk2YWQzZTUyYmQ0MWJiNTRkOWUzYzgxMGFlNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjNzhkNmQ2ODljMDk4ZDczNjQ0OWExZDM4MDZjNjAzNDdjZDQ3NmQ4OThkYThjMTk1ZTEwZDY5YzYwZWU5NzAifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L586-L592",
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L623-L629",
           "version": "repo-lines-v1:sha256:d0cdda39950a87a138ace9b889da91d669e6a681bfe9f689eff266a98992a8d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmJjZmNjYmM1NjFhZWIwNGU1NTQxNGY5MjFjZGU4NjQ0ZWRkMTM3YmI0NTkxMzM0MDYzODBlODViMmMzZDhlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZhMmVkZWJmMjRlY2Q3YjI0OTJhZTUxZWZlZjA2ZmU0M2JlYzhmODM3ZTQ5MzA0OGNkYTY4N2MyM2I4ZWEyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
     },
     {
       "id": "claim_7e86db52e3284b549af5c108bb0f867c",
-      "statement": "El runtime serializa las operaciones de carga, limita los assets a los URLs esperados del deployment, conserva las cachés de resolución y paquete durante cinco minutos y permite limpiarlas con force.",
+      "statement": "El runtime serializa las operaciones de carga, conserva cinco minutos tanto la resolución de deployment como el paquete remoto y permite vaciarlas con force. Tras resolver el deployment, Android e iOS descargan sus URLs autorizadas, mientras que web sustituye la descarga por los ficheros current.* del sourceCommit exacto; después verifica el digest del bundle antes de construir el paquete.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L127-L183",
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L149-L205",
           "version": "repo-lines-v1:sha256:24e05e576871c60641c8b9e83e376ee7e639cc467fb3f982ccf5e162f808c244:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMzliYzY3MTNjYmU0YzRiZmFiZmI2YzcxODEzMGY2YzliMzJlOTc2MzkxNzY2OTlhYWU0YjNjYzZkNjhmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4M2YyMDVmZWFmZDc2M2ZkYjc3Y2Y4M2JlYzUzODcyYjRhZWZjNjE1MzRkZmU2MzY3ZTk0MmE3NzM5ZWM2NWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MzhlMjhmNjRkYjQwYzJkNTFlNzJmMmYzZDdiOTJmMTFiMWI0OWNlYTRiMDFkMTIyNjU2YmRhMWI2OWEzY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts#L108-L142",
-          "version": "repo-lines-v1:sha256:3c19187d6f21ef055994fbcad04c34f299bfc950cbc6c646afd9f1b9ec50c915:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDU3ZjU5NTkzYzgxYjQ4MWIyNzMyYmY3NDMxODcyYTVlYzE5ZjY4ZWZkYjY2ZGE0ZTdkOGUzNTE5Y2Y5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OGI5OWIzYjQ5ZGI5NGQ3NDI0YTQ4MmUyM2VjYzY4ZWY4MzFmYThjZTRhYzU0OWMwMTRmOTBjNWZkY2RhZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMGRhNjQ2ZmMxOTFmZWY2MWRhNjQ0M2Q4NjBiYmFiM2EwZTVhOGRiZTI0NmY5YzQ1NzAwNDhjYzYwYjlhNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMjg0NmRjMDI4ODkxNmU4YmRiMmYwNWZiZjJhOWMyYWU1MWY5MjQxZTc2N2Y5ZDZjMDdkYTMyNWVjNmFjNjkifQ"
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L63-L78",
+          "version": "repo-lines-v1:sha256:31a9c00bc07ca34c93568a39405327aca1c52857960563abef2773a15f06168b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYzkwMjc0NGUxYjdlMjEwOTEwYzc3YzlkNGRhNTA5YzI4M2VlZWNiMWMyZjcyZDI0ZTVmZTIxMmNiNTRhY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5ZDY4MWYzZTRiOGQyODk1MjBjYmZiMGM2YzQyN2FhNzdhZjIyYjhiNzY1MDZhNGQ3NzU4MTJjZWYzYjFmMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxZjY4N2QyMjNmNGYzN2UxMDcwZmY4ZjU1NGEwOWY4ODFkM2VhNWE4NmNiMGRhMGIxMDQxNmUyMDM0Y2Q0NzgifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts#L163-L190",
-          "version": "repo-lines-v1:sha256:abe14cb271d9fcf9a89b93ca9437a42eceab422f6874f6997e653b82be352e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNWM1OGE3Yjc5MTFlOTdiODNmM2I0ODA1YTFiYzQ1Zjc3N2IwYzUwMWI3ZTE3MmRmNjQxNWJjMmY5ZjI5NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ODY0Nzc2NzJiZGE1YzczMmRhMWJkNDgzZDQ2MDViMGE3ZGFjNGIyNDcyMGE4MWQyZGM5YThhNjM4ZGJmYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZTM0YWFiZDA5ZWMyODBiNmY2OGE1N2QwZDI2MzdlNDFjMDE0M2YzMmRjZjNjODZkMzczZDM4ZmE0YjdhMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts#L111-L149",
+          "version": "repo-lines-v1:sha256:159061a6940f01301fc9c279711f4c907146ab0c3b5be3f58bb0d8c3fd434a6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDU3ZjU5NTkzYzgxYjQ4MWIyNzMyYmY3NDMxODcyYTVlYzE5ZjY4ZWZkYjY2ZGE0ZTdkOGUzNTE5Y2Y5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMGRhNjQ2ZmMxOTFmZWY2MWRhNjQ0M2Q4NjBiYmFiM2EwZTVhOGRiZTI0NmY5YzQ1NzAwNDhjYzYwYjlhNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMTljODQ3ZTI3NDA0NzU4NWYxZWQyOWIzNjMzMTI5ZDRmNTI0YjU3ODVhMDcwOWNjZDMzYjc4YTM2OTQ4OWYifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts#L169-L197",
+          "version": "repo-lines-v1:sha256:893654a0e220ad53a3bedb2dcc3935027be9dac3b03e35095c650d277a4d6a04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNWM1OGE3Yjc5MTFlOTdiODNmM2I0ODA1YTFiYzQ1Zjc3N2IwYzUwMWI3ZTE3MmRmNjQxNWJjMmY5ZjI5NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5ZTM0YWFiZDA5ZWMyODBiNmY2OGE1N2QwZDI2MzdlNDFjMDE0M2YzMmRjZjNjODZkMzczZDM4ZmE0YjdhMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -377,6 +385,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-13T23:17:09.498Z"
+    "at": "2026-12-16T18:29:32.759Z"
   }
 }

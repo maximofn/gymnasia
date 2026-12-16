@@ -3,9 +3,6 @@ type: servicio de diagnóstico local
 title: Proxy Anthropic y frontera de transporte
 description: Proxy FastAPI local y opcional para depurar en web la API Messages de Anthropic. Delimita el reenvío de credenciales y SSE frente al runtime publicado, que no lo usa.
 tags: [service, anthropic, proxy, cors, development, security]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
 sources:
   - id: openwiki-source-338e77d1d6cb373155f08ceb
     resource: repo://.github/workflows/agent-tests.yml
