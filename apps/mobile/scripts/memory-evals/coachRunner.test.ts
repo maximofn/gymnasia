@@ -162,8 +162,17 @@ for (const provider of ["openai", "anthropic", "google"] as const) {
           if (configuration === "none") {
             assert.deepEqual(memoryTools, [], "sin memoria no deben llegar tools de memoria");
             assert.doesNotMatch(systemPromptSent(provider, request.body), /Herramientas de memoria/);
+            assert.doesNotMatch(JSON.stringify(request.body), /<memoria_del_usuario/);
           } else {
             assert.equal(memoryTools.length, MEMORY_TOOL_NAMES.size);
+            // El perfil llega en todas las vueltas, detrás del mensaje del usuario y
+            // nunca en las instrucciones (GYM-267).
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /<memoria_del_usuario/);
+            const body = request.body as { input?: unknown; messages?: unknown };
+            const sentMessages = JSON.stringify(body.input ?? body.messages);
+            assert.equal(sentMessages.split("<memoria_del_usuario").length, 2);
+            assert.ok(sentMessages.indexOf("[Escrito el") < sentMessages.indexOf("<memoria_del_usuario"));
+            assert.match(sentMessages, /Alex/);
           }
         }
       });

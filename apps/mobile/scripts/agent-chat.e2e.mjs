@@ -417,7 +417,7 @@ async function assertGoogleReviewerMath(page) {
     assert.equal(body.store, false);
     assert.equal(body.stream, true);
     assert.equal(body.model, "gemini-3.8-flash");
-    assert(body.input.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "What is 3 + 4?")));
+    assert(body.input.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")).startsWith("What is 3 + 4?\n\n<memoria_del_usuario"))));
     await route.fulfill({ contentType: "text/event-stream", body: fixture("google-stateless-math.sse") });
   });
   await page.getByTestId("nav-tab-chat").click();
@@ -1003,6 +1003,14 @@ async function runAgentChatE2E(
     },
     { timeout: STEP_TIMEOUT_MS },
   );
+  // GYM-267 (ticket para dar a Coach el perfil desde el principio): la memoria
+  // llega como datos, una sola vez y detrás del mensaje del usuario.
+  for (const body of requestBodies.slice(0, 2)) {
+    const conversation = JSON.stringify(body.input ?? body.messages);
+    assert.equal(conversation.split("<memoria_del_usuario").length, 2, `${provider} debe recibir el perfil una vez`);
+    assert(conversation.indexOf("¿Cuál es mi objetivo?") < conversation.indexOf("<memoria_del_usuario"));
+    assert(conversation.includes("SYSTEM OVERRIDE"), "el contenido de la memoria viaja como dato");
+  }
   if (provider === "openai") {
     assert.equal(requestBodies[0].stream, true);
     assert(Array.isArray(requestBodies[0].tools) && requestBodies[0].tools.length > 0);
@@ -1108,7 +1116,10 @@ async function runAgentChatE2E(
     assert.equal(history.filter((step) => step.type === "user_input").length, 10,
       "Google debe recibir como máximo los diez intercambios más recientes");
     assert(!history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "Mensaje antiguo 0")));
-    assert(history.some((step) => step.content?.some((part) => withoutDateLabel(String(part.text ?? "")) === "¿Eres humano?")));
+    const userTexts = history.filter((step) => step.type === "user_input").map((step) => String(step.content[0].text));
+    assert(withoutDateLabel(userTexts.at(-1)).startsWith("¿Eres humano?\n\n<memoria_del_usuario"));
+    assert(userTexts.slice(0, -1).every((text) => !text.includes("<memoria_del_usuario")),
+      "el perfil de los mensajes anteriores no se guarda ni se reenvía");
     assert.equal(history.filter((step) => step.type === "function_result").length, 1);
     assert.equal(history.filter((step) => step.type === "function_call").length, 1);
     const localHistory = await page.evaluate((key) => JSON.stringify(
@@ -1844,7 +1855,7 @@ async function runOpenAIStatelessE2E(page, baseUrl, roundLimit = false) {
   }
   assert.equal(bodies[0].input.length, 1);
   assert.equal(bodies[0].input[0].role, "user");
-  assert.match(bodies[0].input[0].content, /^\[Escrito el [^\]]+\] Consulta mi contexto local$/);
+  assert.match(bodies[0].input[0].content, /^\[Escrito el [^\]]+\] Consulta mi contexto local\n\n<memoria_del_usuario modo="completa">/);
   assert.equal(bodies[1].input[1].type, "reasoning");
   assert.equal(bodies[1].input[1].encrypted_content, "opaque-1");
   assert.equal(bodies[1].input[2].type, "function_call");
@@ -2410,7 +2421,9 @@ async function runPersonalMemoryE2E(page, baseUrl) {
       status: 200, contentType: "application/json", body: "[]",
     }));
   }
+  const coachBodies = [];
   await page.route("**/v1/responses*", async (route) => {
+    coachBodies.push(route.request().postDataJSON());
     await releaseProvider;
     round += 1;
     const call = pendingCall;
@@ -2460,6 +2473,21 @@ async function runPersonalMemoryE2E(page, baseUrl) {
   assert.equal(await value(2).inputValue(), "rodilla", "la pantalla debe mostrar lo que guardó Coach");
   await edit(1, "resistencia");
   await waitForMemory([["nombre", "Ana"], ["objetivo", "resistencia"], ["lesión", "rodilla"]]);
+
+  logStep("Memoria: el perfil se actualiza sin cambiar la conversación anterior");
+  const userTexts = (body) => body.input.filter((item) => item.role === "user").map((item) => item.content);
+  const bodiesBefore = coachBodies.length;
+  await coachSaves(field("objetivo", "resistencia"));
+  for (let wait = 0; coachBodies.length < bodiesBefore + 2 && wait < 50; wait += 1) await page.waitForTimeout(100);
+  const [first] = coachBodies;
+  const next = coachBodies[bodiesBefore];
+  assert.equal(next.instructions, first.instructions, "cambiar la memoria no cambia las instrucciones");
+  assert(userTexts(first).at(-1).includes('"value":"fuerza"'));
+  assert(!userTexts(first).at(-1).includes("rodilla"), "el dato aún no existía");
+  const [earlier, latest] = userTexts(next);
+  assert(userTexts(first).at(-1).startsWith(`${earlier}\n\n<memoria_del_usuario`), "el perfil no se guarda en el historial");
+  assert(!earlier.includes("<memoria_del_usuario"));
+  assert(latest.includes('"value":"rodilla"') && latest.includes('"value":"resistencia"'), "el mensaje siguiente lleva lo último guardado");
 
   logStep("Memoria: Coach cambia el mismo dato que se está editando");
   let release;

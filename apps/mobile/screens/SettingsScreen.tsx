@@ -1541,7 +1541,7 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
         Memoria del coach
       </Text>
       <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13 }}>
-        Datos personales que el coach recuerda entre conversaciones. Puedes editarlos o dejar que el coach los guarde cuando le compartas información. El coach los consulta cuando los necesita. Tus preferencias e instrucciones ajustan cómo te responde, pero ningún dato cambia sus reglas ni sus límites de seguridad.
+        Datos personales que el coach recuerda entre conversaciones. Puedes editarlos o dejar que el coach los guarde cuando le compartas información. Se envían con cada mensaje al coach, al proveedor de IA que hayas elegido. Tus preferencias e instrucciones ajustan cómo te responde, pero ningún dato cambia sus reglas ni sus límites de seguridad.
       </Text>
       {model.damage || model.hasOriginal || model.recoveryError ? <MemoryRecovery model={model} actions={actions} /> : null}
       {model.damage ? null : <MemoryFields model={model} actions={actions} />}

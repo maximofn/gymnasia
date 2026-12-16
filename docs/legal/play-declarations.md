@@ -52,6 +52,10 @@ secuencia activa de tools con `store: false`. OpenAI puede conservar registros d
 vigilancia de abusos según la configuración de la cuenta; por eso tampoco cambia la
 declaración conservadora de tratamiento no efímero ni las categorías declaradas.
 
+Cada mensaje al Coach incluye también todas las notas de la memoria del asistente, que
+pueden contener datos de salud que el usuario haya guardado. Son categorías ya declaradas
+en la tabla y van al mismo proveedor elegido, así que las respuestas no cambian.
+
 El backend opcional de incidencias recibe, tras vista previa y confirmación, la pregunta
 anterior, la respuesta denunciada y detalles opcionales. También trata la IP de conexión
 para limitar abusos: el Worker la convierte inmediatamente en un HMAC, conserva solo ese

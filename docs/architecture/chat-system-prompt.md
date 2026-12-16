@@ -43,6 +43,12 @@ mecanismo se eliminó por completo, no se sustituyó por una variante de
 desarrollo, y `apps/mobile/agent/personalData.contract.test.ts` lo verifica sobre
 el fuente de `App.tsx`.
 
+La memoria sí llega al modelo, pero como datos (GYM-267, ticket para dar a Coach el
+perfil del usuario desde el principio): `agent/coachProfileContext.ts` prepara un bloque
+delimitado que va detrás del último mensaje del usuario. Se vuelve a leer en cada mensaje
+y no se guarda en el historial, así que un dato nuevo no cambia las instrucciones ni los
+mensajes anteriores y la caché de prompts se conserva.
+
 ## Normalización, validación y hash
 
 La normalización elimina un BOM UTF-8 inicial y convierte `CRLF` o `CR` a `LF`.

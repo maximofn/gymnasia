@@ -111,6 +111,7 @@ import {
 } from "./agent/providerChatClient";
 import { requestProviderToolChat } from "./agent/providerToolClient";
 import { selectCoachContext } from "./agent/coachContext";
+import { loadCoachProfileContext } from "./agent/coachProfileContext";
 import { answerCatalogCaloriesLookup } from "./agent/catalogLookup";
 import {
   FOOD_AI_SYSTEM_PROMPT,
@@ -651,6 +652,8 @@ type ChatProviderCallOptions = StreamingHandlers & {
   executionId?: string;
   healthDecision?: HealthSafetyDecision;
   healthPolicy?: HealthSafetyRuntimePolicy;
+  /** Memoria del usuario para este mensaje; va aparte de la conversación y no se guarda. */
+  profileContext?: string | null;
   /** Fichas que `show_exercises` acaba de mostrar, para pintarlas bajo la respuesta. */
   onExerciseCards?: (cards: ChatExerciseCard[]) => void;
 };
@@ -1904,6 +1907,7 @@ async function callProviderChatAPIWithTools(
     },
     {
       executionId: options?.executionId,
+      profileContext: options?.profileContext,
       onContentDelta: options?.onContentDelta,
       onThinkingDelta: options?.onThinkingDelta,
       executeTool: executeGuardedTool,
@@ -5178,8 +5182,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       // GYM-139 (ticket para impedir que la memoria persistente altere el
       // system prompt): el prompt procede exclusivamente de la política
       // seleccionada más la transparencia local que añade
-      // composeAiSystemPrompt. Ningún dato local puede sumar texto aquí, así que
-      // esta ruta no lee la memoria personal en absoluto.
+      // composeAiSystemPrompt. Ningún dato local puede sumar texto ahí: la
+      // memoria viaja aparte, como bloque de datos.
       void pushTrace("chatPrompt", "chat-request", {
         source: systemPromptSelection.source,
         version: systemPromptSelection.version,
@@ -5200,6 +5204,11 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       let assistantResult: AnthropicChatResult | null = localCatalogAnswer
         ? { content: localCatalogAnswer, thinking: null }
         : null;
+      // Una sola lectura por mensaje: los reintentos y las vueltas de tools
+      // reciben el mismo bloque.
+      const profileContext = localCatalogAnswer
+        ? null
+        : await loadCoachProfileContext(loadPersonalData, new Date());
       const chatMessages = [
         { role: "system" as const, content: systemPromptSelection.content },
         ...history,
@@ -5224,6 +5233,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             executionId: userMessage.id,
             healthDecision,
             healthPolicy: healthSelection.policy,
+            profileContext,
             onContentDelta: (_delta, aggregate) => {
               draftContent = streamGate.push(aggregate).visibleContent;
               flushAssistantDraft();

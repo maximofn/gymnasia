@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v17
-effective_date: 2026-12-15
+version: 2026-12-v18
+effective_date: 2026-12-16
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -180,10 +180,13 @@ catalogue does not make that request. When sent, the request includes:
   their response and tool steps; if it exceeds the API's size limits, it removes
   complete exchanges starting with the oldest. Food assistants send their recent
   session history, limited to ten exchanges on Google;
-- the assistant's memory notes it needs to answer you, with their type, the day they
-  happened, when they were saved and their earlier values. Who wrote them and the link
-  to the conversation they came from are not sent. If you do not want an earlier value
-  to be sent, delete it under Settings → Memory;
+- in the main chat, **all of the assistant's memory notes, with every message you
+  send**, even if they are unrelated to your question: their name, description, current
+  value and type, the day they happened and when they were saved. They may include
+  health data, such as injuries or allergies, if you have saved it. Their earlier values
+  are only sent if the assistant looks them up to answer you. Who wrote them and the
+  link to the conversation they came from are not sent. If you do not want a note or an
+  earlier value to be sent, delete it under Settings → Memory;
 - the results of the tools the assistant uses at your request, which may include your
   weight, your body fat percentage, your measurements, the day's meals or your routines.
   If you ask whether your diet matches your plan, also the goal, daily calories and
