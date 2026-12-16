@@ -10,7 +10,7 @@ related:
   - ../operations/runtime-behavior.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
+    at: 2026-12-16T18:29:32.759Z
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py
@@ -54,7 +54,7 @@ sources:
     resource: repo://apps/mobile/agent/toolLoopMetrics.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
 ---
 
 # Transporte, streaming y bucles de proveedores
@@ -66,25 +66,30 @@ sequenceDiagram
     participant UI as Chat UI
     participant Client as Provider client
     participant Transport as Stream transport
+    participant Provider as Provider API
     participant Parser as Turn parser
     participant ToolLoop as Tool loop
     participant Executor as Tool executor
     UI->>Client: messages and handlers
     Client->>Transport: request current turn
+    Transport->>Provider: POST request
+    Provider-->>Transport: SSE chunks
     Transport->>Parser: incremental SSE text
-    Parser-->>Client: deltas and completed turn
+    Parser-->>Client: deltas
+    Transport-->>Client: validated completed turn
     Client-->>UI: accumulated content and thinking
     alt turn requests tools
-        Client->>ToolLoop: validated turn and provider context
+        Client->>ToolLoop: start loop with turn
         ToolLoop->>Executor: execute calls
         Executor-->>ToolLoop: results in call order
-        ToolLoop->>Transport: request next turn
+        ToolLoop->>Client: continuation context
+        Client->>Transport: request next turn
     else final turn
         Client-->>UI: accumulated response
     end
 ```
 
-*Flujo de una solicitud: el parser valida un turno antes de que el bucle ejecute sus herramientas o lo use como continuación.*
+*Flujo de una solicitud: el transporte intercambia y decodifica SSE, mientras el cliente y el bucle validan la continuación; solo `ToolLoop` invoca al ejecutor.*
 
 ## Frontera SSE y validez del turno
 
@@ -105,7 +110,7 @@ Con `store: false`, Google puede omitir `id` y metadatos de ciclo de vida. El pa
 | Google Interactions | Fetch con `TextDecoder` incremental | XHR con progreso | 120 s; puede usar un fallback XHR bufferizado muy limitado. |
 | `custom_openai` Chat Completions | `fetch` o `expo/fetch` | `expo/fetch` | 120 s; streaming SSE con fallback a JSON solo cuando el servidor declara que no lo admite. |
 
-En XHR con progreso, cada notificación entrega al parser únicamente el sufijo desde `lastOffset`; Fetch decodifica bytes en modo streaming y vacía el `TextDecoder` al final. HTTP no exitoso, error de red, timeout y error de parsing rechazan la solicitud. En Fetch, un `AbortController` se aborta al vencer los 120 segundos y la excepción se traduce al mensaje de timeout del proveedor; no existe una señal de cancelación de usuario expuesta por `requestProviderToolChat`.
+En XHR con progreso, cada notificación entrega al parser únicamente el sufijo desde `lastOffset`; Fetch decodifica bytes en modo streaming y vacía el `TextDecoder` al final. HTTP no exitoso, error de red, timeout y error de parsing rechazan la solicitud. En Fetch, un `AbortController` se aborta al vencer los 120 segundos y la excepción se traduce al mensaje de timeout del proveedor.
 
 Para Google, Fetch, XHR incremental y XHR bufferizado alimentan el mismo `createGoogleStreamParser`. En nativo, el fallback se permite **una vez** únicamente si XHR incremental falla exactamente con el error de conexión antes de que un callback visible haya emitido contenido o razonamiento. No se activa por timeout, estado HTTP o error de parser, ni tras un delta visible: así no se duplica texto ni se reintenta un turno cuyo protocolo ya resultó inválido.
 
