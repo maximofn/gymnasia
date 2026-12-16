@@ -613,6 +613,47 @@
       "title": "Internacionalizar la app con idiomas independientes por superficie",
       "state": "todo",
       "summary": "Separar el idioma de la interfaz, los catálogos y las respuestas del agente, empezando por español e inglés sin traducir conversaciones ni usar textos visibles como identidad.",
+      "order": [
+        {
+          "title": "Crear la base de idiomas",
+          "tickets": [
+            "GYM-237"
+          ],
+          "why": "Tres preferencias independientes: aplicación, alimentos y ejercicios. Todo lo demás depende de esto."
+        },
+        {
+          "title": "Traducir la interfaz",
+          "tickets": [
+            "GYM-238",
+            "GYM-239",
+            "GYM-240"
+          ],
+          "why": "Navegación, pantallas y formatos. Pueden avanzar en paralelo."
+        },
+        {
+          "title": "Comprobar y cerrar la interfaz",
+          "tickets": [
+            "GYM-241",
+            "GYM-147"
+          ],
+          "why": "Pruebas automáticas en los dos idiomas y cierre del idioma de la aplicación."
+        },
+        {
+          "title": "Idioma de las respuestas de Coach",
+          "tickets": [
+            "GYM-242"
+          ],
+          "why": "Responde en el idioma del mensaje. Solo necesita la base de idiomas."
+        },
+        {
+          "title": "Idioma de los catálogos",
+          "tickets": [
+            "GYM-148",
+            "GYM-149"
+          ],
+          "why": "Alimentos y ejercicios. Solo necesitan la base y son independientes entre sí."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1360,6 +1401,64 @@
       "title": "Context engineering",
       "state": "backlog",
       "summary": "Diseñar la selección, compactación y presupuesto del contexto del agente para enviar a cada proveedor solo la información necesaria.",
+      "order": [
+        {
+          "title": "Fijar la línea base",
+          "tickets": [
+            "GYM-294"
+          ],
+          "why": "Todos los proveedores reciben lo mismo y lo que entra en el contexto se queda. Sin este punto de partida no se puede saber si lo demás mejora."
+        },
+        {
+          "title": "Medir qué ocupa el contexto",
+          "tickets": [
+            "GYM-265"
+          ],
+          "why": "Con cifras reales de Coach se eligen los límites de los pasos siguientes. Necesita antes GYM-89 (ticket para medir tokens y coste por llamada)."
+        },
+        {
+          "title": "Controlar el tamaño de los resultados",
+          "tickets": [
+            "GYM-41"
+          ],
+          "why": "Reducir lo que devuelve cada consulta es más barato que resumir la conversación. Solo donde la medición muestre que hace falta."
+        },
+        {
+          "title": "Enviar la conversación completa y compactarla",
+          "tickets": [
+            "GYM-264"
+          ],
+          "why": "Resume la parte antigua cuando se llena la ventana del modelo. Necesita antes GYM-90 (ticket para mantener un catálogo de contexto y precios de los modelos)."
+        },
+        {
+          "title": "Recuperar lo que quede fuera",
+          "tickets": [
+            "GYM-261"
+          ],
+          "why": "Coach busca en la parte del chat que ya no recibe. Gana sentido cuando la compactación saca contenido del contexto."
+        },
+        {
+          "title": "Que Coach elija cuándo compactar",
+          "tickets": [
+            "GYM-263"
+          ],
+          "why": "Se apoya en la compactación por etapas ya funcionando."
+        },
+        {
+          "title": "Recordar las instrucciones en chats largos",
+          "tickets": [
+            "GYM-259"
+          ],
+          "why": "Recordatorios cortos cuando se detecta que hacen falta. No depende de los demás y puede adelantarse."
+        },
+        {
+          "title": "Equilibrar caché y compactación",
+          "tickets": [
+            "GYM-266"
+          ],
+          "why": "Cada compactación invalida la caché. Necesita la compactación y GYM-103 (ticket de prompt caching)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1466,6 +1565,20 @@
             "GYM-267",
             "GYM-270"
           ]
+        },
+        {
+          "id": "GYM-294",
+          "title": "Enviar el mismo contexto a todos los proveedores: lo que entra en la conversación se queda",
+          "state": "backlog",
+          "summary": "Solo Google vuelve a recibir los datos que Coach consultó antes, y solo él tiene un tope de 512 KB. Igualarlos da una línea base sobre la que medir las mejoras.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-264",
+            "GYM-265",
+            "GYM-261",
+            "GYM-41"
+          ]
         }
       ]
     },
@@ -1475,6 +1588,52 @@
       "title": "Runtime de agentes",
       "state": "backlog",
       "summary": "Los doce puntos del runtime: documentar lo construido, cerrar checkpointing, edición con rebobinado y cancelación, tipar las capacidades de cada tool y compartir el bucle entre el agente general y el estimador sin ocultar su semántica nutricional.",
+      "order": [
+        {
+          "title": "Documentar lo que ya existe",
+          "tickets": [
+            "GYM-66",
+            "GYM-67"
+          ],
+          "why": "Dónde vive el estado del agente y cómo se reintentan los errores. Es la base de los cambios siguientes."
+        },
+        {
+          "title": "Parar una generación",
+          "tickets": [
+            "GYM-87"
+          ],
+          "why": "Control básico para el usuario; define en qué momentos es seguro cancelar."
+        },
+        {
+          "title": "Reanudar lo interrumpido",
+          "tickets": [
+            "GYM-69"
+          ],
+          "why": "Guarda la ejecución en curso para no perderla si Android cierra la app."
+        },
+        {
+          "title": "Editar y rebobinar",
+          "tickets": [
+            "GYM-253"
+          ],
+          "why": "Usa esos puntos guardados para volver atrás en la conversación."
+        },
+        {
+          "title": "Comandos con barra",
+          "tickets": [
+            "GYM-222"
+          ],
+          "why": "Accesos rápidos en el chat. Necesitan que ya se pueda parar una generación."
+        },
+        {
+          "title": "Compartir el motor con el estimador",
+          "tickets": [
+            "GYM-136",
+            "GYM-134"
+          ],
+          "why": "Primero cada herramienta declara lo que necesita; después se elimina el bucle duplicado. GYM-134 (ticket para compartir un runtime tipado) necesita además GYM-85 y GYM-86 (tickets para fijar los contratos y proteger las escrituras del estimador)."
+        }
+      ],
       "dependsOn": [
         "GYM-34"
       ],
@@ -1635,6 +1794,60 @@
       "title": "Evals",
       "state": "backlog",
       "summary": "Medir la calidad del agente, lo único que los tests deterministas no pueden verificar. La oferta lo marca como muy importante y es el punto más vacío: 0 hechos, 2 a medias, 9 sin empezar.",
+      "order": [
+        {
+          "title": "Elegir la plataforma",
+          "tickets": [
+            "GYM-72"
+          ],
+          "why": "Comparar LangSmith y Langfuse con los mismos casos y dejar la elegida detrás de una interfaz propia."
+        },
+        {
+          "title": "Crear los casos de referencia",
+          "tickets": [
+            "GYM-73"
+          ],
+          "why": "Sin casos con respuesta esperada no hay nada que evaluar."
+        },
+        {
+          "title": "Decidir qué se mide",
+          "tickets": [
+            "GYM-75"
+          ],
+          "why": "Definir qué es una buena respuesta antes de escribir métricas."
+        },
+        {
+          "title": "Ejecutarlas de forma repetible",
+          "tickets": [
+            "GYM-76",
+            "GYM-79"
+          ],
+          "why": "Primero comparar con la pasada anterior; después registrar qué produjo cada resultado y cuánto varía."
+        },
+        {
+          "title": "Medir lo subjetivo",
+          "tickets": [
+            "GYM-77",
+            "GYM-78"
+          ],
+          "why": "Primero un modelo como juez, calibrado con personas; después comparar respuestas de dos en dos."
+        },
+        {
+          "title": "Ampliar los casos",
+          "tickets": [
+            "GYM-74",
+            "GYM-46"
+          ],
+          "why": "Casos sintéticos y prueba de cuántas herramientas admite Coach sin equivocarse. Solo necesitan los casos de referencia y pueden adelantarse."
+        },
+        {
+          "title": "Evaluar en producción",
+          "tickets": [
+            "GYM-80"
+          ],
+          "why": "Va al final porque choca con la privacidad: obligaría a sacar conversaciones del dispositivo."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1762,6 +1975,61 @@
       "title": "RAG",
       "state": "backlog",
       "summary": "Recuperar por significado y no solo por coincidencia de texto. Hoy la búsqueda es léxica pura: subcadena sobre texto normalizado, sin ranking ni tolerancia a erratas.",
+      "order": [
+        {
+          "title": "Medir la búsqueda actual",
+          "tickets": [
+            "GYM-98"
+          ],
+          "why": "Sin la línea base de la búsqueda por palabras no se puede saber si los embeddings mejoran algo. Se apoya en GYM-71 (épica de evals)."
+        },
+        {
+          "title": "Montar la base vectorial",
+          "tickets": [
+            "GYM-93"
+          ],
+          "why": "Es la pieza común de las búsquedas por significado."
+        },
+        {
+          "title": "Buscar por significado en los catálogos",
+          "tickets": [
+            "GYM-16",
+            "GYM-19",
+            "GYM-22"
+          ],
+          "why": "Alimentos, ejercicios y rutinas. Las rutinas van después porque cambian mientras se usa la app."
+        },
+        {
+          "title": "Combinar significado y filtros",
+          "tickets": [
+            "GYM-94"
+          ],
+          "why": "Una sola consulta con parecido y condiciones como calorías o grupo muscular."
+        },
+        {
+          "title": "Afinar y dejar que Coach itere",
+          "tickets": [
+            "GYM-96",
+            "GYM-95"
+          ],
+          "why": "Reordenar resultados solo si la medición muestra pérdidas; después, que Coach reformule la búsqueda."
+        },
+        {
+          "title": "Buscar en las conversaciones",
+          "tickets": [
+            "GYM-97",
+            "GYM-293"
+          ],
+          "why": "Primero cómo trocearlas y después comparar con GYM-287 (ticket para buscar por palabras en conversaciones anteriores). Solo llega a la app si gana."
+        },
+        {
+          "title": "Buscar en la web",
+          "tickets": [
+            "GYM-221"
+          ],
+          "why": "No depende de los embeddings: puede hacerse en cualquier momento."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1906,6 +2174,45 @@
       "title": "LLM Engineering",
       "state": "backlog",
       "summary": "Lo que rodea a la llamada al modelo: qué se le manda, qué devuelve, cuánto cuesta y cuánto tarda. Structured outputs y prompting ya están montados; tokenización, coste, latencia y caching están a cero.",
+      "order": [
+        {
+          "title": "Quitar el límite de salida",
+          "tickets": [
+            "GYM-295"
+          ],
+          "why": "Partir del máximo de cada modelo evita medir respuestas recortadas por la propia app."
+        },
+        {
+          "title": "Contar tokens",
+          "tickets": [
+            "GYM-100"
+          ],
+          "why": "Habilita el coste, la caché y la medición del contexto."
+        },
+        {
+          "title": "Aprovechar la caché",
+          "tickets": [
+            "GYM-103"
+          ],
+          "why": "Es la mejor relación entre esfuerzo y ahorro, y ya se puede comprobar con los tokens contados."
+        },
+        {
+          "title": "Medir coste y latencia",
+          "tickets": [
+            "GYM-101",
+            "GYM-102"
+          ],
+          "why": "El coste necesita los tokens contados. La latencia es independiente y puede hacerse en paralelo."
+        },
+        {
+          "title": "Documentar lo que ya funciona",
+          "tickets": [
+            "GYM-104",
+            "GYM-105"
+          ],
+          "why": "Salidas estructuradas e instrucciones de Coach. No bloquean a nadie."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1987,6 +2294,19 @@
             "GYM-79",
             "GYM-138"
           ]
+        },
+        {
+          "id": "GYM-295",
+          "title": "Permitir el máximo de tokens de salida en todos los proveedores",
+          "state": "backlog",
+          "summary": "La app limita a Claude a 3.072 tokens por llamada en Coach, razonamiento incluido. Partir del máximo de cada modelo y optimizar después con mediciones.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-294",
+            "GYM-100",
+            "GYM-101"
+          ]
         }
       ]
     },
@@ -1996,6 +2316,37 @@
       "title": "El agente conoce la app y sabe explicarla",
       "state": "backlog",
       "summary": "Crear documentación verificable y recuperación bajo demanda para que el agente explique la app sin inventar rutas y sepa cuándo conviene actuar en lugar de enseñar.",
+      "order": [
+        {
+          "title": "Tener documentación fiable",
+          "tickets": [
+            "GYM-206",
+            "GYM-207"
+          ],
+          "why": "El manual de la app y la revisión de OpenWiki pueden avanzar en paralelo."
+        },
+        {
+          "title": "Dejar que Coach la consulte",
+          "tickets": [
+            "GYM-208"
+          ],
+          "why": "Busca solo lo necesario y admite cuando no sabe algo."
+        },
+        {
+          "title": "Decidir entre explicar y hacer",
+          "tickets": [
+            "GYM-209"
+          ],
+          "why": "Cuándo contar cómo se usa una función, cuándo ejecutarla y cuándo preguntar."
+        },
+        {
+          "title": "Medir las respuestas de ayuda",
+          "tickets": [
+            "GYM-210"
+          ],
+          "why": "Comprobar que son ciertas y útiles antes de publicarlas."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2075,6 +2426,51 @@
       "title": "Backend Engineering",
       "state": "backlog",
       "summary": "CLAUDE.md prohíbe backend, así que este bloque solo encaja como servicio OPCIONAL: la app sigue funcionando entera sin él. Lo justifican A2A, las online evals y la ingesta de trazas.",
+      "order": [
+        {
+          "title": "Crear el servicio opcional",
+          "tickets": [
+            "GYM-107"
+          ],
+          "why": "Incluye autorizar la excepción de backend en CLAUDE.md. La app debe seguir funcionando sin él."
+        },
+        {
+          "title": "Autoalojar Langfuse",
+          "tickets": [
+            "GYM-108"
+          ],
+          "why": "Solo si se elige en GYM-72 (ticket para comparar LangSmith y Langfuse)."
+        },
+        {
+          "title": "Modelo de datos",
+          "tickets": [
+            "GYM-109"
+          ],
+          "why": "PostgreSQL para lo que guarde el servicio."
+        },
+        {
+          "title": "Empaquetar el servicio",
+          "tickets": [
+            "GYM-111"
+          ],
+          "why": "Docker. Lo necesitan el despliegue en la nube y Kubernetes."
+        },
+        {
+          "title": "Colas y caché",
+          "tickets": [
+            "GYM-110"
+          ],
+          "why": "Redis solo para los usos que se sostienen a esta escala."
+        },
+        {
+          "title": "Ejercicios de estudio",
+          "tickets": [
+            "GYM-112",
+            "GYM-113"
+          ],
+          "why": "Kafka y Kubernetes quedan fuera de la app: no tienen encaje real en el proyecto."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2173,6 +2569,45 @@
       "title": "Observabilidad",
       "state": "backlog",
       "summary": "Prometheus no puede raspar métricas de una app móvil, así que casi todo depende del servicio de GYM-107. Langfuse responde por qué el agente respondió mal; Prometheus y Grafana, por qué el servicio va lento.",
+      "order": [
+        {
+          "title": "Instrumentar una sola vez",
+          "tickets": [
+            "GYM-115"
+          ],
+          "why": "OpenTelemetry condiciona todo lo demás. Necesita GYM-107 (ticket para crear el servicio backend opcional)."
+        },
+        {
+          "title": "Registros y trazas",
+          "tickets": [
+            "GYM-116",
+            "GYM-47"
+          ],
+          "why": "Primero el formato y la ocultación de datos; después aplicarlo a las herramientas de Coach."
+        },
+        {
+          "title": "Definir las métricas",
+          "tickets": [
+            "GYM-117"
+          ],
+          "why": "Qué se mide y cómo se expone."
+        },
+        {
+          "title": "Recogerlas y verlas",
+          "tickets": [
+            "GYM-118",
+            "GYM-119"
+          ],
+          "why": "Prometheus las guarda y Grafana las muestra. Necesita GYM-111 (ticket para empaquetar el servicio con Docker)."
+        },
+        {
+          "title": "Vigilar coste y latencia",
+          "tickets": [
+            "GYM-120"
+          ],
+          "why": "Necesita también GYM-101 y GYM-102 (tickets para medir el coste y la latencia)."
+        }
+      ],
       "dependsOn": [
         "GYM-107"
       ],
@@ -2279,6 +2714,36 @@
       "title": "Testing",
       "state": "backlog",
       "summary": "El bloque mejor cubierto: 44 tests en 12 ficheros y CI real en cada pull request. Lo que falta son tres agujeros del CI y el pipeline específico de IA. Unit e integration ya los documentan GYM-48 y GYM-35 a GYM-39.",
+      "order": [
+        {
+          "title": "Cerrar los agujeros del CI",
+          "tickets": [
+            "GYM-122"
+          ],
+          "why": "Es lo más barato y urgente: hay pruebas que no se ejecutan solas."
+        },
+        {
+          "title": "Automatizar los recorridos completos",
+          "tickets": [
+            "GYM-123"
+          ],
+          "why": "Decidir cada cuánto se lanzan para que no fallen al azar."
+        },
+        {
+          "title": "Estudiar las pruebas en un móvil real",
+          "tickets": [
+            "GYM-202"
+          ],
+          "why": "Es independiente y puede adelantarse."
+        },
+        {
+          "title": "Orquestar las pruebas de IA",
+          "tickets": [
+            "GYM-124"
+          ],
+          "why": "Necesita GYM-76 y GYM-79 (tickets para ejecutar evals en CI y registrar experimentos)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2337,6 +2802,43 @@
       "title": "Cloud",
       "state": "backlog",
       "summary": "Único uso con sentido: desplegar el back. La app es local-first y no necesita nube. Son unos diez contenedores entre el servicio, la observabilidad autoalojada, Prometheus y Grafana.",
+      "order": [
+        {
+          "title": "Elegir nube y estimar el coste",
+          "tickets": [
+            "GYM-126"
+          ],
+          "why": "Necesita GYM-107 (ticket para crear el servicio backend opcional)."
+        },
+        {
+          "title": "Desplegar",
+          "tickets": [
+            "GYM-127"
+          ],
+          "why": "Necesita GYM-111 (ticket para empaquetar el servicio con Docker)."
+        },
+        {
+          "title": "Hacerlo reproducible",
+          "tickets": [
+            "GYM-128"
+          ],
+          "why": "Poder destruirlo y recrearlo evita pagar cuando no se usa."
+        },
+        {
+          "title": "Asegurar secretos, red y acceso",
+          "tickets": [
+            "GYM-129"
+          ],
+          "why": "Revisar qué queda expuesto a internet sobre la infraestructura ya definida."
+        },
+        {
+          "title": "Comparar con otras nubes",
+          "tickets": [
+            "GYM-130"
+          ],
+          "why": "Con la experiencia de un despliegue real."
+        }
+      ],
       "dependsOn": [
         "GYM-107"
       ],
@@ -2414,6 +2916,24 @@
       "title": "Remediar los hallazgos técnicos de OpenWiki de agosto de 2026",
       "state": "todo",
       "summary": "Corregir las causas raíz nuevas detectadas en las auditorías sucesivas de OpenWiki, sin duplicar las incidencias que ya cubren memoria, persistencia, dieta, runtime, CI y política remota.",
+      "order": [
+        {
+          "title": "Proteger VivaGym",
+          "tickets": [
+            "GYM-155",
+            "GYM-154"
+          ],
+          "why": "Primero los secretos y los códigos QR; después la validación y los errores. Son independientes entre sí."
+        },
+        {
+          "title": "Generación de imágenes",
+          "tickets": [
+            "GYM-169",
+            "GYM-170"
+          ],
+          "why": "Primero hacerla fiable y después ampliarla a productos y recetas."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2931,6 +3451,29 @@
       "title": "Añadir accesibilidad integral a la app",
       "state": "backlog",
       "summary": "Hacer que todos los flujos de Gymnasia puedan utilizarse de forma efectiva por personas con distintas capacidades y validar las mejoras con usuarios reales.",
+      "order": [
+        {
+          "title": "Copiar un mensaje entero",
+          "tickets": [
+            "GYM-252"
+          ],
+          "why": "El camino más directo: una pulsación."
+        },
+        {
+          "title": "Seleccionar parte de un mensaje",
+          "tickets": [
+            "GYM-251"
+          ],
+          "why": "Completa la copia con fragmentos, sin salir de una burbuja."
+        },
+        {
+          "title": "Probar con personas",
+          "tickets": [
+            "GYM-204"
+          ],
+          "why": "Buscar colaboración con ONCE y otras organizaciones cuando lo básico esté resuelto."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2998,6 +3541,38 @@
       "title": "Exponer Gymnasia a otros agentes y automatizaciones",
       "state": "backlog",
       "summary": "Ofrecer un camino común y seguro para que agentes descubran y usen Gymnasia mediante CLI de npm y PyPI, API local, MCP y documentación Markdown indexada por llms.txt, sin acoplarse al almacenamiento ni introducir un backend obligatorio.",
+      "order": [
+        {
+          "title": "Definir el contrato y los permisos",
+          "tickets": [
+            "GYM-215"
+          ],
+          "why": "Fija qué se puede hacer desde fuera y con qué límites. Todo lo demás lo reutiliza."
+        },
+        {
+          "title": "Exponer la API local",
+          "tickets": [
+            "GYM-220"
+          ],
+          "why": "Es la frontera común que después comparten las CLI y MCP."
+        },
+        {
+          "title": "Publicar las CLI y el servidor MCP",
+          "tickets": [
+            "GYM-216",
+            "GYM-217",
+            "GYM-218"
+          ],
+          "why": "Pueden avanzar en paralelo con las mismas pruebas."
+        },
+        {
+          "title": "Documentación para agentes",
+          "tickets": [
+            "GYM-219"
+          ],
+          "why": "Necesita también GYM-206 (ticket para crear el manual de la app)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -4026,11 +4601,12 @@
     {
       "id": "contexto-openai-local",
       "title": "Gestionar el contexto del agente",
-      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios.",
+      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios. GYM-294 (ticket para enviar el mismo contexto a todos los proveedores) va antes de optimizar: fija la línea base sobre la que medir cada mejora.",
       "tickets": [
         "GYM-254",
-        "GYM-41",
+        "GYM-294",
         "GYM-265",
+        "GYM-41",
         "GYM-264",
         "GYM-261",
         "GYM-263",
@@ -4133,8 +4709,9 @@
     {
       "id": "llm-engineering",
       "title": "LLM Engineering",
-      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie.",
+      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie. GYM-295 (ticket para permitir el máximo de tokens de salida) va antes de medir: quita un límite propio que puede cortar las respuestas de Claude.",
       "tickets": [
+        "GYM-295",
         "GYM-100",
         "GYM-103",
         "GYM-101",
