@@ -168,7 +168,7 @@ sitio.
 | Opción | Por defecto | Para qué |
 |---|---|---|
 | `--providers` | `openai,anthropic,google` | Limitar los proveedores. |
-| `--configurations` | `none,current` | `none`: sin memoria. `current`: la memoria de hoy. |
+| `--configurations` | `none,current` | `none`: sin memoria. `current`: la memoria de hoy. Además, a petición: `index` (perfil sin valores), `no-profile` (versión de la app que aún no envía el perfil) y `unavailable` (memoria dañada; se lee la respuesta, sus comprobaciones de recuerdo no pueden aprobar). |
 | `--repetitions` | `3` | Repeticiones por caso, para medir la variación. |
 | `--cases` | todos | Ids separados por comas. |
 | `--concurrency` | `4` | Ejecuciones a la vez **por proveedor**. |

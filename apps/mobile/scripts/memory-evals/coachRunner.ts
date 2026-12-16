@@ -14,13 +14,14 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 
 import { selectCoachContext } from "../../agent/coachContext";
-import { loadCoachProfileContext } from "../../agent/coachProfileContext";
+import { createCoachProfileContext, loadCoachProfileContext } from "../../agent/coachProfileContext";
 import { utcOffsetMinutes, withMessageDate } from "../../agent/currentDateContext";
 import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
   buildPersonalDataStore,
+  PersonalDataUnavailableError,
   plainPersonalDataFields,
   type PersonalDataField,
   type PersonalDataProvenance,
@@ -263,11 +264,16 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const { evalCase, setup } = input;
   const nowMs = Date.parse(evalCase.now);
   const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs);
+  const loadPersonalData: typeof memory.dependencies.loadPersonalData = async () => {
+    if (setup.profile === "unavailable") throw new PersonalDataUnavailableError();
+    return memory.dependencies.loadPersonalData();
+  };
   const initialMemory = transcriptMemory((await memory.repository.read()).fields);
   let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [] };
   let nextId = 0;
   const executor = createDetailedAgentToolExecutor({
     ...memory.dependencies,
+    loadPersonalData,
     loadMeasurements: async () => toolStore.measurements,
     createId: (prefix) => `${prefix}_eval_${++nextId}`,
     getExerciseImageUrl: () => "",
@@ -289,8 +295,11 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const healthDecision = classifyHealthSafetyText(evalCase.question);
   const fetchImpl = toolFilteringFetch(input.fetchImpl, setup.removedTools);
   try {
-    // Como en la app. Sin memoria no hay bloque, así que `none` no cambia.
-    const profileContext = await loadCoachProfileContext(memory.dependencies.loadPersonalData, new Date(nowMs));
+    // Como en la app, salvo `index`, que fuerza el modo sin valores.
+    const today = new Date(nowMs);
+    const profileContext = setup.profile === "none" ? null
+      : setup.profile === "index" ? createCoachProfileContext(await loadPersonalData(), today, 0)
+        : await loadCoachProfileContext(loadPersonalData, today);
     const result = await withTransport(fetchImpl, () => requestProviderToolChat(
       provider,
       messagesFor(evalCase, setup),

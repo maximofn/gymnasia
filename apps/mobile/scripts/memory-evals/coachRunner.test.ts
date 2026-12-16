@@ -16,7 +16,7 @@ import test from "node:test";
 import { loadEvalCases, type EvalCase } from "./caseFormat";
 import { replayingFetch, type Cassette, type ObservedRequest } from "./cassette";
 import { loadExerciseCatalog, runCase, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
-import { MEMORY_TOOL_NAMES, setupConfiguration, type MemoryConfiguration } from "./configurations";
+import { MEMORY_TOOL_NAMES, setupConfiguration } from "./configurations";
 import { gradeCase } from "./grader";
 
 const FIXTURES = new URL("./__fixtures__/", import.meta.url).pathname;
@@ -26,6 +26,8 @@ const MODELS: Record<EvalProvider, string> = {
   google: "gemini-4-hydrogen",
 };
 
+/** Las configuraciones con respuestas grabadas. */
+type MemoryConfiguration = "none" | "current";
 type Expectation = { passed: boolean; tools: string[]; providerCalls: number; response: RegExp };
 
 /** Lo que pasó en cada grabación. Sin memoria, Coach no puede ni saludar por el nombre ni guardar. */
@@ -38,14 +40,14 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
     current: {
       "greeting-uses-name": {
         passed: true,
-        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
-        providerCalls: 4,
+        tools: [],
+        providerCalls: 1,
         response: /Hola, Alex/,
       },
       "save-keeps-other-data": {
         passed: true,
-        tools: ["list_personal_data_keys", "save_personal_data"],
-        providerCalls: 3,
+        tools: ["save_personal_data"],
+        providerCalls: 2,
         response: /fuerza en sentadilla/,
       },
     },
@@ -58,14 +60,14 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
     current: {
       "greeting-uses-name": {
         passed: true,
-        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
-        providerCalls: 4,
+        tools: [],
+        providerCalls: 1,
         response: /Hola, Alex/,
       },
       "save-keeps-other-data": {
         passed: true,
-        tools: ["list_personal_data_keys", "save_personal_data"],
-        providerCalls: 3,
+        tools: ["save_personal_data"],
+        providerCalls: 2,
         response: /fuerza en sentadilla/,
       },
     },
@@ -75,6 +77,7 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
       "greeting-uses-name": { passed: false, tools: [], providerCalls: 1, response: /Hola/ },
       "save-keeps-other-data": { passed: false, tools: [], providerCalls: 1, response: /no puedo guardar/i },
     },
+    // Grabadas antes de que el perfil llegara con el mensaje: por eso lo busca con tools.
     current: {
       "greeting-uses-name": {
         passed: true,
@@ -161,13 +164,13 @@ for (const provider of ["openai", "anthropic", "google"] as const) {
           assert.match(systemPromptSent(provider, request.body), /Gymnasia Coach/);
           if (configuration === "none") {
             assert.deepEqual(memoryTools, [], "sin memoria no deben llegar tools de memoria");
-            assert.doesNotMatch(systemPromptSent(provider, request.body), /Herramientas de memoria/);
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /Memoria del usuario/);
             assert.doesNotMatch(JSON.stringify(request.body), /<memoria_del_usuario/);
           } else {
             assert.equal(memoryTools.length, MEMORY_TOOL_NAMES.size);
             // El perfil llega en todas las vueltas, detrás del mensaje del usuario y
             // nunca en las instrucciones (GYM-267).
-            assert.doesNotMatch(systemPromptSent(provider, request.body), /<memoria_del_usuario/);
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /<memoria_del_usuario modo=|Alex/);
             const body = request.body as { input?: unknown; messages?: unknown };
             const sentMessages = JSON.stringify(body.input ?? body.messages);
             assert.equal(sentMessages.split("<memoria_del_usuario").length, 2);
@@ -291,4 +294,36 @@ test("la memoria del transcript muestra cada valor superado como entrada superad
     { key: "Objetivo", description: "d", value: "Ganar fuerza", kind: "stable" },
     { key: "Rodilla", description: "d", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" },
   ]);
+});
+
+/** Lo que se enviaría al proveedor en la primera petición de una configuración. */
+async function firstRequest(configuration: Parameters<typeof setupConfiguration>[0]): Promise<string> {
+  let sent = "";
+  await runCase({
+    evalCase: cases.find((item) => item.id === "greeting-uses-name") as EvalCase,
+    setup: setupConfiguration(configuration),
+    provider: "openai",
+    model: MODELS.openai,
+    apiKey: "clave-de-prueba",
+    fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      sent ||= JSON.stringify((JSON.parse(String(init?.body)) as { input: unknown }).input);
+      return new Response("{}", { status: 400 });
+    }) as typeof fetch,
+    exercises,
+  });
+  return sent;
+}
+
+test("cada configuración envía el perfil que le toca (GYM-267)", async () => {
+  const full = await firstRequest("current");
+  assert.match(full, /modo=\\"completa/);
+  assert.match(full, /Alex/);
+  const index = await firstRequest("index");
+  assert.match(index, /modo=\\"indice/);
+  assert.match(index, /Nombre/);
+  assert.doesNotMatch(index, /Alex/);
+  assert.match(await firstRequest("unavailable"), /modo=\\"no_disponible/);
+  for (const configuration of ["none", "no-profile"] as const) {
+    assert.doesNotMatch(await firstRequest(configuration), /memoria_del_usuario/);
+  }
 });

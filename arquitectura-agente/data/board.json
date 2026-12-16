@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-15",
+    "updated": "2026-12-16",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1222,7 +1222,7 @@
         {
           "id": "GYM-267",
           "title": "Dar a Coach el perfil del usuario desde el principio de cada conversación",
-          "state": "backlog",
+          "state": "in_progress",
           "baseline": "missing",
           "summary": "Un «hola» cuesta 3 o 4 llamadas porque Coach tiene que buscar el nombre en la memoria; cargar el perfil desde el inicio lo evita.",
           "dependsOn": [

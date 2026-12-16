@@ -20,7 +20,7 @@ test("none quita todo lo que habla de memoria y nada más", () => {
   const setup = setupConfiguration("none");
   const prompt = setup.systemPrompt;
   for (const gone of [
-    "## Herramientas de memoria",
+    "## Memoria del usuario",
     "## Proceso para saludar al usuario",
     "## Proceso para guardar datos personales",
     "list_personal_data_keys",
