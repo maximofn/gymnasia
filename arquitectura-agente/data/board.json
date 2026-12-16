@@ -1466,6 +1466,20 @@
             "GYM-267",
             "GYM-270"
           ]
+        },
+        {
+          "id": "GYM-294",
+          "title": "Enviar el mismo contexto a todos los proveedores: lo que entra en la conversación se queda",
+          "state": "backlog",
+          "summary": "Solo Google vuelve a recibir los datos que Coach consultó antes, y solo él tiene un tope de 512 KB. Igualarlos da una línea base sobre la que medir las mejoras.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-264",
+            "GYM-265",
+            "GYM-261",
+            "GYM-41"
+          ]
         }
       ]
     },
@@ -1986,6 +2000,19 @@
             "GYM-78",
             "GYM-79",
             "GYM-138"
+          ]
+        },
+        {
+          "id": "GYM-295",
+          "title": "Permitir el máximo de tokens de salida en todos los proveedores",
+          "state": "backlog",
+          "summary": "La app limita a Claude a 3.072 tokens por llamada en Coach, razonamiento incluido. Partir del máximo de cada modelo y optimizar después con mediciones.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-294",
+            "GYM-100",
+            "GYM-101"
           ]
         }
       ]
@@ -4026,9 +4053,10 @@
     {
       "id": "contexto-openai-local",
       "title": "Gestionar el contexto del agente",
-      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios.",
+      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios. GYM-294 (ticket para enviar el mismo contexto a todos los proveedores) va antes de optimizar: fija la línea base sobre la que medir cada mejora.",
       "tickets": [
         "GYM-254",
+        "GYM-294",
         "GYM-41",
         "GYM-265",
         "GYM-264",
@@ -4133,8 +4161,9 @@
     {
       "id": "llm-engineering",
       "title": "LLM Engineering",
-      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie.",
+      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie. GYM-295 (ticket para permitir el máximo de tokens de salida) va antes de medir: quita un límite propio que puede cortar las respuestas de Claude.",
       "tickets": [
+        "GYM-295",
         "GYM-100",
         "GYM-103",
         "GYM-101",
