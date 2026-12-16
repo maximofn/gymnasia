@@ -595,7 +595,7 @@
         {
           "id": "GYM-292",
           "title": "Usar las instrucciones de Coach más recientes cuando la web no puede descargarlas",
-          "state": "backlog",
+          "state": "done",
           "summary": "La web no puede bajar las instrucciones firmadas y conserva una copia antigua aunque ella misma incluya otra más nueva.",
           "baseline": "partial",
           "dependsOn": [],
