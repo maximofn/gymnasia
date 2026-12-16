@@ -604,6 +604,18 @@
             "GYM-141",
             "GYM-267"
           ]
+        },
+        {
+          "id": "GYM-296",
+          "title": "Evitar que un mensaje detenido por el filtro sanitario se envíe después al proveedor",
+          "state": "todo",
+          "summary": "El filtro detiene el mensaje en ese momento, pero viaja al proveedor con el siguiente que se escriba en el mismo chat.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-143",
+            "GYM-287"
+          ]
         }
       ]
     },
@@ -4441,11 +4453,12 @@
     {
       "id": "seguridad-prompt",
       "title": "Completar el gobierno de la política del agente",
-      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas.",
+      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía.",
       "tickets": [
         "GYM-140",
         "GYM-141",
-        "GYM-292"
+        "GYM-292",
+        "GYM-296"
       ]
     },
     {
