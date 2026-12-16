@@ -29,11 +29,16 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     }
   });
 
-  it("sendMessage no lee datos personales al construir la petición", () => {
+  // GYM-267 (ticket para dar a Coach el perfil desde el principio): la memoria
+  // acompaña al mensaje, pero solo como bloque de datos aparte.
+  it("sendMessage solo usa la memoria como bloque de datos, nunca en el system prompt", () => {
     const body = componentFunctionBody(appSource, "  async function sendMessage() {");
-    expect(body).not.toContain("loadPersonalData");
+    expect(body.match(/loadPersonalData/g)).toHaveLength(1);
+    expect(body).toContain("await loadCoachProfileContext(loadPersonalData, new Date())");
     expect(body).not.toContain("personalDataFields");
-    expect(body).toContain("content: systemPromptSelection.content");
+    expect(body).toContain("{ role: \"system\" as const, content: systemPromptSelection.content },\n        ...history,\n      ];");
+    // Se declara y se pasa al envío; no se guarda en ningún mensaje.
+    expect(body.match(/\bprofileContext\b/g)).toHaveLength(2);
     expect(body).toContain("localPromptOverrides: 0");
   });
 

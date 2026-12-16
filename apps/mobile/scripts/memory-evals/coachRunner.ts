@@ -14,6 +14,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 
 import { selectCoachContext } from "../../agent/coachContext";
+import { loadCoachProfileContext } from "../../agent/coachProfileContext";
 import { utcOffsetMinutes, withMessageDate } from "../../agent/currentDateContext";
 import {
   applyPersonalDataDeletion,
@@ -288,12 +289,15 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const healthDecision = classifyHealthSafetyText(evalCase.question);
   const fetchImpl = toolFilteringFetch(input.fetchImpl, setup.removedTools);
   try {
+    // Como en la app. Sin memoria no hay bloque, así que `none` no cambia.
+    const profileContext = await loadCoachProfileContext(memory.dependencies.loadPersonalData, new Date(nowMs));
     const result = await withTransport(fetchImpl, () => requestProviderToolChat(
       provider,
       messagesFor(evalCase, setup),
       { fakeMode: false, platform: "web" },
       {
         executionId: `eval-${evalCase.id}`,
+        profileContext,
         now: () => new Date(nowMs),
         toolLoopDiagnostics: { onEvent: (event) => { events.push(event); } },
         executeTool: async (name, args, call) => {

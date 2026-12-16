@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v17
-effective_date: 2026-12-15
+version: 2026-12-v18
+effective_date: 2026-12-16
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -188,10 +188,13 @@ envía, la petición incluye:
   tamaño de la API, retira intercambios completos empezando por el más antiguo.
   Los asistentes de alimentos envían el historial reciente de su sesión, limitado
   a diez intercambios en Google;
-- las notas de la memoria del asistente que necesite para responderte, con su tipo, el
-  día en que ocurrieron, cuándo se guardaron y sus valores anteriores. No se envía quién
-  las escribió ni el enlace a la conversación de la que salieron. Si no quieres que un
-  valor anterior se envíe, bórralo en Configuración → Memoria;
+- en el chat principal, **todas las notas de la memoria del asistente, con cada mensaje
+  que envías**, aunque no tengan que ver con tu pregunta: su nombre, su descripción, su
+  valor actual, su tipo, el día en que ocurrieron y cuándo se guardaron. Pueden incluir
+  datos de salud, como lesiones o alergias, si los has guardado. Sus valores anteriores
+  solo se envían si el asistente los consulta para responderte. No se envía quién las
+  escribió ni el enlace a la conversación de la que salieron. Si no quieres que una nota
+  o un valor anterior se envíe, bórralo en Configuración → Memoria;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
   o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,
