@@ -1834,6 +1834,22 @@
           ]
         },
         {
+          "id": "GYM-293",
+          "title": "Buscar en las conversaciones por significado (RAG) y medir si mejora la búsqueda por palabras",
+          "state": "backlog",
+          "summary": "La búsqueda por palabras no encuentra lo que se dijo de otra forma. Primero se mide si buscar por significado acierta más; solo se lleva a la app si compensa.",
+          "baseline": "missing",
+          "dependsOn": [
+            "GYM-287",
+            "GYM-97"
+          ],
+          "related": [
+            "GYM-98",
+            "GYM-93",
+            "GYM-94"
+          ]
+        },
+        {
           "id": "GYM-98",
           "title": "Retrieval quality: medir la calidad de la recuperación",
           "state": "backlog",
@@ -4086,7 +4102,7 @@
     {
       "id": "rag",
       "title": "RAG",
-      "why": "GYM-98 va primero a propósito: hay que medir la línea base de la búsqueda léxica actual antes de tocar nada, o no habrá contra qué comparar. Después la base vectorial, que es la que habilita el resto, y el chunking al final porque depende de que la épica de memoria decida guardar conversaciones.",
+      "why": "GYM-98 va primero a propósito: hay que medir la línea base de la búsqueda léxica actual antes de tocar nada, o no habrá contra qué comparar. Después la base vectorial, que es la que habilita el resto, y el chunking al final porque depende de que la épica de memoria decida guardar conversaciones. GYM-293 (ticket para buscar en las conversaciones por significado) cierra la fase: compara contra la búsqueda por palabras de GYM-287 (ticket para buscar en conversaciones anteriores) y solo llega a la app si gana.",
       "tickets": [
         "GYM-98",
         "GYM-93",
@@ -4097,7 +4113,8 @@
         "GYM-96",
         "GYM-95",
         "GYM-221",
-        "GYM-97"
+        "GYM-97",
+        "GYM-293"
       ]
     },
     {
