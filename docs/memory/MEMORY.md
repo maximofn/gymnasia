@@ -4,3 +4,4 @@
 - [Coach no pide confirmación de tools](no-tool-confirmations.md) — usuario no técnico; solo se pregunta antes de enviar sugerencias al equipo
 - [Promoción de política: commit exacto](policy-promotion-exact-commit.md) — actualizar la rama con main ANTES de firmar; un update-branch después invalida la promoción
 - [Aprobar siempre las builds de Production](approve-production-builds.md) — aprobar sin preguntar; fusionar y rechazar siguen siendo del mantenedor
+- [La web puede usar instrucciones antiguas](web-qa-policy-version.md) — comprobar la versión activa antes de validar Coach en el navegador
