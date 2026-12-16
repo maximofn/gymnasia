@@ -83,6 +83,7 @@ import {
   type PeriodReadError,
 } from "./periodReads";
 import { buildDietSettingsReading } from "./dietSettingsRead";
+import { readMemorySource, searchConversations, type StoredConversations } from "./conversationSearch";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
   buildWorkoutTemplateRevision,
@@ -143,6 +144,9 @@ export type ToolStore = {
   toolOperationReceipts?: ToolOperationReceipt[];
   /** Fotos de antes/después de cada cambio de Coach, para poder deshacerlo. */
   toolUndoJournal?: ToolUndoEntry[];
+  /** Conversaciones guardadas con Coach; opcionales para almacenes antiguos y tests. */
+  threads?: StoredConversations["threads"];
+  messagesByThread?: StoredConversations["messagesByThread"];
 };
 
 export type ToolFoodRepoEntry = FoodCatalogEntry;
@@ -190,6 +194,8 @@ export type ToolExecutionContext = {
    * que una instrucción que se guarda en la memoria la ha dado él.
    */
   sourceMessageText?: string;
+  /** Mensajes de la conversación que Coach ya recibe en esta petición: la búsqueda no los repite. */
+  visibleMessageIds?: ReadonlySet<string>;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
   now?: () => number;
   /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
@@ -546,6 +552,25 @@ const readFieldValue: ToolHandler = (args, context, dependencies) => withPersona
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
   return JSON.stringify(personalDataForCoach(field, contextToday(context)));
 });
+
+const readMemorySourceTool: ToolHandler = (args, context, dependencies) => withPersonalData(dependencies, (fields) => {
+  const key = args.key as string;
+  const field = fields.find((item) => item.key === key);
+  if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a las conversaciones guardadas.", "choose_alternative");
+  return JSON.stringify(readMemorySource(context.store, field, { currentMessageId: context.sourceMessageId }));
+});
+
+const searchPastConversations: ToolHandler = async (args, context) => {
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a las conversaciones guardadas.", "choose_alternative");
+  const result = searchConversations(context.store, args, {
+    currentThreadId: context.threadId,
+    visibleMessageIds: context.visibleMessageIds,
+  });
+  return result.ok
+    ? JSON.stringify(result.value)
+    : toolFailure(result.error.code, result.error.message, "correct_arguments");
+};
 
 /** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
 function contextToday(context: ToolExecutionContext): Date {
@@ -2410,6 +2435,8 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,
   read_field_value: readFieldValue,
+  read_memory_source: readMemorySourceTool,
+  search_past_conversations: searchPastConversations,
   read_measurement: readMeasurement,
   write_measurement: writeMeasurement,
   delete_measurement: deleteMeasurement,

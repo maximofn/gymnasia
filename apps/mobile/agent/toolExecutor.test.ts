@@ -97,6 +97,10 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
   let store: ToolStore = {
     ...createEmptyStore(),
     measurements: [createMeasurement("measurement_existing", "2026-09-01", 72)],
+    threads: [{ id: "thread_old", title: "Gymnasia Coach" }],
+    messagesByThread: {
+      thread_old: [{ id: "msg_old", role: "user", content: "Me duele la rodilla", created_at: "2026-09-01T10:00:00.000Z" }],
+    },
     dietByDate: {
       "2026-09-01": {
         day_date: "2026-09-01",
@@ -174,6 +178,16 @@ const dispatchScenarios: Record<string, {
   read_field_value: {
     args: { key: "Objetivo" },
     verify: ({ output }) => { expect(JSON.parse(output)).toEqual({ value: "Ganar masa", kind: "stable" }); },
+  },
+  read_memory_source: {
+    args: { key: "Objetivo" },
+    verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ key: "Objetivo", origen: "desconocido" }); },
+  },
+  search_past_conversations: {
+    args: { query: "rodilla" },
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ encontrados: 1, mensajes: [{ autor: "usuario", texto: "Me duele la rodilla" }] });
+    },
   },
   read_measurement: {
     args: { date: "2026-09-01" },

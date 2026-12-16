@@ -8,7 +8,7 @@ este documento conserva las respuestas verificadas contra el código y la polít
 
 | Campo | Valor |
 |---|---|
-| Política que las respalda | `docs/legal/privacy-policy.es.md`, versión `2026-12-v13` |
+| Política que las respalda | `docs/legal/privacy-policy.es.md`, versión `2026-12-v19` |
 | URL pública | <https://gymnasia.maximofn.com/privacidad> |
 | Contacto | maximofn@maximofn.com |
 | Inventario que las sustenta | `scripts/data-inventory/inventory.json` |
@@ -55,6 +55,11 @@ declaración conservadora de tratamiento no efímero ni las categorías declarad
 Cada mensaje al Coach incluye también todas las notas de la memoria del asistente, que
 pueden contener datos de salud que el usuario haya guardado. Son categorías ya declaradas
 en la tabla y van al mismo proveedor elegido, así que las respuestas no cambian.
+
+Cuando el Coach busca en lo ya hablado o consulta de dónde salió una nota, puede enviar
+fragmentos de mensajes anteriores a esos 20, de cualquier chat guardado. Son mensajes de
+la app y posibles datos de salud, categorías ya declaradas, y van al mismo proveedor
+elegido: las respuestas del formulario no cambian.
 
 El backend opcional de incidencias recibe, tras vista previa y confirmación, la pregunta
 anterior, la respuesta denunciada y detalles opcionales. También trata la IP de conexión

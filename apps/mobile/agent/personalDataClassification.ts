@@ -153,7 +153,8 @@ export function personalDataListEntry(field: PersonalDataField): Record<string, 
 
 /**
  * Un dato tal como lo lee Coach. No incluye quién lo escribió ni de qué mensaje
- * salió: no le hace falta para responder, así que no se envía al proveedor.
+ * salió: no le hace falta para responder, así que no se envía al proveedor salvo
+ * que consulte el origen del dato con `read_memory_source`.
  */
 export function personalDataForCoach(field: PersonalDataField, today: Date): Record<string, unknown> {
   const days = field.occurredOn ? daysBetween(field.occurredOn, localCivilDate(today)) : null;

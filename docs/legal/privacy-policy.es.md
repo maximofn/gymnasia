@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v18
+version: 2026-12-v19
 effective_date: 2026-12-16
 locale: es
 lang: es
@@ -192,9 +192,20 @@ envía, la petición incluye:
   que envías**, aunque no tengan que ver con tu pregunta: su nombre, su descripción, su
   valor actual, su tipo, el día en que ocurrieron y cuándo se guardaron. Pueden incluir
   datos de salud, como lesiones o alergias, si los has guardado. Sus valores anteriores
-  solo se envían si el asistente los consulta para responderte. No se envía quién las
-  escribió ni el enlace a la conversación de la que salieron. Si no quieres que una nota
-  o un valor anterior se envíe, bórralo en Configuración → Memoria;
+  solo se envían si el asistente los consulta para responderte. Quién las escribió y la
+  conversación de la que salieron solo se envían si el asistente consulta el origen de
+  una nota. Si no quieres que una nota o un valor anterior se envíe, bórralo en
+  Configuración → Memoria;
+- en el chat principal, **fragmentos de conversaciones anteriores, si el asistente los
+  busca para responderte**. La búsqueda se hace en tu dispositivo, en todos tus chats
+  guardados y sin límite de antigüedad. De cada búsqueda se envían como mucho ocho
+  fragmentos de unos 500 caracteres, con su fecha, quién los escribió y el nombre del
+  chat. Si el asistente consulta de dónde salió una nota de la memoria, se envían el
+  mensaje original y hasta tres mensajes cercanos. Pueden incluir datos de salud que
+  contaste entonces. No se buscan los mensajes que la comprobación de seguridad
+  sanitaria detuvo antes de enviarse, y con una consulta de riesgo sanitario elevado
+  estas búsquedas se bloquean en el dispositivo. Si no quieres que se puedan enviar,
+  borra tus conversaciones con «Borrar actividad y conversaciones»;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
   o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,

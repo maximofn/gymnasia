@@ -2633,6 +2633,94 @@ async function runDietSettingsE2E(page, baseUrl) {
   logStep("Ajustes de dieta: Coach recibe el mismo objetivo que muestra la app");
 }
 
+/**
+ * GYM-287 (ticket para que Coach busque en conversaciones anteriores y lea de
+ * dónde salió cada dato) y GYM-261 (ticket para buscar en la parte del chat
+ * actual que ya no ve): con un OpenAI falso, Coach encuentra en un chat lo que
+ * se contó en otro, lee el origen de un dato y deja de verlo al borrar la actividad.
+ */
+async function runConversationSearchE2E(page, baseUrl) {
+  const bodies = [];
+  const pendingCalls = [];
+  let answer = 0;
+  await page.addInitScript(({ storeKey, seed }) => {
+    if (window.sessionStorage.getItem("search-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(seed));
+    window.sessionStorage.setItem("search-seeded", "1");
+  }, { storeKey: STORE_KEY, seed: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    bodies.push(route.request().postDataJSON());
+    const call = pendingCalls.shift();
+    if (!call) answer += 1;
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`search_${bodies.length}`, call ? [{
+        type: "function_call", id: `fc_search_${bodies.length}`, call_id: `call_search_${bodies.length}`,
+        name: call.name, arguments: JSON.stringify(call.args), status: "completed",
+      }] : [], call ? "" : `Respuesta ${answer}.`),
+    });
+  });
+  const ask = async (text, ...calls) => {
+    pendingCalls.push(...calls);
+    const expected = `Respuesta ${answer + 1}.`;
+    await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+    await page.getByTestId("chat-input").fill(text);
+    await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: expected })
+      .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    return bodies.at(-1).input.filter((item) => item?.type === "function_call_output").map((item) => {
+      try { return JSON.parse(item.output); } catch { return item.output; }
+    });
+  };
+  const search = (query) => ({ name: "search_past_conversations", args: { query } });
+  const source = { name: "read_memory_source", args: { key: "Rodillas" } };
+  const told = "Me crujen las rodillas cuando hago sentadillas búlgaras";
+
+  logStep("Conversaciones: se cuenta algo en un chat y se guarda en la memoria");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await ask(told, {
+    name: "save_personal_data",
+    args: { personal_data: JSON.stringify([{ key: "Rodillas", description: "", value: "Crujen", kind: "stable" }]) },
+  });
+  for (const name of ["search_past_conversations", "read_memory_source"]) {
+    assert.ok(bodies[0].tools.some((tool) => tool.name === name), `Falta ${name} en las tools declaradas.`);
+  }
+
+  logStep("Conversaciones: desde otro chat, Coach lo encuentra y lee su origen");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  const [found, origin] = await ask("¿Qué te conté de la rodilla búlgara?", search("rodilla BULGARA"), source);
+  assert.ok(!JSON.stringify(bodies.at(-1).input.filter((item) => item.role)).includes(told), "el chat nuevo no lleva el mensaje antiguo");
+  assert.equal(found.encontrados, 1, "no debe repetir el mensaje que Coach ya tiene delante");
+  assert.deepEqual([found.mensajes[0].texto, found.mensajes[0].autor], [told, "usuario"]);
+  assert.equal(origin.origen, "conversacion");
+  assert.equal(origin.mensajes.find((item) => item.es_el_origen).texto, told);
+
+  logStep("Conversaciones: en un chat largo, Coach encuentra lo que quedó fuera de los 20 mensajes");
+  await ask("Quiero correr una maratón en abril");
+  for (let turn = 0; turn < 10; turn += 1) await ask(`Pregunta de relleno ${turn}`);
+  const [inThisChat] = await ask("¿Qué carrera te dije?", search("maratón"));
+  assert.ok(!JSON.stringify(bodies.at(-1).input.filter((item) => item.role)).includes("maratón"));
+  assert.deepEqual(inThisChat.mensajes.map((item) => [item.texto, item.chat]), [["Quiero correr una maratón en abril", "este chat"]]);
+
+  logStep("Conversaciones: al borrar la actividad ya no se encuentra, y el dato se conserva");
+  await page.getByTestId("nav-tab-settings").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("settings-tab-data").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("data-deletion-open-activity").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("data-deletion-confirm").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("data-deletion-success").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  const [gone, deleted] = await ask("¿Y de las rodillas?", search("búlgaras"), source);
+  assert.equal(gone.encontrados, 0);
+  assert.equal(deleted.origen, "borrado");
+  assert.ok(JSON.stringify(bodies.at(-1).input).includes("Crujen"), "la memoria se conserva");
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -2666,7 +2754,7 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E]]) {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E]]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));

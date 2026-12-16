@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v18
+version: 2026-12-v19
 effective_date: 2026-12-16
 locale: en
 lang: en
@@ -185,8 +185,19 @@ catalogue does not make that request. When sent, the request includes:
   value and type, the day they happened and when they were saved. They may include
   health data, such as injuries or allergies, if you have saved it. Their earlier values
   are only sent if the assistant looks them up to answer you. Who wrote them and the
-  link to the conversation they came from are not sent. If you do not want a note or an
-  earlier value to be sent, delete it under Settings → Memory;
+  conversation they came from are only sent if the assistant looks up where a note came
+  from. If you do not want a note or an earlier value to be sent, delete it under
+  Settings → Memory;
+- in the main chat, **excerpts from earlier conversations, if the assistant searches
+  them to answer you**. The search runs on your device, across all your saved chats and
+  with no age limit. Each search sends at most eight excerpts of about 500 characters,
+  with their date, who wrote them and the name of the chat. If the assistant looks up
+  where a memory note came from, the original message and up to three nearby messages
+  are sent. They may include health data you mentioned at the time. Messages that the
+  health-safety check stopped before they were sent are not searched, and these searches
+  are blocked on the device when a query carries elevated health risk. If you do not
+  want them to be sent, delete your conversations with "Delete activity and
+  conversations";
 - the results of the tools the assistant uses at your request, which may include your
   weight, your body fat percentage, your measurements, the day's meals or your routines.
   If you ask whether your diet matches your plan, also the goal, daily calories and
