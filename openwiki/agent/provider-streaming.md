@@ -10,7 +10,7 @@ related:
   - ../operations/runtime-behavior.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-13T23:17:09.498Z
+    at: 2026-12-16T03:17:17.876Z
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py
@@ -54,7 +54,7 @@ sources:
     resource: repo://apps/mobile/agent/toolLoopMetrics.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
 ---
 
 # Transporte, streaming y bucles de proveedores
@@ -72,10 +72,10 @@ sequenceDiagram
     UI->>Client: messages and handlers
     Client->>Transport: request current turn
     Transport->>Parser: incremental SSE text
-    Parser-->>UI: content and thinking deltas
-    Parser-->>Client: completed turn
+    Parser-->>Client: deltas and completed turn
+    Client-->>UI: accumulated content and thinking
     alt turn requests tools
-        Client->>ToolLoop: continue with provider context
+        Client->>ToolLoop: validated turn and provider context
         ToolLoop->>Executor: execute calls
         Executor-->>ToolLoop: results in call order
         ToolLoop->>Transport: request next turn

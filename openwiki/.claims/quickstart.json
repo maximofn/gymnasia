@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:71a8f9b1df67771dff297b2615e1a95e2e3eb1be5b5f2068e71929a30490427a",
+  "pageVersion": "sha256:ed76fa4be1aaad38a75aa8e81cabcaac926a7f1736b993319d56cc938256c446",
   "claims": [
     {
       "id": "claim_546dc48f876c41c98cff85c957a00442",
@@ -80,15 +80,15 @@
     },
     {
       "id": "claim_15e09fd48ddb44ec828fb8b0a069de63",
-      "statement": "Los comandos raíz separan pruebas deterministas, E2E web específicas y checks especializados: `npm test` encadena la suite determinista móvil, el dev store y los límites arquitectónicos móviles, mientras las E2E de agente, catálogos, entrenamiento, dieta, recuperación, borrado, privacidad y shell son scripts distintos.",
+      "statement": "Los comandos raíz separan pruebas deterministas, E2E web específicas y checks especializados: `npm test` encadena la suite determinista móvil, el check y las pruebas del dev store, las pruebas de límites arquitectónicos móviles y las evaluaciones de memoria; los recorridos E2E de agente, catálogos, entrenamiento, dieta, recuperación, borrado, privacidad, consentimiento sanitario y shell se invocan con scripts distintos.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/package.json#L14-L22",
-          "version": "repo-lines-v1:sha256:ceac1758307a586233ccd8d27c67fac410dec61cbe83f0e33c800aa559c79fe1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGJkNDk3NzZhOTc3Y2QyYTFiOGY0MTc5NDRiMWM0MTg1MTJhZTQ3MDZiMjE3MzY4ZGFlNjcxZDJjZTZiYTI5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg3MzJiODYzOTM4NjMyMDk0YTNmNmViYzU1M2NkMjU1Y2UxN2E3YTkzNWViZjNjNWVmYTMwZjhlZjIxODA3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg0NWNhOTEwODA2Y2UzMzhjYWRkNDM4ZTJmZGRhZjlkMWZkMDI0MTBmNzcyYzNlOGMyZGM0YmMyMGIxZDgwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMwYzFmZWRkZWI5ODZiOGRlNjJiZmM3M2JiNjQ5Mjk2Y2E5ZGRkMTMyOTk2ZTkwYzEwMGRiNzliZjc4OWEyMyJ9"
+          "resource": "repo://apps/mobile/package.json#L15-L22",
+          "version": "repo-lines-v1:sha256:ff295ec390330257375e24e5a83399f0a03f8e2fd9d4c97f8a6278ee63775cb4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNlYTdhZWZiMzcyMzY4NWI0NWFkMmZmNzFkMTI3MTQzYmRkNjBhYjgzMmI4MTMwYjI0MTgzMDMzYTkwM2IwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg3MzJiODYzOTM4NjMyMDk0YTNmNmViYzU1M2NkMjU1Y2UxN2E3YTkzNWViZjNjNWVmYTMwZjhlZjIxODA3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDFlMTI1YjMxMTkxYzg4YTgxN2FhNDNmMDcwZjhiYjQyYzNkMTZmMWY2MDU2ZTQ5Nzk3NWYwNDY1NWI3OTk0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMwYzFmZWRkZWI5ODZiOGRlNjJiZmM3M2JiNjQ5Mjk2Y2E5ZGRkMTMyOTk2ZTkwYzEwMGRiNzliZjc4OWEyMyJ9"
         },
         {
-          "resource": "repo://package.json#L47-L83",
-          "version": "repo-lines-v1:sha256:d5bb7d6833ff8049f25f1f3fefb061b2ce5e4e9941ce1b27cf89cc11cc473037:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5YzI3ZjNjNWJjOTJkYzU0YjAxYjQ0YTk1YTFjYWVkZDM4YzQyZTVmM2JiMGMzNDlkZDAwZTg0MzcyYjM2ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NDQ0YzNjNTA0ODg3OWFmZWIzZDVjMDA1MjM4ZTQ4YTQ5ZTdlZjZlMTJiZTBhZGRkZDI1MTYzZDIwM2JmNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2OTRlY2NhNzkyMjVlNGY1ZGZmMzViZmNlYzhkOThiNTlhZGJmMTUzOWRkMzkxNzQ2NjE2NGQzOWI5NzFmNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MjNjYmQzY2I1N2JkOWYxMjcyNDYzZjEyMWM5YTg3MTA0MWIxN2E0OWY0YTJlM2JjZjNiZGI4Njg3MGI5NTQifQ"
+          "resource": "repo://package.json#L47-L100",
+          "version": "repo-lines-v1:sha256:a6e34fba2e1fa57d08c14e00d7b7cfa1a72b84b7096cec62852784d7f58edeb7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNTVlMWE5MzAzNzRmNjViMTgzMzFlNzBjMzY4YjcyNDlhYzBjMTY5YTg4MGMxN2MzNjg4NmJjNGMyYmRmMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2OTRlY2NhNzkyMjVlNGY1ZGZmMzViZmNlYzhkOThiNTlhZGJmMTUzOWRkMzkxNzQ2NjE2NGQzOWI5NzFmNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
         }
       ]
     },
@@ -198,7 +198,7 @@
         },
         {
           "resource": "repo://package.json#L73-L88",
-          "version": "repo-lines-v1:sha256:efb4fb8087b2465772fd6aafe33d676a6cbf4ee86fda3e87e2580dac6f0125d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4Nzk2MmRhOTM0NTcwYmUwOTNhZjM5ZjVhNjAxNWE0OGMwYTlkN2FmOTBhOWUzMmM2OGQ0MDhjMmVhNzdiZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMGQ0ZmY3NTAyNmU3Yzg3MGRjNDI3ZTUyNjJjMzc4YTU1OGViNmUyMjQwMDA2NzU1YWFhNmMyMWI4Y2RmNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTI0OWQxMDY1MzQ1ZTkyZDNjZWM2Y2Q4NDE0MGQyYzA0OTMxMTE1Y2M2OTg2Y2MwNTZjOTdlYWQ5NWQ4ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzYjA4MDVjY2UxNzM0MGFmYjE2ZDkwMzE2NDcxNWM4NWViM2M5OWVmMDMzODM0NDZjOTU0M2M0NjMwOGRjZTQifQ"
+          "version": "repo-lines-v1:sha256:fefbcc284931d07e94f50eec9d6dc9da13c4829141052d42d8ca0c018989007f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4Nzk2MmRhOTM0NTcwYmUwOTNhZjM5ZjVhNjAxNWE0OGMwYTlkN2FmOTBhOWUzMmM2OGQ0MDhjMmVhNzdiZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMGQ0ZmY3NTAyNmU3Yzg3MGRjNDI3ZTUyNjJjMzc4YTU1OGViNmUyMjQwMDA2NzU1YWFhNmMyMWI4Y2RmNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTI0OWQxMDY1MzQ1ZTkyZDNjZWM2Y2Q4NDE0MGQyYzA0OTMxMTE1Y2M2OTg2Y2MwNTZjOTdlYWQ5NWQ4ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzYjA4MDVjY2UxNzM0MGFmYjE2ZDkwMzE2NDcxNWM4NWViM2M5OWVmMDMzODM0NDZjOTU0M2M0NjMwOGRjZTQifQ"
         }
       ]
     },
@@ -211,10 +211,20 @@
           "version": "repo-lines-v1:sha256:a7e03e0f8e2ac213a48309346c8e5059433ef10c663496ff92290f62eb80f9e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyNzg1MjY5MzZkYWQxMjBhZTU0NWY4NGZhNDJkNTE1ODk2NDE2NGI3MTI3ZmYwODJjYmMyZTJjMGY2MTBkNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4Nzk2MmRhOTM0NTcwYmUwOTNhZjM5ZjVhNjAxNWE0OGMwYTlkN2FmOTBhOWUzMmM2OGQ0MDhjMmVhNzdiZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiY2E1OWIyZmQ0M2VmMWVlZTJmMGZhYmY0NDc4YTRhZTczYjk1YzFkOGUzNTY1M2NmZjBmMmVlNTZmZGNiZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MTFkMGI5ZmQzYWM5YzQxNjY5Yjc0ZGM3Y2JhODUzMGZiMzcxOWQwYTE2MmNhOGJiNzc1NjY4M2YzMTQ2MDUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0bb11b12fb5a4720ad38fbfc9d18d992",
+      "statement": "El workflow de CI instala con `npm ci` y, además de checks y pruebas deterministas, ejecuta la E2E del dev store, la suite del Worker de feedback, los tests de OpenWiki, la verificación de release y el typecheck móvil.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/agent-tests.yml#L74-L105",
+          "version": "repo-lines-v1:sha256:71f447b48648ea6b6bf0eba985792a069a13be25bb743578f75ecfb32964df70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMGMzNDQ2ZTRjOGEwNzNhNDFjZmRjODMzMTFhOGQwNWRmYThjNzgzYTU4ZDU4YzQ3MWYyN2E5YTEzNDc0ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjQ2NTI5N2Y1ZmJiMDQ2MWU1OTE2YjY1MThjYzA3NDE3ZTM3NjhlMTYxZWMxNTkyYzVjOTdlYzJjYTBlYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhMTQyMDE2YjAzNmM5Zjk2OTkyNDRhNGM0MjlmMDFhZTE5ZmEyY2MxYTg3ZTM3YjBhYmQxNzQwYmQyOGY1YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMDRiMmJmYWNlNWY4YzMwYjkxNDlmOGU4YWY2ZjRlYTIxYWIzNTI4MGQyMWRkNGM3YzhlMjg0ZjViYTk2NDcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-17T17:09:17.831Z"
+    "at": "2026-12-16T03:17:17.876Z"
   }
 }

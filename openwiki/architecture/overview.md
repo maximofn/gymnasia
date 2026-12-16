@@ -68,10 +68,10 @@ sources:
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-13T23:17:09.498Z
+    at: 2026-12-16T03:17:17.876Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -105,7 +105,7 @@ flowchart TD
 | Límite | Responsabilidad | No debe convertirse en |
 |---|---|---|
 | `apps/mobile` | Shell Expo, dominios de entrenamiento y dieta, agente, persistencia, backup y adaptadores de red. | Cliente de una API central, identidad de Gymnasia o sincronización implícita. |
-| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Cada cruce local debe estar en la lista dirigida de la capa origen y, cuando el destino declara `publicEntries`, usar una de esas entradas públicas. `bootstrap` solo puede llegar a `app`; `platform` y `shell` solo a `shared`; `controllers` no puede importar React Native ni Expo. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
+| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Cada cruce local debe estar en la lista dirigida de la capa origen y, cuando el destino declara `publicEntries`, usar una de esas entradas públicas. `bootstrap` solo puede llegar a `app`; `platform` y `shell` solo a `shared`; `shared` solo puede llegar a `agent`; `controllers` no puede importar React Native ni Expo. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
 | Política del agente | Snapshot integrado en `Local`; en `Staging` y `Production`, resolución y verificación de un artefacto firmado para el canal. | Prompt remoto libre o almacén de datos del usuario. |
 | Catálogos | Referencias de alimentos, productos, recetas y ejercicios publicadas como JSON, validadas y cacheadas en el cliente. | Estado personal o fuente de autoridad sobre los registros del usuario. |
 | Proveedores de IA | OpenAI, Anthropic, Google o una API HTTPS compatible con OpenAI reciben una clave aportada por la persona usuaria y el contexto necesario para su petición. | Backend o cuenta compartida de Gymnasia. |
