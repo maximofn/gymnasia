@@ -3,9 +3,6 @@ type: guía de contribución
 title: Guía rápida para cambiar Gymnasia
 description: Ruta de entrada para localizar el dominio de un cambio en Gymnasia y aplicar la validación mínima que corresponde. Orienta cambios en la app Expo local-first, el agente, el contenido y las integraciones auxiliares.
 tags: [quickstart, contribution, mobile, testing, local-first]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-16T03:17:17.876Z
 sources:
   - id: openwiki-source-338e77d1d6cb373155f08ceb
     resource: repo://.github/workflows/agent-tests.yml
