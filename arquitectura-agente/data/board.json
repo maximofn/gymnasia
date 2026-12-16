@@ -591,6 +591,19 @@
             "GYM-105",
             "GYM-116"
           ]
+        },
+        {
+          "id": "GYM-292",
+          "title": "Usar las instrucciones de Coach más recientes cuando la web no puede descargarlas",
+          "state": "backlog",
+          "summary": "La web no puede bajar las instrucciones firmadas y conserva una copia antigua aunque ella misma incluya otra más nueva.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-140",
+            "GYM-141",
+            "GYM-267"
+          ]
         }
       ]
     },
@@ -1222,7 +1235,7 @@
         {
           "id": "GYM-267",
           "title": "Dar a Coach el perfil del usuario desde el principio de cada conversación",
-          "state": "in_progress",
+          "state": "done",
           "baseline": "missing",
           "summary": "Un «hola» cuesta 3 o 4 llamadas porque Coach tiene que buscar el nombre en la memoria; cargar el perfil desde el inicio lo evita.",
           "dependsOn": [
@@ -3840,7 +3853,8 @@
       "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas.",
       "tickets": [
         "GYM-140",
-        "GYM-141"
+        "GYM-141",
+        "GYM-292"
       ]
     },
     {
