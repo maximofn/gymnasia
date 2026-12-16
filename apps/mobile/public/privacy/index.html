@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gymnasia Privacy Policy</title>
 <meta name="description" content="What data Gymnasia keeps, where it is stored, what is sent to the AI provider you choose, and how to delete your data or exercise your rights.">
-<meta name="gymnasia-policy-version" content="2026-12-v18">
-<meta name="gymnasia-policy-digest" content="sha256:67eeba2b6f3d7bc4028a91219b7535b49d51e5179c938d59f817dbe53dcaaab1">
+<meta name="gymnasia-policy-version" content="2026-12-v19">
+<meta name="gymnasia-policy-digest" content="sha256:b1bb64c57b3dfb88125d9ce1af3762fd333afb2c3b6aff9a478e1270614a7ed6">
 <link rel="canonical" href="https://gymnasia.maximofn.com/privacy">
 <link rel="alternate" hreflang="en" href="https://gymnasia.maximofn.com/privacy">
 <link rel="alternate" hreflang="es" href="https://gymnasia.maximofn.com/privacidad">
@@ -55,7 +55,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
 <body>
 <main>
   <h1>Gymnasia Privacy Policy</h1>
-  <p class="meta">Version 2026-12-v18 · in force since 2026-12-16 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
+  <p class="meta">Version 2026-12-v19 · in force since 2026-12-16 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
   <p class="langs"><a href="https://gymnasia.maximofn.com/privacidad">Versión en español</a></p>
   <nav>
     <h2>Contents</h2>
@@ -151,7 +151,8 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
       <li>the assistant's system instructions;</li>
       <li>in the Coach and the food assistants, <strong>your device's current date</strong> (weekday, day, month and year) and <strong>its time zone</strong> (for example, <code>Europe/Madrid (UTC+01:00)</code>), so the assistant understands &quot;yesterday&quot; or &quot;Tuesday&quot;. The time zone roughly reveals the region your device is in. Each of your messages is prefixed with <strong>the local date and time you wrote it</strong> and, if your device was in a different time zone then, its offset from UTC;</li>
       <li>in the main chat, Gymnasia selects <strong>up to the last 20 messages</strong> using the same local rule for every provider. It then adapts that context to each API's format. For Google, the request keeps the exchanges from that selection, including their response and tool steps; if it exceeds the API's size limits, it removes complete exchanges starting with the oldest. Food assistants send their recent session history, limited to ten exchanges on Google;</li>
-      <li>in the main chat, <strong>all of the assistant's memory notes, with every message you send</strong>, even if they are unrelated to your question: their name, description, current value and type, the day they happened and when they were saved. They may include health data, such as injuries or allergies, if you have saved it. Their earlier values are only sent if the assistant looks them up to answer you. Who wrote them and the link to the conversation they came from are not sent. If you do not want a note or an earlier value to be sent, delete it under Settings → Memory;</li>
+      <li>in the main chat, <strong>all of the assistant's memory notes, with every message you send</strong>, even if they are unrelated to your question: their name, description, current value and type, the day they happened and when they were saved. They may include health data, such as injuries or allergies, if you have saved it. Their earlier values are only sent if the assistant looks them up to answer you. Who wrote them and the conversation they came from are only sent if the assistant looks up where a note came from. If you do not want a note or an earlier value to be sent, delete it under Settings → Memory;</li>
+      <li>in the main chat, <strong>excerpts from earlier conversations, if the assistant searches them to answer you</strong>. The search runs on your device, across all your saved chats and with no age limit. Each search sends at most eight excerpts of about 500 characters, with their date, who wrote them and the name of the chat. If the assistant looks up where a memory note came from, the original message and up to three nearby messages are sent. They may include health data you mentioned at the time. Messages that the health-safety check stopped before they were sent are not searched, and these searches are blocked on the device when a query carries elevated health risk. If you do not want them to be sent, delete your conversations with &quot;Delete activity and conversations&quot;;</li>
       <li>the results of the tools the assistant uses at your request, which may include your weight, your body fat percentage, your measurements, the day's meals or your routines. If you ask whether your diet matches your plan, also the goal, daily calories and macro split you have configured, along with your latest recorded weight. When you ask about a period, they may include at once up to a year of measurements, daily calories and macros for up to three months (food details for up to two weeks) and the workouts you have completed over up to a year, with their date, routine, duration and volume, and the exercise details (sets, reps and loads);</li>
       <li>in the food estimator, <strong>the images you provide</strong>, encoded within the request.</li>
       <li>for Anthropic, the workspace identifier, only when you configured one because the key type requires it.</li>
@@ -282,7 +283,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
   </section>
 
   <footer>
-    <p>Gymnasia Privacy Policy · 2026-12-v18 · 2026-12-16</p>
+    <p>Gymnasia Privacy Policy · 2026-12-v19 · 2026-12-16</p>
   </footer>
 </main>
 </body>

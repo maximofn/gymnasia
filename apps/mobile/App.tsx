@@ -649,6 +649,8 @@ type ChatProviderCallOptions = StreamingHandlers & {
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"];
   /** Conversación del mensaje: los cambios de Coach solo se deshacen desde ella. */
   threadId?: string;
+  /** Mensajes que Coach ya recibe: la búsqueda en conversaciones no los repite. */
+  visibleMessageIds?: ReadonlySet<string>;
   executionId?: string;
   healthDecision?: HealthSafetyDecision;
   healthPolicy?: HealthSafetyRuntimePolicy;
@@ -1319,6 +1321,7 @@ function createToolExecutionContext(
   threadId?: string,
   sourceMessageId?: string,
   sourceMessageText?: string,
+  visibleMessageIds?: ReadonlySet<string>,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1340,6 +1343,7 @@ function createToolExecutionContext(
     threadId,
     sourceMessageId,
     sourceMessageText,
+    visibleMessageIds,
   };
 }
 
@@ -1361,6 +1365,7 @@ async function executeChatTool(
   threadId?: string,
   sourceMessageId?: string,
   sourceMessageText?: string,
+  visibleMessageIds?: ReadonlySet<string>,
 ) {
   return executeAgentTool(
     name,
@@ -1381,6 +1386,7 @@ async function executeChatTool(
       threadId,
       sourceMessageId,
       sourceMessageText,
+      visibleMessageIds,
     ),
   );
 }
@@ -1881,6 +1887,7 @@ async function callProviderChatAPIWithTools(
           // El id de la ejecución es el del mensaje del usuario que la lanzó.
           call.executionId === "legacy-execution" ? undefined : call.executionId,
           stripMessageDateLabel(latestUserInput),
+          options?.visibleMessageIds,
         );
       },
       reconcileToolOperation,
@@ -5181,6 +5188,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
       const allHistory = excludeLocalDisclosureMessages([...threadMessages, userMessage]);
       const history = selectCoachContext(allHistory).map((message) => toDatedChatInput(message));
+      const visibleMessageIds = new Set(selectCoachContext(allHistory).map((message) => message.id));
       // GYM-139 (ticket para impedir que la memoria persistente altere el
       // system prompt): el prompt procede exclusivamente de la política
       // seleccionada más la transparencia local que añade
@@ -5232,6 +5240,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             getExerciseCatalogAvailability: exerciseCatalogRuntime.actions.currentAvailability,
             getActiveWorkoutTemplateId: () => activeWorkoutSessionRef.current?.template_id ?? null,
             threadId,
+            visibleMessageIds,
             executionId: userMessage.id,
             healthDecision,
             healthPolicy: healthSelection.policy,
