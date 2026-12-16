@@ -596,6 +596,13 @@ Verificado el 24 de noviembre de 2026 con la 1.60.0, que bloqueó a 1.61.0, 1.61
   `docs/store/google-play/production-promotion-gates.md`). Si el bloqueo vuelve durante la
   compilación, se repite lo mismo.
 
+**Antes de lanzar, reintentar o sustituir una compilación, coordina wallabot.** Las
+sesiones `WEL` y `articulator` cargan modelos que activan ese bloqueo. Si `WEL` está
+trabajando, tiene preferencia: espera y compruébalo cada hora. Si no, pide a
+`articulator` que pare (`PAUSA WALLABOT`), espera su `Wallabot libre`, compila y
+avísale al terminar (`WALLABOT LIBRE`). Detalle en
+`docs/memory/wallabot-gpu-coordination.md`.
+
 **3. Si ambos binarios están validados**, mira el submission con
 `eas submit:view <submission-id> --json`. Un timeout con ID conocido se reconcilia sin
 otra subida. Una intención sin ID queda bloqueada a propósito: localiza el ID con páginas
