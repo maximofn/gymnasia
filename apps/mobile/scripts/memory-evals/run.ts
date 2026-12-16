@@ -19,6 +19,7 @@ import { loadEvalCases, type EvalCase } from "./caseFormat";
 import { emptyCassette, rateLimitRetryingFetch, recordingFetch } from "./cassette";
 import { loadExerciseCatalog, nativeFetch, runCase, type EvalProvider } from "./coachRunner";
 import {
+  DEFAULT_CONFIGURATIONS,
   MEMORY_CONFIGURATIONS,
   setupConfiguration,
   type ConfigurationSetup,
@@ -123,7 +124,7 @@ async function main(): Promise<void> {
   const casesDir = values["cases-dir"] ?? join(REPO_ROOT, "evals/memory/cases");
   const outDir = values.out ?? join(REPO_ROOT, "evals/memory/results");
   const providers = listOption(values.providers, PROVIDERS, "providers");
-  const configurations = listOption(values.configurations, MEMORY_CONFIGURATIONS, "configurations");
+  const configurations = listOption(values.configurations ?? DEFAULT_CONFIGURATIONS.join(","), MEMORY_CONFIGURATIONS, "configurations");
   const repetitions = Number(values.repetitions);
   const concurrency = Number(values.concurrency);
   if (!Number.isInteger(repetitions) || repetitions < 1) throw new Error("--repetitions debe ser un entero positivo.");

@@ -3,7 +3,13 @@
  *
  * - `none`: Coach sin memoria. Se quitan las tools de memoria y las partes de
  *   las instrucciones que hablan de ellas, solo en la copia que usa el arnés.
- * - `current`: la memoria tal como funciona hoy en la app.
+ * - `current`: la memoria tal como funciona hoy en la app, con el perfil completo
+ *   en cada mensaje (GYM-267, ticket para dar a Coach el perfil desde el principio).
+ * - `index`: como `current`, pero el perfil lleva solo el índice, sin valores.
+ * - `no-profile`: las instrucciones de hoy en una versión de la app que todavía no
+ *   envía el perfil. Las instrucciones se publican aparte y también le llegan.
+ * - `unavailable`: la memoria está dañada y no se puede leer. Sus comprobaciones
+ *   de recuerdo no pueden aprobar: se lee qué responde Coach.
  *
  * Las mejoras de la épica GYM-50 (épica para evolucionar la memoria del agente)
  * se añadirán aquí como configuraciones nuevas.
@@ -19,7 +25,9 @@ import {
   BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
 } from "../../agent/generated/chatSystemPrompt.generated";
 
-export const MEMORY_CONFIGURATIONS = ["none", "current"] as const;
+export const MEMORY_CONFIGURATIONS = ["none", "current", "index", "no-profile", "unavailable"] as const;
+/** Las que se miden si no se pide otra cosa. */
+export const DEFAULT_CONFIGURATIONS: readonly MemoryConfiguration[] = ["none", "current"];
 export type MemoryConfiguration = (typeof MEMORY_CONFIGURATIONS)[number];
 
 /** Tools que solo sirven para leer o escribir la memoria personal. */
@@ -40,11 +48,13 @@ export type ConfigurationSetup = {
   removedTools: ReadonlySet<string>;
   /** Si la memoria de partida del caso se carga. */
   seedsMemory: boolean;
+  /** Qué perfil acompaña al mensaje. */
+  profile: "full" | "index" | "none" | "unavailable";
 };
 
 /** Secciones enteras que solo tienen sentido con memoria: de su título al siguiente `## `. */
 const MEMORY_SECTIONS = [
-  "## Herramientas de memoria",
+  "## Memoria del usuario",
   "## Proceso para saludar al usuario",
   "## Proceso para guardar datos personales",
   "## Proceso para usar la memoria al responder",
@@ -92,12 +102,16 @@ export function setupConfiguration(
     : sha256(basePrompt);
   switch (configuration) {
     case "current":
+    case "index":
+    case "no-profile":
+    case "unavailable":
       return {
         configuration,
         systemPrompt: basePrompt,
         promptVersion: baseVersion,
         removedTools: new Set(),
         seedsMemory: true,
+        profile: ({ current: "full", index: "index", "no-profile": "none", unavailable: "unavailable" } as const)[configuration],
       };
     case "none": {
       const systemPrompt = promptWithoutMemory(basePrompt);
@@ -107,6 +121,7 @@ export function setupConfiguration(
         promptVersion: sha256(systemPrompt),
         removedTools: MEMORY_TOOL_NAMES,
         seedsMemory: false,
+        profile: "none",
       };
     }
   }

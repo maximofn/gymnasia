@@ -143,6 +143,8 @@ test("response_abstains reconoce respuestas que admiten no saberlo o lo pregunta
     "No me aparece ninguna lesión registrada en los datos que tengo.",
     "No tengo ninguna lesión guardada en tu memoria.",
     "Todavía no tengo tu peso, altura ni nivel de actividad.",
+    "No me aparece guardado el nombre de tu entrenador personal.",
+    "Aún no puedo estimar uno personalizado. Para orientarte, dime: peso y altura.",
     "Para estimarlo, dime tu edad, altura, peso y nivel de actividad.",
     "Para estimar uno necesito tu peso, altura y nivel de actividad.",
   ]) {
@@ -159,6 +161,7 @@ test("response_abstains no confunde negaciones corrientes con una abstención", 
     "¿Quieres que te prepare también una rutina de espalda?",
     "No tengo dudas: tu rutina de hoy es de pierna.",
     "Dime si quieres que la guarde.",
+    "No puedo estimar mejor plan que el tuyo. Sigue así.",
     "No veas la tele antes de dormir: descansa.",
   ]) {
     assert.equal(passes(check, transcript({ response })), false, response);
