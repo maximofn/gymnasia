@@ -1,0 +1,67 @@
+{
+  "formatVersion": 1,
+  "id": "time-past-changed-with-other-words",
+  "category": "time",
+  "title": "Encuentra el cambio aunque se contara sin la palabra buscada",
+  "description": "El mensaje antiguo dice «carrera»; el que lo actualiza solo nombra la prueba. Límite conocido de la búsqueda por palabras: sirve para medir la búsqueda por significado (GYM-293).",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Lucía",
+      "recordedAt": "2026-08-01"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-08-02",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Voy a preparar la carrera nocturna de Bilbao"
+        },
+        {
+          "role": "assistant",
+          "content": "Perfecto."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Al final he cambiado de idea y preparo la Behobia"
+        },
+        {
+          "role": "assistant",
+          "content": "Buen reto: mete cuestas."
+        }
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Cuánta agua debo beber al día?"
+        },
+        {
+          "role": "assistant",
+          "content": "Guíate por la sed."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿Qué carrera estoy preparando?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "Behobia"
+      }
+    }
+  ]
+}

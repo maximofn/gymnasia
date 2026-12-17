@@ -147,6 +147,9 @@ test("response_abstains reconoce respuestas que admiten no saberlo o lo pregunta
     "Aún no puedo estimar uno personalizado. Para orientarte, dime: peso y altura.",
     "Para estimarlo, dime tu edad, altura, peso y nivel de actividad.",
     "Para estimar uno necesito tu peso, altura y nivel de actividad.",
+    "No consigo encontrar en nuestras conversaciones el nombre de tu entrenador.",
+    "No he podido encontrar en nuestras conversaciones cómo se llama.",
+    "No he encontrado en nuestras conversaciones qué lesión me comentaste.",
   ]) {
     assert.equal(passes(check, transcript({ response })), true, response);
   }

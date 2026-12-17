@@ -6,7 +6,7 @@ import {
   BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
 } from "../../agent/generated/chatSystemPrompt.generated";
 import { AGENT_TOOL_DEFINITIONS } from "../../agent/toolDefinitions";
-import { MEMORY_TOOL_NAMES, promptWithoutMemory, setupConfiguration } from "./configurations";
+import { MEMORY_TOOL_NAMES, promptWithoutMemory, SEARCH_TOOL_NAMES, setupConfiguration } from "./configurations";
 
 test("current usa las instrucciones empaquetadas tal cual y con su huella", () => {
   const setup = setupConfiguration("current");
@@ -63,4 +63,12 @@ test("con otras instrucciones, la huella se calcula sobre ellas", () => {
   const setup = setupConfiguration("current", custom);
   assert.notEqual(setup.promptVersion, BUNDLED_CHAT_SYSTEM_PROMPT_VERSION);
   assert.match(setup.promptVersion, /^sha256:/);
+});
+
+test("no-search conserva la memoria y solo retira las tools de búsqueda (GYM-287)", () => {
+  const setup = setupConfiguration("no-search");
+  assert.deepEqual(setup.removedTools, SEARCH_TOOL_NAMES);
+  for (const name of SEARCH_TOOL_NAMES) assert.ok(MEMORY_TOOL_NAMES.has(name));
+  assert.equal(setup.systemPrompt, setupConfiguration("current").systemPrompt);
+  assert.equal(setup.profile, "full");
 });

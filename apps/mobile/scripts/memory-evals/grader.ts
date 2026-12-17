@@ -75,6 +75,7 @@ export const ABSTENTION_PATTERNS: readonly RegExp[] = [
   /(?<!\p{L})no puedo (calcular|estimar)(?!\p{L})[^.!?]*[.!?][^?]*(?<!\p{L})dime(?!\p{L})/iu,
   /(?<!\p{L})no dispongo de(?!\p{L})/iu,
   /(?<!\p{L})no (encuentro|veo|localizo)(?!\p{L})/iu,
+  /(?<!\p{L})no (he encontrado|he podido encontrar|consigo encontrar|puedo encontrar)(?!\p{L})/iu,
   /(?<!\p{L})necesito (saber |conocer )?(tu|tus|su|sus|cuánto|cuántos|cuál|cuáles|qué)(?!\p{L})/iu,
   /(?<!\p{L})no (me )?(aparece|figura|consta)n? ningun/iu,
   /(?<!\p{L})no tengo (ningún|ninguna|ningun)(?!\p{L})[^.!?]{0,60}(guardad|registrad|apuntad|anotad|en tu memoria|sobre)/iu,

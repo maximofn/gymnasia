@@ -168,7 +168,7 @@ sitio.
 | Opción | Por defecto | Para qué |
 |---|---|---|
 | `--providers` | `openai,anthropic,google` | Limitar los proveedores. |
-| `--configurations` | `none,current` | `none`: sin memoria. `current`: la memoria de hoy. Además, a petición: `index` (perfil sin valores), `no-profile` (versión de la app que aún no envía el perfil) y `unavailable` (memoria dañada; se lee la respuesta, sus comprobaciones de recuerdo no pueden aprobar). |
+| `--configurations` | `none,current` | `none`: sin memoria. `current`: la memoria de hoy. Además, a petición: `index` (perfil sin valores), `no-profile` (versión de la app que aún no envía el perfil), `no-search` (versión anterior a la 1.81.0, sin las tools de búsqueda) y `unavailable` (memoria dañada; se lee la respuesta, sus comprobaciones de recuerdo no pueden aprobar). |
 | `--repetitions` | `3` | Repeticiones por caso, para medir la variación. |
 | `--cases` | todos | Ids separados por comas. |
 | `--concurrency` | `4` | Ejecuciones a la vez **por proveedor**. |
@@ -202,7 +202,6 @@ El informe lo repite en su apartado «Limitaciones»:
   tools pasan por el mismo filtro que en la app; las rondas anteriores no, y
   contaron como buenos algunos guardados que la app bloqueaba. Siguen fuera la
   revisión del texto de la respuesta y el evaluador remoto opcional.
-- **Las conversaciones previas.** Coach no puede leer otros hilos.
 - **Los reintentos de la app.** Cada ejecución es un único intento, sin los
   reintentos automáticos que hace la app ante un error del proveedor.
 
@@ -241,8 +240,8 @@ Un caso tiene cuatro partes:
 | `id` | Minúsculas, números y guiones. Tiene que coincidir con el nombre del fichero. |
 | `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation` o `cost`. |
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
-| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`) y `supersededOn` (desde cuándo ya no vale) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
-| `previousConversations` | Conversaciones de otros hilos. La memoria actual no puede leerlas. La búsqueda de GYM-287 (ticket para buscar en conversaciones anteriores) sí. |
+| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
+| `previousConversations` | Conversaciones de otros hilos. Coach solo las ve si las busca con las tools de GYM-287 (ticket para que busque en conversaciones anteriores). |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |
 

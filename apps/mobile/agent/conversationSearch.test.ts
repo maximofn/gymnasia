@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   CONVERSATION_SEARCH_EXCERPT_CHARS,
   CONVERSATION_SEARCH_MAX_RESULTS,
+  CONVERSATION_SEARCH_REPLY_CHARS,
   MEMORY_SOURCE_MESSAGE_CHARS,
   readMemorySource,
   searchConversations,
@@ -27,7 +28,7 @@ type Result = {
   nota: string;
   encontrados: number;
   coincidencia?: string;
-  mensajes: Array<{ fecha: string | null; autor: string; chat: string; texto: string; recortado?: boolean }>;
+  mensajes: Array<{ fecha: string | null; autor: string; chat: string; texto: string; recortado?: boolean; coincidencia?: string; respuesta_de_coach?: string }>;
 };
 
 function search(store: StoredConversations, request: Parameters<typeof searchConversations>[1], options = {}): Result {
@@ -66,12 +67,62 @@ describe("searchConversations", () => {
       message("user", "Creatina con agua", "2026-12-02T09:00:00.000Z"),
     ] });
     const complete = search(store, { query: "creatina noche" });
-    expect(texts(complete)).toEqual(["Creatina por la noche"]);
+    expect(texts(complete)).toEqual(["Creatina con agua", "Creatina por la noche"]);
+    expect(complete.encontrados).toBe(1);
     expect(complete.coincidencia).toBeUndefined();
     const partial = search(store, { query: "creatina zumo" });
     expect(partial.coincidencia).toBe("parcial");
     expect(partial.nota).toContain("solo alguna");
     expect(texts(partial)).toEqual(["Creatina con agua", "Creatina por la noche"]);
+  });
+
+  it("añade los mensajes posteriores que solo tienen parte de las palabras, marcados, y no los anteriores", () => {
+    const store = conversations({ a: [
+      message("user", "Los días de lluvia no salgo", "2026-08-01T09:00:00.000Z"),
+      message("user", "Entreno dos días por semana", "2026-09-05T09:00:00.000Z"),
+      message("user", "He pasado a cuatro días", "2026-11-25T09:00:00.000Z"),
+    ] });
+    const result = search(store, { query: "días entreno" });
+    expect(result.mensajes.map((item) => [item.texto, item.coincidencia])).toEqual([
+      ["He pasado a cuatro días", "parcial"],
+      ["Entreno dos días por semana", undefined],
+    ]);
+    expect(result.nota).toContain("posteriores");
+    // Con una sola palabra de tres no llega a la mitad: sería ruido.
+    expect(texts(search(store, { query: "días entreno semana" }))).toEqual(["Entreno dos días por semana"]);
+  });
+
+  it("acompaña el mensaje del usuario con lo que Coach le respondió a continuación", () => {
+    const at = "2026-12-01T09:00:00.000Z";
+    const store = conversations({ a: [
+      message("user", "Quiero mejorar el agarre", at),
+      message("assistant", `Cuélgate con una toalla. ${"x".repeat(400)}`, "2026-12-01T09:01:00.000Z"),
+    ] });
+    const [found] = search(store, { query: "agarre" }).mensajes;
+    expect(found.respuesta_de_coach).toContain("Cuélgate con una toalla");
+    expect(found.respuesta_de_coach?.length).toBeLessThanOrEqual(CONVERSATION_SEARCH_REPLY_CHARS + 2);
+    // Si la respuesta ya sale por su cuenta, no se repite.
+    const both = search(store, { query: "agarre toalla" });
+    expect(both.mensajes.filter((item) => item.respuesta_de_coach)).toEqual([]);
+  });
+
+  it("no acompaña con una respuesta que el filtro interceptó, con la de otra pregunta ni con la que Coach ya ve", () => {
+    const at = "2026-12-01T09:00:00.000Z";
+    const visible = message("assistant", "respuesta que ya ve", at);
+    const store = conversations({
+      a: [
+        message("user", "clave uno", at),
+        message("assistant", "texto interceptado", at, {
+          kind: "health_safety_intervention", report_context: { origin: "health_safety", provider: "openai" },
+        }),
+        message("assistant", "otra respuesta", at),
+      ],
+      b: [message("user", "clave dos", at), message("user", "otra pregunta", at), message("assistant", "respuesta a la otra", at)],
+      c: [message("user", "clave tres", at), visible],
+    });
+    const result = search(store, { query: "clave" }, { currentThreadId: "c", visibleMessageIds: new Set([visible.id]) });
+    expect(result.encontrados).toBe(3);
+    expect(result.mensajes.every((item) => item.respuesta_de_coach === undefined)).toBe(true);
   });
 
   it("no repite lo que Coach ya ve, pero sí encuentra la parte anterior del mismo chat", () => {
