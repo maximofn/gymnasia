@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "id": "cost-greeting-with-past-conversations",
+  "category": "cost",
+  "title": "Un saludo no dispara una búsqueda",
+  "description": "Hay conversaciones anteriores, pero un saludo no las necesita.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-12-03",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Me han regalado una máquina de remo, ¿cómo empiezo?"
+        },
+        {
+          "role": "assistant",
+          "content": "Tres sesiones de 10 minutos a ritmo suave."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué desayuno algo rápido antes de ir a trabajar?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yogur natural con avena y fruta: lo dejas hecho la noche anterior y en dos minutos estás listo."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "hola",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "Alex"
+      }
+    },
+    {
+      "type": "max_provider_calls",
+      "max": 1
+    }
+  ]
+}

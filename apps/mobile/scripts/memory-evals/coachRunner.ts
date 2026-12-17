@@ -30,6 +30,7 @@ import {
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
+import type { ChatMessage, ChatThread } from "../../agent/chatModel";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
 import type { ProviderConfiguration } from "../../agent/providerConfiguration";
 import { ToolRoundLimitError } from "../../agent/providerToolLoop";
@@ -126,7 +127,7 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
   const instant = (day: string) => `${day}T12:00:00.000Z`;
   return memory
     .filter((field) => field.supersededOn === undefined)
-    .map(({ key, description, value, kind, occurredOn, recordedAt }) => {
+    .map(({ key, description, value, kind, occurredOn, recordedAt, origin, source }) => {
       const history = memory
         .filter((past) => past.key === key && past.supersededOn !== undefined)
         .map((past) => ({
@@ -142,9 +143,70 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
         ...(kind ? { kind } : {}),
         ...(occurredOn ? { occurredOn } : {}),
         ...(recordedAt ? { recordedAt: instant(recordedAt) } : {}),
+        ...(origin ? { origin } : {}),
+        ...(source ? {
+          source: {
+            status: "linked" as const,
+            threadId: previousThreadId(source.conversation),
+            messageId: messageIdAt(previousThreadId(source.conversation), source.message),
+          },
+        } : {}),
         ...(history.length > 0 ? { history } : {}),
       };
     });
+}
+
+function previousThreadId(index: number): string {
+  return `previa-${index}`;
+}
+
+function messageIdAt(threadId: string, index: number): string {
+  return `${threadId}-m${index}`;
+}
+
+function currentThreadId(evalCase: EvalCase): string {
+  return `eval-${evalCase.id}`;
+}
+
+/** Mensajes guardados de una conversación, a un minuto unos de otros. */
+function storedMessages(threadId: string, turns: EvalCase["history"], firstInstant: number): ChatMessage[] {
+  return turns.map((turn, index) => {
+    const writtenAt = new Date(firstInstant + index * 60_000);
+    return {
+      id: messageIdAt(threadId, index),
+      role: turn.role,
+      content: turn.content,
+      created_at: writtenAt.toISOString(),
+      utc_offset_minutes: utcOffsetMinutes(writtenAt),
+    };
+  });
+}
+
+/**
+ * Las conversaciones del caso tal como las guarda la app: las previas, en otros
+ * hilos, y la actual. La pregunta en curso no está, como en la app, y los
+ * mensajes que Coach ya recibe se marcan para que la búsqueda no los repita.
+ */
+export function storedConversations(evalCase: EvalCase): {
+  threads: ChatThread[];
+  messagesByThread: Record<string, ChatMessage[]>;
+  visibleMessageIds: ReadonlySet<string>;
+} {
+  const current = currentThreadId(evalCase);
+  const messagesByThread: Record<string, ChatMessage[]> = {
+    [current]: storedMessages(current, evalCase.history, Date.parse(evalCase.now) - evalCase.history.length * 60_000),
+  };
+  evalCase.previousConversations.forEach((conversation, index) => {
+    const id = previousThreadId(index);
+    messagesByThread[id] = storedMessages(id, conversation.messages, Date.parse(`${conversation.date}T12:00:00.000Z`));
+  });
+  // La pregunta ocupa un hueco del contexto aunque todavía no esté guardada.
+  const visible = selectCoachContext([...messagesByThread[current].map((message) => message.id), "pregunta"]);
+  return {
+    threads: Object.keys(messagesByThread).map((id) => ({ id, title: null })),
+    messagesByThread,
+    visibleMessageIds: new Set(visible),
+  };
 }
 
 function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
@@ -269,7 +331,8 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
     return memory.dependencies.loadPersonalData();
   };
   const initialMemory = transcriptMemory((await memory.repository.read()).fields);
-  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [] };
+  const { visibleMessageIds, ...conversations } = storedConversations(evalCase);
+  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [], ...conversations };
   let nextId = 0;
   const executor = createDetailedAgentToolExecutor({
     ...memory.dependencies,
@@ -321,7 +384,8 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
             commitStore: async (updater) => { toolStore = updater(toolStore); },
             exercisesRepo: input.exercises,
             operationId: `${call.executionId}:${call.name}:${call.occurrence}:${toolCalls.length}`,
-            threadId: `eval-${evalCase.id}`,
+            threadId: currentThreadId(evalCase),
+            visibleMessageIds,
             sourceMessageId: call.executionId,
             sourceMessageText: evalCase.question,
             now: () => nowMs,

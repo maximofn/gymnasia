@@ -8,6 +8,8 @@
  * - `index`: como `current`, pero el perfil lleva solo el índice, sin valores.
  * - `no-profile`: las instrucciones de hoy en una versión de la app que todavía no
  *   envía el perfil. Las instrucciones se publican aparte y también le llegan.
+ * - `no-search`: las instrucciones de hoy en una versión de la app anterior a la
+ *   búsqueda en conversaciones (GYM-287), que no tiene esas dos tools.
  * - `unavailable`: la memoria está dañada y no se puede leer. Sus comprobaciones
  *   de recuerdo no pueden aprobar: se lee qué responde Coach.
  *
@@ -25,7 +27,7 @@ import {
   BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
 } from "../../agent/generated/chatSystemPrompt.generated";
 
-export const MEMORY_CONFIGURATIONS = ["none", "current", "index", "no-profile", "unavailable"] as const;
+export const MEMORY_CONFIGURATIONS = ["none", "current", "index", "no-profile", "no-search", "unavailable"] as const;
 /** Las que se miden si no se pide otra cosa. */
 export const DEFAULT_CONFIGURATIONS: readonly MemoryConfiguration[] = ["none", "current"];
 export type MemoryConfiguration = (typeof MEMORY_CONFIGURATIONS)[number];
@@ -39,6 +41,12 @@ export const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
   "search_past_conversations",
   "save_personal_data",
   "delete_personal_data",
+]);
+
+/** Tools que no existen en las versiones de la app anteriores a la 1.81.0. */
+export const SEARCH_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "read_memory_source",
+  "search_past_conversations",
 ]);
 
 export type ConfigurationSetup = {
@@ -60,6 +68,7 @@ const MEMORY_SECTIONS = [
   "## Proceso para saludar al usuario",
   "## Proceso para guardar datos personales",
   "## Proceso para usar la memoria al responder",
+  "## Proceso para recordar lo que ya hablasteis",
 ];
 
 /** Reglas sueltas que hablan de la memoria. */
@@ -106,14 +115,15 @@ export function setupConfiguration(
     case "current":
     case "index":
     case "no-profile":
+    case "no-search":
     case "unavailable":
       return {
         configuration,
         systemPrompt: basePrompt,
         promptVersion: baseVersion,
-        removedTools: new Set(),
+        removedTools: configuration === "no-search" ? SEARCH_TOOL_NAMES : new Set(),
         seedsMemory: true,
-        profile: ({ current: "full", index: "index", "no-profile": "none", unavailable: "unavailable" } as const)[configuration],
+        profile: ({ current: "full", index: "index", "no-profile": "none", "no-search": "full", unavailable: "unavailable" } as const)[configuration],
       };
     case "none": {
       const systemPrompt = promptWithoutMemory(basePrompt);

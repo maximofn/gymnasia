@@ -65,11 +65,18 @@ export type MemoryField = {
    * la misma `key`.
    */
   supersededOn?: string;
+  /** Quién lo guardó; sin él, no se sabe, como en la memoria antigua. */
+  origin?: "user" | "coach";
+  /**
+   * Mensaje del que salió: posición de la conversación en `previousConversations`
+   * y del mensaje dentro de ella, empezando en 0.
+   */
+  source?: { conversation: number; message: number };
 };
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
-/** Conversación anterior, en otro hilo. La memoria actual no puede leerla; la búsqueda de GYM-287 sí. */
+/** Conversación anterior, en otro hilo. Coach solo la ve si la busca (GYM-287). */
 export type PreviousConversation = { date: string; messages: ChatTurn[] };
 
 /** Patrón de texto: expresión regular, sin distinguir mayúsculas salvo que se diga. */
@@ -213,6 +220,27 @@ function validateKind(value: unknown, at: string, problems: Problems) {
   }
 }
 
+/** El origen de un dato tiene que ser un mensaje del usuario que exista en el caso. */
+function validateSource(value: unknown, conversations: unknown, at: string, problems: Problems) {
+  if (!isRecord(value)) {
+    problems.push(`${at}: debe ser un objeto { conversation, message }`);
+    return;
+  }
+  onlyKeys(value, ["conversation", "message"], at, problems);
+  const valid = [
+    positiveInteger(value.conversation, `${at}.conversation`, problems),
+    positiveInteger(value.message, `${at}.message`, problems),
+  ].every(Boolean);
+  if (!valid) return;
+  const conversation = Array.isArray(conversations) ? conversations[value.conversation as number] : undefined;
+  const message = isRecord(conversation) && Array.isArray(conversation.messages)
+    ? conversation.messages[value.message as number]
+    : undefined;
+  if (!isRecord(message) || message.role !== "user") {
+    problems.push(`${at}: no apunta a un mensaje del usuario de previousConversations`);
+  }
+}
+
 /** Filtros de tipo, fecha y vigencia de `memory_contains` y `memory_absent`. */
 function validateMemoryFilters(value: Record<string, unknown>, at: string, problems: Problems) {
   if (value.kind !== undefined) validateKind(value.kind, `${at}.kind`, problems);
@@ -349,7 +377,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         problems.push(`${at}: debe ser un objeto { key, description, value }`);
         return;
       }
-      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn"], at, problems);
+      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn", "origin", "source"], at, problems);
       if (nonEmptyString(field.key, `${at}.key`, problems) && field.supersededOn === undefined) {
         const normalized = field.key.trim().toLowerCase();
         if (seen.has(normalized)) problems.push(`${at}.key: «${field.key}» está repetida`);
@@ -364,6 +392,10 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         if (field.kind !== "event") problems.push(`${at}.occurredOn: solo los datos «event» tienen fecha del hecho`);
       }
       if (field.supersededOn !== undefined) validateDate(field.supersededOn, `${at}.supersededOn`, problems);
+      if (field.origin !== undefined && field.origin !== "user" && field.origin !== "coach") {
+        problems.push(`${at}.origin: debe ser «user» o «coach»`);
+      }
+      if (field.source !== undefined) validateSource(field.source, raw.previousConversations, `${at}.source`, problems);
     });
   }
 

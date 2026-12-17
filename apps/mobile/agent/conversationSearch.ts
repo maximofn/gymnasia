@@ -13,6 +13,10 @@ import { validatePeriod, type PeriodReadError } from "./periodReads";
 
 export const CONVERSATION_SEARCH_MAX_RESULTS = 8;
 export const CONVERSATION_SEARCH_EXCERPT_CHARS = 500;
+/** Trozo de la respuesta de Coach que acompaña a un mensaje del usuario encontrado. */
+export const CONVERSATION_SEARCH_REPLY_CHARS = 300;
+/** Coincidencias parciales más recientes que se añaden a las completas. */
+export const CONVERSATION_SEARCH_MAX_NEWER_PARTIAL = 3;
 /** Palabras distintas que se tienen en cuenta; el resto de una frase larga se ignora. */
 export const CONVERSATION_SEARCH_MAX_TERMS = 12;
 export const MEMORY_SOURCE_MESSAGE_CHARS = 2_000;
@@ -158,6 +162,8 @@ function optionalText(value: unknown): string | null {
 type Candidate = {
   message: ChatMessage;
   thread: ChatThread;
+  /** Lo que respondió Coach a continuación, si Coach no lo tiene ya delante. */
+  reply: ChatMessage | null;
   date: string | null;
   instant: number;
   order: number;
@@ -185,16 +191,27 @@ export function searchConversations(
   const candidates: Candidate[] = [];
   let order = 0;
   for (const thread of conversations.threads ?? []) {
-    for (const message of recoverableMessages(conversations.messagesByThread?.[thread.id] ?? [])) {
+    const stored = conversations.messagesByThread?.[thread.id] ?? [];
+    const recoverable = new Set(recoverableMessages(stored));
+    const isVisible = (message: ChatMessage) => (
+      thread.id === options.currentThreadId && Boolean(options.visibleMessageIds?.has(message.id))
+    );
+    for (const [index, message] of stored.entries()) {
+      if (!recoverable.has(message)) continue;
       order += 1;
-      if (thread.id === options.currentThreadId && options.visibleMessageIds?.has(message.id)) continue;
+      if (isVisible(message)) continue;
       const date = writtenAt(message);
       const day = date?.slice(0, 10);
       if ((from || to) && (!day || (from && day < from) || (to && day > to))) continue;
       const { matched, firstIndex } = findTerms(message.content, terms);
       if (terms.length > 0 && matched === 0) continue;
       const instant = Date.parse(message.created_at);
-      candidates.push({ message, thread, date, instant: Number.isFinite(instant) ? instant : -Infinity, order, matched, firstIndex });
+      // Solo la respuesta inmediata: si el filtro la interceptó, no vale la siguiente.
+      const next = stored[index + 1];
+      const reply = message.role === "user" && next?.role === "assistant" && recoverable.has(next) && !isVisible(next)
+        ? next
+        : null;
+      candidates.push({ message, thread, reply, date, instant: Number.isFinite(instant) ? instant : -Infinity, order, matched, firstIndex });
     }
   }
 
@@ -207,8 +224,18 @@ export function searchConversations(
   // Si ningún mensaje tiene todas las palabras, entran antes los que tienen más.
   const shown = [...found]
     .sort((a, b) => b.matched - a.matched || newestFirst(a, b))
-    .slice(0, CONVERSATION_SEARCH_MAX_RESULTS)
-    .sort(newestFirst);
+    .slice(0, CONVERSATION_SEARCH_MAX_RESULTS);
+  // Un mensaje posterior que solo tiene parte de las palabras puede ser el que
+  // actualiza lo encontrado: «entreno dos días» y, después, «he pasado a cuatro».
+  const newestComplete = Math.max(...complete.map((candidate) => candidate.instant));
+  const newerPartial = partial || complete.length === 0 ? [] : candidates
+    .filter((candidate) => candidate.matched < terms.length
+      && candidate.matched * 2 >= terms.length
+      && candidate.instant > newestComplete)
+    .sort((a, b) => b.matched - a.matched || newestFirst(a, b))
+    .slice(0, Math.min(CONVERSATION_SEARCH_MAX_NEWER_PARTIAL, CONVERSATION_SEARCH_MAX_RESULTS - shown.length));
+  const results = [...shown, ...newerPartial].sort(newestFirst);
+  const shownIds = new Set(results.map(({ message }) => message.id));
 
   const notes = [OLD_TEXT_NOTE];
   if (found.length === 0) {
@@ -216,6 +243,9 @@ export function searchConversations(
       + "puede que se dijera de otra forma. No supongas qué se habló.");
   }
   if (partial) notes.push("Ningún mensaje contiene todas las palabras: estos contienen solo alguna y pueden no tener relación.");
+  if (newerPartial.length > 0) {
+    notes.push("Los mensajes con coincidencia parcial son posteriores y contienen solo alguna palabra: mira si cambian lo anterior.");
+  }
   if (found.length > shown.length) notes.push("Hay más mensajes. Usa palabras más concretas o un periodo más corto para verlos.");
 
   return {
@@ -224,11 +254,15 @@ export function searchConversations(
       nota: notes.join(" "),
       encontrados: found.length,
       ...(partial ? { coincidencia: "parcial" } : {}),
-      mensajes: shown.map(({ message, thread, date, firstIndex }) => ({
+      mensajes: results.map(({ message, thread, reply, date, matched, firstIndex }) => ({
         fecha: date,
         autor: author(message),
         chat: thread.id === options.currentThreadId ? "este chat" : thread.title ?? "sin título",
+        ...(!partial && matched < terms.length ? { coincidencia: "parcial" } : {}),
         ...excerpt(message.content, firstIndex, CONVERSATION_SEARCH_EXCERPT_CHARS),
+        ...(reply && !shownIds.has(reply.id)
+          ? { respuesta_de_coach: excerpt(reply.content, 0, CONVERSATION_SEARCH_REPLY_CHARS).texto }
+          : {}),
       })),
     },
   };
