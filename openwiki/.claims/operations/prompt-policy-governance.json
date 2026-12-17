@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:afc5c45e776392383e88b1814015a3b897b191165997157e43b9732f0687c304",
+  "pageVersion": "sha256:072b81c13885eaa33cd3d58fed2d65959b998b09cce12a450963dda2c29d7b2b",
   "claims": [
     {
       "id": "claim_3cae44c38d1241898ba34e7117baf5f6",
@@ -44,7 +44,7 @@
       "evidence": [
         {
           "resource": "repo://policy/signing/bundle.config.json#L1-L13",
-          "version": "repo-lines-v1:sha256:be6539b09879886331a97b7d0da57e529b0539b484dd190a55cefac59c411a87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:ac8698555c5684a57db43ad1d32e158f137284fe93906e01596d5a26073a6626:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://scripts/policy-promotion/bundle.mjs#L55-L101",
@@ -258,7 +258,7 @@
         },
         {
           "resource": "repo://apps/mobile/agent/policyDeployment.ts#L46-L107",
-          "version": "repo-lines-v1:sha256:5d45ab177a4090c367a55169c7f142251a48810fa60f9bef974fdeac7d9977f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwN2UxYjdlN2FmM2EzMDJlYzE3ODcxZjIyNzZlNDBmMGNhYmFlOWNmZDg4NDBlNzUwMmUwZGQxODc4YmZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGY1NTZlZDhmYTY4OGIyNTRhMjNhZGZmODk0ODM3YzE3MGVkOWU1M2NjZjFlYjYxY2Y1NDQ5ZTdmMjMxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDkxYTg0NjEzNjZlZmNhZjdhMTZhZmM2MjBiMDIyYTU3MDg3MjYxNTNiMmRhOWFhNmQxZWIxYWZiYzc3OTQifQ"
+          "version": "repo-lines-v1:sha256:b3d22cf59245a729159bec93d7f3202898560fd0c1f2153fdba554c964805f00:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwN2UxYjdlN2FmM2EzMDJlYzE3ODcxZjIyNzZlNDBmMGNhYmFlOWNmZDg4NDBlNzUwMmUwZGQxODc4YmZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGY1NTZlZDhmYTY4OGIyNTRhMjNhZGZmODk0ODM3YzE3MGVkOWU1M2NjZjFlYjYxY2Y1NDQ5ZTdmMjMxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDkxYTg0NjEzNjZlZmNhZjdhMTZhZmM2MjBiMDIyYTU3MDg3MjYxNTNiMmRhOWFhNmQxZWIxYWZiYzc3OTQifQ"
         }
       ]
     },
@@ -267,22 +267,28 @@
       "statement": "La selección móvil verifica siempre el snapshot firmado integrado, conserva copias activa, anterior y pendiente por entorno/canal, rechaza activaciones remotas que reduzcan la secuencia o reutilicen la secuencia con otra activación, y solo activa inmediatamente una actualización en una conversación nueva o, durante un turno, si es crítica o rollback.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts#L88-L105",
-          "version": "repo-lines-v1:sha256:139ca8eac1a63f089c88ce21c907edd335f119659ad41d63346d09292532e629:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwOTI4OTY0YjMzNjc4OTQ3N2Q1NzJiMzczOWIxNWMxMTEyNDVlZmNiNmJiMTdhODU2YjhiMTA3NzE2NDY3YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMWNlOTkwNWQ2OTY5NTQyYzljYTFkNjdmYjU5ZDQxNzMyNjBjY2NjMmYwMGNjZTJkOTRiYzZlZjIyMTJhZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjZjgwZTgzMjNlMDVlNGE5YmU2NjZkOWQ1ZDc4ZDBlODliMTNkMjI0ODkyMDNjOGNkNGE5MzkyMmFkNjdkM2MifQ"
+          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts",
+          "version": "repo-file-v1:sha256:8a9426d2e6af02fa43c93dd65c5410cb7a41d63ac2b371c98cc5beb8624b0869"
         },
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L349-L353",
-          "version": "repo-lines-v1:sha256:6b61f981aa0ab7c60528ff0648d8d311b38d632b31d02eabb1de20fb634706bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZiMTI5NzRmMmUzNmQ5OTI2OTFhYzc3M2MzMzBkODdiMjM0NDgxNDAzZTNkZjg4ZWE4OTRkYzU2OGE3OGNlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI1ODBlOTY0ZjgzYTQ3M2Y0M2Q0NDM4NDYyOTQ5ZDY4YjU2MDBmZGE3ODdmMTYzNzQ1ZDAwZGU4OWNiZjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY2YzMyMjFkOGMyMzY0NmQwZTA4NjBiZTg4NGU4NmQzMzM2Y2NhZGY0NmYxY2VhYjU5MjQ5NTI3NTE5NDA0NSJ9"
-        },
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts",
+          "version": "repo-file-v1:sha256:8f78f186125df1d43990809f4e5214b5d978a071c1a11af7bc315e045af39d52"
+        }
+      ]
+    },
+    {
+      "id": "claim_78e21e42612943f0b9c9bc36bdc8b7c6",
+      "statement": "En Web, después de validar el `sourceCommit` del puntero de deployment, el cliente descarga los assets de política desde `raw.githubusercontent.com` en `policy/signing/current.*` de ese commit en vez de usar las URLs de Release, para evitar la limitación CORS de GitHub Releases.",
+      "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts#L446-L592",
-          "version": "repo-lines-v1:sha256:85d91fcb1c70686feb6586382a6ab8ce5ff3ae78be4d8968386b3cecf877d179:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTUxNmUxNGUyMjdiOGU4MWE0YmYxM2FkZTUzMmJkNGQ4ZGE5NmFkM2U1MmJkNDFiYjU0ZDllM2M4MTBhZTViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NmEyZWRlYmYyNGVjZDdiMjQ5MmFlNTFlZmVmMDZmZTQzYmVjOGY4MzdlNDkzMDQ4Y2RhNjg3YzIzYjhlYTJlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L58-L78",
+          "version": "repo-lines-v1:sha256:cf3b39d9bc982219f4e4d9266e5be5ae4aa76e4ad222ea1a2db309f61a93eae7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1YWJmY2Y2Njc0MThhYjUzZGQ3OTNiNzcxY2VjZDg0NThiZWMxYWU4MDNlNWY5YzVjOTRiNjY1N2FhZTJlMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxZjY4N2QyMjNmNGYzN2UxMDcwZmY4ZjU1NGEwOWY4ODFkM2VhNWE4NmNiMGRhMGIxMDQxNmUyMDM0Y2Q0NzgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-16T03:17:17.876Z"
+    "at": "2026-12-17T14:43:20.140Z"
   }
 }

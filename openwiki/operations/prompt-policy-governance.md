@@ -57,7 +57,10 @@ sources:
     resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-17T14:43:20.140Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-17T14:43:20.140Z" }
 ---
 
 # Gobierno de cambios sensibles y política de prompt
@@ -128,7 +131,7 @@ Un rollback es también una nueva activación firmada: el destino debe ser un bu
 
 Solo tras esas comprobaciones genera los módulos de prompt y runtime, el paquete firmado integrado y `policySnapshot.generated.json` bajo `apps/mobile/agent/generated/`. Son **salidas de build**, no fuentes editables: el consumidor móvil las verifica como un paquete firmado y ligado a su entorno/canal antes de fusionar el runtime sanitario.
 
-En `Staging` y `Production`, el cliente busca el último deployment exitoso del canal, pero acepta únicamente punteros con URLs de release esperadas y un payload de esquema exacto; el resultado, incluido un fallo, se cachea cinco minutos. Después descarga el bundle, verifica su digest y firma, y conserva en almacenamiento una política activa, una anterior y una pendiente. Una secuencia remota inferior —o la misma secuencia con otro identificador de activación— se rechaza como rollback. Las actualizaciones ordinarias quedan pendientes hasta iniciar una conversación nueva; en el límite de turno solo se activan de inmediato las críticas o los rollbacks. Ante red, caché o paquete inválidos, se conserva la mejor copia previamente verificada o el snapshot integrado; si este último no verifica, la carga falla cerrada.
+En `Staging` y `Production`, el cliente busca el último deployment exitoso del canal, pero acepta únicamente punteros con URLs de release esperadas y un payload de esquema exacto; el resultado, incluido un fallo, se cachea cinco minutos. El puntero sigue siendo la autoridad de identidad: en Web, tras validar su `sourceCommit`, `policyAssetUrls` sustituye esas URLs por los ficheros `policy/signing/current.*` de ese commit en `raw.githubusercontent.com`, porque los assets de Releases no exponen CORS. Después descarga el bundle, verifica su digest y firma, y conserva en almacenamiento una política activa, una anterior y una pendiente. Una secuencia remota inferior —o la misma secuencia con otro identificador de activación— se rechaza como rollback. Las actualizaciones ordinarias quedan pendientes hasta iniciar una conversación nueva; en el límite de turno solo se activan de inmediato las críticas o los rollbacks. Ante red, caché o paquete inválidos, se conserva la mejor copia previamente verificada o el snapshot integrado; si este último no verifica, la carga falla cerrada.
 
 ```mermaid
 flowchart TD
