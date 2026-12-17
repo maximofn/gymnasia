@@ -603,6 +603,25 @@ trabajando, tiene preferencia: espera y compruébalo cada hora. Si no, pide a
 avísale al terminar (`WALLABOT LIBRE`). Detalle en
 `docs/memory/wallabot-gpu-coordination.md`.
 
+**Trampa: `compile-android` en cola porque wallabot tiene un servicio fallido.** El
+síntoma es `PROVISION_FAILED ValueError` cada minuto, **sin** bloqueo de mantenimiento, sin
+máquina virtual y sin `PROVISION_JOB_ALREADY_ATTEMPTED`. Antes de reservar el job, el
+controlador exige que no haya ninguna unidad de systemd en estado fallido, aunque no tenga
+relación con Gymnasia:
+```bash
+systemctl --failed --no-legend --plain
+```
+Descarta `gymnasia-android-controller.service`, que aparece como consecuencia. Detectado el
+17 de diciembre de 2026 con la 1.81.0: `wallabot-ai-music3.service` llevaba fallido seis
+horas, desde que intentó arrancar durante un mantenimiento.
+- El job no se ha reservado, así que **no hay que cancelar ni relanzar nada**: arranca solo
+  en el primer minuto sin unidades fallidas ni bloqueo.
+- Borrar la marca (`sudo systemctl reset-failed <unidad>`) le toca al mantenedor. También
+  desaparece sola si ese servicio vuelve a arrancar bien.
+- Pide la pausa a `articulator` **antes** de que se borre la marca y no le devuelvas
+  wallabot con el job en cola sin avisarle: la compilación puede arrancar en cualquier hueco
+  entre dos modelos y el siguiente la cortaría.
+
 **3. Si ambos binarios están validados**, mira el submission con
 `eas submit:view <submission-id> --json`. Un timeout con ID conocido se reconcilia sin
 otra subida. Una intención sin ID queda bloqueada a propósito: localiza el ID con páginas

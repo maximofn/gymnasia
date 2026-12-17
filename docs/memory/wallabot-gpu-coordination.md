@@ -36,6 +36,13 @@ de la 1.79.0 y la 1.80.1. Esperar a un hueco de 5 minutos sin bloqueo no basta:
   trabajando.
 - Un bloqueo con las GPU vacías puede ser una marca huérfana de un modelo que se
   cortó. Solo la quita el mantenedor, con `sudo`; nunca el asistente.
+- Con el job aprobado y en cola, la compilación arranca sola en el primer hueco libre.
+  Si hay que devolver wallabot sin haber compilado, avisar a `articulator` de que puede
+  aparecer una máquina virtual (`qemu`, usuario `gymnasia`) y de que entonces no cargue
+  nada. Pasó el 17-12-2026 con la 1.81.0.
+- Si la compilación no arranca y no hay bloqueo, mirar `systemctl --failed`: un servicio
+  fallido, aunque sea ajeno, la impide. Detalle en `CLAUDE.md`, «Una build parada no está
+  en la cola de Expo».
 - No pedir a otra sesión que haga algo que aquí está bloqueado o denegado.
 - Esto no autoriza a fusionar, reintentar ni sustituir una versión: ver
   [[no-push-to-main-without-permission]] y [[approve-production-builds]].
