@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-16",
+    "updated": "2026-12-17",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1343,7 +1343,7 @@
         {
           "id": "GYM-287",
           "title": "Dejar que Coach busque en conversaciones anteriores y lea de dónde salió cada dato",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Las conversaciones se guardan en el móvil pero Coach solo ve los últimos 20 mensajes del hilo abierto; esto le deja buscar en hilos anteriores y leer el mensaje del que salió un dato.",
           "dependsOn": [
@@ -1503,7 +1503,7 @@
         {
           "id": "GYM-261",
           "title": "Dejar que Coach busque en la parte de la conversación que ya no ve",
-          "state": "backlog",
+          "state": "done",
           "baseline": "partial",
           "summary": "La conversación completa ya se guarda en el dispositivo, pero Coach solo ve los últimos 20 mensajes; falta una tool para buscar en el resto.",
           "dependsOn": [],
