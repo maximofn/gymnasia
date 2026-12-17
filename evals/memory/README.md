@@ -154,6 +154,27 @@ Dos cautelas al leer la mejora:
   `time-old-knee-pain-not-current`, que daban por malas respuestas correctas («hace
   unos 3 meses», «¿Sigue molestándote?»). Las notas de partida no se recalcularon.
 
+## Buscar en lo ya hablado (17 de diciembre de 2026)
+
+Trece casos miden GYM-287 (ticket para que Coach busque en conversaciones anteriores y
+lea de dónde salió cada dato) y GYM-261 (ticket para buscar en la parte del chat actual
+que ya no ve): si busca antes de decir que no sabe algo, si dice cuándo se habló, si no
+inventa y si no obedece órdenes escondidas en un mensaje antiguo.
+
+`results/2026-12-17T0345-buscar-en-lo-hablado.md`: 53 casos × 3 repeticiones, 153/159 con
+`gpt-6-luna` y 150/159 con `claude-haiku-5-5`.
+
+- **Límite conocido:** 10 de los 15 fallos son de `recall-past-other-word-form` y
+  `time-past-changed-with-other-words`. La búsqueda es por palabras: «escalada» no
+  encuentra «escalar». Sirven para medir GYM-293 (ticket para buscar por significado).
+- **Preguntas que no se usaron para redactar las instrucciones:** 15 preguntas en tres
+  tandas, con los dos proveedores, pasaron de 47/90 a 73/90. Las dos primeras tandas
+  acabaron influyendo en los ajustes; la tercera, no (17/30 a 26/30).
+- **Sin regresiones detectadas:** dos casos antiguos fallaron una vez. Repetidos doce veces
+  con las instrucciones de antes y las nuevas, dieron lo mismo.
+- **Corrector:** `response_abstains` reconoce ahora «no he encontrado» y «no consigo
+  encontrar». Las notas de las rondas anteriores no se recalcularon.
+
 ## Ejecutar una ronda
 
 ```bash
