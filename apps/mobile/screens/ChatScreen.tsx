@@ -9,7 +9,9 @@ import {
   getAiTransparencyCopy,
 } from "../agent/aiTransparency";
 import { chatRoleLabel } from "../agent/chatModel";
+import { isQuestionAnswerable } from "../agent/chatQuestions";
 import { ChatExerciseCards } from "../components/ChatExerciseCards";
+import { ChatQuestionCard } from "../components/ChatQuestionCard";
 import { AiIdentityDisclosure, AiIdentityPersistentDisclosure } from "../AiIdentityDisclosure";
 import { AiResponseReportAction } from "../AiResponseReportModal";
 import type { ChatScreenActions, ChatScreenModel } from "../controllers/chatController";
@@ -125,6 +127,16 @@ export const ChatScreen = memo(function ChatScreen({
                   </View>
                   {message.role === "assistant" && message.exercise_cards?.length ? (
                     <ChatExerciseCards cards={message.exercise_cards} testIDPrefix={`chat-message-${message.id}`} />
+                  ) : null}
+                  {message.role === "assistant" && message.question && !message.is_streaming ? (
+                    <ChatQuestionCard
+                      question={message.question}
+                      answerable={isQuestionAnswerable(model.messages, message.id)}
+                      busy={model.isSending}
+                      testIDPrefix={`chat-message-${message.id}`}
+                      onAnswer={(reply) => actions.answerQuestion(message.id, reply)}
+                      onDismiss={() => actions.dismissQuestion(message.id)}
+                    />
                   ) : null}
                   <AiResponseReportAction
                     message={message}

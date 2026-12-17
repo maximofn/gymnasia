@@ -1,5 +1,12 @@
 import type { ToolEffect } from "./healthSafety";
 import { toolError } from "./toolErrors";
+import {
+  ASK_USER_TOOL_NAME,
+  QUESTION_MAX_OPTIONS,
+  QUESTION_MIN_OPTIONS,
+  QUESTION_OPTION_MAX_CHARS,
+  QUESTION_PROMPT_MAX_CHARS,
+} from "./chatQuestions";
 import { DIET_MEAL_CATEGORIES } from "../diet/nutritionContract";
 import { SERIES_TYPES } from "../training/seriesContract";
 import {
@@ -17,6 +24,7 @@ export type JsonSchemaProperty = {
   required?: string[];
   items?: JsonSchemaProperty;
   minItems?: number;
+  maxItems?: number;
   additionalProperties?: boolean;
 };
 
@@ -707,6 +715,38 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     },
   },
   {
+    name: ASK_USER_TOOL_NAME,
+    effect: "read",
+    // Con riesgo sanitario elevado, la seguridad va antes que cualquier pregunta.
+    restrictedOnElevatedHealthRisk: true,
+    description:
+      "Muestra al usuario, debajo de tu respuesta, una pregunta corta con botones de respuesta, para que conteste con un toque. " +
+      `Da entre ${QUESTION_MIN_OPTIONS} y ${QUESTION_MAX_OPTIONS} opciones cortas y distintas. ` +
+      "Por defecto el usuario puede contestar también con texto libre. " +
+      "Solo puede haber una pregunta pendiente por conversación: si ya hay una, la herramienta lo rechaza. " +
+      "No escribas las opciones en el texto de tu respuesta: el usuario ya las ve en los botones. " +
+      "La respuesta no llega en este turno, sino como el siguiente mensaje del usuario, si decide contestar.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        question: stringProperty(`Pregunta que verá el usuario, en una frase (máximo ${QUESTION_PROMPT_MAX_CHARS} caracteres).`),
+        options: {
+          type: "array",
+          description: `Respuestas posibles, cada una de ${QUESTION_OPTION_MAX_CHARS} caracteres como mucho.`,
+          minItems: QUESTION_MIN_OPTIONS,
+          maxItems: QUESTION_MAX_OPTIONS,
+          items: stringProperty("Texto de un botón."),
+        },
+        allow_free_text: {
+          type: "boolean",
+          description: "Si el usuario puede contestar con sus propias palabras además de los botones (por defecto, true).",
+        },
+      },
+      required: ["question", "options"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "read_routines",
     effect: "read",
     description:
@@ -1066,6 +1106,10 @@ function validateSchemaProperty(
     if (property.minItems !== undefined && (value as unknown[]).length < property.minItems) {
       const amount = property.minItems === 1 ? "1 elemento" : `${property.minItems} elementos`;
       errors.push(`El campo "${field}" debe incluir al menos ${amount}.`);
+    }
+    if (property.maxItems !== undefined && (value as unknown[]).length > property.maxItems) {
+      const amount = property.maxItems === 1 ? "1 elemento" : `${property.maxItems} elementos`;
+      errors.push(`El campo "${field}" debe incluir como mucho ${amount}.`);
     }
     (value as unknown[]).forEach((item, index) => {
       validateSchemaProperty(`${field}[${index}]`, item, property.items!, errors);

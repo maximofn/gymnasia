@@ -19,6 +19,7 @@ import {
 } from "./googleInteractions";
 import { normalizePolicyContext, type PolicyContext } from "./policyContext";
 import { normalizeExerciseCards, type ChatExerciseCard } from "./exerciseCards";
+import { normalizeChatQuestion, type ChatQuestion } from "./chatQuestions";
 import { isValidUtcOffsetMinutes } from "./currentDateContext";
 
 // La fecha y la hora de cada mensaje se exponen desde el modelo del chat (GYM-268).
@@ -45,6 +46,8 @@ export type ChatMessage = {
   thinking?: string | null;
   /** Fichas de ejercicios del catálogo que Coach mostró debajo de esta respuesta. */
   exercise_cards?: ChatExerciseCard[];
+  /** Pregunta con botones que Coach hizo con `ask_user` debajo de esta respuesta. */
+  question?: ChatQuestion;
   googleTurn?: GoogleConversationTurn;
   googleInput?: GoogleContent[];
   is_streaming?: boolean;
@@ -165,6 +168,7 @@ export function normalizeChatMessage(
     : undefined;
   const policyContext = normalizePolicyContext(raw?.policy_context);
   const exerciseCards = role === "assistant" ? normalizeExerciseCards(raw?.exercise_cards) : undefined;
+  const question = role === "assistant" ? normalizeChatQuestion(raw?.question) : undefined;
   return {
     id: raw?.id?.trim() || runtime.createId(`msg-${index}`),
     role,
@@ -175,6 +179,7 @@ export function normalizeChatMessage(
     policy_context: policyContext,
     thinking,
     ...(exerciseCards ? { exercise_cards: exerciseCards } : {}),
+    ...(question ? { question } : {}),
     ...(isGoogleConversationTurn(raw.googleTurn) ? { googleTurn: raw.googleTurn } : {}),
     ...(Array.isArray(raw.googleInput) ? { googleInput: raw.googleInput } : {}),
     is_streaming: false,
