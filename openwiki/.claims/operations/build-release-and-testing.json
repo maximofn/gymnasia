@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:31a1b83823bbe6806bc45c729f48244754191d8b3bb80f6a8d4d2fc04c1387de",
+  "pageVersion": "sha256:19e551134f5590671d6c127285fc00d500d088cac2ad40f12a68367e20101ebb",
   "claims": [
     {
       "id": "claim_b6ce0be648324cb693c61680ef4a75d1",
@@ -204,7 +204,7 @@
         },
         {
           "resource": "repo://package.json#L28-L100",
-          "version": "repo-lines-v1:sha256:9da9f57aa555408f3a9788ab33d9bdc1d8a38bdc303e2ff6bb222bb652956593:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+          "version": "repo-lines-v1:sha256:03e39aff7b6c82849f6e682f3c4d6440e0c29516735ec8b8b9c830d06e4dcbf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
         }
       ]
     },
@@ -538,7 +538,7 @@
         },
         {
           "resource": "repo://package.json#L28-L100",
-          "version": "repo-lines-v1:sha256:9da9f57aa555408f3a9788ab33d9bdc1d8a38bdc303e2ff6bb222bb652956593:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
+          "version": "repo-lines-v1:sha256:03e39aff7b6c82849f6e682f3c4d6440e0c29516735ec8b8b9c830d06e4dcbf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YjM2ZmE2NGM2OTVhMDVmZTk4OGIzY2U1MDA5ZTFhZmYyMmRiMmRjYmI5NDU5MDRlM2Y3MTRhMmYzMzRlM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZGRjYjc0M2VhZjE5NDVhN2Y0YWY3MzZhNzUxNjY4NzNiYWY1MmNmMjcxODc2ZDM1NmQwNjk1ZGYzOTZhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODU0NmE0YWYzM2I1N2YyODJkZGNhNGQyOGQ5NWMxYjU0NDI2MjVjNTI3ZmIwOWI4MmVhZjZlZTQzY2ZjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MTJlNjRlODg4NzJiZWRjZDE3NzBiZGFkNjNkYjBiNTQwZGYwZDAxMTAyYWYxMGRhZWEwMmMwMTdhMGZlNWIifQ"
         },
         {
           "resource": "repo://scripts/production-release/production-release.mjs#L23-L48",
@@ -717,10 +717,48 @@
           "version": "repo-lines-v1:sha256:9278036f3bf62d3d2e22017bdd0b348a9e8138f762158ee64e19b7302a2d7e61:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOTQzYmI0MzNkOTRjZmFhNDZmY2JhYzk0NTZhNDZjOWFjYjdhMTNmYTQzYjkyYTcxOGNkZjhhOTYxZDAzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZDdkMDcwYjYwMDAzMzgzMWY2MTZjMDI1NTU2N2Y4MTUxZmI1NTNiNWUxYmE5ZmZmNzcyODYzM2RiZjYxZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NjkzY2Q5YmNmZTQ4YjczNWJjNGNiOGEzYWQ0NWRkNDQzMzZlMmZlYjBhZjJmNmI3MDBmMzYzYmFiYWZiNGEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3c46d44f0ab74fa9a0e82cc00cd4b634",
+      "statement": "La verificación de release exige que los artefactos AAB y APK validados compartan el mismo `versionCode`, además de vincular cada artefacto a su evidencia de fuente, metadatos de build y transacción durable.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L557-L618",
+          "version": "repo-lines-v1:sha256:2f2b21fb737c452b0544d4b4b00f307f2d68711df68b8b58a48404c8819bd0fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYjU4ODk3YzY1ZDU4MzYyNjdiZjViMWE1ZTUxMmE1Yzk1MzMzYzlhYmIxYmFiZTAzNmI0NDliYWNiNWU1ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMjc5NjhmNGQ2YzQ5ZGVlMDgzN2RiNzE4MTZmZGI1NWJhZDI0YTA0NTMyYmQyNjczYTMwZDczZmQ3NDEzYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZWZhM2VkMmMxOTQxMjkyYWQxYTczZGU5M2ZiNDdmYmYyMThkMTk5MWJkMzgyNWRjNjcyNjNlODgxYWQ2Y2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZDQ4NzJkMTE3ZjMyOTc5MWNkNGJjYTA3ZTE1ZmRjZTNkYjc3N2Q1ZDIxMDM3YmQ3MGMzNGY3OTg5OTgwNDUifQ"
+        },
+        {
+          "resource": "repo://scripts/production-release/verify-artifact.mjs#L171-L257",
+          "version": "repo-lines-v1:sha256:649ff75ca986e94be56c732a62279bc89b9fe64e7bf3c43479c404345b5d04d5:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZGE0MzIzZDljZmI1MmI1MjAyYmVlMjkyMTlmYjk1ZDdjNWM5YjBjYWZlNzJhZjA1ZmNkZDRhZDEzYWRhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxN2I5Mjc1MTIyZDJmYzViNTU2YTVmZjM4YzdkN2NhNTVhNGY4ZTliZGI1MDU4Y2M2NWNjYmVhYTNkNmI1ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZGRmMWE3ODZiZDQwZGJhZGRkODI0OTk0NTgxZmQxYjBkNGViYmU1NmFjY2M0NTExMGI2ZjYzOGUwMTNkYWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2de356451e3449490c08015b6153a3f",
+      "statement": "En el destino Play, el workflow persiste la intención de envío antes de contactar EAS y evita una nueva subida automática cuando falta un `submissionId`; tras un envío terminado, obtiene un recibo de Google Play que comprueba package, `versionCode`, SHA-256 del AAB, track y estado `completed` antes de validar la promoción.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L715-L833",
+          "version": "repo-lines-v1:sha256:d30d82674263c8c49a5523b815cd7e721f18e9a67f0e81175d1c86e397c86e30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTk4MzdhZDZjNmZkNjUwMWMzMjhkNzE0ZmFjODk0NDQ0NTA1MTRhMzFjNTFlNWYzYzA5NWI1NWEyM2JlZTlhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NTRhMTI2NzQyMzVlZjYzNDMzNzI0Zjk1NjNjNGFlYmU2NGE5Yjk4NjE5YmNhMmY4MDJkYjM0N2QyYjQwMGIzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzU1M2FmZDY5NzVkMzgyZmJiNjM3ZDk4Y2YxODJhODNlZTFlNDMyYjRiN2EwZDEwMjBlMGIyZGE1Yjc5Njc2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNWQ5MjdmNzhkNTkxODc0NTBiNWRiOWQyYWE4ZjNkYTI4ZDg1ZmVmODhhOGUzZmIwNDhkNjlmNGFiZDNjYmIzIn0"
+        },
+        {
+          "resource": "repo://scripts/production-release/google-play-receipt.mjs#L34-L92",
+          "version": "repo-lines-v1:sha256:bee206040c7fdf4fc3ac1d4bc09ff788721c81180e112c9bc3f9423714f91c60:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwY2NmNWMwMzZjZmYxN2QwMDk5MWM3ZmMxMTkyMzVlZjBhZjdmOTE0MzdmOGFlNzNhZDExN2MzZWE0ZmNkYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YmU0NzIwNWRhMDcwN2M5MGVlZTY1ZGE2YTFjZGJjMzVkOTllYmQ4NGIzYjE0OTBkZDA2OGU1ZTRlMjQ1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyYjlkYjY5NTAzNDU3MWY2ZjgyMzBmMGRiMzYxMTI0OTRiZThiZjFjYmNhZGMwMGJmZWIzZDcyZGJiZjk2ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4MzY3NjdhY2EzMGI4MmU5ZDYxYTA2NzQ3OTM2MDY5Y2EwZDI4NzUzZGRiMTQ0ZGFhODk2ZTg2NTYyNDRlNmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_34709882c1db4665a930fcce816fd465",
+      "statement": "El destino `github-apk` se ejecuta solo después de verificar los artefactos, y su publicador publica únicamente el APK sin contactar Google Play.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build-apk.yml#L917-L942",
+          "version": "repo-lines-v1:sha256:9a5833039c2f409f2abdb277e843db5da697bdbb3edf9c6c1c6f6b7f22cbf51d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhODgyMjYyZjM0Yzk4MTgwNTk2YjQzMTFkY2VmZGMzNjAyMWE1NTVjNDNlYmE4YzZmNTg2ZjIxZDgzM2RiMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiOTU5OTY1MzA1NDQyZjc2NWUxM2UwMzNlZTYxNWM3ZGQ0ODYyZGZjZjY2MDIxY2I1MjJlNDJiZjIyMjZjNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzZmJiYjhhN2FhMThhZGYxMjM3NTc2NTM1YzRkODQ3YTc4ODRkNDg3MmUzNzQyN2RmNWE3NWYwN2VjOTMxMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZDY1MmJlZmRiNDIxNWMwMDQ5NjI1NDdmMDcyMWFhOTE1NmI0MmJjNGUzZWUwYWVmZTI0ZTE2MTdjMDVhNWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-16T03:17:17.876Z"
+    "at": "2026-12-17T14:43:20.140Z"
   }
 }
