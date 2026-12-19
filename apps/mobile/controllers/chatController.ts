@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { ChatMessage } from "../agent/chatModel";
+import type { QuestionReply } from "../agent/chatQuestions";
 import {
   findPreviousUserMessage,
   isReportableAssistantMessage,
@@ -24,6 +25,8 @@ export type ChatScreenModel = {
 export type ChatScreenActions = {
   changeInput(value: string): void;
   send(): void;
+  answerQuestion(messageId: string, reply: QuestionReply): void;
+  dismissQuestion(messageId: string): void;
   toggleThinking(messageId: string): void;
   reportMessage(surface: AiReportSurface, message: ChatMessage, messages: ChatMessage[]): void;
   openProviderSettings(): void;
@@ -33,6 +36,8 @@ export type ChatScreenActions = {
 type ChatControllerInput = ChatScreenModel & {
   changeInput(value: string): void;
   send(): void;
+  answerQuestion(messageId: string, reply: QuestionReply): void;
+  dismissQuestion(messageId: string): void;
   toggleThinking(messageId: string): void;
   reportMessage(surface: AiReportSurface, message: ChatMessage, messages: ChatMessage[]): void;
   openProviderSettings(): void;
@@ -67,6 +72,14 @@ export function useChatController(
   ]);
   const changeInput = useCallback((value: string) => targetsRef.current.changeInput(value), []);
   const send = useCallback(() => targetsRef.current.send(), []);
+  const answerQuestion = useCallback(
+    (messageId: string, reply: QuestionReply) => targetsRef.current.answerQuestion(messageId, reply),
+    [],
+  );
+  const dismissQuestion = useCallback(
+    (messageId: string) => targetsRef.current.dismissQuestion(messageId),
+    [],
+  );
   const toggleThinking = useCallback(
     (messageId: string) => targetsRef.current.toggleThinking(messageId),
     [],
@@ -92,12 +105,16 @@ export function useChatController(
   const actions = useMemo<ChatScreenActions>(() => ({
     changeInput,
     send,
+    answerQuestion,
+    dismissQuestion,
     toggleThinking,
     reportMessage,
     openProviderSettings,
     toggleByokExplanation,
   }), [
+    answerQuestion,
     changeInput,
+    dismissQuestion,
     openProviderSettings,
     reportMessage,
     send,

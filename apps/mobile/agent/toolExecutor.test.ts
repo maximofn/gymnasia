@@ -143,6 +143,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     exercisesRepo: exercises,
     commitStore: async (updater) => { store = updater(store); },
     threadId: "thread_dispatch",
+    claimQuestionSlot: () => true,
   });
   return { output, store, savedFields, deletedKeys, submittedDrafts };
 }
@@ -324,6 +325,20 @@ const dispatchScenarios: Record<string, {
         mostrados: [expect.objectContaining({ item_id: "sentadilla", nombre: "Sentadilla" })],
         no_encontrados: [],
       });
+    },
+  },
+  ask_user: {
+    args: { question: "¿Sigue doliéndote la rodilla?", options: ["Sí", "No", "A veces"] },
+    verify: ({ output, store }) => {
+      expect(JSON.parse(output)).toMatchObject({
+        status: "shown",
+        pregunta_id: "question_test",
+        pregunta: "¿Sigue doliéndote la rodilla?",
+        opciones: ["Sí", "No", "A veces"],
+        texto_libre: true,
+      });
+      // Solo muestra: no guarda nada en el almacén.
+      expect(store.messagesByThread?.thread_dispatch).toBeUndefined();
     },
   },
   read_routines: {

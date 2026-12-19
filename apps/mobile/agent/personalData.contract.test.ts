@@ -32,7 +32,7 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
   // GYM-267 (ticket para dar a Coach el perfil desde el principio): la memoria
   // acompaña al mensaje, pero solo como bloque de datos aparte.
   it("sendMessage solo usa la memoria como bloque de datos, nunca en el system prompt", () => {
-    const body = componentFunctionBody(appSource, "  async function sendMessage() {");
+    const body = componentFunctionBody(appSource, "  async function sendMessage(");
     expect(body.match(/loadPersonalData/g)).toHaveLength(1);
     expect(body).toContain("await loadCoachProfileContext(loadPersonalData, new Date())");
     expect(body).not.toContain("personalDataFields");
@@ -43,7 +43,7 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
   });
 
   it("la traza del envío no vuelca el contenido del prompt", () => {
-    const body = componentFunctionBody(appSource, "  async function sendMessage() {");
+    const body = componentFunctionBody(appSource, "  async function sendMessage(");
     const trace = body.slice(body.indexOf('pushTrace("chatPrompt", "chat-request"'));
     expect(trace).toContain("basePromptChars: systemPromptSelection.content.length");
     expect(trace.slice(0, trace.indexOf("});"))).not.toContain("content:");

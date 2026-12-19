@@ -194,6 +194,14 @@ export type ToolExecutionContext = {
    * que una instrucción que se guarda en la memoria la ha dado él.
    */
   sourceMessageText?: string;
+  /**
+   * Reserva el único hueco de pregunta con botones de la conversación. Devuelve
+   * `false` si ya hay una pendiente, contando las de este mismo turno. Comprueba
+   * y reserva en un solo paso síncrono porque las lecturas se ejecutan en
+   * paralelo: dos `ask_user` del mismo turno no pueden ganar las dos. Lo pone
+   * la app; sin él, `ask_user` se niega a preguntar.
+   */
+  claimQuestionSlot?: () => boolean;
   /** Mensajes de la conversación que Coach ya recibe en esta petición: la búsqueda no los repite. */
   visibleMessageIds?: ReadonlySet<string>;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
@@ -204,6 +212,7 @@ export type ToolExecutionContext = {
   markEffectIndeterminate?: () => void;
 };
 
+import { askUserToolOutput, validateAskUserInput } from "./chatQuestions";
 import {
   describeOutcomeForModel,
   sanitizeFeedbackDraft,
@@ -1574,6 +1583,22 @@ const showExercises: ToolHandler = async (args, context, dependencies) => {
   });
 };
 
+const askUser: ToolHandler = async (args, context, dependencies) => {
+  const validation = validateAskUserInput(args);
+  if (!validation.ok) return toolFailure("invalid_question", validation.message, "correct_arguments");
+  if (!context.claimQuestionSlot) {
+    return toolFailure("question_unavailable", "Ahora no se pueden mostrar preguntas con botones. Pregunta en el texto de tu respuesta.", "choose_alternative");
+  }
+  if (!context.claimQuestionSlot()) {
+    return toolFailure(
+      "question_already_pending",
+      "Ya hay una pregunta esperando respuesta en esta conversación. No hagas otra: espera a que el usuario conteste o siga hablando.",
+      "choose_alternative",
+    );
+  }
+  return askUserToolOutput(dependencies.createId("question"), validation.value);
+};
+
 const readRoutines: ToolHandler = async (_args, context) => {
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de rutinas.", "stop_turn");
   if (context.store.templates.length === 0) return "No hay rutinas de entrenamiento creadas.";
@@ -2454,6 +2479,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   clear_meal: clearMeal,
   search_exercises: searchExercises,
   show_exercises: showExercises,
+  ask_user: askUser,
   read_routines: readRoutines,
   create_routine: createRoutine,
   update_routine: updateRoutine,

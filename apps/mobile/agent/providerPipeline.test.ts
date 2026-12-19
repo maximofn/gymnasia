@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
+import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput } from "./chatQuestions";
 import { sanitizePersonalDataFields } from "./personalData";
 import {
   createAnthropicStreamParser,
@@ -980,6 +981,76 @@ describe("GYM-270: lectura por periodo en los tres proveedores", () => {
         });
       }
       expect(calls).toEqual(["read_diet_settings", "read_diet_settings", "read_diet_period"]);
+    },
+  );
+});
+
+describe("GYM-288: preguntas con botones en los tres proveedores", () => {
+  const RECORDED_ARGS = [
+    '{\\"date\\":\\"2024-04-11\\",\\"data\\":{\\"weight_kg\\":75.5,\\"body_fat_pct\\":18.5}}',
+    '{\\"date\\": \\"2024-04-11\\", \\"data\\": {\\"weight_kg\\": 75.5, \\"body_fat_pct\\": 18.5}}',
+  ];
+  function callFixture(provider: string, args: Record<string, unknown>, round: number): string {
+    const escapedArgs = JSON.stringify(JSON.stringify(args)).slice(1, -1);
+    let raw = readRawFixture(`${provider}-measurement-tool-call.sse`).replaceAll("write_measurement", ASK_USER_TOOL_NAME);
+    const before = raw;
+    for (const recorded of RECORDED_ARGS) raw = raw.replaceAll(recorded, escapedArgs);
+    if (raw === before) throw new Error(`La grabación de ${provider} ya no contiene los argumentos esperados.`);
+    return raw.replaceAll("measurement", `question${round}`).replaceAll("google_call_0", `google_call_question${round}`);
+  }
+
+  it.each(["openai", "anthropic", "google"])(
+    "%s: corrige una pregunta con demasiadas opciones y devuelve la tarjeta que verá el usuario",
+    async (provider) => {
+      const execute = createAgentToolExecutor({
+        loadPersonalData: async () => [], savePersonalData: async () => {},
+        loadMeasurements: async () => [],
+        createId: (prefix) => `${prefix}_test`, getExerciseImageUrl: () => "",
+        submitFeedbackIssue: async () => ({ status: "canceled" }),
+      });
+      const outputs: string[] = [];
+      const executeTool = async (name: string, args: Record<string, unknown>) => {
+        const output = await execute(name, args, { claimQuestionSlot: () => true });
+        outputs.push(output);
+        return output;
+      };
+      let rounds = 0;
+      const valid = { question: "¿Cómo va la rodilla?", options: ["Mejor", "Igual", "Peor"] };
+      const nextFixture = (messages: unknown) => {
+        rounds += 1;
+        const sent = JSON.stringify(messages);
+        if (rounds === 1) {
+          expect(sent).toContain("invalid_tool_arguments");
+          return callFixture(provider, valid, 2);
+        }
+        expect(sent).toContain("question_test");
+        return readRawFixture(`${provider}-measurement-final.sse`);
+      };
+      const initial = callFixture(provider, { ...valid, options: ["a", "b", "c", "d", "e"] }, 1);
+      if (provider === "openai") {
+        await runOpenAIToolLoop({
+          initialInput: [], initialTurn: replayInNetworkChunks(initial, createOpenAIStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createOpenAIStreamParser()),
+        });
+      } else if (provider === "anthropic") {
+        await runAnthropicToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createAnthropicStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createAnthropicStreamParser()),
+        });
+      } else {
+        await runGoogleToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createGoogleStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createGoogleStreamParser()),
+        });
+      }
+      expect(rounds).toBe(2);
+      expect(chatQuestionFromToolOutput(outputs[0])).toBeNull();
+      expect(chatQuestionFromToolOutput(outputs[1])).toEqual({
+        id: "question_test", prompt: valid.question, options: valid.options, allow_free_text: true, status: "open",
+      });
     },
   );
 });
