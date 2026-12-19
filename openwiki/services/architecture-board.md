@@ -1,7 +1,7 @@
 ---
 type: referencia de servicio
 title: Tablero de arquitectura y sincronización con Linear
-description: Documenta el tablero estático versionado que refleja Linear, su única consulta pública a GitHub y la conciliación y publicación revisables. Separa este artefacto editorial de los contratos y el runtime ejecutable de Gymnasia.
+description: Documenta el tablero estático versionado que refleja Linear, su consulta auxiliar a GitHub y la conciliación y publicación revisables. Distingue el espejo editorial y los planes históricos de los contratos y el runtime ejecutable actuales.
 tags: [linear, static-site, planning, github-actions]
 sources:
   - id: openwiki-source-95db82d22801961ce58f4a00
@@ -38,36 +38,39 @@ sources:
     resource: repo://scripts/board-automation/verify-production.mjs
   - id: openwiki-source-2d527a0a2fddf1f1e4422fcf
     resource: repo://scripts/board-automation/workflow-contract.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-19T13:40:42.272Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
 ---
 
 # Tablero de arquitectura y sincronización con Linear
 
-## Propósito y límite
+## Propósito, alcance y autoridad
 
-`arquitectura-agente/` es el tablero de seguimiento publicado en <https://gymnasia-sable.vercel.app/>. Es un sitio estático: la información editorial de tickets, épicas, dependencias y orden de trabajo procede de `data/board.json`, cargado en el navegador; no hay backend, base de datos ni escritura hacia Linear durante esa navegación. Linear es la autoridad si el espejo discrepa.
+`arquitectura-agente/` es un sitio estático publicado en <https://gymnasia-sable.vercel.app/>. Presenta un **espejo editorial** versionado de los tickets del equipo GYM: tickets, épicas, dependencias, relaciones y una recomendación de secuenciación proceden de `data/board.json`. Durante la navegación no hay backend, base de datos ni escritura hacia Linear; si el espejo y Linear discrepan, Linear es la autoridad.
 
-Hay una excepción explícita al carácter puramente versionado de la página: al abrirla, `script.js` consulta sin token las pull requests abiertas del repositorio público `maximofn/gymnasia` mediante la API pública de GitHub. Esa consulta es auxiliar, no retrasa ni modifica el tablero y, si falla, muestra un aviso con enlace a GitHub. No confundir las PR con tickets de Linear ni con estado del producto.
+La instantánea declarada por `meta.updated` es actualmente `2026-12-17`. Tanto esa fecha como los títulos, resúmenes, estados, líneas base y planes de `board.json` describen planificación y contexto editorial histórico; no demuestran que una capacidad esté implementada, desplegada ni se ejecute en el producto. Para contratos y comportamiento ejecutable actuales, véanse [Arquitectura local-first](../architecture/overview.md) y [build, releases y pruebas](../operations/build-release-and-testing.md).
 
-La fecha `meta.updated` de `board.json` identifica la instantánea editorial (actualmente `2026-12-15`). Sus títulos, resúmenes, estados y líneas base son datos de planificación del espejo: no prueban que una función esté implementada, desplegada o se ejecute en Gymnasia. Tampoco es una ruta de la app móvil: el HTML estático carga `script.js`, mientras que `apps/mobile/index.js` registra `App` con Expo. Para el software ejecutable, véase [Arquitectura local-first](../architecture/overview.md).
+La única lectura en vivo de la página es independiente del espejo: `script.js` solicita las PR abiertas del repositorio público `maximofn/gymnasia` a la API pública de GitHub, sin token. Es una lista auxiliar de trabajo de revisión, no tickets de Linear ni evidencia de estado de producto. Un fallo o límite de GitHub deja el tablero disponible y muestra un aviso con enlace a las PR.
 
 | Límite | Responsabilidad |
 | --- | --- |
-| `data/board.json` | Fuente versionada de las proyecciones, relaciones y secuenciación editorial. |
-| `index.html`, `script.js`, `styles.css` | Renderizado e interacción locales; `script.js` también lee las PR abiertas de GitHub. |
-| `linear.py board` | Compara el espejo con Linear y aplica solo cambios mecánicos admisibles. |
-| Workflows y `scripts/board-automation/` | Validan, concilian, despliegan, verifican producción y gestionan alertas. |
+| `data/board.json` | Fuente versionada de las proyecciones y la topología editorial. |
+| `index.html`, `script.js`, `styles.css` | Sitio estático, interacción local y consulta auxiliar de PR. |
+| `linear.py board` | Contrasta el inventario con Linear y limita la escritura automática a cambios mecánicos. |
+| Workflows y `scripts/board-automation/` | Validación, conciliación, propuesta de PR, despliegue, verificación y alertas. |
 
-Para desarrollo se debe servir el directorio por HTTP; la carga de `data/board.json` mediante `fetch` no admite `file://`.
+Para desarrollo, sirva el directorio por HTTP; `fetch("data/board.json")` no funciona con `file://`.
 
-## Contrato editorial y validación de datos
+## Contrato editorial del JSON
 
-El objeto raíz de `board.json` contiene:
+El objeto raíz contiene `meta`, los catálogos `states` y `baselines`, `groups` y `recommendedOrder`:
 
-- `meta`: fecha `updated` (`YYYY-MM-DD`), base HTTPS de enlaces a Linear y `ignore`. Un identificador ignorado debe ser `GYM-n` y no puede estar también representado como nodo.
-- Los catálogos `states` y `baselines`. El primero restringe los estados de tickets y épicas; el segundo describe el punto de partida del código, no un estado de Linear.
-- `groups`: cada grupo tiene identificador, título, `kind` (`epic` o `group`) y tickets. Las épicas tienen ID y estado de Linear; los tickets pueden añadir resumen, dependencias, relaciones, línea base y artículo HTTPS. Las épicas también pueden declarar dependencias y un `order` interno.
-- `recommendedOrder`: fases con `id`, título, justificación y tickets. Es una recomendación editorial, no un planificador ni workflow ejecutable.
+- `meta` incluye la fecha, el equipo, la base HTTPS de enlaces a Linear y `ignore`. Un ID ignorado debe seguir el formato `GYM-n` y no puede estar representado también en el tablero.
+- Un `group` es una `epic` —con ID y estado— o un grupo sin épica. Sus tickets tienen ID, título, estado y, opcionalmente, resumen, línea base, artículo HTTPS, dependencias y relaciones. Las épicas también pueden tener dependencias y un `order` interno.
+- `baselines` expresa cuánto código existía al planificar (`done`, `partial`, `missing`); no es un estado de Linear ni una afirmación sobre el código actual.
+- `recommendedOrder` son fases identificadas, con título, justificación y tickets. Recomienda el orden editorial; no ejecuta ni planifica trabajo.
 
 ```mermaid
 erDiagram
@@ -81,15 +84,15 @@ erDiagram
     TICKET }o--o{ TICKET : references
 ```
 
-*El JSON versionado concentra los datos de las vistas y la topología editorial; las relaciones son referencias, no llamadas en tiempo de ejecución.*
+*Modelo de las referencias editoriales versionadas; no describe llamadas ni entidades del runtime de la aplicación.*
 
-`dependsOn` significa que el nodo declarado está bloqueado por el ID referenciado; puede apuntar a tickets o épicas. `related` aporta solo contexto. La prueba de datos exige IDs únicos, estados y líneas base catalogados, referencias existentes y no autorreferentes, dependencias acíclicas y que ningún ticket `done` dependa de uno abierto. También valida que los `article` sean HTTPS.
+`dependsOn` significa que el nodo declarado está bloqueado por el ID referido; puede referir tickets o épicas. `related` es solo contexto. La validación exige identificadores únicos, estados y líneas base catalogados, referencias existentes y no autorreferentes, dependencias sin ciclos y que un ticket `done` no dependa de uno abierto. También exige HTTPS para `article`.
 
-La hoja de ruta no puede repetir tickets; todo ticket abierto perteneciente a una épica debe aparecer en ella una vez. Si su bloqueador también aparece, debe situarse antes. Por tanto, las altas, bajas y cambios de relaciones requieren juicio editorial sobre grupo, resumen y fase: copiar el inventario de Linear no basta.
+La cobertura de la hoja de ruta es deliberadamente estricta: un ticket abierto de una épica debe aparecer exactamente una vez y, si también se planifica su bloqueador, este debe ir antes. Un alta, una baja o un cambio de relaciones necesita por ello decidir grupo, resumen y fase; copiar el inventario de Linear no es suficiente.
 
-## Carga, estado local y vistas
+## Carga y comportamiento en el navegador
 
-La inicialización descarga `data/board.json` con `cache: "no-cache"`, crea índices en memoria de tickets, bloqueantes, bloqueados y relaciones, inicializa filtros y preferencias, renderiza las proyecciones y solo entonces marca `body[data-ready="true"]`. Un HTTP no exitoso o JSON inválido deja visible el error de carga y no usa una copia alternativa. La carga de PR se inicia sin esperar tras el render del tablero, de modo que un fallo de GitHub no invalida los datos versionados.
+La inicialización obtiene el JSON con `cache: "no-cache"`, construye índices en memoria de tickets, bloqueantes, bloqueados y relaciones, carga preferencias locales y renderiza todas las proyecciones. Solo al final retira el indicador de carga y fija `body[data-ready="true"]`. Un HTTP no exitoso o JSON no parseable deja visible el error y no usa una copia alternativa. La consulta de PR se inicia sin `await` después del render inicial, por lo que su error queda aislado.
 
 ```mermaid
 flowchart TD
@@ -101,18 +104,18 @@ flowchart TD
     Pulls --> PullError["Show PR notice only"]
 ```
 
-*La carga del JSON es el requisito para el tablero; la consulta pública de PR es independiente y degradable.*
+*El JSON es requisito de la interfaz; GitHub solo enriquece el bloque de PR y puede degradarse por separado.*
 
-- **Épicas** es la vista inicial. Busca por identificador, título o resumen y combina búsqueda y estados con AND. El progreso se calcula sobre toda la épica, no sobre el resultado filtrado. Las épicas acabadas —todos sus tickets `done` o `canceled`— empiezan plegadas.
-- **Estado** muestra los mismos tickets en columnas del catálogo de estados; no hay arrastre ni persistencia de una modificación del JSON.
-- **Dependencias** ignora búsqueda y filtros porque representa la topología. Traza aristas de bloqueador a bloqueado, puede incluir relaciones informativas simétricas sin duplicarlas, y sitúa los nodos por la ruta más larga de prerrequisitos. Una guarda evita colgar el navegador si hubiera un ciclo, pero la validez del dato depende de la prueba de aciclicidad.
-- El hash acepta `#epics`, `#states` y `#deps`; un valor desconocido vuelve a épicas. Al seleccionar un nodo del grafo se aíslan sus aristas incidentes.
+- **Épicas** es la vista inicial. Búsqueda y estados se combinan con AND; el progreso se calcula sobre todos los tickets de cada grupo, no sobre el resultado filtrado. Una épica cuyos tickets están `done` o `canceled` empieza plegada.
+- **Estado** coloca los mismos tickets en columnas del catálogo. No hay arrastre ni edición persistente del JSON desde el navegador.
+- **Dependencias** no aplica búsqueda ni filtros, ya que representa la topología. Dibuja aristas de bloqueador a bloqueado, puede añadir relaciones informativas sin duplicarlas y nivela cada nodo según la ruta más larga de prerrequisitos. Una guarda evita que un ciclo bloquee el navegador, pero el contrato de datos prohíbe esos ciclos.
+- El hash admite `#epics`, `#states` y `#deps`; un valor desconocido vuelve a épicas. Seleccionar un nodo del grafo resalta sus aristas incidentes.
 
-**Por dónde seguir** elimina tickets `done` y `canceled`, oculta fases vacías y renumera las supervivientes. Su plegado persiste en `gymnasia.board.roadmapCollapsed`. El bloque de PR también puede plegarse y usa `gymnasia.board.pullsCollapsed`. Si `localStorage` no está disponible, ambas preferencias simplemente dejan de conservarse.
+**Por dónde seguir** omite `done` y `canceled`, oculta fases vacías y renumera las restantes. Sus plegados y los del bloque de PR persisten respectivamente bajo `gymnasia.board.roadmapCollapsed` y `gymnasia.board.pullsCollapsed`; si `localStorage` falla, solo se pierde la preferencia. Las PR se agrupan por revisión solicitada, se ordenan de la más antigua a la más reciente y se marcan tras 30 días; una referencia `GYM-n` en título o rama solo se enlaza si existe en el índice editorial.
 
-## Actualización asistida desde Linear
+## Conciliación con Linear: qué se automatiza y qué requiere criterio
 
-El ciclo local de contraste y validación es:
+El comando `linear.py board` lee todas las páginas de issues del equipo, incluidos archivados, y compara IDs, títulos y estados contra entradas de tickets y épicas del JSON. La paginación rechaza cursores repetidos o ausentes e identificadores duplicados para no concluir sobre un inventario incompleto. Convierte `In Review` a `in_progress`, ya que el tablero tiene cinco columnas y no una sexta para revisión.
 
 ```bash
 npm run test:linear
@@ -123,9 +126,11 @@ npm run test:board
 npm run test:board:e2e
 ```
 
-`board` clasifica el resultado como `clean`, `safe_changes` o `review_required`; la salida humana termina con código 1 ante deriva, mientras que `--format json` produce el contrato `schemaVersion: 1` para automatización. Los cambios de estados y títulos son mecánicos; `In Review` se representa en el tablero como `in_progress`. `--apply-safe` actualiza exclusivamente esos campos y `meta.updated`, y rechaza escribir si detecta altas o bajas. El `--apply` heredado solo cambia estados.
+El informe JSON tiene `schemaVersion: 1` y clasifica el resultado en `clean`, `safe_changes` o `review_required`. La salida humana termina con código 1 si hay deriva; la salida JSON permite que la automatización inspeccione esa deriva sin ese fallo. Los cambios de título y estado son seguros; las altas y bajas requieren revisión. `--apply-safe` solo modifica títulos, estados y `meta.updated`, y se niega a aplicar un subconjunto si detecta inventario distinto. El `--apply` heredado actualiza solo estados.
 
-La aplicación segura se prepara y verifica en memoria antes de persistir. La escritura usa un temporal sincronizado, conserva permisos y lo sustituye con `os.replace`, por lo que no deja `board.json` parcialmente escrito. Un ticket nuevo o eliminado queda fuera de esa vía: debe editarse el JSON y decidir su contenido editorial y ubicación en el orden recomendado antes de pasar los gates.
+Antes de persistir, la aplicación compone y verifica el JSON actualizado en memoria. La escritura sincroniza un temporal, conserva los permisos y lo instala con `os.replace`; una anomalía en la sustitución no debe dejar un `board.json` parcial. Los resúmenes, grupos, dependencias, relaciones y el orden editorial quedan fuera de la vía automática.
+
+## Operación programada, alertas y despliegue
 
 ```mermaid
 flowchart TD
@@ -141,21 +146,17 @@ flowchart TD
     Gates --> Proposal["Create or refresh review PR"]
 ```
 
-*La automatización solo propone cambios de título o estado; inventario y semántica editorial se detienen para revisión humana.*
+*Conciliación desde `main`: el sistema propone cambios mecánicos, pero no fusiona ni resuelve decisiones editoriales.*
 
-## Conciliación, alertas y publicación
+`board-reconcile.yml` se ejecuta cada seis horas en el minuto 17 y también manualmente. Obtiene específicamente `refs/heads/main`, cancela ejecuciones solapadas y contrasta antes producción con `main`. Si hay altas o bajas, abre o reutiliza la alerta y cierra una propuesta automática obsoleta; si producción no coincide byte a byte, también alerta y se detiene.
 
-`.github/workflows/board-reconcile.yml` se ejecuta cada seis horas, en el minuto 17, o manualmente. Obtiene específicamente `refs/heads/main` y cancela ejecuciones solapadas. Para `review_required`, abre o reutiliza una alerta, cierra una propuesta automática obsoleta y falla sin aplicar un cambio parcial. Para estados limpios o cambios seguros, primero exige que producción coincida byte a byte con `main`; una discrepancia también alerta y detiene el flujo.
+Para `safe_changes`, instala dependencias y Chromium, ejecuta `--apply-safe`, exige una segunda comparación `clean` y pasa las puertas antes de crear o refrescar la PR `automation/board-sync`. Si la rama ya existe, el push usa `--force-with-lease`. El workflow nunca hace auto-merge. `automation.mjs` mantiene una única issue de alerta mediante un marcador, cierra duplicados y evita comentarios repetidos con una huella SHA-256 del payload; al recuperar concordancia entre Linear, `main` y producción, comenta y cierra las alertas abiertas.
 
-En `safe_changes`, instala dependencias y Chromium, aplica la actualización, exige una segunda comparación `clean`, pasa los gates y crea o refresca la rama `automation/board-sync`. Si la rama existe, el push se protege con `--force-with-lease`; el workflow no hace auto-merge. Si la deriva desaparece o el informe ya es limpio, cierra la PR automática obsoleta.
+El CI de tablero se ejecuta en PR y en cambios relevantes de `main`, con solo `contents: read`, sin secretos de escritura. Ejecuta `test:linear`, `test:board-automation`, `test:board` y `test:board:e2e`. Sus pruebas de contrato verifican además que las Actions de terceros estén fijadas por commit y que los jobs con Chromium usen `ubuntu-24.04`.
 
-La automatización mantiene un único issue de alerta identificado por marcador: cierra duplicados y evita repetir comentarios con la misma huella SHA-256 del payload. Cuando la conciliación confirma que Linear, `main` y producción vuelven a coincidir, comenta y cierra las alertas abiertas.
+El despliegue se activa desde `main` al cambiar archivos publicables o manualmente, y se serializa con el grupo `board-production`. Repite las cuatro puertas, comprueba que Vercel resuelve exactamente el proyecto `gymnasia` y verifica sus IDs contra secretos antes de desplegar. No hay build: `vercel.json` sirve los archivos con URLs limpias y sin barra final.
 
-El CI se ejecuta en PR y en cambios relevantes de `main`, con solo `contents: read` y sin secretos de escritura. Ejecuta, en este orden, `test:linear`, `test:board-automation`, `test:board` y `test:board:e2e`. Los contratos de workflow también comprueban que las Actions de terceros estén fijadas a commits y que los jobs con Chromium usen `ubuntu-24.04`.
-
-El despliegue se activa desde `main` cuando cambia un archivo publicable o manualmente; se serializa mediante `board-production`. Repite los cuatro gates, resuelve el proyecto Vercel esperado `gymnasia` y verifica sus IDs contra los secretos configurados antes de desplegar. No hay build: `vercel.json` sirve los archivos con URLs limpias y sin barra final.
-
-Tras el despliegue, `verify-production.mjs` obtiene la raíz canónica y `/data/board.json` sin caché, confirma el título esperado y compara el SHA-256 remoto con el archivo local. Usa hasta 12 intentos separados por cinco segundos para tolerar propagación, conserva hashes, commit, URL e intentos en el resumen y guarda la evidencia como artefacto 30 días. Un error o hash distinto abre/actualiza la alerta y falla el workflow.
+Tras desplegar, `verify-production.mjs` pide la raíz canónica y `/data/board.json` sin caché, confirma el título esperado y compara el SHA-256 remoto con el archivo local. El despliegue usa hasta 12 intentos separados por cinco segundos para tolerar propagación; registra hashes, commit, URL e intentos como evidencia y la conserva como artefacto 30 días. Un error o hash desigual abre o actualiza la alerta y falla el workflow.
 
 La recuperación manual excepcional es:
 
@@ -163,10 +164,13 @@ La recuperación manual excepcional es:
 npm exec --yes -- vercel@59.16.0 deploy --prod --yes --cwd arquitectura-agente
 ```
 
-La ruta ordinaria es el workflow porque incluye gates, verificación del destino y comprobación del contenido publicado. Para verificar manualmente la versión canónica, solicite `/`, no `/index.html`.
+La vía ordinaria es el workflow, porque incluye puertas, comprobación de destino y comprobación del contenido publicado. Con `cleanUrls`, la comprobación manual de la versión canónica debe solicitar `/`, no `/index.html`.
 
-## Pruebas enfocadas
+## Pruebas que protegen el contrato
 
-`npm run test:board` ejecuta `node --test` sobre el contrato de `board.json`: catálogos, IDs, referencias, duplicados, ciclos, coherencia de cierres y cobertura, unicidad y orden de `recommendedOrder` y de los órdenes internos de épicas.
+- `npm run test:linear` cubre el informe de conciliación, la paginación, la conversión de estados, la aplicación quirúrgica, el rechazo de cambios parciales y la escritura atómica.
+- `npm run test:board` usa `node --test` sin dependencias para validar el contrato editorial: catálogos, IDs, referencias, ciclos, coherencia de cierres, órdenes internos y cobertura, unicidad y precedencia de `recommendedOrder`.
+- `npm run test:board:e2e` sirve el directorio por HTTP en `127.0.0.1:8123` —configurable mediante `BOARD_E2E_PORT`— y usa Playwright/Chromium. Intercepta GitHub para no depender de red y comprueba las tres vistas, filtros, plegados persistentes, grafo, degradación aislada de GitHub y ausencia de desbordamiento a `390x844`.
+- `npm run test:board-automation` comprueba los contratos de alertas, checksum y workflows.
 
-`npm run test:board:e2e` levanta un servidor HTTP local en `127.0.0.1:8123` (configurable mediante `BOARD_E2E_PORT`) y usa Playwright/Chromium. Sirve el directorio tal como lo haría Vercel, intercepta la API de GitHub para no depender de la red y comprueba las tres vistas, filtros, plegados persistentes, grafo, error aislado de GitHub, errores de página y ausencia de desbordamiento a `390x844`. Estas pruebas validan el sitio estático y su integración pública auxiliar; no prueban el runtime Expo ni los contratos ejecutables de Gymnasia.
+Estas pruebas establecen el comportamiento del sitio estático y de su automatización. No validan el runtime Expo, las funciones descritas en tickets ni que el producto haya alcanzado los resultados planeados.

@@ -107,11 +107,11 @@
       "completedRunId": "1b9418f6-8ad0-4157-80bb-ae3905cb3dee"
     },
     "/openwiki/operations/build-release-and-testing.md": {
+      "gitHead": "d89ccc2f030761695a246184e6c229d0d34ec522",
+      "sourceFingerprint": "sha256:ff57a6f4021165083c2765afea81ba51af3af2ee9df070b3823bb61236e70c48",
       "pageVersion": "sha256:19e551134f5590671d6c127285fc00d500d088cac2ad40f12a68367e20101ebb",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "1fc47d5c-18a7-4fe2-a022-84858508b686",
-      "gitHead": "8b5490d7f1b8decee29b35d9abd5bc9389f475bd",
-      "sourceFingerprint": "sha256:3b66fd5f48e6117525df0127baea155c4d8ce04db6a1aaeb28dd394737091080"
+      "completedRunId": "1fc47d5c-18a7-4fe2-a022-84858508b686"
     },
     "/openwiki/operations/openwiki-automation.md": {
       "gitHead": "e08ed60de1823edc8e4ef57c6f0ad291883786c8",
@@ -121,11 +121,11 @@
       "completedRunId": "99235206-a8d0-4e3c-aab3-7ef78af66327"
     },
     "/openwiki/operations/prompt-policy-governance.md": {
+      "gitHead": "d89ccc2f030761695a246184e6c229d0d34ec522",
+      "sourceFingerprint": "sha256:ff57a6f4021165083c2765afea81ba51af3af2ee9df070b3823bb61236e70c48",
       "pageVersion": "sha256:072b81c13885eaa33cd3d58fed2d65959b998b09cce12a450963dda2c29d7b2b",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "1fc47d5c-18a7-4fe2-a022-84858508b686",
-      "gitHead": "8b5490d7f1b8decee29b35d9abd5bc9389f475bd",
-      "sourceFingerprint": "sha256:3b66fd5f48e6117525df0127baea155c4d8ce04db6a1aaeb28dd394737091080"
+      "completedRunId": "1fc47d5c-18a7-4fe2-a022-84858508b686"
     },
     "/openwiki/operations/runtime-behavior.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
@@ -135,25 +135,25 @@
       "completedRunId": "56c1fac1-f03d-4266-b723-22128d98190c"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "23559e70e1a32c8366809e08a6c0e09dcd43f995",
-      "sourceFingerprint": "sha256:ebfb9f5b6bded2d544e9ad0cab2c2038489fd43e81e927a6093652f7ea01a770",
-      "pageVersion": "sha256:ed76fa4be1aaad38a75aa8e81cabcaac926a7f1736b993319d56cc938256c446",
+      "pageVersion": "sha256:8b8af3996ae6c65df17d70f2fd711d7659a3e47e01c684ded9c72c1f5851efd4",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "7d7e751b-f7c3-4640-ba78-348245517307"
+      "completedRunId": "f1ef23f6-8d67-4277-9469-0068d1054bee",
+      "gitHead": "d89ccc2f030761695a246184e6c229d0d34ec522",
+      "sourceFingerprint": "sha256:ff57a6f4021165083c2765afea81ba51af3af2ee9df070b3823bb61236e70c48"
     },
     "/openwiki/services/anthropic-proxy.md": {
-      "gitHead": "23559e70e1a32c8366809e08a6c0e09dcd43f995",
-      "sourceFingerprint": "sha256:ebfb9f5b6bded2d544e9ad0cab2c2038489fd43e81e927a6093652f7ea01a770",
-      "pageVersion": "sha256:51a651c54c24665ad30fee73653de0489f039a6076a5b2530aef68cfae10ad64",
+      "pageVersion": "sha256:1f929b83a5fe4d8cfaf323281628d1c30e07fb570b62bae7b98a98105351e1b3",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "7d7e751b-f7c3-4640-ba78-348245517307"
+      "completedRunId": "f1ef23f6-8d67-4277-9469-0068d1054bee",
+      "gitHead": "d89ccc2f030761695a246184e6c229d0d34ec522",
+      "sourceFingerprint": "sha256:ff57a6f4021165083c2765afea81ba51af3af2ee9df070b3823bb61236e70c48"
     },
     "/openwiki/services/architecture-board.md": {
-      "gitHead": "23559e70e1a32c8366809e08a6c0e09dcd43f995",
-      "sourceFingerprint": "sha256:ebfb9f5b6bded2d544e9ad0cab2c2038489fd43e81e927a6093652f7ea01a770",
-      "pageVersion": "sha256:706f3733eefae40df09c057427ed924286bff00a39e1f6f4696542c0e6ddcb37",
+      "pageVersion": "sha256:3556c92e78bbb2054c157a994b218d3705a4b965ab056337610fe577976ebbf6",
       "completedBy": "openwiki/0.6.0",
-      "completedRunId": "7d7e751b-f7c3-4640-ba78-348245517307"
+      "completedRunId": "f1ef23f6-8d67-4277-9469-0068d1054bee",
+      "gitHead": "d89ccc2f030761695a246184e6c229d0d34ec522",
+      "sourceFingerprint": "sha256:ff57a6f4021165083c2765afea81ba51af3af2ee9df070b3823bb61236e70c48"
     },
     "/openwiki/services/feedback-worker.md": {
       "gitHead": "79e7a359074ac2702cc2d9b3332c98425db6fdec",
