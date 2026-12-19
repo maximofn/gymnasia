@@ -24,7 +24,10 @@ sources:
     resource: repo://scripts/catalogs/generate.mjs
   - id: openwiki-source-92ee27e969d35b12e4aae573
     resource: repo://scripts/data-inventory/check.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-19T13:40:42.272Z
 ---
 
 # Guía rápida para cambiar Gymnasia
@@ -32,6 +35,8 @@ generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
 Gymnasia tiene una única aplicación de producto en `apps/mobile`, registrada por `index.js` para Android, iOS y web. Es *local-first*: los datos de entrenamiento, dieta, medidas, conversaciones, preferencias y la configuración BYOK son del cliente; no hay una API de producto ni sincronización central obligatoria. Antes de añadir red, identidad, sincronización o una dependencia remota, lea [Arquitectura local-first y fronteras del sistema](architecture/overview.md).
 
 Esta página enruta una tarea; no sustituye el contrato de su dominio. El código, sus checks y sus pruebas ejecutables son la fuente de verdad. `arquitectura-agente/`, planes, roadmaps e informes históricos pueden servir para investigar, pero no definen el comportamiento del producto.
+
+Para acotar un cambio, primero identifique en la tabla el sistema que posee el contrato; siga su página hasta los invariantes y la prueba focalizada, y añada después los controles transversales que cruce (límites móviles, inventario de datos, configuración nativa o política). No sustituya esa evidencia por una exportación web o por una suite raíz verde.
 
 ## Arranque y señal inicial
 

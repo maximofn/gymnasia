@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:80fc9ea9ffd783ef6cfb06c3d0aa87cbbb6c10d542aff268aa46bcb2f208d37e",
+  "pageVersion": "sha256:1f929b83a5fe4d8cfaf323281628d1c30e07fb570b62bae7b98a98105351e1b3",
   "claims": [
     {
       "id": "claim_beb8f10affb7442c81b2686ddfefa831",
@@ -34,15 +34,19 @@
     },
     {
       "id": "claim_01cc9a9e28be4b2bbe222f6d4821e3b4",
-      "statement": "El proxy se niega a arrancar con un host no loopback y rechaza con `403` las solicitudes de clientes con IP demostrablemente remota antes de que alcancen Anthropic, de modo que una exposición mediante otra configuración de Uvicorn no autoriza tráfico remoto.",
+      "statement": "El proxy rechaza con código 2 al arrancar si `ANTHROPIC_PROXY_HOST` es una IP literal no loopback y rechaza con `403` las solicitudes de clientes con IP demostrablemente remota antes de que alcancen Anthropic; hosts no IP se aceptan deliberadamente en el comprobador para no bloquear arneses de prueba o sockets Unix, pero CORS no autoriza tráfico remoto.",
       "evidence": [
         {
-          "resource": "repo://apps/anthropic_proxy/cors-proxy.py#L193-L220",
-          "version": "repo-lines-v1:sha256:ff47e8ba5acb46a24f7275bcfa2958261dca995bed73c788fdd950522d295ceb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzJlYWQxYzU4ZmQ0NGRkNzFkMmJhYTExMTVlNTNjNWI5MTE1MjM4YTE1ZDA3ZTljMzMzNGUzODFkNDMxOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzk2NWE0ZDljMzVkNjczNGIzNmQyYTFkMjkzNzk5MWY3MmQ1MWYwZjhmMWI0ZGM1ZWI3NDU5Y2M2MTBkOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMjdlNzBlY2NlNDk2YmRmY2RhZWFjYzJiMmQ1YTU0NjI5MmY3ZjM4NjVjNGZjN2QwNGQ2MDYxNGYyOGZiMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyOTBiMmZiNzFlMjhhMGEyMGM1OGVkZWUxNWY2Zjc1YzcyNTczMjE4MDEwYjRjYmFhMGE4OTExNTI5OTllOTgifQ"
+          "resource": "repo://apps/anthropic_proxy/cors-proxy.py#L193-L253",
+          "version": "repo-lines-v1:sha256:f17a36a068e7f75e5ccb0a6281af6453c8049a462983035f662597f9cd6cfb19:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzJlYWQxYzU4ZmQ0NGRkNzFkMmJhYTExMTVlNTNjNWI5MTE1MjM4YTE1ZDA3ZTljMzMzNGUzODFkNDMxOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMjdlNzBlY2NlNDk2YmRmY2RhZWFjYzJiMmQ1YTU0NjI5MmY3ZjM4NjVjNGZjN2QwNGQ2MDYxNGYyOGZiMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNzhiNmE5MmMwMTg0YjZmZjcxMGNkMjI0MzY5OTJkZGFkM2U0OGU2MTRiYTNkODlmNmY4ZGYyMmQyNjE3OTUifQ"
         },
         {
           "resource": "repo://apps/anthropic_proxy/cors-proxy.py#L574-L592",
           "version": "repo-lines-v1:sha256:4711cd752627ca299bbd9e7d15a755e42155eb789c828dd2b2e1d1e875c082de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODZmZjVjZjkzNjNiNDQyOTMzNjgwM2IyYzk2MGU3M2RhOGM0N2ZhMGM2ZjY3NjU4ZDE0YjMyM2NkMjJkMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliN2E3OGZiNDEyOGFiNGIxYzhiMGM1ZTEwZTQwZDM4NjI3NWI4OGUwZDBiZDY3NTRiNjdiYjgwMTRhZjg4MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/anthropic_proxy/tests/test_request_validation.py#L185-L209",
+          "version": "repo-lines-v1:sha256:09446def0c0e2308f9c4e275897bfb429e1534fbcd8ab857ff02f43b3eb988f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMmJmODQyMTlhMDgyN2VkNWYyYmE0NjMxNTRlYmJlMDU3NWEyOTBlODE5NGU5YjIzMjQ2ZjUzMTI2ZjkxNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZGVjZWU1NzRkNGVkMjIxZjM1YzcxMTIyYzFlM2ZlNTQ0N2Y5ZWI1MDYyY2YxNjdmNmI0MjA4YjQ0YmZkMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZTJiNjdmYzA2ZTI4ZmMzNzU2MDI0MjdiMzFiNjA4NDAxNTM5NjA3YmJmOWYxOWY3Y2U4M2UzYThkNzhkZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMDNhNWJiNjgwYmQ4NjM1ZjYzYzNlZWY3NWY2NTU4NjRhMWI4OTVhOWU0YmIyMjEzMjI3ZGJlNzYyNjJjYTEifQ"
         },
         {
           "resource": "repo://apps/anthropic_proxy/tests/test_solo_local.py#L14-L64",
@@ -365,16 +369,16 @@
       "statement": "El cliente puede instrumentar el bucle de herramientas mediante un sumidero de diagnósticos: la integración principal lo conecta a `pushTrace` y emite métricas de vueltas, tamaño y tokens de contexto, duración y resultado de llamadas, sin argumentos, resultados, texto de usuario/modelo ni identificadores de proveedor; un fallo del sumidero no debe alterar el chat.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1721-L1744",
-          "version": "repo-lines-v1:sha256:b6cb313a45787ac7219e61c60beb7675b41575700f7b01a13e0fca395d5d88a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDU5MjIxM2VhNjljZjYyNmVjZmI2M2JmNzFlMGY5ZDU4Yzk0OTQxMWJjZDk5YWJjZTdjMDczNDk4NjNkZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmN2RlNGM2ZGQ2NzA1MWI1ODZkNTg3YjkzMzY2NWNhZTM4MjFiYjNhOGE5NjIxMTA1ZmEzZGVmYmY3ZWNmMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMifQ"
+          "resource": "repo://apps/mobile/App.tsx#L1904-L1929",
+          "version": "repo-lines-v1:sha256:987bebf1574f8464d2b7e53ab6030b261abbc8e09e96ac40f323595c8b5813f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDU5MjIxM2VhNjljZjYyNmVjZmI2M2JmNzFlMGY5ZDU4Yzk0OTQxMWJjZDk5YWJjZTdjMDczNDk4NjNkZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmN2RlNGM2ZGQ2NzA1MWI1ODZkNTg3YjkzMzY2NWNhZTM4MjFiYjNhOGE5NjIxMTA1ZmEzZGVmYmY3ZWNmMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmMDc0MGQyZWE1ZjZhMDRiMTk3YjVlOGEwMDIyNGQ5ZWJhMzhmZjBiMjBhMTYyYWIzZWZkMDRjODQxZTNiMzQifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolClient.metrics.test.ts#L236-L263",
           "version": "repo-lines-v1:sha256:6cf861fd79aece31b0e6f6607380d83f087ed92658f1e21dd9072d933978caf8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzI0NWE3NTMwNTQ3OThkZThiZWE3MDRlYzBlMGE3ZDg1MjJjMzQ3ZmM2YWI4MWNkMTQ3YjYyOWRmODhkZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyNTdhMjU4NWY0NmQwNTgzYjIxZDg3NjA5Y2IxNDMzNTgwMWVmY2Q4NjU4YTk3ODFlMWEzMDY1NjM1NjQzNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0YzJiZTZkYzhhOTM2M2ViZTM0M2Y3OTdjZjE3NTg3MmI5YTI1Zjg3YzkxM2Q3Y2Y0YzZiYzdkZDVmNzE3NWEifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/providerToolClient.ts#L84-L107",
-          "version": "repo-lines-v1:sha256:22f10f50f5a1a5dc07f3a411642754d93c7f1be097995376c49d0fa5fb9aa9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YmM2MDQ2YWVlOTcxMjc0N2ZiOTk4NmE0Y2RkNzlmYjg5MzkyY2MwMTgwMjA0OTgyYzNhMjRkZTEyYjA1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNTlkNzg3ODQ0YzEzNmEyM2RjNDkzYjdjY2M5N2E2MDkwYzA4ZDgyY2M1ZjVlNWJkYTI4ZjU2NmYzYmQwMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYzlmZjVmNDhmNjM3YzJmMDI1ZTczNDI2ZDM5ZjZkMzU2OWMwMDk3Y2MxMmM4ZDBlZTMxZjQ2MzIzMWI0YWMifQ"
+          "resource": "repo://apps/mobile/agent/providerToolClient.ts#L84-L113",
+          "version": "repo-lines-v1:sha256:13fa1466efa4b8a5e5a87966ad3c38ff9cf9a099b65cdfe92424236db344b54a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YjQ0ZjE2NDYyNTE0NWE2MjU0NjNkNGQ5NTVjMGU5MmI5NzYwNDU4Njg0NGEzYWYxZTA3MjNhZDAyOTJmY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYzlmZjVmNDhmNjM3YzJmMDI1ZTczNDI2ZDM5ZjZkMzU2OWMwMDk3Y2MxMmM4ZDBlZTMxZjQ2MzIzMWI0YWMifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L243-L334",
@@ -389,6 +393,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-16T03:17:17.876Z"
+    "at": "2026-12-19T13:40:42.272Z"
   }
 }
