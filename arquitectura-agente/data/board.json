@@ -1367,6 +1367,17 @@
           ]
         },
         {
+          "id": "GYM-298",
+          "title": "Google a veces anuncia una pregunta con botones sin mostrarla",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Con Google, Coach a veces dice que deja una pregunta con botones pero no la muestra (3 de 10 en la QA): hay que medirlo bien y, si se repite, corregirlo en las instrucciones o en la app.",
+          "dependsOn": [
+            "GYM-288"
+          ],
+          "related": []
+        },
+        {
           "id": "GYM-289",
           "title": "Consolidar la memoria de Coach proponiendo cambios que aprueba el usuario",
           "state": "backlog",
@@ -4667,6 +4678,7 @@
         "GYM-267",
         "GYM-287",
         "GYM-288",
+        "GYM-298",
         "GYM-289",
         "GYM-255"
       ]
