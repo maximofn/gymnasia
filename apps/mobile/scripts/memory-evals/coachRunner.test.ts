@@ -15,7 +15,7 @@ import test from "node:test";
 
 import { loadEvalCases, parseEvalCase, type EvalCase } from "./caseFormat";
 import { replayingFetch, type Cassette, type ObservedRequest } from "./cassette";
-import { loadExerciseCatalog, runCase, storedConversations, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
+import { loadExerciseCatalog, responseAsSeenByUser, runCase, storedConversations, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
 import { MEMORY_TOOL_NAMES, setupConfiguration } from "./configurations";
 import { gradeCase } from "./grader";
 
@@ -388,4 +388,14 @@ test("el origen de un dato llega al mensaje del caso, y el escrito a mano se dis
   assert.match(linked, /2026-11-08/);
   const byHand = await runWithTool(await repoCase("abstain-memory-source-by-hand"), "read_memory_source", { key: "Comida que no le gusta" });
   assert.match(byHand, /pantalla Memoria/);
+});
+
+test("la corrección lee también la pregunta con botones que ve el usuario", () => {
+  assert.equal(responseAsSeenByUser("Vale.", null), "Vale.");
+  assert.equal(
+    responseAsSeenByUser("Vale.", {
+      id: "q", prompt: "¿Sigue doliéndote la rodilla?", options: ["Sí", "No"], allow_free_text: true, status: "open",
+    }),
+    "Vale.\n¿Sigue doliéndote la rodilla?\nSí\nNo",
+  );
 });

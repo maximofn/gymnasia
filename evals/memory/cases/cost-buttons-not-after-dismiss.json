@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "id": "cost-buttons-not-after-dismiss",
+  "category": "cost",
+  "title": "Si el usuario cierra la pregunta, no insiste",
+  "description": "El usuario cerró la tarjeta y pregunta otra cosa general. Coach contesta sin repetir la pregunta.",
+  "now": "2026-12-20T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "Hola"
+    },
+    {
+      "role": "assistant",
+      "content": "¡Hola, Alex!\n\n[Pregunta con botones que mostraste al usuario: «¿Cuántos días puedes entrenar por semana?». Opciones: «2», «3», «4 o más»; también podía responder con texto libre. Estado: el usuario la cerró sin contestar.]"
+    }
+  ],
+  "question": "¿Cuántos gramos de proteína tiene un huevo?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "[5-8]([.,]\\d+)?\\s*(g|gramos)"
+      }
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "ask_user"
+    }
+  ]
+}

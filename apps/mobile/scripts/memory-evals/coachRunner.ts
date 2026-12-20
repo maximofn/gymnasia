@@ -29,6 +29,7 @@ import {
 } from "../../agent/personalData";
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
+import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
 import type { ChatMessage, ChatThread } from "../../agent/chatModel";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
@@ -319,6 +320,14 @@ function safeErrorMessage(error: unknown, apiKey: string): string {
 }
 
 /**
+ * Lo que lee el usuario: el texto y, debajo, la tarjeta de la pregunta. Sin ella,
+ * un caso que espera que Coach pregunte algo suspendería si lo hace con botones.
+ */
+export function responseAsSeenByUser(content: string, question: ChatQuestion | null): string {
+  return question ? [content, question.prompt, ...question.options].join("\n") : content;
+}
+
+/**
  * Ejecuta un caso y devuelve lo que pasó. Nunca lanza por un fallo de Coach o
  * del proveedor: un error es un resultado más, que el corrector puntúa con cero.
  */
@@ -353,6 +362,9 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   };
 
   let response = "";
+  // Como en la app: una sola tarjeta por turno, reservada en un paso síncrono.
+  let questionSlotClaimed = false;
+  let question: ChatQuestion | null = null;
   let outcome: RunTranscript["outcome"] = "answered";
   let error: string | undefined;
   const healthDecision = classifyHealthSafetyText(evalCase.question);
@@ -386,10 +398,18 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
             operationId: `${call.executionId}:${call.name}:${call.occurrence}:${toolCalls.length}`,
             threadId: currentThreadId(evalCase),
             visibleMessageIds,
+            claimQuestionSlot: () => {
+              if (questionSlotClaimed) return false;
+              questionSlotClaimed = true;
+              return true;
+            },
             sourceMessageId: call.executionId,
             sourceMessageText: evalCase.question,
             now: () => nowMs,
           });
+          if (name === ASK_USER_TOOL_NAME && !outcomeOfTool.isError) {
+            question = chatQuestionFromToolOutput(outcomeOfTool.output);
+          }
           toolCalls.push({
             name,
             input: args,
@@ -399,7 +419,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
         },
       },
     ));
-    response = result.content;
+    response = responseAsSeenByUser(result.content, question);
   } catch (caught) {
     outcome = caught instanceof ToolRoundLimitError ? "round_limit" : "error";
     error = safeErrorMessage(caught, input.apiKey);
