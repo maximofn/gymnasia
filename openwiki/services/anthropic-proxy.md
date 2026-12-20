@@ -56,7 +56,10 @@ sources:
     resource: repo://scripts/anthropic-proxy/check.mjs
   - id: openwiki-source-06bd7c851908a218f4ac8a15
     resource: repo://scripts/anthropic-proxy/check.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-11-28T16:28:10.728Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-19T13:40:42.272Z
 ---
 
 # Proxy Anthropic y frontera de transporte
@@ -89,9 +92,9 @@ sequenceDiagram
 
 ## Límite de red y CORS
 
-El proceso arranca por defecto en `127.0.0.1:8000`. `ANTHROPIC_PROXY_HOST` y `ANTHROPIC_PROXY_PORT` permiten modificar host y puerto, pero un host que no sea loopback termina el proceso con código 2. El middleware aplica el mismo límite por solicitud: una IP que pueda demostrarse remota recibe `403` antes de validación o de contactar el upstream. La defensa sigue activa aunque se intente lanzar Uvicorn con una interfaz más amplia, desde un contenedor o detrás de un túnel.
+El proceso arranca por defecto en `127.0.0.1:8000`. `ANTHROPIC_PROXY_HOST` y `ANTHROPIC_PROXY_PORT` permiten modificar host y puerto. Antes de arrancar, el mismo comprobador de loopback rechaza con código 2 una **IP literal** que pueda demostrar no local. El middleware lo aplica además por solicitud: una IP de cliente demostrablemente remota recibe `403` antes de validación o de contactar el upstream. Así, lanzar Uvicorn con una interfaz más amplia, desde un contenedor o detrás de un túnel no autoriza tráfico remoto.
 
-Un host ausente o que no se puede interpretar como IP se acepta para no romper `TestClient` ni sockets Unix; no es una autorización para publicar el servicio. CORS permite cualquier origen, método y cabecera para que un navegador local pueda realizar el preflight, pero ese permiso de origen no invalida el cerrojo de cliente loopback. Por tanto, **no se debe exponer el puerto ni usarlo como puente de credenciales entre máquinas**.
+Un host ausente o que no se puede interpretar como IP se acepta para no romper `TestClient` ni sockets Unix; por esa misma razón, esa comprobación previa no rechaza un nombre de host antes de que Uvicorn intente resolverlo o enlazarlo. No es una autorización para publicar el servicio. CORS permite cualquier origen, método y cabecera para que un navegador local pueda realizar el preflight, pero ese permiso de origen no invalida el cerrojo de cliente loopback. Por tanto, **no se debe exponer el puerto ni usarlo como puente de credenciales entre máquinas**.
 
 El guard rail `npm run check:anthropic-proxy` busca y rechaza infraestructura de despliegue dentro del directorio del proxy, workflows que lo arranquen o publiquen y un destino fijo del proxy en el inventario de red. Una necesidad real de backend compartido requiere una excepción explícita y un diseño de autenticación, aislamiento de secretos y operación propios; no debe reutilizarse este archivo local como atajo.
 

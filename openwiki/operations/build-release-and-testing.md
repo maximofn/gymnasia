@@ -80,6 +80,8 @@ sources:
     resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
+  - id: openwiki-source-f7d9b2cc46546182bad70d3f
+    resource: repo://scripts/production-release/google-play-receipt.mjs
   - id: openwiki-source-45c16db7a918783b8b3616ab
     resource: repo://scripts/production-release/local-build.test.mjs
   - id: openwiki-source-5bb7a7442c09c2e571325b53
@@ -102,7 +104,10 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T03:17:17.876Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-17T14:43:20.140Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-17T14:43:20.140Z
 ---
 
 # Build, release y estrategia de pruebas
@@ -184,9 +189,9 @@ El workflow `build-apk.yml` se inicia manualmente o por cambios empaquetables ba
 
 1. **Fuente.** `validate-production` hace checkout del commit seleccionado y `verify:production-source` exige la fuente autorizada para los perfiles `production`/AAB y `production-apk`/APK. Sus gates incluyen política de prompt, permisos y configuración nativa, salud, inventario, legales, prompt integrado, `npm test`, OpenWiki, tests de release, TypeScript, exportación Android y las E2E de agente y entrenamiento. Un gate que falle, o que ensucie el checkout, invalida la evidencia.
 2. **Build.** Tras la aprobación del environment `Production`, `compile-android` hace checkout del SHA ya validado en el runner exclusivo y construye primero AAB y después APK con `eas build --local` dentro de la VM desechable. Los binarios y sus metadatos se tratan como entradas no confiables para el siguiente job.
-3. **Artefacto.** `verify-artifacts` descarga los resultados a cuarentena y ejecuta `verify:production-artifact`. Para AAB verifica el hash y versión fijados de `bundletool`, valida el bundle, extrae manifest y comprueba la firma JAR; para APK usa `apkanalyzer`, `apksigner` y `aapt2`. El verificador enlaza el artefacto con la evidencia de fuente y revisa tipo, tamaño, SHA-256, MIME, nombre publicado, package, SDK, versión, certificado, permisos fusionados, sonidos, snapshot de política, R8 en AAB y alineación de bibliotecas nativas.
-4. **Promoción.** Solo un resultado de artefacto aprobado puede continuar. Para `play`, la transacción conserva la intención antes del envío y los estados inciertos requieren adoptar el `submissionId` correcto, en vez de volver a subir bytes desconocidos. Para `github-apk`, se validan ambos formatos pero se publica únicamente el APK. Ningún destino prueba por sí mismo la instalación ni garantiza la disponibilidad pública final.
+3. **Artefacto.** `verify-artifacts` descarga los resultados a cuarentena y ejecuta `verify:production-artifact` para cada pata. Para AAB verifica el hash y versión fijados de `bundletool`, valida el bundle, extrae manifest y comprueba la firma JAR; para APK usa `apkanalyzer`, `apksigner` y `aapt2`. El verificador enlaza el artefacto con la evidencia de fuente y revisa tipo, tamaño, SHA-256, MIME, nombre publicado, package, SDK, versión, certificado, permisos fusionados, sonidos, snapshot de política, R8 en AAB y alineación de bibliotecas nativas. Además, la transacción exige que AAB y APK validados tengan el mismo `versionCode`.
+4. **Promoción.** Solo un resultado de artefacto aprobado puede continuar. Para `play`, la transacción persiste la intención antes de contactar EAS; un estado incierto exige adoptar el `submissionId` correcto en vez de volver a subir bytes desconocidos. Tras terminar EAS, `google-play-receipt.mjs` consulta con la cuenta de servicio auditada el AAB de ese `versionCode`, su SHA-256 y la versión `completed` del track esperado; crea un *receipt* antes de publicar la release de GitHub. Para `github-apk`, se validan ambos formatos pero se publica únicamente el APK y no se contacta Google Play.
 
-La verificación de artefacto es una comprobación de bytes y de contrato de publicación. Tras una release —y siempre que cambien permisos, alarmas, notificaciones, audio, persistencia, migraciones o intercambio de archivos— instale o actualice en un dispositivo representativo. Compruebe versión, conservación y migración de datos, solicitudes de permisos y comportamiento de sistema. Esa prueba en dispositivo es la evidencia que falta a los tests, al prebuild y al análisis del AAB/APK.
+El recibo de Google Play acredita que el AAB exacto se observa en el track configurado, no que Google lo haya revisado, que sea público o que funcione en un teléfono. La verificación de artefacto tampoco instala ni actualiza la app: es una comprobación de bytes y de contrato de publicación. Tras una release —y siempre que cambien permisos, alarmas, notificaciones, audio, persistencia, migraciones o intercambio de archivos— instale o actualice en un dispositivo representativo. Compruebe versión, conservación y migración de datos, solicitudes de permisos y comportamiento de sistema. Esa prueba en dispositivo es la evidencia que falta a los tests, al prebuild, al análisis del AAB/APK y al recibo del proveedor.
 
 Para gobierno de política consulte [Gobierno de cambios sensibles y política de prompt](prompt-policy-governance.md); para iniciar el entorno local, [Inicio rápido](../quickstart.md); y para el contexto de la aplicación, [Shell de aplicación móvil](../mobile/application-shell.md).
