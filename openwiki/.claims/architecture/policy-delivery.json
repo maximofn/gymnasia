@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6bc01b55235120c0c51a740f504216394785cdf1f8b6a556a375af9938a870ca",
+  "pageVersion": "sha256:8ad68c40e22d44d6703e62b2711e5a2b243c3ff2256ccc85899613394f65f0ad",
   "claims": [
     {
       "id": "claim_531b0801ff69469ba48c4b25cec7318c",
@@ -183,16 +183,16 @@
       "statement": "El lease del agente une y congela profundamente el prompt, la política sanitaria fusionada, el contexto de activación y el estado de una misma selección; los envíos del chat principal, el asistente de alimentos y el mini chat lo adquieren antes de clasificar la entrada sanitaria de un turno.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L2070-L2081",
+          "resource": "repo://apps/mobile/App.tsx#L2105-L2116",
           "version": "repo-lines-v1:sha256:08d324fd955fc9ae0f707fdb9621198fc7dbe1ecf714fda044e707e9f1b14f6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4N2I5ZTQyZmYxYjE3MmRjMGRiYWJhNjI3YjAxMzU0NjliNDJhMTAzYWJkMGE2OWViODhlNGM5ODAwZDdlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMDIxNGZlZjM5YmM0ZTM5NmM3OTk3ZjJkOTgxMjA1YTY5NTFjYzI3ZGFhZWYyZWM0NTI0OTJkMTI3MWZmZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNWZkNmIwNTQ4NGU4ZTQ1Mzk4OWE5YzljODI0ZTBiNjAzMTAyZTU3NWYxMmI0NTIyZGM2MGM2Y2U2NzM2YjIifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5069-L5079",
-          "version": "repo-lines-v1:sha256:fd19da76cbc2d8bd7949072b23de8edb17d7263a43528f993ced2ad17d68505a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZGY4N2E0NzMxNmM3MDhjNTUwMjA5OGU5YWY2YzQ0NTM0ZWI4MGJlYWRjZjYwNjMwMjhlZmNhODU5MzdhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjQ0YTZiNTM3YTI2NjVhZTJhOTAwOWM2ZmNiY2QzMGUzM2IwOGRhYzlkMmQyYjQ1OTg5MzVhYTMyNWEyMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkODlmZGFjNDNmMzJmM2VjNzc3MjNiMDFkNGExZDNlNGE4MTMyMDE5M2M3NmY1OGI1YjY0NmVhYzQzYjJhODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2YWM0OWRjZWNlZjIzZDBjZmE1OTQ5MjZiNWVlNzUzYTY3YmI4MTAzNDBiNzYwMTNhOThmMGMzYmRjODRlNzMifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5147-L5157",
+          "version": "repo-lines-v1:sha256:efe6d6d568919477b9360e515cb0b8eaf7b66581c7d7a93ef4a7044dcf10f111:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZGY4N2E0NzMxNmM3MDhjNTUwMjA5OGU5YWY2YzQ0NTM0ZWI4MGJlYWRjZjYwNjMwMjhlZmNhODU5MzdhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjQ0YTZiNTM3YTI2NjVhZTJhOTAwOWM2ZmNiY2QzMGUzM2IwOGRhYzlkMmQyYjQ1OTg5MzVhYTMyNWEyMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkODlmZGFjNDNmMzJmM2VjNzc3MjNiMDFkNGExZDNlNGE4MTMyMDE5M2M3NmY1OGI1YjY0NmVhYzQzYjJhODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2YWM0OWRjZWNlZjIzZDBjZmE1OTQ5MjZiNWVlNzUzYTY3YmI4MTAzNDBiNzYwMTNhOThmMGMzYmRjODRlNzMifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L6024-L6032",
-          "version": "repo-lines-v1:sha256:2001892958ff100f5fe29b2bc7a600d1ea127359f508db4ea9375f74fb5c2fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE4ODQyMGEzZDNlNjk0NzBmNDJjMTEyMTM0NjdhMmJkNjM0OGIxNmQxOTllYThjYzFhMjBjYzRjMzQyMmU1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I5MGNjN2Q4YWE5MjljMWRjYWI5YmFhYzIxNmZhMDk3YWFjMWM5YzIxZDYwNTc0MDRjYjBhYzQ3ZDQyMzEwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIwYzEzYTQyNGFiYzc4ZTM1OTZhMzhjMGFkYjNhYjcxYTNhYzliYjNmZWQ5NWYxYjQxNWNmNTdhYzAwNjFkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk1OTZkYWE2ZGRkYjRmYmI5ZTQ3NThkNDQ4ODgwMWVlNzE2ZjZiMzE0MjQ2MjEyNTM3NDhlYmQwYWJmMjQ1NiJ9"
+          "resource": "repo://apps/mobile/App.tsx#L6130-L6137",
+          "version": "repo-lines-v1:sha256:6ff58b356bdd58b7a8bc48a4c36bffce98e97afa570ad218bb58864497403c9d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE4ODQyMGEzZDNlNjk0NzBmNDJjMTEyMTM0NjdhMmJkNjM0OGIxNmQxOTllYThjYzFhMjBjYzRjMzQyMmU1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmYjhjNjBmZWVlOThjN2NmZmRhMjI1ZGNhNDVmODFlZDcxZGU4ZmI5Y2M0ZmJmMGEwMTQxMDc4MjA2NzZhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmIwYzEzYTQyNGFiYzc4ZTM1OTZhMzhjMGFkYjNhYjcxYTNhYzliYjNmZWQ5NWYxYjQxNWNmNTdhYzAwNjFkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcxNDU3OTkwNTlkNzQwYzc4YWRhNDY2YzBjMTVkZDE2YjdkNWRjYTc4ZmM2NDBkN2YzM2NjY2MxNjhhNjc4ZCJ9"
         },
         {
           "resource": "repo://apps/mobile/agent/agentPolicyRuntime.test.ts#L98-L113",
@@ -385,6 +385,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-16T18:29:32.759Z"
+    "at": "2026-12-20T13:53:11.747Z"
   }
 }

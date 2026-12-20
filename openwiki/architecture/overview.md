@@ -75,7 +75,7 @@ sources:
 generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-16T18:29:32.759Z
+    at: 2026-12-20T13:53:11.747Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
