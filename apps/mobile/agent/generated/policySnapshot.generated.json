@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "environment": "development",
   "channel": "Local",
-  "candidate": "sha256:1da6133eff730b811b2035c5172edee79f1e082c73c7d2ce974a63bbe3358029",
-  "sha256": "1da6133eff730b811b2035c5172edee79f1e082c73c7d2ce974a63bbe3358029",
+  "candidate": "sha256:632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
+  "sha256": "632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
   "deploymentId": null
 }
