@@ -5,3 +5,4 @@
 - [Promoción de política: commit exacto](policy-promotion-exact-commit.md) — actualizar la rama con main ANTES de firmar; un update-branch después invalida la promoción
 - [Aprobar siempre las builds de Production](approve-production-builds.md) — aprobar sin preguntar; fusionar y rechazar siguen siendo del mantenedor
 - [Wallabot: WEL, compilación y articulator](wallabot-gpu-coordination.md) — WEL tiene preferencia; a articulator se le pide pausa antes de compilar y se le avisa al terminar
+- [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
