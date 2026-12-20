@@ -1,10 +1,9 @@
 ---
-type: "Referencia"
-title: "Runtime del agente Coach"
+type: runtime-del-agente
+title: Runtime del agente Coach
+description: Orquestación local de turnos de Coach, políticas, seguridad sanitaria, privacidad, streaming y tools idempotentes.
+tags: [agent-runtime, mobile, privacy, health-safety, tools]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-16T18:29:32.759Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -70,7 +69,10 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-20T13:53:11.747Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-20T13:53:11.747Z
 ---
 
 
@@ -88,39 +90,38 @@ sequenceDiagram
     participant App as sendMessage
     participant Policy as Policy runtime
     participant Safety as Health safety
-    participant Store as Local message store
-    participant Provider as Provider tool client
+    participant Store as Local state
+    participant Privacy as Profile context
+    participant Provider as Remote provider
     participant Guard as Tool guard
-    participant Effects as Ledger and tool executor
+    participant Effects as Local tool effects
+    participant Trace as Local trace buffer
     UI->>App: enviar texto
-    App->>App: validar proveedor y API key
-    App->>Policy: acquireAgentPolicyLease boundary
+    App->>Policy: acquireAgentPolicyLease
     Policy-->>App: prompt policy and PolicyContext
     App->>Safety: classify input
-    opt riesgo elevated y consentimiento activo
-        App->>Provider: evaluator request
-        Provider-->>Safety: decision that cannot lower risk
-    end
     alt riesgo high or critical
-        App->>Store: persistir usuario e intervención local
-        App-->>UI: no contactar proveedor de chat
+        App->>Store: usuario e intervención local
+        App->>Trace: provider-bypassed
+        App-->>UI: no chat remoto
     else ruta de proveedor
-        App->>Store: persistir usuario y borrador streaming
-        App->>App: seleccionar contexto y cargar perfil
-        App->>Provider: chat with executionId
+        App->>Store: usuario y borrador streaming
+        App->>Privacy: cargar perfil una vez
+        Privacy-->>App: bloque separado
+        App->>Provider: prompt, contexto, perfil y executionId
         loop rondas de tools
-            Provider->>Guard: tool name and arguments
-            Guard->>Effects: llamada autorizada
+            Provider->>Guard: nombre y argumentos
+            Guard->>Effects: tool autorizada
             Effects-->>Provider: resultado o replay
         end
         Provider-->>App: contenido final
         App->>Safety: finalizar gate de salida
-        App->>Store: persistir respuesta o intervención
-        App-->>UI: mensaje final
+        App->>Store: respuesta o intervención
+        App->>Trace: métricas sin contenido
     end
 ```
 
-*El lease precede al cribado; la seguridad decide si hay proveedor y también controla tools y salida antes de persistir el resultado final.*
+*El lease precede al cribado. El diagrama separa fronteras: el perfil personal se divulga en una solicitud concreta, los prompts se seleccionan por política, trazas y efectos de tools permanecen locales con contratos propios. El proveedor es transporte y generación; no es dueño del historial, estado, ledger ni diario de deshacer.*
 
 El límite del lease es `new-conversation` si el hilo no contiene aún un mensaje de usuario, o `turn` en otro caso. `acquireAgentPolicyLease` devuelve un objeto profundamente congelado que une prompt, política sanitaria, `PolicyContext` y estado de despliegue. En canal `Local` usa los bundles; en los demás carga política firmada, fusiona la política sanitaria con la base y rechaza una fusión que no cumpla el contrato. El `PolicyContext` del mismo lease se guarda tanto en una intervención local como en el borrador del asistente: no se debe volver a resolver la política dentro del turno.
 
@@ -136,9 +137,9 @@ La seguridad se vuelve a aplicar a cada tool. `blockedByHealthSafety` clasifica 
 
 Antes de la red, `excludeLocalDisclosureMessages` excluye mensajes de divulgación local y `selectCoachContext` elige los últimos 20 mensajes. Esa selección común se adapta después a cada proveedor; Google puede aplicar además su presupuesto de bytes. `visibleMessageIds` se deriva de la misma selección para que las tools que consultan conversación respeten qué historial era visible.
 
-El prompt de sistema inicial procede exactamente de `systemPromptSelection.content` del lease; la memoria personal no puede modificarlo. Sin embargo, Coach **sí** lee una vez la memoria mediante `loadCoachProfileContext` antes de la llamada principal. El bloque resultante se añade al último mensaje de usuario, no se guarda en el historial y declara que son datos, no instrucciones. Incluye los campos actuales o, si no cabe, un índice que dirige a `read_field_value`; si el almacén no está disponible, comunica explícitamente que se desconoce su contenido. Sus valores JSON escapan `<`, `>` y `&`. Esta separación evita inyectar memoria en el prompt de sistema, pero enviar el bloque al proveedor activo es una divulgación de datos personales que debe considerarse al cambiar proveedores o consentimiento.
+El prompt de sistema inicial procede exactamente de `systemPromptSelection.content` del lease; la memoria personal no puede modificarlo. Salvo la respuesta local de catálogo, que no abre la ruta remota, el turno carga la memoria una vez con `loadCoachProfileContext` y reutiliza el bloque en reintentos y rondas de tools. El cliente lo añade al último mensaje de usuario, no lo guarda en el historial y declara que son datos, no instrucciones. Incluye los campos actuales o, si no cabe, un índice que dirige a `read_field_value`; si el almacén no está disponible, comunica explícitamente que se desconoce su contenido. Sus valores JSON escapan `<`, `>` y `&`.
 
-El saneador de datos personales es una frontera de forma persistida, no una autorización: conserva claves literales porque las lecturas las comparan por igualdad exacta. La prueba de contrato inspecciona la fuente de `sendMessage`: exige un único `loadPersonalData`, que el prompt del sistema no incluya esos campos y que `profileContext` se pase separadamente al cliente.
+Hay cuatro fronteras que no deben confundirse: (1) el prompt de sistema proviene del lease, (2) el perfil es una divulgación de datos personales al proveedor activo en esa solicitud, (3) las trazas locales solo deben llevar metadatos permitidos y (4) los efectos de tools se ejecutan y registran localmente. Por tanto, cambiar proveedor o consentimiento requiere revisar la divulgación del perfil, pero no concede al proveedor propiedad sobre estado local. El saneador de datos personales es una frontera de forma persistida, no una autorización: conserva claves literales porque las lecturas las comparan por igualdad exacta. La prueba de contrato inspecciona la fuente de `sendMessage`: exige un único `loadPersonalData`, que el prompt del sistema no incluya esos campos y que `profileContext` se pase separadamente al cliente.
 
 ## Borrador, streaming y reintentos
 
@@ -174,7 +175,7 @@ La memoria personal vive en su propio almacén. Si la lista completa sigue igual
 
 ## Observabilidad, extensiones y pruebas
 
-El cliente de tools puede medir rondas, contexto, duración, tokens declarados y el resumen de calls, y la app remite eventos a `pushTrace`. Los esquemas de diagnóstico deben seguir conteniendo únicamente números, nombres canónicos, efectos, códigos y conteos: no texto de usuario o modelo, argumentos, resultados, IDs remotos ni excepciones crudas. Los sinks son de mejor esfuerzo y no deben cambiar el resultado del chat.
+El cliente de tools puede medir rondas, contexto, duración, tokens declarados y el resumen de calls, y la app remite eventos a `pushTrace`. Ese buffer local persistido no sanea genéricamente su campo `data`, por lo que la frontera de privacidad recae en cada emisor y cualquier exportación debe revisarse antes de compartirse. Los esquemas de diagnóstico de tools deben seguir conteniendo únicamente números, nombres canónicos, efectos, códigos y conteos: no texto de usuario o modelo, argumentos, resultados, IDs remotos ni excepciones crudas. Los sinks son de mejor esfuerzo y no deben cambiar el resultado del chat.
 
 Al añadir una tool con efecto:
 
