@@ -2721,6 +2721,150 @@ async function runConversationSearchE2E(page, baseUrl) {
   assert.ok(JSON.stringify(bodies.at(-1).input).includes("Crujen"), "la memoria se conserva");
 }
 
+/**
+ * Preguntas con botones de Coach (`ask_user`): con un OpenAI falso, Coach
+ * pregunta y el usuario contesta con un botón, con texto libre tras recargar la
+ * página a mitad, o cierra la tarjeta y sigue escribiendo en el cuadro normal.
+ * Coach recibe en cada turno la pregunta y cómo terminó.
+ */
+async function runAskUserE2E(page, baseUrl) {
+  const bodies = [];
+  const questions = {
+    "PREGUNTA-1": { question: "¿Cómo va la rodilla?", options: ["Mejor", "Igual", "Peor"] },
+    "PREGUNTA-2": { question: "¿Cuántos días entrenas?", options: ["2", "3", "4 o más"] },
+    "PREGUNTA-3": { question: "¿Prefieres mañana o tarde?", options: ["Mañana", "Tarde"] },
+  };
+  const textOf = (item) => typeof item?.content === "string"
+    ? item.content
+    : Array.isArray(item?.content) ? item.content.map((part) => part?.text ?? "").join("") : "";
+  await page.addInitScript(({ storeKey, store }) => {
+    if (window.sessionStorage.getItem("ask-user-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(store));
+    window.sessionStorage.setItem("ask-user-seeded", "1");
+  }, { storeKey: STORE_KEY, store: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    const body = route.request().postDataJSON();
+    bodies.push(body);
+    const round = bodies.length;
+    const input = Array.isArray(body.input) ? body.input : [];
+    const last = input.at(-1);
+    const lastUser = textOf([...input].reverse().find((item) => item?.role === "user"));
+    const key = Object.keys(questions).find((candidate) => lastUser.includes(candidate));
+    let output;
+    let answer = "";
+    if (last?.type === "function_call_output") {
+      answer = "Te dejo una pregunta.";
+      output = [{ type: "message", id: `msg_ask_${round}`, role: "assistant", content: [{ type: "output_text", text: answer }] }];
+    } else if (key) {
+      // La primera vez, Coach intenta encadenar dos preguntas en el mismo turno.
+      const calls = key === "PREGUNTA-1" ? [questions[key], questions["PREGUNTA-3"]] : [questions[key]];
+      output = calls.map((args, index) => ({
+        type: "function_call", id: `fc_ask_${round}_${index}`, call_id: `call_ask_${round}_${index}`,
+        name: "ask_user", arguments: JSON.stringify(args), status: "completed",
+      }));
+    } else {
+      answer = `Recibido: ${lastUser.replace(/^\[[^\]]*\]\s*/u, "").slice(0, 40)}`;
+      output = [{ type: "message", id: `msg_ask_${round}`, role: "assistant", content: [{ type: "output_text", text: answer }] }];
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`ask_${round}`, output, answer),
+    });
+  });
+  const send = async (text) => {
+    await page.getByTestId("chat-input").fill(text);
+    await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+  };
+  const waitForAssistant = (text) => page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: text })
+    .last().waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  const storedQuestions = () => page.evaluate((storeKey) => {
+    const stored = JSON.parse(window.localStorage.getItem(storeKey) ?? "{}");
+    return Object.values(stored.messagesByThread ?? {}).flat().filter((message) => message.question).map((message) => message.question);
+  }, STORE_KEY);
+  const waitForStoredStatus = (index, status) => page.waitForFunction(({ storeKey, index: position, status: expected }) => {
+    const stored = JSON.parse(window.localStorage.getItem(storeKey) ?? "{}");
+    const list = Object.values(stored.messagesByThread ?? {}).flat().filter((message) => message.question);
+    return list[position]?.question?.status === expected;
+  }, { storeKey: STORE_KEY, index, status }, { timeout: STEP_TIMEOUT_MS });
+  const card = (n) => page.locator('[data-testid$="-question"]').nth(n);
+
+  logStep("Preguntas con botones: Coach pregunta e intenta encadenar otra");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await send("PREGUNTA-1 ¿qué tal?");
+  await waitForAssistant("Te dejo una pregunta.");
+  await card(0).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(await page.locator('[data-testid$="-question"]').count(), 1, "Solo se muestra una pregunta por turno.");
+  const chained = bodies.at(-1).input.filter((item) => item?.type === "function_call_output").map((item) => JSON.parse(item.output));
+  assert.equal(chained[0].status, "shown");
+  assert.equal(chained[1].error, "question_already_pending", "La segunda pregunta del mismo turno se rechaza.");
+  for (const option of ["Mejor", "Igual", "Peor", "Otra respuesta"]) {
+    await card(0).getByText(option, { exact: true }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  }
+  await page.getByTestId("chat-input").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.screenshot({ path: join(screenshotRoot, "ask-user-open.png") });
+
+  logStep("Preguntas con botones: el usuario contesta con un toque");
+  await page.getByTestId("chat-input").fill("borrador sin enviar");
+  await card(0).locator('[data-testid$="-question-option-1"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid^="chat-message-user-"]').filter({ hasText: /^Tú\s*Igual$/u })
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await waitForAssistant("Recibido: Igual");
+  assert.equal(await page.getByTestId("chat-input").inputValue(), "borrador sin enviar", "Responder con un botón no borra lo que se estaba escribiendo.");
+  const afterOption = JSON.stringify(bodies.at(-1).input);
+  assert.match(afterOption, /Pregunta con botones que mostraste al usuario: «¿Cómo va la rodilla\?»/u);
+  assert.match(afterOption, /contestada con la opción «Igual»/u);
+  await waitForStoredStatus(0, "answered");
+  assert.equal(await card(0).locator('[data-testid$="-question-option-0"]').getAttribute("aria-disabled"), "true",
+    "Contestada, los botones se desactivan.");
+  await page.screenshot({ path: join(screenshotRoot, "ask-user-answered.png") });
+
+  assert.equal(await card(0).locator('[data-testid$="-question-option-1"]').getAttribute("aria-label"), "Igual, respuesta elegida",
+    "El lector de pantalla anuncia la respuesta elegida.");
+
+  logStep("Preguntas con botones: una pregunta abierta sigue guardada tras recargar");
+  await send("PREGUNTA-2 ¿y ahora?");
+  await waitForAssistant("Te dejo una pregunta.");
+  await card(1).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await waitForStoredStatus(1, "open");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("chat-input").waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  // La app abre un chat nuevo al arrancar: la pregunta se conserva, pero no bloquea nada.
+  assert.equal(await page.locator('[data-testid$="-question"]').count(), 0, "El chat nuevo empieza sin preguntas.");
+  assert.deepEqual((await storedQuestions()).map((question) => question.status), ["answered", "open"]);
+
+  logStep("Preguntas con botones: respuesta libre");
+  await send("PREGUNTA-2 en el chat nuevo");
+  await waitForAssistant("Te dejo una pregunta.");
+  await card(0).locator('[data-testid$="-question-free-text-toggle"]').click({ timeout: STEP_TIMEOUT_MS });
+  await card(0).locator('[data-testid$="-question-free-text-input"]').fill("Depende de la semana 🏋️");
+  await card(0).locator('[data-testid$="-question-free-text-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  await waitForAssistant("Recibido: Depende de la semana");
+  assert.match(JSON.stringify(bodies.at(-1).input), /contestada con texto libre: «Depende de la semana 🏋️»/u);
+  await card(0).locator('[data-testid$="-question-free-text-answer"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await waitForStoredStatus(2, "answered");
+
+  logStep("Preguntas con botones: cerrar la tarjeta y seguir escribiendo");
+  await send("PREGUNTA-3 última");
+  await waitForAssistant("Te dejo una pregunta.");
+  await card(1).locator('[data-testid$="-question-dismiss"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid$="-question-dismissed"]').waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await send("Mejor hablemos de dieta");
+  await waitForAssistant("Recibido: Mejor hablemos de dieta");
+  assert.match(JSON.stringify(bodies.at(-1).input), /el usuario la cerró sin contestar/u);
+  const stored = await storedQuestions();
+  assert.deepEqual(stored.map((question) => question.status), ["answered", "open", "answered", "dismissed"]);
+  assert.deepEqual(stored.map((question) => question.answer?.option_index ?? null), [1, null, null, null]);
+  logStep("Preguntas con botones: botón, texto libre, recarga y cierre correctos");
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -2754,7 +2898,7 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E]]) {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E], ["ask-user", runAskUserE2E]]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));

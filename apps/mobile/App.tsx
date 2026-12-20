@@ -5,6 +5,18 @@ import {
   SHOW_EXERCISES_TOOL_NAME,
   type ChatExerciseCard,
 } from "./agent/exerciseCards";
+import {
+  ASK_USER_TOOL_NAME,
+  answerChatQuestion,
+  chatQuestionFromToolOutput,
+  dismissChatQuestion,
+  hasPendingQuestion as threadHasPendingQuestion,
+  isQuestionAnswerable,
+  questionReplyText,
+  withQuestionContext,
+  type ChatQuestion,
+  type QuestionReply,
+} from "./agent/chatQuestions";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
@@ -658,6 +670,10 @@ type ChatProviderCallOptions = StreamingHandlers & {
   profileContext?: string | null;
   /** Fichas que `show_exercises` acaba de mostrar, para pintarlas bajo la respuesta. */
   onExerciseCards?: (cards: ChatExerciseCard[]) => void;
+  /** Reserva el hueco de pregunta con botones; `false` si ya hay una pendiente. */
+  claimQuestionSlot?: () => boolean;
+  /** Pregunta que `ask_user` acaba de mostrar, para pintarla bajo la respuesta. */
+  onQuestion?: (question: ChatQuestion) => void;
 };
 type ProviderDeleteModalState = { provider: Provider; maskedApiKey: string };
 /** Instante y desfase horario de un mensaje nuevo del usuario (GYM-268). */
@@ -667,7 +683,7 @@ function messageTimestamp(now: Date = new Date()): Pick<ChatMessage, "created_at
 
 /** Mensaje para el proveedor; los del usuario llevan delante la fecha y la hora en que se escribieron. */
 function toDatedChatInput(message: ChatMessage): ChatInputMessage {
-  return toChatInput(withMessageDate(message));
+  return toChatInput(withMessageDate(withQuestionContext(message)));
 }
 
 function toChatInput(message: ChatInputMessage): ChatInputMessage {
@@ -1322,6 +1338,7 @@ function createToolExecutionContext(
   sourceMessageId?: string,
   sourceMessageText?: string,
   visibleMessageIds?: ReadonlySet<string>,
+  claimQuestionSlot?: () => boolean,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1344,6 +1361,7 @@ function createToolExecutionContext(
     sourceMessageId,
     sourceMessageText,
     visibleMessageIds,
+    claimQuestionSlot,
   };
 }
 
@@ -1366,6 +1384,7 @@ async function executeChatTool(
   sourceMessageId?: string,
   sourceMessageText?: string,
   visibleMessageIds?: ReadonlySet<string>,
+  claimQuestionSlot?: () => boolean,
 ) {
   return executeAgentTool(
     name,
@@ -1387,6 +1406,7 @@ async function executeChatTool(
       sourceMessageId,
       sourceMessageText,
       visibleMessageIds,
+      claimQuestionSlot,
     ),
   );
 }
@@ -1888,6 +1908,7 @@ async function callProviderChatAPIWithTools(
           call.executionId === "legacy-execution" ? undefined : call.executionId,
           stripMessageDateLabel(latestUserInput),
           options?.visibleMessageIds,
+          options?.claimQuestionSlot,
         );
       },
       reconcileToolOperation,
@@ -1898,6 +1919,10 @@ async function callProviderChatAPIWithTools(
     if (name === SHOW_EXERCISES_TOOL_NAME && !outcome.isError) {
       const cards = exerciseCardsFromToolOutput(outcome.output);
       if (cards.length > 0) options?.onExerciseCards?.(cards);
+    }
+    if (name === ASK_USER_TOOL_NAME && !outcome.isError) {
+      const question = chatQuestionFromToolOutput(outcome.output);
+      if (question) options?.onQuestion?.(question);
     }
     return { output: outcome.output, ...(outcome.isError ? { isError: true } : {}) };
   };
@@ -2359,7 +2384,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     showByokExplanation: showByokExplain,
     inputBottomPadding: Platform.OS === "android" ? 24 : 16,
     changeInput: setChatInput,
-    send: sendMessage,
+    send: () => { void sendMessage(); },
+    answerQuestion,
+    dismissQuestion,
     toggleThinking: (messageId) => {
       setExpandedThinking((previous) => ({
         ...previous,
@@ -5050,18 +5077,57 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     });
   }
 
-  async function sendMessage() {
-    if (!activeThreadId || !chatInput.trim()) {
-      return;
-    }
+  /**
+   * Respuesta a una pregunta con botones: se envía como un mensaje normal del
+   * usuario y la pregunta queda contestada con ese mensaje.
+   */
+  function answerQuestion(messageId: string, reply: QuestionReply) {
+    if (!activeThreadId || sendingChat) return;
+    const threadMessages = store.messagesByThread[activeThreadId] ?? [];
+    const question = threadMessages.find((message) => message.id === messageId)?.question;
+    if (!question || !isQuestionAnswerable(threadMessages, messageId)) return;
+    const text = questionReplyText(question, reply);
+    if (text === null) return;
+    void sendMessage({ text, questionMessageId: messageId, reply });
+  }
+
+  function dismissQuestion(messageId: string) {
+    if (!activeThreadId) return;
+    updateThreadMessage(activeThreadId, messageId, (current) => (
+      current.question ? { ...current, question: dismissChatQuestion(current.question) } : current
+    ));
+  }
+
+  async function sendMessage(questionReply?: {
+    text: string;
+    questionMessageId: string;
+    reply: QuestionReply;
+  }) {
+    if (!activeThreadId) return;
+    const userInput = questionReply ? questionReply.text.trim() : chatInput.trim();
+    if (!userInput) return;
 
     const threadId = activeThreadId;
-    const userInput = chatInput.trim();
     const userMessage: ChatMessage = {
       id: uid("msg"),
       role: "user",
       content: userInput,
       ...messageTimestamp(),
+    };
+    const answerQuestionInMessage = (message: ChatMessage): ChatMessage => (
+      questionReply && message.id === questionReply.questionMessageId && message.question
+        ? {
+            ...message,
+            question: answerChatQuestion(message.question, questionReply.reply, userMessage.id, userMessage.created_at),
+          }
+        : message
+    );
+    const markQuestionAnswered = () => {
+      if (questionReply) updateThreadMessage(threadId, questionReply.questionMessageId, answerQuestionInMessage);
+    };
+    // Al responder con un botón, lo que haya en el cuadro de texto se conserva.
+    const clearComposer = () => {
+      if (!questionReply) setChatInput("");
     };
 
     if (!activeProvider) {
@@ -5079,7 +5145,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     setError(null);
 
     try {
-      const threadMessages = store.messagesByThread[threadId] ?? [];
+      const threadMessages = (store.messagesByThread[threadId] ?? []).map(answerQuestionInMessage);
       const policyBoundary = threadMessages.some((message) => message.role === "user")
         ? "turn"
         : "new-conversation";
@@ -5102,6 +5168,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         }
       }
       if (isBlockingHealthRisk(healthDecision.level)) {
+        markQuestionAnswered();
         appendMessagesToThread(threadId, [
           userMessage,
           {
@@ -5109,7 +5176,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             policy_context: { ...policyLease.context },
           },
         ]);
-        setChatInput("");
+        clearComposer();
         void pushTrace("healthSafety", "provider-bypassed", {
           level: healthDecision.level,
           ruleIds: healthDecision.ruleIds,
@@ -5134,13 +5201,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         created_at: createdAt,
       };
 
+      markQuestionAnswered();
       appendMessagesToThread(threadId, [userMessage, assistantDraft]);
       setExpandedThinking((prev) => ({ ...prev, [assistantMessageId]: true }));
-      setChatInput("");
+      clearComposer();
 
       let draftContent = "";
       let draftThinking: string | null = null;
       let exerciseCards: ChatExerciseCard[] = [];
+      let turnQuestion: ChatQuestion | null = null;
+      let questionSlotClaimed = false;
       let streamGate = createHealthSafeStreamGate({
         inputDecision: healthDecision,
         policy: healthSelection.policy,
@@ -5176,8 +5246,12 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         draftContent = "";
         draftThinking = null;
         exerciseCards = [];
+        turnQuestion = null;
+        questionSlotClaimed = false;
         updateThreadMessage(threadId, assistantMessageId, (current) => (
-          current.exercise_cards ? { ...current, exercise_cards: undefined } : current
+          current.exercise_cards || current.question
+            ? { ...current, exercise_cards: undefined, question: undefined }
+            : current
         ));
         streamGate = createHealthSafeStreamGate({
           inputDecision: healthDecision,
@@ -5257,6 +5331,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               const nextCards = exerciseCards;
               updateThreadMessage(threadId, assistantMessageId, (current) => ({ ...current, exercise_cards: nextCards }));
             },
+            claimQuestionSlot: () => {
+              if (questionSlotClaimed || threadHasPendingQuestion([...threadMessages, userMessage])) return false;
+              questionSlotClaimed = true;
+              return true;
+            },
+            onQuestion: (question) => {
+              if (turnQuestion) return;
+              turnQuestion = question;
+              updateThreadMessage(threadId, assistantMessageId, (current) => ({ ...current, question }));
+            },
           });
           if (assistantResult && assistantResult.content.trim().length > 0) break;
           assistantResult = null;
@@ -5288,6 +5372,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         content: `${safetyResponse.reason}\n\n${safetyResponse.message}`,
         thinking: null,
         exercise_cards: undefined,
+        question: undefined,
         googleTurn: assistantResult.googleTurn,
         is_streaming: false,
       }) : ({
@@ -5311,6 +5396,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         ...current,
         kind: "technical_error",
         exercise_cards: undefined,
+        question: undefined,
         content: err instanceof ToolOperationIndeterminateError
           || message === TOOL_OPERATION_INDETERMINATE_MESSAGE
           ? TOOL_OPERATION_INDETERMINATE_MESSAGE
