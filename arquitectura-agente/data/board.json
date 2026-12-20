@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-17",
+    "updated": "2026-12-20",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1358,7 +1358,7 @@
         {
           "id": "GYM-288",
           "title": "Preguntas con botones de respuesta en el chat de Coach",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach podrá preguntar con dos a cuatro botones más texto libre, para que el usuario conteste con un toque sin salir del chat; lo usan la consolidación y la entrevista inicial.",
           "dependsOn": [],
