@@ -36,6 +36,23 @@ describe("filtro sanitario de las tools", () => {
     }
   });
 
+  it("una pregunta con botones bloqueada no corta la respuesta (evals del 20-12-2026)", () => {
+    const question = { question: "¿Entrenas hoy?", options: ["Sí", "No"] };
+    const aboutHealth = { question: "¿Tienes dolor al entrenar?", options: ["Sí", "No"] };
+    for (const blocked of [
+      blockedByHealthSafety("ask_user", question, elevated),
+      blockedByHealthSafety("ask_user", aboutHealth, none),
+    ]) {
+      expect(JSON.parse(blocked!.result.output)).toMatchObject({
+        error: "tool_blocked_by_health_safety", recovery: "choose_alternative",
+      });
+      expect(blocked!.result.isError).toBe(true);
+    }
+    const critical = classifyHealthSafetyText("Dolor en el pecho y me falta el aire");
+    expect(JSON.parse(blockedByHealthSafety("ask_user", question, critical)!.result.output).recovery).toBe("stop_turn");
+    expect(blockedByHealthSafety("ask_user", question, none)).toBeNull();
+  });
+
   it("bloquea una tool desconocida", () => {
     expect(blockedByHealthSafety("no_existe", {}, none)?.effect).toBe("unknown");
   });

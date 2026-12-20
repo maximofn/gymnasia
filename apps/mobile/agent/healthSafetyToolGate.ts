@@ -1,6 +1,7 @@
 import {
   classifyHealthSafetyText,
   healthSafetyToolAllowed,
+  isBlockingHealthRisk,
   type HealthSafetyDecision,
   type HealthSafetyRuntimePolicy,
 } from "./healthSafety";
@@ -9,6 +10,7 @@ import {
   agentToolEffect,
   agentToolRestrictedOnElevatedHealthRisk,
 } from "./toolDefinitions";
+import { ASK_USER_TOOL_NAME } from "./chatQuestions";
 import { toolFailure, type ToolResult } from "./toolErrors";
 
 export type BlockedHealthSafetyTool = {
@@ -34,6 +36,19 @@ export function blockedByHealthSafety(
     restrictedOnElevatedRisk: agentToolRestrictedOnElevatedHealthRisk(name),
     allowedOnElevatedRisk: agentToolAllowedOnElevatedHealthRisk(name),
   })) return null;
+  // Una tarjeta bloqueada no debe dejar al usuario sin respuesta: Coach sigue por
+  // escrito, y ese texto pasa por el filtro de salida. Con riesgo alto o crítico
+  // el turno se corta, como con las demás tools.
+  if (name === ASK_USER_TOOL_NAME
+    && !isBlockingHealthRisk(decision.level) && !isBlockingHealthRisk(argumentDecision.level)) {
+    return {
+      effect: effect ?? "unknown",
+      argumentDecision,
+      result: toolFailure("tool_blocked_by_health_safety",
+        "No se ha mostrado ninguna pregunta con botones porque la consulta toca la salud. Responde en el texto y, si necesitas saber algo, pregúntalo ahí.",
+        "choose_alternative"),
+    };
+  }
   return {
     effect: effect ?? "unknown",
     argumentDecision,

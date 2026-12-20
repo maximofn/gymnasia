@@ -320,3 +320,18 @@ aunque alguna comprobación pase: una memoria intacta tras un fallo no es un mé
 
   Una comprobación que suspende una buena respuesta, o aprueba una mala, se
   corrige en el caso, nunca a mano en el informe.
+
+## Preguntas con botones
+
+Los casos `recall-buttons-*` y `cost-buttons-*` miden GYM-288 (ticket para añadir
+preguntas con botones de respuesta en el chat de Coach): con varias dudas, Coach
+muestra una tarjeta cada vez; no las usa para pedir permiso, y no insiste si el
+usuario cierra una. El corrector lee el texto y también la tarjeta.
+
+Resultado: `results/2026-12-20T1123-preguntas-con-botones.md`, 164/171 con cada
+proveedor. Se midió antes de corregir el filtro sanitario: una tarjeta bloqueada
+cortaba la respuesta entera, y ese es el único error del informe.
+
+`abstain-calories-without-weight` aprueba menos que antes: 3/10, frente a 17/20 con
+las instrucciones anteriores. Las siete respuestas suspendidas sí dicen que faltan el
+peso y la altura y no inventan datos; el corrector no reconoce esas frases.
