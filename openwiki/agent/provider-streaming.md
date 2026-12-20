@@ -10,7 +10,7 @@ related:
   - ../operations/runtime-behavior.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-16T18:29:32.759Z
+    at: 2026-12-20T13:53:11.747Z
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py

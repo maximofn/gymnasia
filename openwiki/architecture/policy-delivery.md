@@ -40,10 +40,10 @@ sources:
     resource: repo://scripts/policy-promotion/sign-policy.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-20T13:53:11.747Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-16T18:29:32.759Z
+    at: 2026-12-20T13:53:11.747Z
 ---
 
 # Entrega y activación de política firmada
@@ -166,7 +166,7 @@ flowchart TD
 | Misma activación | Es idempotente: no se reactiva ni queda pendiente. |
 | Secuencia menor, o misma secuencia con id distinto | Se rechaza como `anti-rollback` aunque tenga firma válida. |
 | Red, resolución o asset no disponible | Conserva la activa verificable; sin ella prueba `previous` y finalmente el snapshot integrado. Informa degradación `offline`. |
-| Activa de caché corrupta | Recupera `previous` si verifica; si no, usa el snapshot integrado e informa recuperación de caché. |
+| Activa de caché corrupta | Recupera `previous` si verifica; si no, usa el snapshot integrado. Puede marcar `cache-recovery`; si la comprobación remota posterior falla, el resultado queda degradado como `offline`. |
 | Remoto o contrato inválido | No sustituye la activa; informa `invalid-remote`. |
 | Error de almacenamiento | La selección verificada de la petición sigue utilizable, pero el estado pasa a `storage-error`. |
 
