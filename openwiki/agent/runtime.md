@@ -1,9 +1,11 @@
 ---
 type: runtime-del-agente
 title: Runtime del agente Coach
-description: Orquestación local de turnos de Coach, políticas, seguridad sanitaria, privacidad, streaming y tools idempotentes.
+description: Orquestación local de turnos de Coach, políticas, seguridad sanitaria, privacidad, streaming y tools idempotentes. Separa la generación remota de los efectos y la recuperación que permanecen en el dispositivo.
 tags: [agent-runtime, mobile, privacy, health-safety, tools]
-openwiki_generated: true
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-22T15:22:35.484Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -69,10 +71,7 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-20T13:53:11.747Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-20T13:53:11.747Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
 ---
 
 
@@ -131,7 +130,7 @@ La clasificación determinista normaliza texto y busca señales de la política 
 
 Para `elevated`, la app solo ofrece una segunda clasificación si no hay consentimiento aplicable. Con consentimiento global activado **y** una clave no vacía del proveedor activo, envía el texto a un evaluador limitado a JSON y con timeout de diez segundos. JSON inválido, timeout o error conservan la decisión determinista; una respuesta válida combina niveles con `maxHealthRisk`, por lo que nunca reduce el riesgo. El consentimiento se invalida cuando cambia su `consentVersion` y no puede activarse si no hay ninguna clave configurada.
 
-La seguridad se vuelve a aplicar a cada tool. `blockedByHealthSafety` clasifica `nombre + JSON(args)`, toma el máximo con el riesgo de entrada y consulta el efecto declarado. Riesgo `high` o `critical` no permite tools; con `elevated` permite lecturas salvo las marcadas restringidas y la excepción declarada `allowedOnElevatedRisk`; los nombres desconocidos no tienen efecto y quedan bloqueados. El bloqueo devuelve un resultado de tool controlado, no invoca el handler y detiene el turno según el resultado.
+La seguridad se vuelve a aplicar a cada tool antes del coordinador de operaciones y del handler. `blockedByHealthSafety` clasifica `nombre + JSON(args)`, toma el máximo con el riesgo de entrada y consulta el efecto declarado. Riesgo `high` o `critical` no permite tools; con `elevated` permite lecturas salvo las marcadas restringidas y la excepción declarada `allowedOnElevatedRisk`; los nombres desconocidos no tienen efecto y quedan bloqueados. El bloqueo devuelve un resultado de tool controlado y no invoca el handler. La regla general usa recuperación `stop_turn`; la excepción es `ask_user`: si ninguno de los riesgos es bloqueante, una tarjeta bloqueada devuelve `choose_alternative` para que Coach continúe con texto y pregunte allí. Con riesgo `high` o `critical`, incluso `ask_user` devuelve `stop_turn`.
 
 ## Contexto y frontera de privacidad
 

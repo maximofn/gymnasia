@@ -40,8 +40,8 @@ sources:
     resource: repo://scripts/board-automation/workflow-contract.test.mjs
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-19T13:40:42.272Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
+    at: 2026-12-22T15:22:35.484Z
+generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
 ---
 
 # Tablero de arquitectura y sincronización con Linear
@@ -50,7 +50,7 @@ generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
 
 `arquitectura-agente/` es un sitio estático publicado en <https://gymnasia-sable.vercel.app/>. Presenta un **espejo editorial** versionado de los tickets del equipo GYM: tickets, épicas, dependencias, relaciones y una recomendación de secuenciación proceden de `data/board.json`. Durante la navegación no hay backend, base de datos ni escritura hacia Linear; si el espejo y Linear discrepan, Linear es la autoridad.
 
-La instantánea declarada por `meta.updated` es actualmente `2026-12-17`. Tanto esa fecha como los títulos, resúmenes, estados, líneas base y planes de `board.json` describen planificación y contexto editorial histórico; no demuestran que una capacidad esté implementada, desplegada ni se ejecute en el producto. Para contratos y comportamiento ejecutable actuales, véanse [Arquitectura local-first](../architecture/overview.md) y [build, releases y pruebas](../operations/build-release-and-testing.md).
+La instantánea declarada por `meta.updated` es actualmente `2026-12-20`. Tanto esa fecha como los títulos, resúmenes, estados, líneas base, dependencias, relaciones y planes de `board.json` describen planificación y contexto editorial versionado; no demuestran que una capacidad esté implementada, desplegada ni se ejecute en el producto. Para contratos y comportamiento ejecutable actuales, véanse [Arquitectura local-first](../architecture/overview.md) y [build, releases y pruebas](../operations/build-release-and-testing.md).
 
 La única lectura en vivo de la página es independiente del espejo: `script.js` solicita las PR abiertas del repositorio público `maximofn/gymnasia` a la API pública de GitHub, sin token. Es una lista auxiliar de trabajo de revisión, no tickets de Linear ni evidencia de estado de producto. Un fallo o límite de GitHub deja el tablero disponible y muestra un aviso con enlace a las PR.
 

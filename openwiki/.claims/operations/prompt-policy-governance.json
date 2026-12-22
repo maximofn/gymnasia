@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:072b81c13885eaa33cd3d58fed2d65959b998b09cce12a450963dda2c29d7b2b",
+  "pageVersion": "sha256:53b85e60809a9b77b6fd47ae33c2f88e42ff0872bf9c6b454a0191e76e6f91d0",
   "claims": [
     {
       "id": "claim_3cae44c38d1241898ba34e7117baf5f6",
@@ -40,15 +40,35 @@
     },
     {
       "id": "claim_221b17e72f8a424faae3a0bc17319a85",
-      "statement": "El bundle firmado se construye a partir del prompt normalizado, `runtime.json` y la configuración de firma, y rechaza herramientas requeridas que no estén anunciadas por el catálogo móvil.",
+      "statement": "El bundle se construye con el prompt normalizado, `runtime.json` y una configuración con campos exactos; la configuración vigente es `schemaVersion` 1, versión `2026.12.9`, no crítica, protocolo mínimo 1 y siete tools requeridas, que deben estar anunciadas por el catálogo móvil. El bundle comprometido refleja esos valores y `policy:bundle:check` verifica su firma y correspondencia con las fuentes.",
       "evidence": [
         {
-          "resource": "repo://policy/signing/bundle.config.json#L1-L13",
-          "version": "repo-lines-v1:sha256:ac8698555c5684a57db43ad1d32e158f137284fe93906e01596d5a26073a6626:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://package.json#L19-L27",
+          "version": "repo-lines-v1:sha256:5a0547e82ef2e80123ae7ffcdb5a88da8f3862c42a0c92509acca104e13b565a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ3YmZiM2UxZjg5NDNlMzAxOWNlZWMwYzY5MzllYTAxMjViYWIzYzRmMjIyMmE4YTk1MzgxNTdkZjMyYzdmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI4OTRkMTU4OTc1NTU4YmY5YzdlMmVkYmRiYTM3MDVhMzM2YmEyNTFlY2MyMDcxNDk5YTNhMzcxM2M1NmJmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmI2MTc3NWZmMDM0ZmZmMzBiMDUxZjg3NTA1MjVhN2ZjNmZhZTExZTViZWQxZDU5ZmNjMDA2MTVkYWQ5YWM1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZlMzEyNmMyNGY1ODBlNzc0OTdkYzkzZmZiMWE4YmYxZDdkNTMwNTI3MzQyMDczNmQwMzY2NTQ4ODhmZjE1ZCJ9"
         },
         {
-          "resource": "repo://scripts/policy-promotion/bundle.mjs#L55-L101",
-          "version": "repo-lines-v1:sha256:2db56564900fe557d6342f7457d4b094f847883d9413d226153af0f44e945448:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOTFhNDk5NjEzYWJkMjUyYzgyNDY1YjQyYzFiNzJmMWFmNzhlYjgxZWE3N2VhMTFiOTBjOTFiNzc5ZTE2OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZjEwZTZiNjUxZmQ0OWQ4NzA0YzJmYTg5YTc3MmM4NzlmNTZhZThlODMzMjkwZTAxYWVmZTU0OTBmYzIxY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxODg3MGE4MDQwOWY4YzRjOTk0ODA3YWY4MjU5Y2MwNGJkMGM1Y2EyZTlmMWMzYjEzZGVmMTBiMTYyNzg2ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1N2YxMGE4MjIwNmIwNjkxMWQ5ZWU4OTYxOWEzMjVhMTc1OGY0NGQzNzc1ZDc5NmQ3NWYzNmNlYTA4YmUyMmUifQ"
+          "resource": "repo://policy/signing/bundle.config.json#L1-L15",
+          "version": "repo-lines-v1:sha256:74856c1d9b5df2fda7b7e7c809a0aa5d82b91573bc8db26357990df4d34e78cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://policy/signing/current.bundle.json#L997-L1015",
+          "version": "repo-lines-v1:sha256:d29630ca551104f7c862454e3e38249c37fd7db5bfe31ccf9b7681ac7f6a1dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjgzODI3YmVjMmNhY2NjMGJmYmEyNjBmZjRjNzI0MTRhMTM5Yzg3YTI2NzQ1ZWZkMzQ2M2Q0YWZkZTRlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODFmYzQ4YjI4MDIwMzQ2MTg3YWEwN2U4ZmYwNWM2ODdkM2Y2MDUxMzYzZDcxYzM3MzViMTYxMzVmNjQ5NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiM2ZkZDU5YzYzNDEzZDQwN2NlZmJhNWI3NmQzODRlMjk2MGYwMTkzNjI0YjYxZGVjZTU3ZTZjZGY3ZmVkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://policy/signing/current.bundle.signature.json#L1-L18",
+          "version": "repo-lines-v1:sha256:4e2647f9c1af17f59a1809035d68f9f4d7baf6b799c237e25b9c8ec5ab2c09ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmExYjkyZmYwMjYwYmQzOThiY2NlODhhMDllMGM1NTM4NTI2YjIyMjNlODgxMjNiMTYwYzY4MzczNzNhMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L119-L156",
+          "version": "repo-lines-v1:sha256:0d8bf4568485cb7954c86fcdcf859c9523c2ba17d3f316b81ed780ed9300c509:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZWEzOWNmYTMzMWEwOGM1ZTM3MjJlZjkwMDFiOGU0ODcwZjU0OTg4MzE3ZGYwOTY1ZjE1MDIxYmEwNmQ2NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxY2FlMTJkYmVkN2EyMTBhMjhhMDU4MjcyMDFlMjQzZWU1ZjQyNjA3MjgxZjlhODdhN2UwNmE0ODQ3M2VlZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjAyOWI2NDYxOTQ0NDVmN2U0YzhmOWFkZjUzY2JlMzU5YTIxMTA0ZWMxNGIzYjZmOWU2MjU3ZjNiM2IwNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L32-L52",
+          "version": "repo-lines-v1:sha256:a4a7e7949bfd939505b353710bcb3bc658f36f02cda58b0cb2721169f60f6c01:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOTMyODRlNTcyODgyYTNjNDUwMTcwZDVlYzI2YjNlZTYyOTI4ZTk3ODJiYmUxNWQzZDhkOTgzMDg2ZGM3OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZmYzYWYyNTg0Nzc0MWI4ZDBlMjcwNWUwM2U5NzhiNTZhNzVkZDdlNTM2YzYwMzM0NmY5NDA4MjlhMjFiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlY2FlMTcyNjU0YTMyM2NmNTQ5YmFhODhjYjkxZGFlZGFhMTdhOTZkNjhlOGU2MjcxOTEyZDNmNGFjZjg3NWIifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L72-L101",
+          "version": "repo-lines-v1:sha256:49c358004df6bd93105d298ab6676837977c418961823d6c2879a1788f2aa83d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZDAyZDNkMWU0MmZkYWI0ZmVlNmFmMWZlZTkxODE3NjcwYjUxOWY0MDdhYjUyMWExYzg3NGMxNjY2MzkyNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZjEwZTZiNjUxZmQ0OWQ4NzA0YzJmYTg5YTc3MmM4NzlmNTZhZThlODMzMjkwZTAxYWVmZTU0OTBmYzIxY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MjAzMTE3NTkxNmJmYTIyNmRiNjIxMjMzYmIyYTIxZTAwODczYWJhMjhkOTc1MWQwYWY1YTZiM2Q5ZDVlYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1N2YxMGE4MjIwNmIwNjkxMWQ5ZWU4OTYxOWEzMjVhMTc1OGY0NGQzNzc1ZDc5NmQ3NWYzNmNlYTA4YmUyMmUifQ"
         }
       ]
     },
@@ -289,6 +309,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-17T14:43:20.140Z"
+    "at": "2026-12-22T15:22:35.484Z"
   }
 }
