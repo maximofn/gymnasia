@@ -1,13 +1,11 @@
 ---
 type: guía de gobernanza de políticas
 title: Gobierno de cambios sensibles y política de prompt
-description: Explica cómo se generan, validan, firman y promocionan las instrucciones del agente y la política sanitaria, incluida la coherencia con copias integradas y las puertas técnicas que evitan la deriva.
+description: Explica el procedimiento vigente para generar, verificar, firmar y promocionar las instrucciones del agente y la política sanitaria, incluidas las puertas que evitan la deriva y la activación segura en el cliente.
 tags: [security, policy, prompt, health-safety, signed-policy, github-actions]
-openwiki:
-  roles: [operations, workflow]
-  change_kinds: [security-policy, ci, generated-artifacts]
-  source_paths: [.github/prompt-policy.json, scripts/health-safety, scripts/policy-promotion, scripts/prompt-policy, .github/workflows/promote-policy.yml]
-  validation_commands: [npm run check:health-safety, npm run test:health-safety, npm run policy:bundle:check, npm run test:prompt-policy]
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-22T15:22:35.484Z
 sources:
   - id: openwiki-source-3badd8a08db3c41b38b437ed
     resource: repo://.github/prompt-policy.json
@@ -25,10 +23,16 @@ sources:
     resource: repo://apps/mobile/agent/signedPolicyRuntime.ts
   - id: openwiki-source-12eb5a2ff2aba163c7cf41d3
     resource: repo://apps/mobile/agent/signedPolicySelection.ts
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-8b741701f8108bee557e6f1d
     resource: repo://policy/health-safety/manifest.json
   - id: openwiki-source-602fdf716e72233c1c36c709
     resource: repo://policy/signing/bundle.config.json
+  - id: openwiki-source-b8a29657a8fc15f77c92ee7d
+    resource: repo://policy/signing/current.bundle.json
+  - id: openwiki-source-938bfe126fdceeb746ec57c4
+    resource: repo://policy/signing/current.bundle.signature.json
   - id: openwiki-source-61e696ba1387a574d3f42c7f
     resource: repo://scripts/health-safety/check.mjs
   - id: openwiki-source-171441732a73f3f1dd2fdcde
@@ -57,10 +61,7 @@ sources:
     resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-17T14:43:20.140Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-17T14:43:20.140Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
 ---
 
 # Gobierno de cambios sensibles y política de prompt
@@ -73,7 +74,13 @@ La política sanitaria se compone de un manifiesto versionado, reglas, casos, es
 
 `scripts/health-safety/sync.mjs` genera de forma determinista el bloque delimitado por `<!-- HEALTH-SAFETY:START -->` y `<!-- HEALTH-SAFETY:END -->` en `prompts/AGENTS.md`, además del snapshot de runtime de la app. Por tanto, no se edita ese bloque a mano. `npm run sync:health-safety` encadena después `sync:chat-prompt` para actualizar el snapshot móvil del prompt. Si el bloque o cualquiera de los snapshots ya no corresponde a su fuente, las comprobaciones fallan en vez de aceptar deriva.
 
-El bundle firmado toma como entradas el prompt normalizado, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json`. Esta última declara versión, criticidad, protocolo mínimo y las tools requeridas. La construcción rechaza una tool requerida que no figure en `AGENT_TOOL_DEFINITIONS`, de modo que no se puede promocionar una política que el cliente no anuncie.
+El bundle firmado toma como entradas el prompt normalizado, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json`. La construcción exige que la configuración tenga exactamente los campos de esquema esperados y rechaza una tool requerida que no figure en `AGENT_TOOL_DEFINITIONS`; así no se puede firmar ni promocionar una política que el cliente no anuncie. La comprobación del bundle vuelve a verificar tanto la firma como la igualdad con esas fuentes canónicas.
+
+### Configuración y artefacto actuales
+
+La configuración vigente (`schemaVersion: 1`) declara la versión `2026.12.9`, `critical: false`, `minClientProtocol: 1` y estas siete tools requeridas: `create_feature_issue`, `delete_personal_data`, `list_personal_data_keys`, `read_field_description`, `read_field_value`, `save_personal_data` y `search_exercises`. El artefacto comprometido `current.bundle.json` refleja esos mismos valores y se identifica como `policy-v2026.12.9-632699096b01`; su sobre de firma declara Ed25519, el digest firmado y el certificado del firmante. Estos ficheros son el resultado firmado actual, no una alternativa editable a las tres fuentes de entrada.
+
+Una modificación de versión, criticidad, protocolo mínimo o tools es un cambio coordinado: actualice la fuente correspondiente, compruebe la compatibilidad del catálogo móvil, firme de nuevo con `npm run policy:bundle:sign` y ejecute `npm run policy:bundle:check`. Este último no requiere la clave privada, pero falla si la firma, las raíces, el contrato del paquete o la equivalencia con las fuentes dejan de ser válidos.
 
 ### Copia integrada y fallback del prompt
 
