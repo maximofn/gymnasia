@@ -11,13 +11,20 @@
     "WRITE_EXTERNAL_STORAGE"
   ],
   "expectedRemovalDirectives": [
+    "FOREGROUND_SERVICE",
+    "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "RECORD_AUDIO",
     "REQUEST_INSTALL_PACKAGES",
     "SYSTEM_ALERT_WINDOW",
     "USE_EXACT_ALARM"
   ],
+  "expectedRemovedServices": [
+    "expo.modules.audio.service.AudioControlsService",
+    "expo.modules.audio.service.AudioRecordingService"
+  ],
   "forbiddenSourcePermissions": [
     "FOREGROUND_SERVICE",
+    "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "RECORD_AUDIO",
     "REQUEST_INSTALL_PACKAGES",
     "SYSTEM_ALERT_WINDOW",

@@ -48,7 +48,6 @@ import { measureStorageDatabaseUsage } from "./storage/storageFileUsage";
 import { DesktopSidebar, ExerciseCatalogDetailOverlay } from "./screens";
 import {
   APP_PLATFORM_SERVICES,
-  type PlatformAudioSound,
   type PlatformDocumentPickerAsset,
 } from "./platform";
 import { pushTrace, pushAppStartTrace, clearTraces, getTraces } from "./trace";
@@ -609,7 +608,7 @@ const {
   crypto: Crypto,
   constants: Constants,
   imagePicker: ImagePicker,
-  audio: { Audio, InterruptionModeAndroid, InterruptionModeIOS },
+  alertSound,
   notifications: Notifications,
   intentLauncher: IntentLauncher,
   clipboard: Clipboard,
@@ -2674,8 +2673,6 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     useState<WorkoutCompletionModalState | null>(null);
   const [confirmPartialSessionFinish, setConfirmPartialSessionFinish] = useState(false);
   const [confirmDiscardSession, setConfirmDiscardSession] = useState(false);
-  const restFinishSoundRef = useRef<PlatformAudioSound | null>(null);
-  const previewSoundRef = useRef<PlatformAudioSound | null>(null);
   const workoutTemplateBeforeSessionRef = useRef<WorkoutTemplate | null>(null);
   const globalScreenLoadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trainingEditorLoadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -3630,53 +3627,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
       try {
         if (settings.sound) {
-          // No se precarga ni se conserva un reproductor durante el descanso.
-          // Algunos Android mantienen el foco de audio de un Sound reutilizado y
-          // atenúan el podcast o la música hasta el siguiente aviso.
-          const staleSound = restFinishSoundRef.current;
-          restFinishSoundRef.current = null;
-          if (staleSound) {
-            staleSound.setOnPlaybackStatusUpdate(null);
-            await staleSound.unloadAsync().catch(() => {});
-          }
-          await Audio.setAudioModeAsync({
-            allowsRecordingIOS: false,
-            playsInSilentModeIOS: true,
-            shouldDuckAndroid: false,
-            interruptionModeAndroid: InterruptionModeAndroid.DuckOthers,
-            interruptionModeIOS: InterruptionModeIOS.MixWithOthers,
-            staysActiveInBackground: false,
-          });
           const soundOption = NOTIFICATION_SOUND_OPTIONS.find((o) => o.key === settings.soundKey)
             ?? NOTIFICATION_SOUND_OPTIONS[0];
-          const { sound } = await Audio.Sound.createAsync(
-            soundOption.asset,
-            { shouldPlay: false, volume: 1 },
-          );
-          restFinishSoundRef.current = sound;
-          let released = false;
-          const releaseSound = () => {
-            if (released) return;
-            released = true;
-            sound.setOnPlaybackStatusUpdate(null);
-            if (restFinishSoundRef.current === sound) {
-              restFinishSoundRef.current = null;
-            }
-            void sound.stopAsync()
-              .catch(() => {})
-              .then(() => sound.unloadAsync())
-              .catch(() => {});
-          };
-          sound.setOnPlaybackStatusUpdate((status) => {
-            if (!status.isLoaded || !status.didJustFinish) return;
-            releaseSound();
-          });
-          try {
-            await sound.playAsync();
-          } catch (error) {
-            releaseSound();
-            throw error;
-          }
+          await alertSound.play(soundOption.asset);
         }
       } catch (e) {
         void pushTrace("playAlert", "sound error", { error: String(e) });
@@ -3960,25 +3913,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     try {
       const option = NOTIFICATION_SOUND_OPTIONS.find((o) => o.key === soundKey);
       if (!option) return;
-      if (previewSoundRef.current) {
-        try {
-          await previewSoundRef.current.stopAsync();
-          await previewSoundRef.current.unloadAsync();
-        } catch { /* ignore */ }
-        previewSoundRef.current = null;
-      }
       Vibration.vibrate([0, 300, 150, 300]);
-      const { sound } = await Audio.Sound.createAsync(
-        option.asset,
-        { shouldPlay: true, volume: 1 },
-      );
-      previewSoundRef.current = sound;
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (!status.isLoaded || !status.didJustFinish) return;
-        previewSoundRef.current?.setOnPlaybackStatusUpdate(null);
-        previewSoundRef.current?.unloadAsync().catch(() => {});
-        previewSoundRef.current = null;
-      });
+      await alertSound.play(option.asset);
     } catch (e) {
       void pushTrace("previewSound", "error", { error: String(e) });
     }
@@ -4908,19 +4844,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     });
   }, [activeWorkoutSession?.last_handled_rest_alert, isHydrated, playRestFinishedAlert]);
 
-  useEffect(() => {
-    return () => {
-      if (restFinishSoundRef.current) {
-        restFinishSoundRef.current.setOnPlaybackStatusUpdate(null);
-        restFinishSoundRef.current.unloadAsync().catch(() => {});
-        restFinishSoundRef.current = null;
-      }
-      if (previewSoundRef.current) {
-        previewSoundRef.current.unloadAsync().catch(() => {});
-        previewSoundRef.current = null;
-      }
-    };
-  }, []);
+  useEffect(() => () => alertSound.stop(), []);
 
   useEffect(() => {
     if (!activeWorkoutSession) {
