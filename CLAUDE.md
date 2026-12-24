@@ -486,8 +486,9 @@ Only non-obvious gotchas that could recur are kept here.
   original. Borrar sus entradas del lockfile y hacer `npm install` deja 447 dependencias
   `missing` (incluida `@babel/core`) y una auditoría falsamente limpia: compruébalo siempre con
   `npm ls --all | grep -c "missing\|invalid\|UNMET"` antes y después.
-- **`@babel/core` es dependencia directa de `apps/mobile` a propósito.** Desde Expo SDK 56, sin
-  ella npm deja `UNMET DEPENDENCY` y anida quince copias. No la quites por «no usarse».
+- **`@babel/core` se declara en el `package.json` raíz a propósito.** Desde Expo SDK 56, sin ella
+  npm deja `UNMET DEPENDENCY` y anida quince copias; declarada en `apps/mobile`, queda fuera del
+  alcance de los plugins de la raíz y `expo export` falla con `Cannot find module '@babel/core'`.
 - **No hagas `override` de una dependencia compartida (peer) como `@babel/core`**: npm deja
   de instalar la copia común y decenas de plugins quedan con `UNMET DEPENDENCY`. Tampoco de
   un paquete que otro fija con `~` (`postcss ~8.4.32` en `@expo/metro-config`): npm lo deja
