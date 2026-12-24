@@ -1238,7 +1238,10 @@
         {
           "title": "Consolidación",
           "tickets": [
-            "GYM-289"
+            "GYM-289",
+            "GYM-299",
+            "GYM-300",
+            "GYM-301"
           ],
           "why": "Con la app abierta, propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria."
         },
@@ -1392,6 +1395,44 @@
             "GYM-151",
             "GYM-268",
             "GYM-143"
+          ]
+        },
+        {
+          "id": "GYM-299",
+          "title": "Guardar las sugerencias de memoria de Coach y la fecha de fin de los hechos puntuales",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Primer paso de la consolidación: dónde se guardan las sugerencias, cómo marcar que un hecho puntual ya no vale y un filtro en código que impide proponer órdenes o rasgos estables.",
+          "dependsOn": [],
+          "related": [
+            "GYM-151"
+          ]
+        },
+        {
+          "id": "GYM-300",
+          "title": "Repasar las conversaciones con el proveedor para proponer cambios en la memoria",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Con la app abierta, Coach relee las conversaciones nuevas y propone cambios sin escribir nada; sus instrucciones van firmadas en prompts/ y se puede apagar en Ajustes.",
+          "dependsOn": [
+            "GYM-299"
+          ],
+          "related": [
+            "GYM-301"
+          ]
+        },
+        {
+          "id": "GYM-301",
+          "title": "Mostrar y resolver las sugerencias de memoria en el chat y en Ajustes → Memoria",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "El usuario acepta o rechaza cada sugerencia con botones en el chat o en Ajustes → Memoria; contestar en un sitio la resuelve en el otro y se puede deshacer.",
+          "dependsOn": [
+            "GYM-299"
+          ],
+          "related": [
+            "GYM-300",
+            "GYM-298"
           ]
         },
         {
@@ -4680,6 +4721,9 @@
         "GYM-288",
         "GYM-298",
         "GYM-289",
+        "GYM-299",
+        "GYM-300",
+        "GYM-301",
         "GYM-255"
       ]
     },
