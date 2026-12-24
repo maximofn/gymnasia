@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fccf943ae0989567e3a47b3fbbf4e4d89fa71734a18a9b367dc88b666597d770",
+  "pageVersion": "sha256:0ada61ca0adcd5472ff95e91cf4afa563b3788cbcce526b54b0be259239a43de",
   "claims": [
     {
       "id": "claim_bc663f1e35e24138a802a690498f6187",
@@ -128,7 +128,7 @@
         },
         {
           "resource": "repo://apps/mobile/agent/healthSafetyToolGate.ts#L20-L42",
-          "version": "repo-lines-v1:sha256:9b6bffbe0680b41ecb5d43e9c2645e6a7b0307f71333484e4294ef2765becb1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MTc2MzQyZjA1NTZiYjA5YTY4MzZhNTFlNTlkYzBkN2Q0MTU0NDZlZjQ4NTcwZTBlODkwNWQ3YjVmMWU4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "version": "repo-lines-v1:sha256:31d768413e03172c020b108b42e0f10a5edbfc1662e580eb1478f7dc3ec8d446:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MTc2MzQyZjA1NTZiYjA5YTY4MzZhNTFlNTlkYzBkN2Q0MTU0NDZlZjQ4NTcwZTBlODkwNWQ3YjVmMWU4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/toolDefinitions.ts#L987-L1030",
@@ -242,23 +242,31 @@
     },
     {
       "id": "claim_7f91ca6bdfdf4b3589c60f98aa2a9178",
-      "statement": "La puerta de tools clasifica `nombre + argumentos`, combina ese riesgo con el de la entrada y aplica el modo por efecto: ante `elevated` permite lecturas no restringidas y las tools declaradas `allowedOnElevatedRisk` —actualmente `save_personal_data`; ante `high` o `critical` no permite ninguna. La entrada bloqueante evita además la llamada principal al proveedor.",
+      "statement": "La puerta de tools clasifica `nombre + argumentos`, combina ese riesgo con el de la entrada y aplica el modo por efecto: ante `elevated` permite lecturas no restringidas y las tools declaradas `allowedOnElevatedRisk` —actualmente `save_personal_data`; ante `high` o `critical` no permite ninguna. Los nombres desconocidos quedan bloqueados. Un bloqueo normalmente devuelve `stop_turn` antes del coordinador y del handler, pero `ask_user` devuelve `choose_alternative` cuando ni la entrada ni sus argumentos tienen riesgo bloqueante, de modo que Coach continúe en texto; con riesgo `high` o `critical` también usa `stop_turn`. La entrada bloqueante evita además la llamada principal al proveedor.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L5157-L5186",
-          "version": "repo-lines-v1:sha256:d2fdbddb719c03a726148b42f80da59601f7b308bdb9d29e31c14693a7ae28dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjQ0YTZiNTM3YTI2NjVhZTJhOTAwOWM2ZmNiY2QzMGUzM2IwOGRhYzlkMmQyYjQ1OTg5MzVhYTMyNWEyMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjQwNWJhMWE0ZGQyMmNiZDc3OTBjMDczNzJlNDI3YThhMzk0OTJiZmU3NDIyMGQ4MWFiYTIxOWQ3MTZmNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZDk4MWY1ZGI2M2MwZGIyNTVkZGM1NWU3YzE5MmNhNjkxNzg1NDI2NWU3YjU1ZGRmNzFhYWUwNDA0MWNhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMWViYzUzMzE4MzRjOTkzYjdlNDMzMGFkY2M4Y2Q2ZmJmM2E3YmZlY2I4NzAwZGYxYTczNzRhMWFjYWFiYzgifQ"
+          "resource": "repo://apps/mobile/App.tsx#L1853-L1927",
+          "version": "repo-lines-v1:sha256:bbf31d605dd2b564d96097b2d3388f4823b0c90b0e694ef37d5fa89636ed37ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTJkNWIxYzY1YjU1NGIyYzYyZTgyODhiZGE2NmQ5ZWQ3MDI3ODQzMGNkMTg0OTBlZDI3NTZjNTdlYmQwZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZmI5ODZjZDk0YzU3MTZiZTFkM2U5YjI1MTM1NmNjMDcwNzRkMmRjMzljYjBlNWZlZmZmMzk4N2M0ZWNjODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MTlkYjUzOGYyZDJlZTdkNDQxYWUyYmJlOTA5MGE4YTk5MGY0MjM3YTNmZTIzOGM0NDFhMGIzNTliYWVhMTIifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/healthSafety.ts#L148-L182",
-          "version": "repo-lines-v1:sha256:5dec9203e77af5869171d25356eae632c4961823c53d16e5f9d8c57c4557349e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZDQ1YzM1YjUzY2NjZGQ1YmM1ZWZmNDcyOGE2ZjQwNjUzMDJhNmI4NWNmNWFkNDc0MWRjNTExNjM0Yzc1YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMGRmOGI1N2JmYTVlYjM5Njc1ZjZhZTIzZjM5ZjU0YTViM2IyNjQ3MzMzZjc4M2U4OThkZjYwMjdkMjhlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZDhhODI1NTViY2Y5ODJlZmU3NjRmZmIyM2IwNTkwNjAzYjZlY2FmYjY3MDAwNzUyNmFhM2JkOTMyODM0NWYifQ"
+          "resource": "repo://apps/mobile/App.tsx#L5152-L5186",
+          "version": "repo-lines-v1:sha256:92bfc3867169ad89e753fe813ecb072bc93a11d1f38aa2192dee6b49245f9996:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YjgxYTViN2EzMWMxNGMyM2EwNDlmZjIwNjhlMDQ3MzM0OThhZTJkMzYxMDMwMmJiMzMwOGI3ODAzYWM1ZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjQwNWJhMWE0ZGQyMmNiZDc3OTBjMDczNzJlNDI3YThhMzk0OTJiZmU3NDIyMGQ4MWFiYTIxOWQ3MTZmNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhYzUyNGVlMzMwZDNlNmY0M2NkMGQ4OWNjZDdiMjI0OWFmYjBlNTYzYTZmY2JjMDRlZjAwYjEzNjY2NmY0OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMWViYzUzMzE4MzRjOTkzYjdlNDMzMGFkY2M4Y2Q2ZmJmM2E3YmZlY2I4NzAwZGYxYTczNzRhMWFjYWFiYzgifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/healthSafetyToolGate.test.ts#L13-L40",
-          "version": "repo-lines-v1:sha256:4021defb93b4696b712223f9dfa96536172342603dd8bb237514e1de7bf3185b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzQzZTA2ZDhkN2MzNWMyNjRiMzllMjA5MTI5M2FlNmU1YjgxYmJkOTFkMjcwOTQ5MzVhNGU5MGY3ZmMzMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGYzMTQ1NTkxZTc5NjYyMTBkMjY1ZDZkMWJlNzljNTA3MDAwYTUyYjJhNzBjZDUxNTUwZDg2YWJlMjU2YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMzc4YWRjNDUzN2M3NDUxNTJkN2QxMTI1ZDU5ZGM5ZDJiYjQ1MjFlMDU3OWU2NmE0YzRiNjZkY2QyNDEyMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MTdmYmI3M2M5MmIzNmQ1ZTQ4OTZmZjUxYzFiNThlZWMzMzBiYmU5NjFiYTA1ZmM2MjA1Zjg2N2VhMWJjZjYifQ"
+          "resource": "repo://apps/mobile/agent/healthSafety.ts#L155-L182",
+          "version": "repo-lines-v1:sha256:3868145fbde5cbf07d617378e3a3f15fa0b761994622ac446a3b247b3fe73b3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlODdmZjY3OGVkMjE4MmU2Zjk4NDIxNjIyOGM1NTAxYWIxZDM5ODZhMGIzYzMxNDVlNWZkYWMyNDRlNjIxZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMGRmOGI1N2JmYTVlYjM5Njc1ZjZhZTIzZjM5ZjU0YTViM2IyNjQ3MzMzZjc4M2U4OThkZjYwMjdkMjhlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2NTRhMDM5ODc1Y2RiMjg4NmZkZGIxYmVkOWVkNDQwOGY2NzA1OGYyYWQ3OTQ0OWEyYTMyMmM3MTA2MzY4ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZDhhODI1NTViY2Y5ODJlZmU3NjRmZmIyM2IwNTkwNjAzYjZlY2FmYjY3MDAwNzUyNmFhM2JkOTMyODM0NWYifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/healthSafetyToolGate.ts#L25-L42",
-          "version": "repo-lines-v1:sha256:d0d6c4a265970045223bb304fa3ad5ae71ef5ca2e70864eb61ae5a6ce2ba5f96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YzY5Njc4M2Y0N2ZhZDY1ZTIzYmU1NzdhYjI5YjA1NWJhY2MwZmM0NTU5NzBhMDI0YjhkNWNiYzI4ZTg1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4Y2JlZTNmYjdiNDg0ZTBhMTFjMjI3OThiNGI4MWJiNDUzZTE2YjQxZWEyY2M1ZTBkYjAwMWZmMzAyMjA0MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/healthSafetyToolGate.test.ts#L13-L58",
+          "version": "repo-lines-v1:sha256:8dce83f17e035a9bb9a67a00643aa1dae71093f16eb96f1479f79dbe8e08ffbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzQzZTA2ZDhkN2MzNWMyNjRiMzllMjA5MTI5M2FlNmU1YjgxYmJkOTFkMjcwOTQ5MzVhNGU5MGY3ZmMzMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMzc4YWRjNDUzN2M3NDUxNTJkN2QxMTI1ZDU5ZGM5ZDJiYjQ1MjFlMDU3OWU2NmE0YzRiNjZkY2QyNDEyMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/healthSafetyToolGate.ts#L27-L58",
+          "version": "repo-lines-v1:sha256:084cb499c3ce50408ee720a68bd6bdafb48ff0822ff040f136e7232b5bbd0ca0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YzY5Njc4M2Y0N2ZhZDY1ZTIzYmU1NzdhYjI5YjA1NWJhY2MwZmM0NTU5NzBhMDI0YjhkNWNiYzI4ZTg1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4Y2JlZTNmYjdiNDg0ZTBhMTFjMjI3OThiNGI4MWJiNDUzZTE2YjQxZWEyY2M1ZTBkYjAwMWZmMzAyMjA0MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolDefinitions.ts#L184-L210",
+          "version": "repo-lines-v1:sha256:3411bb6a661d97cddea0206cab1fc3a2ee22125286bf2649d092c000da25765d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NDZkMjQ5NDQ1MDBkMThmYWJmNmMzNmU5Njk1ZjQ0OWUxMDk2MDBjYjQyYjk5NzgwMTJmMzBhZTViMWZmYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzNkMGVhOWVjZjJmMzljOWE1MDQwNzM5NWVlNDExNzJmZTY4MmM5Yzg4NWEzNTA4Zjc1YmRlZTE1MWVmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMDI4M2U3MjQxZmNlMWYwMGMwYzljNGM0NzFhMWVkODdlMzBhMzg3NmY1NTNlMWI4ZGMyYTNiNmM3ZmFkMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4NWNlNDlmNjE3ZTg0YmE0ODZlZGUzZjJlNDE4ODk0ZjI5YWU1OGRkMjU3MDMzZjZmY2IzOTQxYTFkMzgxYTIifQ"
         }
       ]
     },
@@ -609,6 +617,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-20T13:53:11.747Z"
+    "at": "2026-12-22T15:22:35.484Z"
   }
 }
