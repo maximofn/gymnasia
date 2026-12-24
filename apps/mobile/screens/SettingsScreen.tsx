@@ -13,7 +13,7 @@ import { SearchField as CatalogSearch } from "../components/SearchField";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
 
 import {
   type DataSettingsActions,
@@ -86,7 +86,7 @@ export const SettingsTabs = memo(function SettingsTabs({
   model: Readonly<SettingsTabsModel>;
   actions: Readonly<SettingsTabsActions>;
 }) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollXRef = useRef(0);
   const containerWidthRef = useRef(0);
   const contentWidthRef = useRef(0);
@@ -2460,7 +2460,7 @@ export const ProviderSettingsPanel = memo(function ProviderSettingsPanel({
   model: Readonly<ProviderSettingsModel>;
   actions: Readonly<ProviderSettingsActions>;
 }) {
-  const customModelInputRef = useRef<TextInput>(null);
+  const customModelInputRef = useRef<TextInputInstance>(null);
   useEffect(() => {
     if (model.custom.focusModelRequest > 0) customModelInputRef.current?.focus();
   }, [model.custom.focusModelRequest]);

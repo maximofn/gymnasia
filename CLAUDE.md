@@ -88,37 +88,37 @@ Run from repo root unless noted.
 - `npm --workspace apps/mobile exec tsc --noEmit`: mobile type-check.
 
 ## Mobile Runbook (Expo Go)
-- Goal: run `apps/mobile` reliably on a physical device with Expo Go (SDK 54).
+- Goal: run `apps/mobile` reliably on a physical device with Expo Go (SDK 58).
 - Clean start from repo root:
   1. `npm install`
   2. `npm --workspace apps/mobile run start -- --tunnel --clear`
-  3. Wait for both:
-     - `Tunnel connected.`
-     - `Tunnel ready.`
-  4. Confirm URL format is `exp://...exp.direct` (not `exp://192.168.x.x:8081`).
+  3. Desde el SDK 58 `--tunnel` usa el túnel propio de Expo y exige sesión iniciada
+     (`npx expo login`). `--tunnel ngrok` conserva el antiguo, que es el que imprime
+     `Tunnel connected.` y `Tunnel ready.`.
+  4. Confirm the URL is a public host (not `exp://192.168.x.x:8081`; with ngrok, `exp.direct`).
   5. Scan that QR in Expo Go.
 - Important command detail:
   - Use `npm --workspace apps/mobile run start -- --tunnel --clear` (with the second `--`).
   - `npm run dev:mobile -- --tunnel --clear` may not always forward flags correctly in this workspace setup.
 - If Expo Go shows `Failed to download remote update`:
-  1. Ensure tunnel is actually enabled (`Tunnel ready` + `exp.direct` URL).
+  1. Ensure tunnel is actually enabled (the URL has a public host, not `192.168.x.x`).
   2. Reset Expo Go app data/cache on Android (or reinstall Expo Go).
   3. Restart Metro with `--tunnel --clear`.
   4. Re-scan QR while Metro is still running.
 - If Expo Go shows SDK incompatibility:
-  - Ensure project is on SDK 54 dependency set (Expo Go installed version targets SDK 54).
+  - Ensure project is on SDK 58 dependency set (Expo Go installed version targets SDK 58).
 - If Expo Go shows HTTP 500 from dev server:
   - Verify Babel preset exists and is compatible:
     `npm --workspace apps/mobile exec expo install babel-preset-expo`
   - Smoke-check bundle generation:
     `cd apps/mobile && npx expo export --platform android --dev`
 - Useful checks:
-  - `cd apps/mobile && npx expo config --type public` (verify `sdkVersion: 54.0.0`)
+  - `cd apps/mobile && npx expo config --type public` (verify `sdkVersion: 58.0.0`)
   - `npm --workspace apps/mobile exec tsc --noEmit`
 
 ## Browser Runbook (Web Preview)
 - Goal: run `apps/mobile` in browser for UI validation.
-- Required dependencies (SDK 54):
+- Required dependencies (SDK 58):
   - `react-dom`
   - `react-native-web`
   - `@expo/metro-runtime`
@@ -447,10 +447,11 @@ Only non-obvious gotchas that could recur are kept here.
 
 ### Tunnel mode not applied when starting mobile from root alias
 - Gotcha: `npm run dev:mobile -- --tunnel --clear` sometimes fails to forward the `--tunnel` flag through the workspace command chain, starting Metro in LAN mode instead.
-- Fix: use `npm --workspace apps/mobile run start -- --tunnel --clear` directly. Verify `Tunnel ready` + `exp.direct` URL before scanning QR.
+- Fix: use `npm --workspace apps/mobile run start -- --tunnel --clear` directly. Verify the URL has a public host before scanning QR.
 
 ### Expo `--tunnel` fails with `remote gone away` — use manual ngrok + `EXPO_PACKAGER_PROXY_URL`
-- Gotcha: `expo start --tunnel` uses `@expo/ngrok` internally, which can fail with `remote gone away` even though the system `ngrok` works fine (`ngrok diagnose` passes).
+- Since SDK 58 this only affects `--tunnel ngrok`; plain `--tunnel` uses Expo's own tunnel.
+- Gotcha: `expo start --tunnel ngrok` uses `@expo/ngrok` internally, which can fail with `remote gone away` even though the system `ngrok` works fine (`ngrok diagnose` passes).
 - Fix: launch ngrok and Metro separately:
   1. `ngrok http 8081 --request-header-add "ngrok-skip-browser-warning: true"`
   2. Get the public URL from `http://127.0.0.1:4040/api/tunnels`
@@ -485,6 +486,8 @@ Only non-obvious gotchas that could recur are kept here.
   original. Borrar sus entradas del lockfile y hacer `npm install` deja 447 dependencias
   `missing` (incluida `@babel/core`) y una auditoría falsamente limpia: compruébalo siempre con
   `npm ls --all | grep -c "missing\|invalid\|UNMET"` antes y después.
+- **`@babel/core` es dependencia directa de `apps/mobile` a propósito.** Desde Expo SDK 56, sin
+  ella npm deja `UNMET DEPENDENCY` y anida quince copias. No la quites por «no usarse».
 - **No hagas `override` de una dependencia compartida (peer) como `@babel/core`**: npm deja
   de instalar la copia común y decenas de plugins quedan con `UNMET DEPENDENCY`. Tampoco de
   un paquete que otro fija con `~` (`postcss ~8.4.32` en `@expo/metro-config`): npm lo deja
@@ -861,6 +864,18 @@ esto hay que arreglarlo antes o el job pasará siempre.
   `onreadystatechange` ni `onprogress`, esperar a `onload` y procesar entonces el
   cuerpo completo. Mantener `ontimeout` no activa las actualizaciones incrementales.
 
+### El `fetch` nativo de Expo no lanza `AbortError` al cancelar
+- Gotcha: desde Expo SDK 56 el `fetch` global en Android e iOS es el de Expo. Al abortar rechaza con un
+  `Error` corriente (`fetch failed: ...`), así que comprobar `error.name === "AbortError"` falla solo en
+  el móvil: una espera agotada se muestra como un error de red. En web y en Vitest no se nota.
+- Fix: decidir por la señal (`controller.signal.aborted`) o por una marca propia puesta en el
+  temporizador, nunca solo por el nombre del error. Lo fija `apps/mobile/agent/fetchTimeout.test.ts`.
+
+### `expo-doctor` avisa de duplicados que no lo son
+- Gotcha: con `install-strategy=nested` (`.npmrc`), `expo-doctor` siempre marca como duplicados
+  `@expo/log-box`, `@expo/dom-webview` y `expo-image-loader`. Son copias de la **misma versión** y el
+  aviso ya existía en parte con SDK 54. Solo hay que actuar si las versiones difieren.
+
 ### Google Interactions devuelve un ID vacío con `store: false`
 - Gotcha: una interacción de Google no guardada abre, actualiza y cierra el stream
   con `id: ""`/`interaction_id: ""`. El evento y su estado siguen siendo válidos;
@@ -873,7 +888,7 @@ esto hay que arreglarlo antes o el job pasará siempre.
 
 ### El `SafeAreaView` de `react-native` core no hace nada en Android
 - Gotcha: `SafeAreaView` importado de `"react-native"` solo aplica insets en iOS; en
-  Android es un `View` normal. Como el SDK 54 fuerza edge-to-edge (no se puede
+  Android es un `View` normal. Como Expo fuerza edge-to-edge desde el SDK 54 (no se puede
   desactivar), la app se dibuja bajo la barra de estado y la de gestos, y nada
   reserva ese espacio. El síntoma llega como «la app se solapa arriba y abajo» y
   parece depender del dispositivo: en Android 15+ es sistemático, y en versiones

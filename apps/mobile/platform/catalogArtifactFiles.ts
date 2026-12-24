@@ -48,7 +48,7 @@ export function createCatalogArtifactFiles(prefix: string, directoryName = CATAL
       const temporary = new File(destination.parentDirectory, `.partial-${Date.now()}-${++sequence}.tmp`);
       let committed = false;
       try {
-        temporary.write(value);
+        temporary.writeSync(value);
         if (await temporary.text() !== value) throw new Error("No se pudo verificar la copia del catálogo.");
         // Keys are immutable (catalog hash + artifact path). A different old
         // body is corrupt; the service checks the replacement's declared hash.

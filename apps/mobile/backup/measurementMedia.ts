@@ -151,7 +151,7 @@ export async function normalizeAndStoreMeasurementPhoto(
   const destination = new File(ensureMeasurementMediaDirectory(), `${sha256}.jpg`);
   if (!destination.exists) {
     destination.create({ intermediates: true });
-    destination.write(bytes);
+    destination.writeSync(bytes);
   }
   return { uri: destination.uri, bytes, sha256, owned: true };
 }
@@ -177,7 +177,7 @@ export async function storeImportedMeasurementPhoto(
   const destination = new File(ensureMeasurementMediaDirectory(), `${sanitizedSha256}.jpg`);
   if (!destination.exists) {
     destination.create({ intermediates: true });
-    destination.write(sanitizedBytes);
+    destination.writeSync(sanitizedBytes);
   }
   return destination.uri;
 }
