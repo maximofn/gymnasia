@@ -528,7 +528,7 @@ Only non-obvious gotchas that could recur are kept here.
 - `interruptionMode: "duckOthers"` requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a player starts. Keeping a reusable player around can leave vendor-specific Android audio focus active longer than the alert and attenuate other apps during a rest.
 - Fix: do not preload or cache the rest-alert player. `apps/mobile/platform/alertSound.ts` creates it only when the foreground alert must play and releases that exact instance as soon as playback finishes. Background alerts stay native notifications.
 - **`expo-audio` has two traps of its own** (read in the 1.1.1 Android source): it only abandons audio focus when a player that is still registered reports `isPlaying: false`, so call `pause()` **before** `remove()`; and a sound that never started never reports it, so focus stays held until `setIsAudioActiveAsync(false)`. Also, `remove()` does not free the native player on Android: call `release()` too.
-- Its own `AndroidManifest.xml` declares `RECORD_AUDIO`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and two foreground services, and the plugin options do not remove them. `blockedPermissions` and `plugins/withoutAudioServices.cjs` do.
+- Its own `AndroidManifest.xml` declares `RECORD_AUDIO`, which only `blockedPermissions` removes. Its plugin also adds `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and a foreground service **by default**; `enableBackgroundPlayback: false` turns that off.
 
 ### Una build parada no está en la cola de Expo: mira Production y wallabot
 Android se compila localmente en wallabot; EAS solo aporta credenciales, contador y

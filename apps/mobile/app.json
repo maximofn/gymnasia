@@ -59,10 +59,11 @@
         "expo-audio",
         {
           "microphonePermission": false,
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
-      "./plugins/withoutAudioServices.cjs",
       "expo-font",
       [
         "expo-build-properties",
