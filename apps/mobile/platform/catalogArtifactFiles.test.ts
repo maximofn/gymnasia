@@ -35,7 +35,7 @@ vi.mock("expo-file-system", () => {
     async text() { return fs.files.get(this.uri)!; }
     write(value: string) { fs.files.set(this.uri, value); }
     delete() { fs.files.delete(this.uri); }
-    move(destination: File) { const value = fs.files.get(this.uri)!; fs.files.delete(this.uri); this.uri = destination.uri; fs.files.set(this.uri, value); }
+    moveSync(destination: File) { const value = fs.files.get(this.uri)!; fs.files.delete(this.uri); this.uri = destination.uri; fs.files.set(this.uri, value); }
   }
   return { Directory, File, Paths: { document: "documents" } };
 });

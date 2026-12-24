@@ -136,7 +136,8 @@ export function createFeedbackIssueClient(
         return outcome;
       } catch (error) {
         const name = (error as { name?: string } | null)?.name;
-        const failure: FeedbackIssueOutcome = name === "AbortError"
+        // El fetch nativo de Expo no nombra «AbortError» al cancelar: manda la señal.
+        const failure: FeedbackIssueOutcome = controller?.signal.aborted || name === "AbortError"
           ? { status: "error", reason: "timeout" }
           : { status: "error", reason: "transport" };
         if (operationId) {

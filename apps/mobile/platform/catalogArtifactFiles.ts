@@ -53,7 +53,7 @@ export function createCatalogArtifactFiles(prefix: string, directoryName = CATAL
         // Keys are immutable (catalog hash + artifact path). A different old
         // body is corrupt; the service checks the replacement's declared hash.
         if (destination.exists) destination.delete();
-        temporary.move(destination);
+        temporary.moveSync(destination);
         committed = true;
       } finally {
         // Expo changes File.uri after move: it now points to the final file.

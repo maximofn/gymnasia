@@ -134,6 +134,17 @@ describe("createFeedbackIssueClient", () => {
     });
   });
 
+  it("reconoce el tiempo agotado aunque el error no se llame AbortError", async () => {
+    const client = createFeedbackIssueClient({
+      baseUrl: "https://backend.example",
+      timeoutMs: 1,
+      fetchImpl: ((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new Error("fetch failed: canceled")));
+      })) as unknown as typeof fetch,
+    });
+    await expect(client.submitIssue(draft)).resolves.toEqual({ status: "error", reason: "timeout" });
+  });
+
   it("reintentar el mismo borrador usa la misma clave de idempotencia", async () => {
     const fetchImpl = respondWith(201, { number: 1, url: "https://github.com/a/b/issues/1" });
     const client = createFeedbackIssueClient({ baseUrl: "https://backend.example", fetchImpl });
