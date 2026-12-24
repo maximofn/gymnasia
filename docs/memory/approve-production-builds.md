@@ -14,5 +14,5 @@ humana ya se tomó al confirmar la fusión de la PR que la lanzó.
 
 **How to apply:** aprobar con `gh api ... pending_deployments -f state=approved`
 (comando en CLAUDE.md). Sigue siendo obligatorio pedir confirmación antes de fusionar
-una PR que toca `apps/mobile/**`, y rechazar una build sigue siendo decisión del
+una PR que toca `apps/mobile/**`, salvo lo dicho en [[publish-to-play-without-asking]], y rechazar una build sigue siendo decisión del
 mantenedor. Relacionado: [[no-push-to-main-without-permission]].
