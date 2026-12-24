@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-20",
+    "updated": "2026-12-24",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -400,7 +400,7 @@
         {
           "id": "GYM-291",
           "title": "Migrar a Expo SDK 58 para compilar con el complemento de Android para Gradle 9",
-          "state": "backlog",
+          "state": "in_progress",
           "summary": "Play recomienda compilar con una versión más nueva de las herramientas de Android, y esa versión solo llega con Expo 58: subir cuatro versiones de Expo, cambiar la librería de sonido y volver a probar la app en un móvil.",
           "dependsOn": [],
           "related": [
