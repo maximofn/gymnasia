@@ -322,6 +322,10 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
   requires a current-commit approval from `@maximofn`; all merges remain manual.
 - If a PR touches build-triggering files under `apps/mobile/**`, ask for explicit
   confirmation before merging: la fusión inicia una compilación Android real.
+  **Excepción:** si el mantenedor ya ha pedido subir ese cambio a Google Play, esa
+  orden es la confirmación. Fusiona, aprueba la build, coordina wallabot y comprueba
+  la publicación sin volver a preguntar. Alcance y límites en
+  `docs/memory/publish-to-play-without-asking.md`.
 - **El entorno de build móvil por defecto es Producción.** Para una petición
   aislada de APK instalable usa `production-apk`; para un AAB usa `production`.
   El workflow normal de release compila automáticamente primero el AAB y después
@@ -338,7 +342,8 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
   - Motivo: una ejecución sin aprobar bloquea todas las builds siguientes, y la
     decisión humana ya se tomó al confirmar la fusión de la PR.
   - Esto **no** cambia la confirmación previa a fusionar una PR que toca
-    `apps/mobile/**`: sigue siendo obligatoria. Tampoco autoriza a **rechazar**
+    `apps/mobile/**`: sigue siendo obligatoria, salvo que ya haya pedido subirla a
+    Google Play. Tampoco autoriza a **rechazar**
     una build: rechazar sigue siendo decisión del mantenedor.
 - **Qué dispara realmente el build Android**: no todo push a `main`. El workflow
   `.github/workflows/build-apk.yml` filtra por rutas:
@@ -893,7 +898,8 @@ gh pr create
 Do not push directly to `main`. Wait for the required checks and merge the pull
 request manually. If it touches build-triggering files under `apps/mobile/**`,
 ask for explicit confirmation before merging because it starts the real
-wallabot/Play flow.
+wallabot/Play flow, unless the maintainer has already asked to publish that
+change to Google Play.
 
 Un push a `main` **solo** dispara el build Android si toca `apps/mobile/**`
 (excluyendo `apps/mobile/scripts/**` y los `.md`). Ver el filtro de rutas en

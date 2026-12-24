@@ -6,3 +6,4 @@
 - [Aprobar siempre las builds de Production](approve-production-builds.md) — aprobar sin preguntar; fusionar y rechazar siguen siendo del mantenedor
 - [Wallabot: WEL, compilación y articulator](wallabot-gpu-coordination.md) — WEL tiene preferencia; a articulator se le pide pausa antes de compilar y se le avisa al terminar
 - [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
+- [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
