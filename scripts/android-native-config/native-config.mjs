@@ -46,6 +46,11 @@ export function parseSourceManifest(xml) {
     target.push(normalizePermission(name));
   }
 
+  const removedServices = [...xml.matchAll(/<service\b[^>]*>/g)]
+    .filter(([tag]) => /tools:node\s*=\s*"remove"/.test(tag))
+    .map(([tag]) => tag.match(/android:name\s*=\s*"([^"]+)"/)?.[1])
+    .filter(Boolean);
+
   const attributesFromTag = (tag) => {
     const attributes = {};
     for (const [, name, value] of tag.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)) {
@@ -61,6 +66,7 @@ export function parseSourceManifest(xml) {
   return {
     declaredPermissions: sortedUnique(declaredPermissions),
     removalDirectives: sortedUnique(removalDirectives),
+    removedServices: sortedUnique(removedServices),
     applicationAttributes: attributesFromTag(applicationTag),
     activityAttributes: attributesFromTag(activityTag),
   };
@@ -126,6 +132,13 @@ export function evaluateNativeConfig({
     expected: sortedUnique(policy.expectedRemovalDirectives),
     code: "removal-directives",
     label: "Directivas de retirada del manifest fuente",
+    violations,
+  });
+  compareExactSet({
+    actual: sortedUnique(manifest.removedServices),
+    expected: sortedUnique(policy.expectedRemovedServices),
+    code: "removed-services",
+    label: "Servicios retirados del manifest fusionado",
     violations,
   });
   compareExactSet({

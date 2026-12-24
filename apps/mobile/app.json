@@ -2,7 +2,7 @@
   "expo": {
     "name": "Gymnasia",
     "slug": "gymnasia",
-    "version": "1.84.0",
+    "version": "1.84.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -39,7 +39,9 @@
         "USE_EXACT_ALARM",
         "REQUEST_INSTALL_PACKAGES",
         "RECORD_AUDIO",
-        "SYSTEM_ALERT_WINDOW"
+        "SYSTEM_ALERT_WINDOW",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ]
     },
     "web": {
@@ -54,11 +56,13 @@
       "./plugins/withAsyncStorageCapacity.cjs",
       "expo-secure-store",
       [
-        "expo-av",
+        "expo-audio",
         {
-          "microphonePermission": false
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
+      "./plugins/withoutAudioServices.cjs",
       "expo-font",
       [
         "expo-build-properties",

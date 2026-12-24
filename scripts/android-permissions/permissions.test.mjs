@@ -66,9 +66,13 @@ test("SCHEDULE_EXACT_ALARM sigue declarado", () => {
 
 test("FOREGROUND_SERVICE ya no se declara ni se admite en el artefacto", () => {
   const configured = readConfiguredPermissions(policy);
-  assert.equal(configured.permissions.includes("FOREGROUND_SERVICE"), false);
-  assert.equal(policy.allowedPermissions.includes("FOREGROUND_SERVICE"), false);
-  assert.equal(policy.expectedArtifactPermissions.includes("FOREGROUND_SERVICE"), false);
+  for (const permission of ["FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"]) {
+    assert.equal(configured.permissions.includes(permission), false);
+    assert.equal(configured.blockedPermissions.includes(permission), true,
+      "expo-audio lo declara en su manifest y debe neutralizarse.");
+    assert.equal(policy.allowedPermissions.includes(permission), false);
+    assert.equal(policy.expectedArtifactPermissions.includes(permission), false);
+  }
 });
 
 test("ninguna dependencia no reconocida declara hoy un permiso prohibido", () => {
@@ -181,7 +185,7 @@ test("las entradas con tools:node=remove no cuentan como declaración", () => {
 
 test("packageNameForManifest resuelve paquetes con y sin scope", () => {
   const root = join(repoRoot, "node_modules");
-  assert.equal(packageNameForManifest(join(root, "expo-av", "android", "AndroidManifest.xml"), root), "expo-av");
+  assert.equal(packageNameForManifest(join(root, "expo-audio", "android", "AndroidManifest.xml"), root), "expo-audio");
   assert.equal(
     packageNameForManifest(join(root, "@react-native-community", "datetimepicker", "android", "AndroidManifest.xml"), root),
     "@react-native-community/datetimepicker",

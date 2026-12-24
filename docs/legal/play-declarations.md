@@ -190,25 +190,28 @@ en Data safety, que el guard rail verifica en `permissionDataSafetyImpact`.
 
 `FOREGROUND_SERVICE` se retiró en GYM-186 (ticket para conciliar la configuración
 Expo con Android): la aplicación no ejecuta ningún servicio en primer plano y el
-permiso no sostenía ninguna función ni tratamiento de datos.
+permiso no sostenía ninguna función ni tratamiento de datos. `expo-audio` vuelve a
+declararlo, junto con `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y dos servicios, para unos
+controles de reproducción que Gymnasia no usa: ambos permisos están bloqueados y el plugin
+`apps/mobile/plugins/withoutAudioServices.cjs` retira los servicios.
 
 `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y
 `SYSTEM_ALERT_WINDOW` están bloqueados expresamente. Gymnasia no instala APK externos,
-no graba audio y no dibuja sobre otras aplicaciones. `expo-av` se configura además con
-`microphonePermission: false`; el bloqueo impide que un cambio de dependencia vuelva a
+no graba audio y no dibuja sobre otras aplicaciones. `expo-audio` se configura además con
+`microphonePermission: false` y `recordAudioAndroid: false`; el bloqueo impide que un cambio de dependencia vuelva a
 introducir el micrófono sin romper el guard rail.
 
 Permisos que aportan las dependencias al manifest fusionado y que sí afectan a la
 declaración: `CAMERA`, `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE` (de
 `expo-image-picker`) sostienen la categoría *Photos and videos*.
 
-`MODIFY_AUDIO_SETTINGS` no trata datos y se conserva: `expo-av` lo necesita para
+`MODIFY_AUDIO_SETTINGS` no trata datos y se conserva: `expo-audio` lo necesita para
 configurar el enrutado y las interrupciones de los avisos sonoros de descanso.
 
 ⚠️ **Verificar sobre el artefacto, no sobre el fuente.** La primera build production de
 la PR de GYM-197 (ticket para preparar la ficha española de Google Play) demostró que
 `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW` podían sobrevivir al manifest fusionado aunque no
-estuvieran en `android.permissions`. El primero procedía del plugin de `expo-av`; el
+estuvieran en `android.permissions`. El primero procedía del plugin de `expo-av`, la librería de sonido de entonces; el
 segundo, del manifest debug de React Native. Esa build quedó invalidada. GYM-198 (ticket
 para generar y validar el Android App Bundle de producción) debe comprobar de nuevo el
 AAB final y bloquearlo si reaparece cualquiera de los dos.

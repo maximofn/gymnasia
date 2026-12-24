@@ -519,9 +519,11 @@ Only non-obvious gotchas that could recur are kept here.
 - **Manifest merger trap**: `expo.android.blockedPermissions` makes prebuild emit `<uses-permission android:name="…USE_EXACT_ALARM" tools:node="remove"/>`. So the **source** manifest legitimately contains the string. Absence must be verified on the **merged** manifest of the artifact — grepping the source manifest gives a false positive.
 
 ### `shouldDuckAndroid: false` does not stop Gymnasia from ducking other apps
-- Gotcha: in `expo-av`, `shouldDuckAndroid` controls how **Gymnasia's own sound** reacts when another app interrupts it. It does not control what happens to a podcast or music player when Gymnasia asks for audio focus.
-- `interruptionModeAndroid: DuckOthers` requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a `Sound` plays. Keeping a reusable `Sound` around can leave vendor-specific Android audio focus active longer than the alert and attenuate other apps during a rest.
-- Fix: do not preload or cache the rest-alert `Sound`. Create it only when the foreground alert must play, then stop and unload that exact instance as soon as playback finishes. Background alerts stay native notifications.
+- Gotcha: in `expo-av` (the previous sound library), `shouldDuckAndroid` controlled how **Gymnasia's own sound** reacts when another app interrupts it. It did not control what happens to a podcast or music player when Gymnasia asks for audio focus.
+- `interruptionMode: "duckOthers"` requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a player starts. Keeping a reusable player around can leave vendor-specific Android audio focus active longer than the alert and attenuate other apps during a rest.
+- Fix: do not preload or cache the rest-alert player. `apps/mobile/platform/alertSound.ts` creates it only when the foreground alert must play and releases that exact instance as soon as playback finishes. Background alerts stay native notifications.
+- **`expo-audio` has two traps of its own** (read in the 1.1.1 Android source): it only abandons audio focus when a player that is still registered reports `isPlaying: false`, so call `pause()` **before** `remove()`; and a sound that never started never reports it, so focus stays held until `setIsAudioActiveAsync(false)`. Also, `remove()` does not free the native player on Android: call `release()` too.
+- Its own `AndroidManifest.xml` declares `RECORD_AUDIO`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and two foreground services, and the plugin options do not remove them. `blockedPermissions` and `plugins/withoutAudioServices.cjs` do.
 
 ### Una build parada no está en la cola de Expo: mira Production y wallabot
 Android se compila localmente en wallabot; EAS solo aporta credenciales, contador y
@@ -781,7 +783,8 @@ esto hay que arreglarlo antes o el job pasará siempre.
   `RECORD_AUDIO` lo añadía el plugin de `expo-av` por defecto y
   `SYSTEM_ALERT_WINDOW` procedía del manifest debug de React Native. Revisar solo
   `app.json` o los manifests fuente daba un falso negativo.
-- Fix: configurar `expo-av` con `microphonePermission: false` y mantener ambos
+- Fix: configurar la librería de sonido (hoy `expo-audio`) con
+  `microphonePermission: false` y mantener ambos
   permisos en `expo.android.blockedPermissions`. El guard rail los trata como
   prohibidos y la validación final debe hacerse con `bundletool dump manifest`
   sobre el AAB descargado. `MODIFY_AUDIO_SETTINGS` sí se conserva: lo usa
