@@ -122,6 +122,16 @@
           "summary": "En Android 15 o posterior el contenido se dibuja bajo la barra de estado y la de gestos: el título de Rutinas se pisa con la hora y el botón de nueva rutina queda pegado al borde inferior. Falta respetar las áreas seguras del sistema con el modo edge-to-edge obligatorio.",
           "dependsOn": [],
           "related": []
+        },
+        {
+          "id": "GYM-302",
+          "title": "Hacer que el aviso de fin de descanso suene con la app en segundo plano",
+          "state": "backlog",
+          "summary": "Con la pantalla bloqueada u otra app delante, el aviso de fin de descanso no suena. Encontrar la causa y respetar también ahí el sonido elegido en Ajustes.",
+          "dependsOn": [],
+          "related": [
+            "GYM-291"
+          ]
         }
       ]
     },
@@ -404,7 +414,8 @@
           "summary": "Play recomienda compilar con una versión más nueva de las herramientas de Android, y esa versión solo llega con Expo 58: subir cuatro versiones de Expo, cambiar la librería de sonido y volver a probar la app en un móvil.",
           "dependsOn": [],
           "related": [
-            "GYM-285"
+            "GYM-285",
+            "GYM-302"
           ]
         },
         {
@@ -4455,7 +4466,8 @@
         "GYM-246",
         "GYM-247",
         "GYM-248",
-        "GYM-249"
+        "GYM-249",
+        "GYM-302"
       ]
     },
     {
