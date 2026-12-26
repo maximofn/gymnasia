@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:59dd52cc2df84d07226bc32533dcedd9b369ba3a4c8631eef211cc00a78274f9",
+  "pageVersion": "sha256:d4ff86a79aec0cc369300b7c7bbcf4b3019db6d685a922308f3345be1ae626ec",
   "claims": [
     {
       "id": "claim_aca396b7cc1e477696babb6c28b70e97",
@@ -132,30 +132,22 @@
     },
     {
       "id": "claim_de97650fb4f542c8ae52dab0457daee6",
-      "statement": "Las notificaciones de descanso son locales: al iniciar una sesión el shell solicita permiso y crea el canal Android, arma una notificación de fecha al entrar en un descanso programable, y al volver al foreground usa evidencia de entrega de listeners, bandeja o respuesta para decidir si suprime la alerta interna de respaldo.",
+      "statement": "Los avisos de descanso son locales: al iniciar una sesión el shell solicita permiso y crea o consulta el canal Android `rest_end_alert`; al entrar en un descanso programable cancela avisos previos, valida la sesión y preferencias y programa una notificación fechada. Al volver a foreground usa evidencia de listeners, bandeja o respuesta para decidir si suprime la alerta interna de respaldo.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L3102-L3199",
-          "version": "repo-lines-v1:sha256:4839834fa57e3c6418be49647f5ca0f8815382fc6fdb5df82b27a5ee8fd3c6ad:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODk5OGI2ODZhZmU5ODI0YzEzMzM0YjkyNTQ2OGQ3ZTJhYjg3M2YyOTc0ZmE2MTAyZWFmYWI2ZTdkYzljZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwOWYwMzkzZDNkY2I0NWIyYmFmYzJlMTllOTQ4YzFlNjIxZjE4NmM2NGU4YzE1OTA4NWVjMTg2ZjRlM2Q1MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MDM1N2IwZmQ4N2QzOWEyY2MwNjI3MTdmZGQ1MmI1ZTA0ZDA5YTExODk1ZWUxODY0NTBiYzM2NmZkOGJjY2YifQ"
+          "resource": "repo://apps/mobile/App.tsx#L3644-L3670",
+          "version": "repo-lines-v1:sha256:35e39af5c81467d27860b57ae1751fc6a3774658d49cdf85c974c6312367c12b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZTQyY2ZjNTFhZTI2YTlkOTZmNGE2Njg5ZmFhZWE2M2VhM2FiMTYzMDk2NDVjOGQ5MzM3Y2I3MTFhZDA0ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NjE3YzU5NWQxYzc0NjA2MDlmMGMyZGMxMDVlNDg1MmU0OWIwMWY4OWI2NTQzNDhhYWU1YWVmYjE0ODVmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0ODQ5ZTg1NTQ1NzVhNjJiNTA5ZDYwYjcwOTZhNDE0NWYxNjFmY2YzZDg3NzhjOWYyODVhNDcxZWI4Y2NjNjMifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L3201-L3294",
+          "resource": "repo://apps/mobile/App.tsx#L3673-L3766",
           "version": "repo-lines-v1:sha256:dddb998b479eb7066a04b426c181edfada28bf391d9d7a980f86e5016514194f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDZjYjYzY2IwZGQ0YjIxY2M4YTUxZmY3OTA0YjY2NjE0MjJlNGRiZjE0ZjI5ZjQ2ZTMzM2IzYmViYTYyYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNjJjODE1MzU1MmNlNjU5ZjVkZmZhMWFkYjM3NjBkMDIzMWJlNjc1YWI4ZjdmNTcyMWMzNjY3ZmRlNzlhYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NjE3YzU5NWQxYzc0NjA2MDlmMGMyZGMxMDVlNDg1MmU0OWIwMWY4OWI2NTQzNDhhYWU1YWVmYjE0ODVmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZGMxMTI2ZmExNWIzMzJiYjVhYzViYzYxYTdkNGMwZjE4ZWRmMzU5YjUxNDZhN2M1NGI0NzU1YTY1YzhkYjgifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L3353-L3411",
-          "version": "repo-lines-v1:sha256:c19a8a09b6fd2a9b5d704fab283ce64a8d98e91e1b0c40b1acf4cef8f7b61475:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWE3NzA1Y2ZiMTc3MjMwYWI1ODZjZTk1NDlkMGU1NTZiMTRjZWNmNGY0ODM5N2FkZDJlOWYyN2U5MzY1YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiOWRkZWNhZDE4YTEwYzcxNTY2OTJkOTk5ZDlkNjA0YzlhMDRkZWYyYmMxMmQzNmE5MGQ0ODdlM2M5MWQzYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZmJhZTBhYmVkMDUwYjYwZTYyMmQzOTgyYzIyNTNmNGU0OTdiNzM1NDU5YzI4NGY4NTE4MzY0OWNmNmMzMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNzQ0MGVkNGNkZDgyMDM3MjMxMTUxZDdjNjVmMGZjNjFkYTVjNjQ5NzQ4NDdiNTEzODM0MjA1Nzc1YzNmZGMifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/App.tsx#L4181-L4277",
+          "resource": "repo://apps/mobile/App.tsx#L4665-L4761",
           "version": "repo-lines-v1:sha256:9389e0cf07cb452113e6a33b17aceb6521f3655a8b6fa4c046f002ced8b4ffe4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhM2JjNGMyZjhhYzlhYmI1NTQ2ZDYxY2ZkMzM0ZTZlZThmNTg1N2U5OThhM2FmOWJlNjA0YTNiMGUyOGI1YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjVkNTc5NmEwZjQ3MjFkN2E2OTQ0Nzk3MjE0MDYzZGIwNmViODUxNmM4MzBhYzE2NTljMmQ3NTBjN2I3NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZGEyOWQwYjI1OTZkZGI2ZDRiMDZjM2IxNzk5MjM2ODc0NWYzZTI4MjFmODJjOTI3N2U1YjUxZmE1NDM1OTUifQ"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L4279-L4361",
-          "version": "repo-lines-v1:sha256:72a241f68d7c68c1812bbeb8d63d9ab95110c4245c1bfe69ab82cf9b716f6d6a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OGEzMmZkZGNkZTFjMWIzZDJhYTU0ZmI5NmQ5YTJjODNmYTFjOWE2NzRlZjFkZGEyNzBkNzczZGI4MGE3ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ZGMxNjNiMDNhNDU5YTdmZTcyODkyMzI0OTk3MmViOGQ3ZWM1ZmQzZTZhM2RlNGI5YmJkMzg4ZWYwODkxOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmNDQ1YjQ4YTFhZThkYzcxMDE3MTFkNGQyYTUzYjEyMThkYmMzODY3OWUyNjNmMDQ0ZDhiYzUzNWYzYTUyNjQifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/App.tsx#L4386-L4425",
+          "resource": "repo://apps/mobile/App.tsx#L4858-L4897",
           "version": "repo-lines-v1:sha256:6f04167e2742f60d334c31533092e0a464fc844b4ed4cddf5953fab2598c10a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YzliMjk1MTljYzU4MzczNmVmMmM4OTI2ODA3MjQ0MTMzODg3ZmM2MzZmNzNiZTgyMzZiZWQyZGNkMWZiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiOWRkZWNhZDE4YTEwYzcxNTY2OTJkOTk5ZDlkNjA0YzlhMDRkZWYyYmMxMmQzNmE5MGQ0ODdlM2M5MWQzYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzYmJjNzM3M2I0N2Y2YmE1MTEzNWEyN2RkMTA2NGJiM2U3YjM5ZDIyMzllY2JiODgzY2RkM2Q1OTUwODljNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NDU4MjJkOTU0MTYxMWQ0OWY1YjQyMjVlOWQwMTE5Y2RmZmE0YWMwODUyMGIwZDZlOTFlNDY0ZDNlMTgyZmQifQ"
         }
       ]
@@ -184,19 +176,23 @@
     },
     {
       "id": "claim_16894285dbb84b518a8339e3896b882d",
-      "statement": "La configuración Android declara permisos para bloqueo de pantalla, vibración, reinicio y alarmas exactas programables, bloquea `USE_EXACT_ALARM` y otros permisos no requeridos; `app.config.ts` añade el plugin de notificaciones con recursos de sonido empaquetados, y no declara un permiso de servicio en primer plano.",
+      "statement": "La configuración Android declara `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, y bloquea `USE_EXACT_ALARM`, permisos de instalación, micrófono, superposición y servicios en primer plano de audio. `app.config.ts` añade `expo-notifications` con los sonidos empaquetados, mientras `app.json` y `withoutAudioServices.cjs` deshabilitan grabación y retiran los servicios de audio en primer plano que Gymnasia no usa.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/app.config.ts#L122-L158",
-          "version": "repo-lines-v1:sha256:b9f24c159d9f5dd983b31202b93045aae9a7081ef8c063beedc6e8e7dba3d949:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YTM3YzdmZmVmYjk0MWVlYTBlMWI1ZGJiMDM4NDk2YzllMGQzMzBiM2JmMzQ1NmZhNjlmYWQxZmJmYzQxYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjU1NWZkOTU0ZWI3NTZiNzI0ZjRmZWU4YjAyNWM5ZGJkM2I5MjllMTI0NDgxMDc4OGE2NTU4MjFiN2M4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMDg3NGQwM2ZhZjQyM2I1ODk3ZGY3ZWM1MmZkZTBkODk1ZDJiMmJkYTAxYjc1ZTcxYWZjMzRjZDE0YTBhNTAifQ"
+          "resource": "repo://apps/mobile/app.config.ts#L130-L158",
+          "version": "repo-lines-v1:sha256:7911db13a6765f95cd2c7ac0f49e0768388061c01f05572e50f68404b4b50816:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NzFhM2Q0OTEyZTU3ZGM1YjZkZWNhMWY4MmZkYmMwMzYzNzcwMzgwZWFkODQ5NTk3ZTlkOTNlMTQyMzdiZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjU1NWZkOTU0ZWI3NTZiNzI0ZjRmZWU4YjAyNWM5ZGJkM2I5MjllMTI0NDgxMDc4OGE2NTU4MjFiN2M4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZTBkNjcyMzdhYzFmNTJjMWE2MTU5YjA2NGQ3YThmZGIzMDNkNDAwMjNkZWFhZjllMjAzODM4ZmVmNjJiNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMDg3NGQwM2ZhZjQyM2I1ODk3ZGY3ZWM1MmZkZTBkODk1ZDJiMmJkYTAxYjc1ZTcxYWZjMzRjZDE0YTBhNTAifQ"
         },
         {
-          "resource": "repo://apps/mobile/app.json#L26-L44",
-          "version": "repo-lines-v1:sha256:c9a298e38d6ac11081ba1de6530603c10a1af54daf283dc1b1612298b6fca7f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NDlkYmQ3YWI3MDE5NTExMjBmZmM2NWQ0NDljZGRjMDcwZmNhYzg5NjliNjAxMmEzOTU1ZmM0MjE0ZDljZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZjNmNzVkNDI3MTBkNTUyYjQzOWNjYzM3NTM4YTFiODBhZDY0ZWEzOGYwZGM1MmNiNzAzNTYyYWU0ZDYyYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyZmNhNjM1ZmUyNDNlZTA3M2Y1YTBmNTA2ZmU1MmQ4ZTAxN2FkNGI2ZjM4NmExNWJiZjhiMDZmZTQ0YTliM2QifQ"
+          "resource": "repo://apps/mobile/app.json#L17-L75",
+          "version": "repo-lines-v1:sha256:2d92928cd639a9f220bcd1b103c21943ee3b2128181944e6e5d8a1e61b9fed9b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4NDdhNDU5MTZjZDExOTQ3YmRlOTZmZGU4ODkwMGY5OTViMDI0ZTE4Y2Y5YjNkNTVjOGJlMjRiMzkxOGFmNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2MzRjZmMzMmI4NmI5NjVkMTc2NzU5NDdjNmI4YjY2ZTJhYTM3YjM2YjdlMGFhZDY3NWY0YTY0NjYyMDA2NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
         },
         {
           "resource": "repo://apps/mobile/notifications/notificationSounds.json#L1-L22",
           "version": "repo-lines-v1:sha256:a1f39006241030148f1f3044027cecc90cf74a6fa356ac0d57b55b3ed28180b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/plugins/withoutAudioServices.cjs#L1-L25",
+          "version": "repo-lines-v1:sha256:a4242257b555e3386c6bcf055110b92c6b559b543986c253308d451bfc084d68:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YzhjNDdlMmU5MWU0MDA3ZWQ3YTZkMTljYjJkY2Y5OWRiNDI5Y2FjMDc4MGU3OGM4YzRiYmRjN2MxY2Q5MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -329,10 +325,64 @@
           "version": "repo-lines-v1:sha256:89aee25c445212df5551c244ee405b822bc90c190668397a57eedb68f511713a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMjg5MzVlZWZlMTNjZWIyZTMzNDg5NDYzMTE4ZDFiYzA0MzJkODdmMzZkZGMwZmFmNGI0NTZiZmMwY2U2YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWYwMWJjMDhkYmMzYjYzZTRlNzVlYTNkMjZhNWI5NDE4OTE4NzdlMjdhZDg5MTMyOWM4NDExZDdkOGRjNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmMWZhMzkzZDMyNWI3NTI2NDZlODQzODg0MjdhZDZhODk5NjNlYzZlNzliYWU0YWJlYjkxNjU1MWZlMGEyZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3N2NjODY0ZGM3YTU2MmU1YTU0OTNmZjI2ODM2MjUxNjM5ZmE1ODk3Y2M4ZDNkZTQyNTE2ZGU3MTJlMzU1MDkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d77a9b6680bf44d3acb921889c9316d1",
+      "statement": "El shell recibe `alertSound` mediante el contrato inyectable `APP_PLATFORM_SERVICES`; su implementación Expo crea un player efímero y configura el audio sin grabación ni reproducción en segundo plano, con `mixWithOthers` en iOS y `duckOthers` en Android. La alerta de descanso y la previsualización usan ese puerto, y el desmontaje lo detiene.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3618-L3642",
+          "version": "repo-lines-v1:sha256:c78ced7caafb62638c7a9a879ddf49e36e3c93756d24465f6f249e420d1b2f30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODk5OGI2ODZhZmU5ODI0YzEzMzM0YjkyNTQ2OGQ3ZTJhYjg3M2YyOTc0ZmE2MTAyZWFmYWI2ZTdkYzljZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0ZTkyZDJmY2QwNjU4MTU2MmVlZTBhZjY5OGYzZjc2OGM2ZTZiODU4YzY2NzM3NDRmNzIyYWUyNTdjMDExYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwNWU3NzBlY2Q5ZGIzMDZjYzI1YjY2ZjQ0NmRkMGUxNWI1ZDkyMDIyNGI0ZjBiYzBiMDUxNDU1NTRiZjIzYzAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3912-L3921",
+          "version": "repo-lines-v1:sha256:f1776e0a24daca9aaddf12b7463ed7e9e9bc247eb223b9951bd1e71bce0cbe32:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZjhhYjE4MzM1ZWYxOWNhY2Q5YjM0ZjNiYmZiNTc2ZjRiNmQwYjk0OGVlNTM1N2IzODhmNjNlYThiY2Q1ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzUyZjA4YjM5YjA4YjAxYzhkMzA4YmY4ODBiMGJlZjAyZmQxZGZjYzlkOWFhOTNhNGQxYjVmNGQ1OGI2Y2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2NjE3YzU5NWQxYzc0NjA2MDlmMGMyZGMxMDVlNDg1MmU0OWIwMWY4OWI2NTQzNDhhYWU1YWVmYjE0ODVmYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2YzRlZjM1MDU2NWVlNjgyOGE0MGUyOGU3NjJjMTJlZGIwMTUwYTNkNzQ4YTdkM2I5NDgwNjZlYjJhYTg2NjAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/App.tsx#L4847-L4847",
+          "version": "repo-lines-v1:sha256:f2e5db8f9e835a16f6696a7aba3ce0abd76fb6088df7fa2512ff19e611167f68:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJlNWRiOGY5ZTgzNWExNmY2Njk2YTdhYmEzY2UwYWJkNzZmYjYwODhkZjdmYTI1MTJmZjE5ZTYxMTE2N2Y2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJlNWRiOGY5ZTgzNWExNmY2Njk2YTdhYmEzY2UwYWJkNzZmYjYwODhkZjdmYTI1MTJmZjE5ZTYxMTE2N2Y2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE3NDllYzhmYTk4NDk5OTUyNDdmZTg1ZGRlNDM2MjIwYjM3MWYzNGFjZDE3MmY5ZTdjZDZlM2UyY2IxYmMyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzBkYTI5ZDBiMjU5NmRkYjZkNGIwNmMzYjE3OTkyMzY4NzQ1ZjNlMjgyMWY4MmM5Mjc3ZTViNTFmYTU0MzU5NSJ9"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/index.ts#L30-L57",
+          "version": "repo-lines-v1:sha256:455307026da424659e8af133db4ecc10dfb1e57e99b887f25e6f20507b3b0e94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZmU5MjMxMDIxOTRkY2RhNDQ4YzY2YjRiNDU3NGUyMTI5ZDhhZGM1MDYyM2ZlMjU0MmQ0MTJkYjI5MWMyZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NTI0MTE5Y2Y2MGNmNmQxNmVkY2JkZGE5ZDlkNzBmNzI4NzZhYjBlYTM5ZGI4ZjNjYzVkM2FhZWNhYTIzMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmOTU4MTY0MzFjZjY0NjFkM2Y0N2JkZWI1ODcyMDU3ZDg1NTU3OTFlNmUwZjE2MWU4MDk0ZmZkOGMzZjdiYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZTFlYmQyMjg5OTVlY2VkNzBiYjg4NzZlZDI5YmJmYTM0OGVkMTBiZDYxY2E5M2U4ZDZiNTYwZWYyYTgyNjUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/index.ts#L59-L95",
+          "version": "repo-lines-v1:sha256:55d09eab14a828789cd6dd452afea5740cc66eafd4646715f86d8aae5eab8163:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMGM4OGUzYWVlMDBmZGU4Nzg5YWZmMDMyYTU2ZWI0N2FjMjhkNWI5OThkZWY3YTlhMmFmYzMxOGY1MzY3ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1MWZmNDBkNzkxZDY2ZTM0OGMyNjNiMjNkZGZjYmZhYjEyZGZhNWY0OGNiMDRmMDc2YWVjYmQ0ZGU2ZDBmYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMTljN2EyMDk0MzE0MWI1ZjYyODY2NDFlMjNhNGQ2MGQ3OGZjMTExZGIxYWQzZDdkMGEzNTdhM2E1MTgwZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_483395ef9ee14b7f973bf7b0a496ef9a",
+      "statement": "El adaptador `createAlertSound` serializa avisos por solicitud y libera el reproductor anterior o actual al finalizar, al agotarse 15 segundos, al detenerse o ante un error; la limpieza quita listener, pausa, elimina y libera el player, y desactiva el audio si no observó un final para evitar retener el foco.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.test.ts#L42-L109",
+          "version": "repo-lines-v1:sha256:8ef9f454388b5a9b23e25bfa0db82bf551d4586f9c902c4f15382dede67915b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYjI4NGU0NDM0ZjVmMTllZDBiOWFjMmUwNzVmYTVmNTA5MGMzZjIwYzJmODYyMTk4MjFjZTc3Y2VmNTIzMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZDVkNmY0ZGJiMDQxZmY4OGViMjkxZTQyMjUwYTQ1NjE4NTc0YzkyNWI1NjMwNTdkZjhiNTRkNTM3YjkyMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.ts#L26-L103",
+          "version": "repo-lines-v1:sha256:7b3be6a76b9a725c4e40da0177431e9ab13e84de1ec66522d028a245cf1dc525:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNTllNTkzMDk2MTYwNzc4ZDI3NTcwMzUxNmY3OTI0MDMyNzYxMTE1YzIxNGVkYjQ2YTE3NWQwMzE5YzZkZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTM0M2UwOTQxNjk5ZjdhOWQxMjQ3NDQ3ZWZkZGVlYjEwZTE1N2Y2MWJhZGQ0ZGI2MDNlNzZmZTcxNjZlM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YzRlZTYyMTdkNmIyZGVmNTNhMjlkMjMyZGI2ZjBmNDRiZTFmNTZjZGE0MmYwZGVmOTIyNzk2ODFiMjJjOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_029b29620ddd410eb95bb80082762e52",
+      "statement": "Las pruebas unitarias de `alertSound` usan players y temporizadores simulados para comprobar preparación, sustitución, limpieza, timeout y error, por lo que no verifican que la reproducción o el foco de audio funcionen en un dispositivo nativo.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.test.ts#L10-L35",
+          "version": "repo-lines-v1:sha256:7989b5028dfb32fd1605eaffd035a89903a70ef4a3388de127d68290c62dd9ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1M2QzOWVkZGM5Zjg3MmNkZDU3YWQ2YzVmYjY2MDZlMWVhNTdjMWQ0MTM3YWRiOGRhNGIzYTViMmI0N2Y0YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YmZiNDFhNzU0Y2I2Zjg4ZDlmODU4MDVlZjliNDQyOTI3OTdmYjRhNTFjNzRlMGM3MGQ5ZDVmMTRiYTI2OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ZWM0N2NkNWQ5MjY5MjYxZWRhNjQ5YzYwMjFhMTg3NDY4Y2ZkYzUzNTllMWY2MjhlMGYyOTJlOTRhNDgyYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYzcyZDU4YTU2Mzg0MjQ4YWJkNDAxYWZiZTQ3YjI5ZDRmNjlmZWFkMTQ3MDAyNDExNzk4NmQ3MDAwYWQ3MmUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.test.ts#L42-L109",
+          "version": "repo-lines-v1:sha256:8ef9f454388b5a9b23e25bfa0db82bf551d4586f9c902c4f15382dede67915b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYjI4NGU0NDM0ZjVmMTllZDBiOWFjMmUwNzVmYTVmNTA5MGMzZjIwYzJmODYyMTk4MjFjZTc3Y2VmNTIzMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZDVkNmY0ZGJiMDQxZmY4OGViMjkxZTQyMjUwYTQ1NjE4NTc0YzkyNWI1NjMwNTdkZjhiNTRkNTM3YjkyMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-14T19:35:57.426Z"
+    "at": "2026-12-26T14:30:58.463Z"
   }
 }

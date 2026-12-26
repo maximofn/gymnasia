@@ -3,9 +3,6 @@ type: runtime-del-agente
 title: Runtime del agente Coach
 description: Orquestación local de turnos de Coach, políticas, seguridad sanitaria, privacidad, streaming y tools idempotentes. Separa la generación remota de los efectos y la recuperación que permanecen en el dispositivo.
 tags: [agent-runtime, mobile, privacy, health-safety, tools]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-22T15:22:35.484Z
 sources:
   - id: openwiki-source-192849a5973afd8b6e55db2c
     resource: repo://apps/mobile/agent/agentPolicyRuntime.test.ts
@@ -71,7 +68,10 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-26T14:30:58.463Z
 ---
 
 
@@ -172,22 +172,35 @@ Para esas porciones del almacén principal, `revertToolUndoEntry` es optimista y
 
 La memoria personal vive en su propio almacén. Si la lista completa sigue igual que `after`, se restaura `before`. Si no, `revertPersonalDataUndoEntry` solo restaura las claves tocadas cuyo valor actual siga igual que el posterior, preservando claves ajenas; claves duplicadas o una clave tocada posteriormente provocan conflicto sin escritura. Ni el diario ni `undo_change` revierten un `external_write` ya comprometido.
 
-## Observabilidad, extensiones y pruebas
+## Complemento de runtime: evidencia y decisiones de cambio
 
-El cliente de tools puede medir rondas, contexto, duración, tokens declarados y el resumen de calls, y la app remite eventos a `pushTrace`. Ese buffer local persistido no sanea genéricamente su campo `data`, por lo que la frontera de privacidad recae en cada emisor y cualquier exportación debe revisarse antes de compartirse. Los esquemas de diagnóstico de tools deben seguir conteniendo únicamente números, nombres canónicos, efectos, códigos y conteos: no texto de usuario o modelo, argumentos, resultados, IDs remotos ni excepciones crudas. Los sinks son de mejor esfuerzo y no deben cambiar el resultado del chat.
+Esta sección no vuelve a describir el ensamblaje del turno. La evidencia volátil —ventana, composición de la muestra, percentiles, tokens y coste— se consolida en [Comportamiento operativo, trazas y degradación](../operations/runtime-behavior.md). Una muestra LangSmith seleccionada por anomalías sirve para localizar casos que revisar, **no** para estimar una tasa de producción: sus buckets de error y outlier no son población ni SLO.
 
-Al añadir una tool con efecto:
+### Observado
 
-1. Defina su schema, efecto y excepciones sanitarias en `AGENT_TOOL_DEFINITIONS`.
-2. Mantenga validación local y marque con precisión el momento de commit en el ejecutor.
-3. Diseñe reconciliación y recibo de dominio antes de permitir reintentos.
-4. Para `local_write`, incluya fotos de deshacer en el mismo commit; para `external_write`, no prometa undo.
-5. Pruebe repetición, fallo antes y después del commit, ledger corrupto y bloqueo sanitario.
+No se atribuyen aquí frecuencias, costes, latencias ni herramientas «no usadas» a la aplicación sin el agregado de la muestra que los sustente. En particular, una prueba con transportes falsos valida el contrato de medición, pero no demuestra que un proveedor remoto haya respondido, haya consumido tokens o tenga ese rendimiento. Al revisar una extracción, conserve solo agregados y firmas estructuradas; no copie entradas, salidas, argumentos, resultados ni excepciones crudas.
 
-Ejecute desde la raíz las pruebas focalizadas:
+### Correlacionado con símbolos inspeccionados
+
+- En un chat real, `callCoachAPI` conecta tanto `toolBatchDiagnostics` como `toolLoopDiagnostics` a `pushTrace`; el modo `fake` no crea la medición del loop. Así, una anomalía de producción debe separarse primero entre tiempo del proveedor (`providerMs` por ronda) y tiempo del lote local de tools, en vez de adjudicar toda la duración al modelo. [`apps/mobile/App.tsx`](repo://apps/mobile/App.tsx#L1928-L1952), [`apps/mobile/agent/providerToolClient.ts`](repo://apps/mobile/agent/providerToolClient.ts#L90-L113), [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L285-L332), [`apps/mobile/agent/toolBatchDiagnostics.ts`](repo://apps/mobile/agent/toolBatchDiagnostics.ts#L40-L95)
+- La telemetría del loop registra número de ronda, tamaño del contexto enviado, uso de tokens cuando el adaptador lo comunica, duración de proveedor y un resultado saneado de cada call. Un cierre por límite se identifica como `round_limit`; una call pendiente al cierre queda `not_executed`, mientras que una que no llegó a tener resultado queda `unanswered`. Los nombres no reconocidos se reducen a `unknown` y no se registran argumentos, IDs del proveedor, texto o resultados. [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L19-L75), [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L202-L225), [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L269-L332)
+- Un sink de diagnóstico que falla no altera el chat ni la ejecución del lote. Por ello, ausencia o discontinuidad de eventos es una limitación de observabilidad que debe distinguirse de un turno sin tools o sin error. [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L261-L266), [`apps/mobile/agent/toolBatchDiagnostics.ts`](repo://apps/mobile/agent/toolBatchDiagnostics.ts#L55-L60)
+
+### Hallazgos de runtime y oportunidades
+
+No se publica un hallazgo cuantitativo de esta revisión fuera del informe consolidado: no se debe inventar un error, un outlier, una repetición, un coste o una herramienta ausente a partir del código o de fixtures. Para convertir el próximo agregado en una decisión de cambio, use este orden, que enlaza cada señal con la frontera que puede modificarla:
+
+1. **Hipótesis — rondas altas o `round_limit`.** Si el agregado muestra cierres por límite o muchas rondas por turno, inspeccione antes la repetición de lecturas y la forma en que se reinyectan resultados. La tercera lectura idéntica ya devuelve `repeated_tool_call` sin invocar el handler; elevar `MAX_TOOL_ROUNDS` ocultaría esa fricción y aumentaría llamadas al proveedor. [`apps/mobile/agent/providerToolLoop.ts`](repo://apps/mobile/agent/providerToolLoop.ts#L13-L24), [`apps/mobile/agent/providerToolLoop.ts`](repo://apps/mobile/agent/providerToolLoop.ts#L170-L192)
+2. **Hipótesis — outlier de latencia local.** Si `toolPerformance` domina frente a `providerMs`, identifique el tramo de lecturas consecutivas y las barreras de escritura antes de cambiar la concurrencia. Solo las lecturas conocidas se solapan, hasta cuatro; una escritura o nombre desconocido mantiene la secuencia y un fallo fatal espera el trabajo ya iniciado. [`apps/mobile/agent/toolBatch.ts`](repo://apps/mobile/agent/toolBatch.ts#L4-L64)
+3. **Hipótesis — coste o contexto creciente.** Si los tokens declarados o `contextChars` crecen por ronda, atribuya el coste a las solicitudes adicionales y al historial activo, no a la instrumentación: ésta rodea la petición sin modificarla. No deduzca coste cuando el proveedor no informa de tokens. [`apps/mobile/agent/toolLoopMetrics.ts`](repo://apps/mobile/agent/toolLoopMetrics.ts#L285-L320), [`apps/mobile/agent/providerToolClient.metrics.test.ts`](repo://apps/mobile/agent/providerToolClient.metrics.test.ts#L221-L244)
+4. **Hipótesis — herramientas no ejercidas.** Si una extracción no contiene una categoría o una tool, trátelo solo como ausencia en esa muestra. Antes de retirar catálogo, autorización o recuperación, contraste el periodo y el sesgo de selección con el informe consolidado y cubra el comportamiento con tests; la ausencia de eventos no prueba que la ruta sea inalcanzable.
+
+Al añadir o cambiar una tool con efecto, mantenga su schema, efecto y excepciones sanitarias en `AGENT_TOOL_DEFINITIONS`; diseñe reconciliación antes de reintentos y fotos de deshacer para `local_write`. Además, conserve los campos saneados de diagnóstico: las métricas son una frontera de privacidad y los emisores no deben añadir contenido de conversación, argumentos, resultados, IDs remotos ni excepciones.
+
+Ejecute desde la raíz las pruebas que fijan límites, repeticiones, preservación del protocolo y que medir no cambia lo enviado:
 
 ```bash
-npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/agentPolicyRuntime.test.ts apps/mobile/agent/healthSafety.test.ts apps/mobile/agent/healthSafetyConsent.test.ts apps/mobile/agent/personalData.contract.test.ts apps/mobile/agent/coachProfileContext.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts apps/mobile/agent/toolExecutor.test.ts apps/mobile/agent/toolOperationLedger.test.ts apps/mobile/agent/toolUndoJournal.test.ts
+npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/providerToolClient.metrics.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts
 ```
 
-Estas pruebas verifican contratos locales y adaptadores falsos; no prueban disponibilidad, coste ni comportamiento real del proveedor remoto.
+Estas pruebas usan proveedores falsos y relojes controlados. Confirman contratos locales de clasificación y observabilidad, no disponibilidad, coste, latencia ni comportamiento real de un proveedor remoto.

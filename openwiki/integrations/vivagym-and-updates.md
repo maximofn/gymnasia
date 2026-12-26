@@ -3,9 +3,6 @@ type: integración y entrega móvil
 title: VivaGym, distribución y actualizaciones
 description: Delimita la retirada verificable de VivaGym y del actualizador interno frente a la entrega Android externa. Describe la publicación Production en Google Play o como APK en GitHub y la cadena de evidencias que la protege.
 tags: [integrations, vivagym, updates, android, releases]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-11T00:48:00.866Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -55,7 +52,10 @@ sources:
     resource: repo://scripts/production-release/verify-artifact.mjs
   - id: openwiki-source-ccd3d9e4de4c353ab98fedd2
     resource: repo://scripts/production-release/verify-source.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-11T00:48:00.866Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-26T14:30:58.463Z
 ---
 
 # VivaGym, distribución y actualizaciones
@@ -95,9 +95,9 @@ Las claves de almacenamiento normal se adaptan al entorno mediante `scopedStorag
 
 La prueba E2E `update-removal.e2e.mjs` exporta la variante web de Production con almacenamiento vacío, vigila el endpoint de GitHub Releases y falla si Inicio o Ajustes muestran los controles retirados o si se produce esa solicitud. Los contratos complementarios impiden que Development conserve el flujo VivaGym/MyVitale.
 
-`REQUEST_INSTALL_PACKAGES` figura en `blockedPermissions` de `app.json` y en la política de permisos. Las comprobaciones de configuración y dependencias, más la inspección del manifest fusionado del artefacto, evitan que una dependencia lo reintroduzca. Una persona puede instalar externamente `gymnasia.apk`, pero la app no puede descargar ni instalar paquetes.
+`REQUEST_INSTALL_PACKAGES` figura en `blockedPermissions` de `app.json` y en la política de permisos. Las comprobaciones de configuración y dependencias, más la inspección del manifest fusionado del artefacto, evitan que una dependencia lo reintroduzca. Este bloqueo limita al proceso de la aplicación: no impide que una persona instale externamente `gymnasia.apk`, pero la app no puede descargar ni instalar paquetes por sí misma.
 
-La justificación textual de esa política aún afirma que Production se actualiza «exclusivamente mediante Google Play». Es una nota desactualizada: el flujo ejecutable admite publicar un APK para instalación directa en GitHub. No modifica el límite de runtime ni habilita actualización automática.
+La justificación textual de esa política aún afirma que Production se actualiza «exclusivamente mediante Google Play». Es una nota desactualizada: el flujo ejecutable admite publicar un APK para instalación directa en GitHub. La distribución externa no modifica el límite de runtime ni habilita actualización automática.
 
 ## Entrega Android externa
 

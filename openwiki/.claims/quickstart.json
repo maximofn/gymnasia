@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8b8af3996ae6c65df17d70f2fd711d7659a3e47e01c684ded9c72c1f5851efd4",
+  "pageVersion": "sha256:59329ccd6271154aff59fdde2fdda0e452c23d82262f0355c29cd071fb1d9388",
   "claims": [
     {
       "id": "claim_546dc48f876c41c98cff85c957a00442",
@@ -221,10 +221,46 @@
           "version": "repo-lines-v1:sha256:71f447b48648ea6b6bf0eba985792a069a13be25bb743578f75ecfb32964df70:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMGMzNDQ2ZTRjOGEwNzNhNDFjZmRjODMzMTFhOGQwNWRmYThjNzgzYTU4ZDU4YzQ3MWYyN2E5YTEzNDc0ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjQ2NTI5N2Y1ZmJiMDQ2MWU1OTE2YjY1MThjYzA3NDE3ZTM3NjhlMTYxZWMxNTkyYzVjOTdlYzJjYTBlYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhMTQyMDE2YjAzNmM5Zjk2OTkyNDRhNGM0MjlmMDFhZTE5ZmEyY2MxYTg3ZTM3YjBhYmQxNzQwYmQyOGY1YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyMDRiMmJmYWNlNWY4YzMwYjkxNDlmOGU4YWY2ZjRlYTIxYWIzNTI4MGQyMWRkNGM3YzhlMjg0ZjViYTk2NDcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e4935693b00643c6be27ec7c525aecaf",
+      "statement": "El puerto `alertSound` de `AppPlatformServices` encapsula `expo-audio`: configura reproducción sin grabación ni segundo plano y usa `duckOthers` en Android o `mixWithOthers` en iOS; cada reproducción invalida la anterior y libera listener, reproductor y foco cuando termina, falla, se sustituye o supera 15 segundos.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.ts#L26-L103",
+          "version": "repo-lines-v1:sha256:7b3be6a76b9a725c4e40da0177431e9ab13e84de1ec66522d028a245cf1dc525:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNTllNTkzMDk2MTYwNzc4ZDI3NTcwMzUxNmY3OTI0MDMyNzYxMTE1YzIxNGVkYjQ2YTE3NWQwMzE5YzZkZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTM0M2UwOTQxNjk5ZjdhOWQxMjQ3NDQ3ZWZkZGVlYjEwZTE1N2Y2MWJhZGQ0ZGI2MDNlNzZmZTcxNjZlM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3YzRlZTYyMTdkNmIyZGVmNTNhMjlkMjMyZGI2ZjBmNDRiZTFmNTZjZGE0MmYwZGVmOTIyNzk2ODFiMjJjOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/index.ts#L30-L57",
+          "version": "repo-lines-v1:sha256:455307026da424659e8af133db4ecc10dfb1e57e99b887f25e6f20507b3b0e94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZmU5MjMxMDIxOTRkY2RhNDQ4YzY2YjRiNDU3NGUyMTI5ZDhhZGM1MDYyM2ZlMjU0MmQ0MTJkYjI5MWMyZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NTI0MTE5Y2Y2MGNmNmQxNmVkY2JkZGE5ZDlkNzBmNzI4NzZhYjBlYTM5ZGI4ZjNjYzVkM2FhZWNhYTIzMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmOTU4MTY0MzFjZjY0NjFkM2Y0N2JkZWI1ODcyMDU3ZDg1NTU3OTFlNmUwZjE2MWU4MDk0ZmZkOGMzZjdiYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZTFlYmQyMjg5OTVlY2VkNzBiYjg4NzZlZDI5YmJmYTM0OGVkMTBiZDYxY2E5M2U4ZDZiNTYwZWYyYTgyNjUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/index.ts#L72-L83",
+          "version": "repo-lines-v1:sha256:eb61b947ff7073520a316728fe6f60229f69c8f5c193a48a6838e35196455b54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzU2MDRiYWQ2ZDQ3MjM5ZDYxYTdiZWI3M2FmYjkzOGEzMTIzNjkxOGVkYzAzMDkwMTVkMTI1NTljNGRmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTBlYjZjY2RiMGZlZmNjM2M5YTg4M2M4NzljOTg2NmJlMzM5MzFjYWFhYmYzNjYyZDdhYzRjNDEzZWM4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YjFkYjFlNTY2ZTE4ZDMxMzYxOTEyMmI2N2U2NDBhOTA0NDcxZTkzOGQ1N2IyNWFkN2UyYTc3ZmY3ZGVhYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYTY4MmI5OTJiZmE4NmFlODc5OGE0NmI1NWU4NGNmN2U5OGI3YjhjYWVlMDU5ZWY2N2JlYzg1MTM0MGFhNDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbd8f61a4b1f4b60ab7a272300700a5b",
+      "statement": "La configuración Android declara cuatro permisos permitidos y bloquea seis, configura `expo-audio` sin permiso de micrófono ni grabación, y aplica un plugin para retirar sus servicios; `app.config.ts` exige una variante `APP_ENV` válida y añade `expo-notifications` con sonidos derivados de `notificationSounds.json`.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/app.config.ts#L102-L119",
+          "version": "repo-lines-v1:sha256:8855f2a0249e8ccf590d54e079cde3beec2c077bedaec259165b327bb5f61eec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2IxZDYyNDc3OGM5MTcxMGM0N2U0ZjFhZTgwNTA4MWJmODBjY2EwZTY3N2ZmYjBjYTYwZWVkZDM1MTk3MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkOTE1MTZlMjQzMDdhMTBkNTc4MjQ2NmQ2NTRlZmU1OGZjYjlmMmRhZTYyNzJmYmQwMmEwYjA5NjY1MTJiMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlNDZjZDQxMDhlZWQwODc2YjVjYmRhMTE3NGFhNmUzNzllMWNiM2Y3MzE1MTIxNzk3NThiY2VkM2E4ZTczNzkifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/app.config.ts#L129-L173",
+          "version": "repo-lines-v1:sha256:0b5e9acf053e527a134bbd71d17b0c0b327fa1fd93c63bfb20e90bdc295bdfcf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjhjZjJlNDBhY2Q3N2JiYWZkMzhiZTM2YzkwMjU2OTk0ODM3Yzc0NzYzMmU3M2ZhMjVhMjJiYjc0MGY4OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NTk3N2Q3YTFiMWVmZjBjYThjZDBlZGI5NGNlZThmYTFjNWY3MjM1YWJmODQxNWFhYzU0MzE4Y2FhYWViNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NTlkMWY3MDM2MmNhMzkwNzQzZGI3MGEyMTdkY2ExZmMzMWQ0ZTFjNDNkNjlkYjg5NzI4ZDIyNzI4Njc0MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/app.json#L26-L75",
+          "version": "repo-lines-v1:sha256:d43d3e8b3c015e425ac51cb6b2dbc40a261cebf9fbc9bb9630f26734bf2ddc35:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NDlkYmQ3YWI3MDE5NTExMjBmZmM2NWQ0NDljZGRjMDcwZmNhYzg5NjliNjAxMmEzOTU1ZmM0MjE0ZDljZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZjNmNzVkNDI3MTBkNTUyYjQzOWNjYzM3NTM4YTFiODBhZDY0ZWEzOGYwZGM1MmNiNzAzNTYyYWU0ZDYyYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzM5YTA2YzFjYmIxMjQ0ZTMzNjNkMzhiY2Y5ZmE1MGNlODRmZWQzOTljMjE5M2EzYzdmMDhkNTk5MThiMmEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-19T13:40:42.272Z"
+    "at": "2026-12-26T14:30:58.463Z"
   }
 }

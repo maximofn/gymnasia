@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0ada61ca0adcd5472ff95e91cf4afa563b3788cbcce526b54b0be259239a43de",
+  "pageVersion": "sha256:f3b7c5dcd7143fe3d92d3dde063ea5bd90703bf5efff7128d2cd5d0779c823db",
   "claims": [
     {
       "id": "claim_bc663f1e35e24138a802a690498f6187",
@@ -613,10 +613,32 @@
           "version": "repo-lines-v1:sha256:83cb400587d92306b12a4c9be2af4c58988c34e166436ca8aab2920a25ec138d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMWFiZjQwZjYxNzRhODkyMDdhNTg4ODAwYjBkODY1NTQzYTY0YzhkNDNlN2U0NWNjNzc3NmNlMTY2YjMzYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNzQ2ZWEyODM0MTgzOTIzYjViNGIxY2EwOThmMmM0MWE1NWMyY2NkNGVkZWRiZjMyZWM1OTQ1MWUxYWE5NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhOTA0MDYzMGJjYjIwM2M1NjIzMzdhMWZiMDk4NmE2NmU0ZTcxMmVhMDA0ZWZiYjM0NDMwN2VhOGM1M2RlMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1YWZlYjE5ZmVlZmVmZTQyYjgyNmNkNTkxZDZjNGNmMDhkMTM3MWRlZTAyMWI5NzYzNDZiYzlkNDQ4MGY2OGUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_17f6e3e835e949bc899f063d0087435f",
+      "statement": "`callCoachAPI` conecta los diagnósticos de lote y de loop a `pushTrace`; fuera de `fakeMode`, `requestProviderToolChat` crea una medición que envuelve cada solicitud al proveedor y emite duración por ronda, tamaño de contexto y tokens declarados cuando están disponibles. Esto permite separar una demora del proveedor de la duración del lote local sin modificar la petición enviada.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx#L1928-L1952",
+          "version": "repo-lines-v1:sha256:6da0aee3b642c2f39c9b23d7cfd7e8bac2abb2b00c5d1375c440041903e586c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDU5MjIxM2VhNjljZjYyNmVjZmI2M2JmNzFlMGY5ZDU4Yzk0OTQxMWJjZDk5YWJjZTdjMDczNDk4NjNkZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmN2RlNGM2ZGQ2NzA1MWI1ODZkNTg3YjkzMzY2NWNhZTM4MjFiYjNhOGE5NjIxMTA1ZmEzZGVmYmY3ZWNmMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolClient.ts#L90-L113",
+          "version": "repo-lines-v1:sha256:22f10f50f5a1a5dc07f3a411642754d93c7f1be097995376c49d0fa5fb9aa9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YmM2MDQ2YWVlOTcxMjc0N2ZiOTk4NmE0Y2RkNzlmYjg5MzkyY2MwMTgwMjA0OTgyYzNhMjRkZTEyYjA1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNTlkNzg3ODQ0YzEzNmEyM2RjNDkzYjdjY2M5N2E2MDkwYzA4ZDgyY2M1ZjVlNWJkYTI4ZjU2NmYzYmQwMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYzlmZjVmNDhmNjM3YzJmMDI1ZTczNDI2ZDM5ZjZkMzU2OWMwMDk3Y2MxMmM4ZDBlZTMxZjQ2MzIzMWI0YWMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolBatchDiagnostics.ts#L40-L95",
+          "version": "repo-lines-v1:sha256:4462d2dd4b2fadc300a86822fbf32cfde94dfbc4d66a981c07b7780201e5535a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMGVkY2QxM2UwOGU5MzA1YmU3MTRhNDFiNTU1YTdkYjlhNWUwMWE3NDQ2OTdjZjI4ZTJhNWY1NDJjNDljZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmYjdiN2U1NTVmZjBhY2ViMzBkOTc1MjlmOWMxMzNjNmQzYWEzYzk2YmEwODA5MDc5YzQ2M2Y0M2IzMzhiOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNDQ2MmQwNzIyZmRmYzA2YmE3YmZlNWMyMTA5ZThhM2RlZDY0N2U3MGNjYTY4MTU1NzBhOWU4MzE1ZDBkM2IifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L285-L332",
+          "version": "repo-lines-v1:sha256:e0104609b8611a7481c3d3349cce08401930bb343e311fce0f0e971988823b17:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjOGRlZTE2ZDFkYzE5ODA2YjFlNzM4YmY4YmFiYjExYjNmNzE5NTQ1NGY4NDYyMDhjOTMxYWM3OTBiODBiMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDFhMWFlODc1ZjNjM2I5ZjI5ODNlOGYxM2Y0MTBiMjg4MWIzMGEyN2NjNTE4MDUzMjRlMzMzOTZlMmNmN2MifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-22T15:22:35.484Z"
+    "at": "2026-12-26T14:30:58.463Z"
   }
 }
