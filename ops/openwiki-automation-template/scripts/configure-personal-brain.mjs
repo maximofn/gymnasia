@@ -112,6 +112,18 @@ async function main() {
     encoding: "utf8",
     mode: 0o600,
   });
+  // OpenWiki 0.6.0's git-repo connector ignores the per-source connectorConfig
+  // and only reads connectors/git-repo/config.json, unlike the other connectors.
+  const gitRepo = config.sourceInstances.find(({ connectorId }) => connectorId === "git-repo");
+  if (gitRepo) {
+    const connectorDir = path.join(openWikiHome, "connectors", "git-repo");
+    await mkdir(connectorDir, { recursive: true, mode: 0o700 });
+    await writeFile(
+      path.join(connectorDir, "config.json"),
+      `${JSON.stringify(gitRepo.connectorConfig, null, 2)}\n`,
+      { encoding: "utf8", mode: 0o600 },
+    );
+  }
   console.log(`Configured ${config.sourceInstances.length} Personal Brain source group(s).`);
 }
 
