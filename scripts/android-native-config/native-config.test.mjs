@@ -14,7 +14,7 @@ const policy = loadNativeConfigPolicy();
 const validManifest = {
   declaredPermissions: [...policy.expectedSourcePermissions],
   removalDirectives: [...policy.expectedRemovalDirectives],
-  removedServices: [...policy.expectedRemovedServices],
+  foregroundServices: [],
   applicationAttributes: { ...policy.application.attributes },
   activityAttributes: { ...policy.mainActivity.attributes },
 };
@@ -87,9 +87,12 @@ test("detecta permisos, bloqueos y sonidos ausentes o inesperados", () => {
 
 test("detecta que vuelven los servicios en primer plano de expo-audio", () => {
   const violations = evaluateNativeConfig(validInput({
-    manifest: { ...validManifest, removedServices: validManifest.removedServices.slice(1) },
+    manifest: {
+      ...validManifest,
+      foregroundServices: ["expo.modules.audio.service.AudioControlsService"],
+    },
   }));
-  assert.deepEqual(violations.map(({ code }) => code), ["removed-services"]);
+  assert.deepEqual(violations.map(({ code }) => code), ["foreground-service"]);
 });
 
 test("detecta cambios en MainActivity y advertencias de prebuild", () => {
@@ -111,11 +114,11 @@ test("parsea declaraciones, retiradas y atributos sin confundir tools:node=remov
   const manifest = parseSourceManifest(`<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
-    <application android:enableOnBackInvokedCallback="false"><activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"/><service android:name="x.Used"/><service android:name="x.Unused" tools:node="remove"/></application>
+    <application android:enableOnBackInvokedCallback="false"><activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"/><service android:name="x.Plain"/><service android:name="x.Foreground" android:foregroundServiceType="mediaPlayback"/></application>
   </manifest>`);
   assert.deepEqual(manifest.declaredPermissions, ["VIBRATE"]);
   assert.deepEqual(manifest.removalDirectives, ["RECORD_AUDIO"]);
-  assert.deepEqual(manifest.removedServices, ["x.Unused"]);
+  assert.deepEqual(manifest.foregroundServices, ["x.Foreground"]);
   assert.equal(manifest.applicationAttributes["android:enableOnBackInvokedCallback"], "false");
   assert.equal(manifest.activityAttributes["android:exported"], "true");
 });

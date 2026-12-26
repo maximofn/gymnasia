@@ -2,7 +2,7 @@ import { ChatComposer } from "../components/ChatComposer";
 import { TextField } from "../components/TextField";
 import { Feather } from "@expo/vector-icons";
 import { memo } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 
 import { AI_DISCLOSURE_MESSAGE_KIND } from "../agent/aiTransparency";
 import { isReportableAssistantMessage } from "../agent/feedbackIssues";
@@ -39,7 +39,7 @@ export const PersonalFoodAssistantScreen = memo(function PersonalFoodAssistantSc
 }: {
   model: Readonly<PersonalFoodAssistantModel>;
   actions: Readonly<PersonalFoodAssistantActions>;
-  scrollRef: import("react").RefObject<ScrollView | null>;
+  scrollRef: import("react").RefObject<ScrollViewInstance | null>;
   testID?: string;
 }) {
   return (

@@ -1,10 +1,10 @@
 import { forwardRef } from "react";
-import { StyleSheet, TextInput, type TextInputProps } from "react-native";
+import { StyleSheet, TextInput, type TextInputInstance, type TextInputProps } from "react-native";
 
 import { mobileTheme } from "../theme";
 
 /** Keeps native input props/ref intact, including secure entry and keyboard handling. */
-export const TextField = forwardRef<TextInput, TextInputProps>(function TextField({ style, placeholderTextColor = mobileTheme.color.textSecondary, ...props }, ref) {
+export const TextField = forwardRef<TextInputInstance, TextInputProps>(function TextField({ style, placeholderTextColor = mobileTheme.color.textSecondary, ...props }, ref) {
   return <TextInput ref={ref} placeholderTextColor={placeholderTextColor} {...props} style={[styles.input, style]} />;
 });
 

@@ -101,6 +101,7 @@
     "test:board:e2e:headed": "BOARD_E2E_HEADLESS=0 npm run test:board:e2e"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.7",
     "ajv": "^8.17.1",
     "fast-check": "^4.9.0",
     "fflate": "0.8.3",
