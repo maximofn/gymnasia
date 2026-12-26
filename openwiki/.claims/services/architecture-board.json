@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d076404662388e0e9facbecf8ccabf025305cd926e3ad17ccfcb6d6f70c5bd80",
+  "pageVersion": "sha256:cbafaf0034fd415080d7f28cf98eb6f74d75de06ffa6553253d616c29f043ec9",
   "claims": [
     {
       "id": "claim_88c860a79f05477a88045b0ffe08a84d",
@@ -40,11 +40,11 @@
       "evidence": [
         {
           "resource": "repo://arquitectura-agente/data/board.json#L1-L64",
-          "version": "repo-lines-v1:sha256:506acd1ce68db1623072dfbf7d3b9950f41ad14cf3250867abe5f0389756cdb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzljYWY5Yjk0MGYwOWRiMDU3NjZmY2NiNmNkYjE3NGZiMTc5ZDZjZjMxZGZjNDI5ZTA3MTUyMGY3ZjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MWNiYzQxN2UwOTYxNzg0MDk0ZDE4YzI3MTNhODhhNjkyYjk5NWVjZTBiNjJkYmE4ZTMxM2Y2YzkyNTFiZDUifQ"
+          "version": "repo-lines-v1:sha256:3bb45fec1956c58234c383dae5a07c802f2d7aa265a1608af604f10cb8789737:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzljYWY5Yjk0MGYwOWRiMDU3NjZmY2NiNmNkYjE3NGZiMTc5ZDZjZjMxZGZjNDI5ZTA3MTUyMGY3ZjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MWNiYzQxN2UwOTYxNzg0MDk0ZDE4YzI3MTNhODhhNjkyYjk5NWVjZTBiNjJkYmE4ZTMxM2Y2YzkyNTFiZDUifQ"
         },
         {
           "resource": "repo://arquitectura-agente/data/board.json#L4405-L4473",
-          "version": "repo-lines-v1:sha256:bbe856f096d875280eb70739a5038896f69e17ddf1956650d8e9830255ba03ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTNiM2Y4MjU2YTEzZGNhODkyY2QyNWFjOGU5ZjJiMGE0ZjU0MmE3ZDJjNGVkNjc5MTE3ZjhkNWUwNjM5OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MmNlMWQ2N2RkNzliNTQ2ZTRlNWNjMDdhMDkxY2YxOWIzOWNhZjBlODBlMzk5MzA1YjU5ZDhlYTM0MjYyYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0Zjk4YTUxYzhhMzUzMDMwMDU4YjFmYmYxZTdlOTFiNzUxMWViMzQyZWQ2ZTI0MGJjNWVmMTQyOTMwNmMwOWIifQ"
+          "version": "repo-lines-v1:sha256:20a7bf5d27b3b6ec0dbd1916494ecb4745bdfae9c9c7cc51035d5f80e7531e27:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTNiM2Y4MjU2YTEzZGNhODkyY2QyNWFjOGU5ZjJiMGE0ZjU0MmE3ZDJjNGVkNjc5MTE3ZjhkNWUwNjM5OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MmNlMWQ2N2RkNzliNTQ2ZTRlNWNjMDdhMDkxY2YxOWIzOWNhZjBlODBlMzk5MzA1YjU5ZDhlYTM0MjYyYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0Zjk4YTUxYzhhMzUzMDMwMDU4YjFmYmYxZTdlOTFiNzUxMWViMzQyZWQ2ZTI0MGJjNWVmMTQyOTMwNmMwOWIifQ"
         },
         {
           "resource": "repo://arquitectura-agente/tests/board-data.test.mjs#L33-L242",
@@ -294,7 +294,7 @@
     },
     {
       "id": "claim_cdb67615fc9c492181e50351132779a4",
-      "statement": "La instantánea editorial versionada en `arquitectura-agente/data/board.json` declara `meta.updated` como `2026-12-20`; sus títulos, resúmenes, estados, líneas base, dependencias, relaciones y planes describen contexto editorial y no constituyen evidencia de implementación, despliegue o comportamiento actual del producto.",
+      "statement": "La instantánea editorial versionada en `arquitectura-agente/data/board.json` declara `meta.updated` como `2026-12-24`; sus títulos, resúmenes, estados, líneas base, dependencias, relaciones y planes describen contexto editorial y no constituyen evidencia de implementación, despliegue o comportamiento actual del producto.",
       "evidence": [
         {
           "resource": "repo://arquitectura-agente/README.md#L3-L10",
@@ -302,11 +302,11 @@
         },
         {
           "resource": "repo://arquitectura-agente/data/board.json#L1-L64",
-          "version": "repo-lines-v1:sha256:506acd1ce68db1623072dfbf7d3b9950f41ad14cf3250867abe5f0389756cdb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzljYWY5Yjk0MGYwOWRiMDU3NjZmY2NiNmNkYjE3NGZiMTc5ZDZjZjMxZGZjNDI5ZTA3MTUyMGY3ZjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MWNiYzQxN2UwOTYxNzg0MDk0ZDE4YzI3MTNhODhhNjkyYjk5NWVjZTBiNjJkYmE4ZTMxM2Y2YzkyNTFiZDUifQ"
+          "version": "repo-lines-v1:sha256:3bb45fec1956c58234c383dae5a07c802f2d7aa265a1608af604f10cb8789737:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzljYWY5Yjk0MGYwOWRiMDU3NjZmY2NiNmNkYjE3NGZiMTc5ZDZjZjMxZGZjNDI5ZTA3MTUyMGY3ZjliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MWNiYzQxN2UwOTYxNzg0MDk0ZDE4YzI3MTNhODhhNjkyYjk5NWVjZTBiNjJkYmE4ZTMxM2Y2YzkyNTFiZDUifQ"
         },
         {
-          "resource": "repo://arquitectura-agente/data/board.json#L4405-L4473",
-          "version": "repo-lines-v1:sha256:bbe856f096d875280eb70739a5038896f69e17ddf1956650d8e9830255ba03ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTNiM2Y4MjU2YTEzZGNhODkyY2QyNWFjOGU5ZjJiMGE0ZjU0MmE3ZDJjNGVkNjc5MTE3ZjhkNWUwNjM5OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MmNlMWQ2N2RkNzliNTQ2ZTRlNWNjMDdhMDkxY2YxOWIzOWNhZjBlODBlMzk5MzA1YjU5ZDhlYTM0MjYyYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0Zjk4YTUxYzhhMzUzMDMwMDU4YjFmYmYxZTdlOTFiNzUxMWViMzQyZWQ2ZTI0MGJjNWVmMTQyOTMwNmMwOWIifQ"
+          "resource": "repo://arquitectura-agente/data/board.json#L4457-L4530",
+          "version": "repo-lines-v1:sha256:5222253657a2dbfc3b180362f827db9c40ef59ae3c0e5e7abd8386189e4ff6c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTNiM2Y4MjU2YTEzZGNhODkyY2QyNWFjOGU5ZjJiMGE0ZjU0MmE3ZDJjNGVkNjc5MTE3ZjhkNWUwNjM5OTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNTIxMDZmMzllNzc3YjNiMDdiYjdhYTA1ZjBkMzVhMDMxODE1YzBhZDY3NGE0ZTE0MzgwMGU5MjQ4YmZlMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MmNlMWQ2N2RkNzliNTQ2ZTRlNWNjMDdhMDkxY2YxOWIzOWNhZjBlODBlMzk5MzA1YjU5ZDhlYTM0MjYyYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiMTc1N2VhNDUxNGVhMjRkNjk2Y2E2ZTgyZTQ2YzBhYzcyMmQzOGY2YTZjZjJjODBiOTQ5OTlkMjgxN2M0ZGMifQ"
         }
       ]
     },
@@ -335,6 +335,6 @@
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-22T15:22:35.484Z"
+    "at": "2026-12-26T14:30:58.463Z"
   }
 }
