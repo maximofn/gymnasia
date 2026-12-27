@@ -148,6 +148,7 @@ export function personalDataListEntry(field: PersonalDataField): Record<string, 
     key: field.key,
     kind: personalDataKind(field),
     ...(field.occurredOn ? { occurred_on: field.occurredOn } : {}),
+    ...(field.endedOn ? { ended_on: field.endedOn } : {}),
   };
 }
 
@@ -163,6 +164,7 @@ export function personalDataForCoach(field: PersonalDataField, today: Date): Rec
     kind: personalDataKind(field),
     ...(field.occurredOn ? { occurred_on: field.occurredOn } : {}),
     ...(days === null ? {} : days >= 0 ? { days_ago: days } : { days_until: -days }),
+    ...(field.endedOn ? { ended_on: field.endedOn } : {}),
     ...(field.recordedAt ? { saved_on: localCivilDate(new Date(field.recordedAt)) } : {}),
     ...(field.history?.length
       ? {
