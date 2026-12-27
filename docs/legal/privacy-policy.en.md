@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v19
-effective_date: 2026-12-16
+version: 2026-12-v20
+effective_date: 2026-12-27
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -217,7 +217,11 @@ the normal response is generated. It is a single switch for all providers: it ca
 be enabled once you have saved the key of at least one provider, it turns itself off if
 you delete the last key, it is off by default, and it can be revoked at any time.
 Messages classified locally as high or critical risk are intercepted on the device and
-are not sent to the provider.
+are not sent to the provider, neither then nor along with your later messages: you still see
+the message in the chat, but in its place only a note saying that the app stopped a message is
+sent, without its content or the reason. There is one exception: if additional evaluation is
+enabled and it is what raises the risk of an ambiguous query, that text will already have been
+sent once to be classified.
 
 All generation requests to Google disable Interactions conversation storage using
 `store: false`. The app resends the recent context that fits within those limits from

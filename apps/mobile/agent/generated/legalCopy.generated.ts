@@ -5,8 +5,8 @@
 // La app enlaza la política publicada y declara el descargo sanitario desde aquí,
 // para que el texto legal tenga un único origen (GYM-190).
 
-export const PRIVACY_POLICY_VERSION = "2026-12-v19";
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-16";
+export const PRIVACY_POLICY_VERSION = "2026-12-v20";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-27";
 export const PRIVACY_POLICY_CONTACT = "maximofn@maximofn.com";
 
 export const PRIVACY_POLICY_URLS = {
@@ -15,8 +15,8 @@ export const PRIVACY_POLICY_URLS = {
 } as const;
 
 export const PRIVACY_POLICY_DIGESTS = {
-  es: "sha256:ab907b87978d739e0ec41c87d962094d56aea98e3d01f53b0459acd23aca8514",
-  en: "sha256:b1bb64c57b3dfb88125d9ce1af3762fd333afb2c3b6aff9a478e1270614a7ed6",
+  es: "sha256:1c1d8f1b7355298e89f29afbda593f5377e53d227874792a92ba41dec8c88518",
+  en: "sha256:ba7eeef9dd069d05ddf90dd61b89f92e20002b785986b20443f9a5bbd899b7d0",
 } as const;
 
 export const MEDICAL_DISCLAIMER = {

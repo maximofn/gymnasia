@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v19
-effective_date: 2026-12-16
+version: 2026-12-v20
+effective_date: 2026-12-27
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -227,7 +227,11 @@ clasificación separada antes de generar la respuesta normal. Es un único inter
 para todos los proveedores: solo se puede activar si has guardado la clave de al menos
 uno, se desactiva solo si borras la última clave, está desactivado por defecto y puedes
 revocarlo en cualquier momento. Los mensajes que la comprobación local clasifica como
-riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor.
+riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor, ni
+entonces ni con tus mensajes siguientes: aunque lo sigas viendo en el chat, en su lugar solo
+viaja una nota que dice que la app detuvo un mensaje, sin su contenido ni el motivo. Hay una
+excepción: si la evaluación adicional está activada y es ella la que eleva el riesgo de una
+consulta dudosa, ese texto ya se habrá enviado una vez para clasificarlo.
 
 Todas las consultas de generación a Google desactivan el guardado de conversaciones
 de Interactions mediante `store: false`. La app vuelve a enviar desde el dispositivo el
