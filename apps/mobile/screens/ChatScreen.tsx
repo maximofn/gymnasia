@@ -2,7 +2,7 @@ import { ChatComposer } from "../components/ChatComposer";
 import { TextField } from "../components/TextField";
 import { memo, useRef } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 
 import {
   AI_DISCLOSURE_MESSAGE_KIND,
@@ -26,7 +26,7 @@ export const ChatScreen = memo(function ChatScreen({
   model: Readonly<ChatScreenModel>;
   actions: Readonly<ChatScreenActions>;
 }) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   return (
     <View style={{ flex: 1, paddingHorizontal: mobileTheme.spacing[4], gap: 10 }}>

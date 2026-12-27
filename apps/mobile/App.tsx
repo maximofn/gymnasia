@@ -31,6 +31,7 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   TextInput,
   useWindowDimensions,
@@ -2073,7 +2074,7 @@ function MiniChat({
   ]);
   const [mcInput, setMcInput] = useState("");
   const [mcSending, setMcSending] = useState(false);
-  const mcScrollRef = useRef<ScrollView>(null);
+  const mcScrollRef = useRef<ScrollViewInstance>(null);
 
   if (!visible) return null;
 
@@ -2451,7 +2452,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       })
       .finally(() => setPolicyRefreshBusy(false));
   }, []);
-  const mainScrollRef = useRef<ScrollView>(null);
+  const mainScrollRef = useRef<ScrollViewInstance>(null);
   const dietScrollY = useRef(new Animated.Value(0)).current;
   // Tracks the live scroll value so the header only re-measures its expanded
   // height while pinned at the top (scroll ~0), ignoring collapsed heights.
@@ -2504,7 +2505,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   // food issue is reliably classified as a commercial product regardless of how
   // the structured-extraction LLM re-infers food_type. Reset on each new session.
   const foodEstimatorUsedBarcodeRef = useRef(false);
-  const foodEstimatorScrollRef = useRef<ScrollView>(null);
+  const foodEstimatorScrollRef = useRef<ScrollViewInstance>(null);
   const userPreferencesRuntime = useUserPreferencesRuntime({
     isHydrated,
     storageKey: USER_PREFS_STORAGE_KEY,
@@ -9236,7 +9237,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           />
         ) : null}
         <Animated.ScrollView
-          ref={mainScrollRef as React.RefObject<ScrollView>}
+          ref={mainScrollRef as React.RefObject<ScrollViewInstance>}
           style={{ flex: 1, backgroundColor: mobileTheme.color.bgApp }}
           contentContainerStyle={{ paddingHorizontal: mobileTheme.spacing[4], paddingBottom: 90, paddingTop: tab === "diet" ? dietHeaderHeight : 0 }}
           keyboardShouldPersistTaps="handled"

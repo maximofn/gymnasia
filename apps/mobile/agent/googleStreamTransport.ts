@@ -252,7 +252,9 @@ export async function streamGoogleRequestViaFetch(
   statusFallbackPrefix = "Google AI error",
 ): Promise<GoogleStreamTurnResult> {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timedOut = false;
   const timeoutId = setTimeout(() => {
+    timedOut = true;
     controller?.abort();
   }, 120000);
 
@@ -293,7 +295,8 @@ export async function streamGoogleRequestViaFetch(
     return parser.finish();
   } catch (err) {
     controller?.abort();
-    if (err instanceof Error && err.name === "AbortError") {
+    // El fetch nativo de Expo no nombra «AbortError» al cancelar: manda la señal.
+    if (timedOut || (err instanceof Error && err.name === "AbortError")) {
       throw new Error("Tiempo de espera agotado al conectar con Google AI.");
     }
     if (err instanceof Error && err.message.trim()) {

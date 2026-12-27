@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { forwardRef } from "react";
-import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputInstance, type TextInputProps, type ViewStyle } from "react-native";
 
 import { mobileTheme } from "../theme";
 
@@ -18,7 +18,7 @@ type SearchFieldProps = {
   clearStyle?: StyleProp<ViewStyle>;
 };
 
-export const SearchField = forwardRef<TextInput, SearchFieldProps>(function SearchField({ value, onChange, placeholder, style, inputProps, iconSize = 16, showClear = true, size = "compact", onClear, iconColor = mobileTheme.color.textSecondary, clearStyle }, ref) {
+export const SearchField = forwardRef<TextInputInstance, SearchFieldProps>(function SearchField({ value, onChange, placeholder, style, inputProps, iconSize = 16, showClear = true, size = "compact", onClear, iconColor = mobileTheme.color.textSecondary, clearStyle }, ref) {
   return (
     <View style={[styles.container, size === "compact" ? { height: 40 } : null, style]}>
       <Feather name="search" size={iconSize} color={iconColor} />

@@ -1,6 +1,6 @@
 ---
 name: remote-mobile-debug
-description: Ejecutar y depurar la app en un movil fisico con Expo Go (SDK 54), incluso desde otra red/LAN. Primero el arranque normal con el tunel de Expo; si falla o el movil esta en otra red, ngrok manual. Usa esta skill cuando el usuario quiera probar la app en el movil, abrirla en Expo Go, escanear el QR, usar tunnel/LAN, depurar en remoto, o cuando mencione "movil en otra LAN", "tunnel", "ngrok", "depurar desde el movil", "probar en el movil", "expo go", "expo go remoto", "otra red", "fuera de casa", "desde el movil", "debug remoto", o errores como "Failed to download remote update", "Project is incompatible with this version of Expo Go" o "The development server returned response error code 500".
+description: Ejecutar y depurar la app en un movil fisico con Expo Go (SDK 58), incluso desde otra red/LAN. Primero el arranque normal con el tunel de Expo; si falla o el movil esta en otra red, ngrok manual. Usa esta skill cuando el usuario quiera probar la app en el movil, abrirla en Expo Go, escanear el QR, usar tunnel/LAN, depurar en remoto, o cuando mencione "movil en otra LAN", "tunnel", "ngrok", "depurar desde el movil", "probar en el movil", "expo go", "expo go remoto", "otra red", "fuera de casa", "desde el movil", "debug remoto", o errores como "Failed to download remote update", "Project is incompatible with this version of Expo Go" o "The development server returned response error code 500".
 ---
 
 # Remote Mobile Debug (Expo Go en movil fisico)
@@ -15,13 +15,13 @@ Ejecuta `apps/mobile` en un movil fisico con Expo Go. Hay dos caminos: el **tune
    npm --workspace apps/mobile run start -- --tunnel --clear
    ```
    Con el segundo `--`: `npm run dev:mobile -- --tunnel --clear` puede no reenviar los flags en este workspace.
-2. Esperar `Tunnel connected.` y `Tunnel ready.`, y la URL `exp://...exp.direct` (no `exp://192.168.x.x:8081`).
+2. Desde el SDK 58 este tunel es el propio de Expo y exige sesion iniciada (`npx expo login`). `--tunnel ngrok` conserva el antiguo, que imprime `Tunnel ready.`. Comprobar que la URL tiene un host publico (no `exp://192.168.x.x:8081`).
 3. Escanear el QR en Expo Go y mantener Metro corriendo mientras se prueba.
 
 Comprobaciones rapidas:
 
 ```bash
-cd apps/mobile && npx expo config --type public   # sdkVersion: 54.0.0
+cd apps/mobile && npx expo config --type public   # sdkVersion: 58.0.0
 npm --workspace apps/mobile exec tsc --noEmit
 ```
 
@@ -32,7 +32,7 @@ Si el tunel de Expo falla con `remote gone away`, usar el camino manual de abajo
 ### Requisitos
 
 - `ngrok` instalado y autenticado (`ngrok config check`)
-- Expo Go instalado en el movil (SDK 54)
+- Expo Go instalado en el movil (SDK 58)
 
 ### Levantar todo
 
@@ -89,9 +89,9 @@ pkill -f "ngrok http"
 lsof -ti:8081 | xargs kill -9
 ```
 
-## Por que NO usar `expo start --tunnel`
+## Por que NO usar `expo start --tunnel ngrok`
 
-Expo usa `@expo/ngrok` internamente, que puede fallar con `remote gone away` incluso cuando el `ngrok` del sistema funciona bien. El workaround manual con `EXPO_PACKAGER_PROXY_URL` es mas fiable.
+El tunel antiguo (`--tunnel ngrok`) usa `@expo/ngrok` internamente, que puede fallar con `remote gone away` incluso cuando el `ngrok` del sistema funciona bien. El workaround manual con `EXPO_PACKAGER_PROXY_URL` es mas fiable.
 
 ## Por que hace falta cada flag
 
@@ -107,11 +107,11 @@ Expo usa `@expo/ngrok` internamente, que puede fallar con `remote gone away` inc
 |----------|-------|----------|
 | Splash se queda en "downloading..." sin avanzar | Pagina interstitial de ngrok free | Verificar que ngrok se lanzo con `--request-header-add "ngrok-skip-browser-warning: true"` |
 | "Packager is not running at https://...ngrok-free.app:8081" | Metro no sabe que esta detras de ngrok | Verificar que Metro se lanzo con `EXPO_PACKAGER_PROXY_URL=<url>` |
-| `remote gone away` con `expo start --tunnel` | `@expo/ngrok` de Expo falla | Usar el metodo manual de esta skill en vez de `--tunnel` |
+| `remote gone away` con `expo start --tunnel ngrok` | `@expo/ngrok` de Expo falla | Usar el metodo manual de esta skill en vez de `--tunnel` |
 | ngrok no arranca | Puerto 4040 u 8081 ocupados | `lsof -ti:4040 \| xargs kill -9` y/o `lsof -ti:8081 \| xargs kill -9` |
 | Expo Go no conecta | URL mal formada o Expo Go cacheado | Forzar cierre de Expo Go, reabrir y pegar `exp://<host>` sin puerto ni protocolo https |
-| `Project is incompatible with this version of Expo Go` | El proyecto no esta en el SDK 54 que lleva Expo Go | `npm --workspace apps/mobile exec expo install expo@^54.0.0`, luego `expo install react react-native expo-status-bar expo-secure-store @react-native-async-storage/async-storage babel-preset-expo`, `npm install --workspace apps/mobile` y reintentar con tunel |
-| `Failed to download remote update` | Tunel no activo (URL `192.168.x.x`) o Expo Go con cache vieja | Confirmar `Tunnel ready` y URL `exp.direct`; usar el comando con doble `--`; en Android borrar cache/datos de Expo Go o reinstalarlo; reescanear con Metro activo |
+| `Project is incompatible with this version of Expo Go` | El proyecto no esta en el SDK 58 que lleva Expo Go | `npm --workspace apps/mobile exec expo install expo@^58.0.0`, luego `expo install react react-native expo-status-bar expo-secure-store @react-native-async-storage/async-storage babel-preset-expo`, `npm install --workspace apps/mobile` y reintentar con tunel |
+| `Failed to download remote update` | Tunel no activo (URL `192.168.x.x`) o Expo Go con cache vieja | Confirmar que la URL tiene un host publico; usar el comando con doble `--`; en Android borrar cache/datos de Expo Go o reinstalarlo; reescanear con Metro activo |
 | `The development server returned response error code 500` | Normalmente falta `babel-preset-expo` o hay un error de compilacion | Leer el primer error real del log de Metro; `npm --workspace apps/mobile exec expo install babel-preset-expo`; comprobar con `cd apps/mobile && npx expo export --platform android --dev`; corregir el primer error y repetir |
 
 ## Verificacion rapida
@@ -127,5 +127,5 @@ Debe devolver `200`.
 ## Comportamiento esperado del agente
 
 - Ejecutar los comandos, no solo describir los pasos.
-- Confirmar en la salida `Tunnel ready` y la URL `exp.direct` (camino normal) o `Waiting on http://localhost:8081` (ngrok).
+- Confirmar en la salida una URL con host publico (camino normal) o `Waiting on http://localhost:8081` (ngrok).
 - Identificar y reportar la causa raiz del primer error, no los sintomas secundarios.

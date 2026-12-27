@@ -7,7 +7,7 @@ description: Levantar, parar y depurar la app mobile en local en el navegador. U
 
 Levanta `apps/mobile` en modo web para depurar en el navegador y, opcionalmente, el proxy CORS de Anthropic.
 
-## Dependencias web (SDK 54)
+## Dependencias web (SDK 58)
 
 Si faltan, instalar con:
 
@@ -124,7 +124,7 @@ npm --workspace apps/mobile exec tsc --noEmit
 
 - **No hay backend obligatorio**: la app es 100% local-first y funciona sin ningún servicio. La única excepción autorizada es `apps/feedback-worker` (incidencias); el proxy CORS de Anthropic es solo una herramienta de depuración local.
 - **SecureStore en navegador** no tiene las mismas garantías que en móvil nativo.
-- **Comprobar el SDK** si algo no cuadra: `cd apps/mobile && npx expo config --type public` debe mostrar `sdkVersion: 54.0.0`.
+- **Comprobar el SDK** si algo no cuadra: `cd apps/mobile && npx expo config --type public` debe mostrar `sdkVersion: 58.0.0`.
 
 ## Comportamiento esperado del agente
 

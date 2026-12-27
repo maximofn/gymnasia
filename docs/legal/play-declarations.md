@@ -190,10 +190,10 @@ en Data safety, que el guard rail verifica en `permissionDataSafetyImpact`.
 
 `FOREGROUND_SERVICE` se retiró en GYM-186 (ticket para conciliar la configuración
 Expo con Android): la aplicación no ejecuta ningún servicio en primer plano y el
-permiso no sostenía ninguna función ni tratamiento de datos. `expo-audio` vuelve a
-declararlo, junto con `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y dos servicios, para unos
-controles de reproducción que Gymnasia no usa: ambos permisos están bloqueados y el plugin
-`apps/mobile/plugins/withoutAudioServices.cjs` retira los servicios.
+permiso no sostenía ninguna función ni tratamiento de datos. El plugin
+de `expo-audio` lo añade por defecto, junto con `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y un
+servicio, para unos controles de reproducción que Gymnasia no usa: se desactivan con
+`enableBackgroundPlayback: false` y ambos permisos están además bloqueados.
 
 `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y
 `SYSTEM_ALERT_WINDOW` están bloqueados expresamente. Gymnasia no instala APK externos,

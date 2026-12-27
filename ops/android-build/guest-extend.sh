@@ -14,16 +14,14 @@ set -a
 source /etc/gymnasia-toolchain.env
 set +a
 echo GYMNASIA_IMAGE_PROGRESS componentes-sdk-adicionales > /dev/ttyS0
-sdkmanager 'build-tools;35.0.0'
-test ! -d /opt/android/platform-tools
-curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 300 \
-  "$(jq -r '.androidPlatformTools.url' /opt/gymnasia/downloads.json)" -o /var/tmp/platform-tools.zip
-echo "$(jq -r '.androidPlatformTools.sha256' /opt/gymnasia/downloads.json)  /var/tmp/platform-tools.zip" | sha256sum -c -
-unzip -q /var/tmp/platform-tools.zip -d /opt/android
-rm /var/tmp/platform-tools.zip
+# Aditivo a propósito: la imagen conserva la plataforma y las build-tools
+# anteriores, así que las versiones ya publicadas se pueden seguir recompilando.
+sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+grep -q '^AndroidVersion.ApiLevel=37.0$' /opt/android/platforms/android-37.0/source.properties
+grep -q '^Pkg.Revision=37.0.0$' /opt/android/build-tools/37.0.0/source.properties
+grep -q '^Pkg.Revision=36.0.0$' /opt/android/build-tools/36.0.0/source.properties
 grep -q '^Pkg.Revision=37.0.1$' /opt/android/platform-tools/source.properties
-grep -q '^Pkg.Revision=35.0.0$' /opt/android/build-tools/35.0.0/source.properties
-sed -i 's|:/usr/local/bin|:/opt/android/platform-tools:/usr/local/bin|' /etc/gymnasia-toolchain.env
+sed -i 's|/opt/android/build-tools/36.0.0:|/opt/android/build-tools/37.0.0:|' /etc/gymnasia-toolchain.env
 chown -R root:root /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R go-w /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R a+rX /opt/gymnasia /opt/android

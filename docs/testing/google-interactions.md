@@ -97,7 +97,7 @@ app muestra un error antes de abrir la red.
 
 ## Android con el transporte real y proveedor falso
 
-Usar un dispositivo con Expo Go SDK 54 o un cliente Development compatible. No se
+Usar un dispositivo con Expo Go SDK 58 o un cliente Development compatible. No se
 requiere una build EAS. El servidor de pruebas no se despliega y solo admite una clave
 ficticia; la configuración se rechaza en Staging/Production y con claves reales.
 

@@ -2,15 +2,10 @@
   "expo": {
     "name": "Gymnasia",
     "slug": "gymnasia",
-    "version": "1.84.1",
+    "version": "1.84.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0A0E14"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -53,16 +48,26 @@
       }
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A0E14"
+        }
+      ],
       "./plugins/withAsyncStorageCapacity.cjs",
       "expo-secure-store",
       [
         "expo-audio",
         {
           "microphonePermission": false,
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
-      "./plugins/withoutAudioServices.cjs",
       "expo-font",
       [
         "expo-build-properties",

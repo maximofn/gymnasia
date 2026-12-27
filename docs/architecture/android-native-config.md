@@ -42,10 +42,11 @@ La política de permisos publicables vive en
 Gymnasia no implementa ningún servicio en primer plano. Los permisos bloqueados
 siguen generando directivas de retirada en el manifest fuente.
 
-`expo-audio` declara por su cuenta ese permiso y dos servicios en primer plano, para
-unos controles de reproducción que la app no usa. Los permisos se bloquean en
-`app.json` y `apps/mobile/plugins/withoutAudioServices.cjs` retira los servicios; el
-contrato nativo falla si cualquiera de las dos retiradas desaparece.
+El plugin de `expo-audio` añade por defecto ese permiso y un servicio en primer plano,
+para unos controles de reproducción que la app no usa. Se desactivan en `app.json` con
+`enableBackgroundPlayback: false` y `enableBackgroundRecording: false`; los permisos
+siguen además bloqueados, y el contrato nativo falla si el manifest fuente declara
+cualquier servicio en primer plano.
 
 La cuota de AsyncStorage se aplica desde
 `apps/mobile/plugins/withAsyncStorageCapacity.cjs`. AsyncStorage 2.2.0 limita por

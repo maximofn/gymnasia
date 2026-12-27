@@ -118,10 +118,10 @@ cloud-init desde su propio script también rompía la escritura de su estado fin
 
 `toolchain.json` es la lista comprobada antes de compilar: Node 22.23.1,
 npm 10.9.3, Temurin 17.0.20.1, EAS CLI y plugin local 24.3.0, plataforma Android
-36, build-tools 36.0.0 y 35.0.0, platform-tools 37.0.1, NDK 27.1.12297006,
+37.0, build-tools 37.0.0 y 36.0.0, platform-tools 37.0.1, NDK 27.1.12297006,
 command-line-tools 19.0 y CMake 3.22.1.
-React Native 0.81.5 del lockfile exige plataforma 36, build-tools 36.0.0 y ese
-NDK; coincide con la referencia de Expo SDK 54. Node 22 está por encima de su
+React Native 0.88.2 del lockfile exige plataforma 37, build-tools 37.0.0 y ese
+NDK; coincide con la referencia de Expo SDK 58. Node 22 está por encima de su
 mínimo y permite conservar la familia usada por los controles de GitHub.
 
 El primer diagnóstico nativo encontró un requisito adicional: aunque el
@@ -132,11 +132,14 @@ build-tools y se instala platform-tools desde su ZIP numerado y SHA-256,
 contrastado con el tamaño/checksum del manifiesto oficial de Google. No se
 permite al runner modificar el SDK para resolverlo.
 
-`sudo bash bake-image.sh --extend-clean-base` añade esos paquetes a un overlay
-de la base limpia verificada, sin firma ni checkout. Conserva la base anterior
+`sudo bash bake-image.sh --extend-clean-base` añade la plataforma 37.0 y las
+build-tools 37.0.0 a un overlay de la base limpia verificada, sin firma ni checkout. Conserva la base anterior
 y solo sustituye la vigente después de sellar/comprobar el nuevo disco. Nunca
 parte del overlay de una build. Después hay que repetir `audit-image.py` y la
-compilación de prueba. `run-smoke.py` admite `diagnose`: prebuild y compilación
+compilación de prueba. Es aditivo: la imagen conserva la plataforma 36 y las
+build-tools 36.0.0 y 35.0.0, por lo que sirve a la vez para `main` anterior y para
+Expo SDK 58. Hay que prepararla **antes** de fusionar la subida de SDK; después,
+la primera build fallaría al comprobar la toolchain. `run-smoke.py` admite `diagnose`: prebuild y compilación
 de fuentes Release sin tareas de firma ni credenciales, con diagnóstico acotado.
 
 Las versiones se instalan dentro de la VM; EAS local ignora los campos de
@@ -519,7 +522,7 @@ el servidor mediante éxito, cancelación, caída y timeout.
 ## Fuentes y validación
 
 - [EAS local y sus limitaciones](https://docs.expo.dev/build-reference/local-builds/)
-- [Infraestructura oficial de Expo, SDK 54](https://docs.expo.dev/build-reference/infrastructure/)
+- [Infraestructura oficial de Expo, SDK 58](https://docs.expo.dev/build-reference/infrastructure/)
 - [Contador remoto de versiones](https://docs.expo.dev/build-reference/app-versions/)
 - [Hooks antes y después del job](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/run-scripts)
 - [Registro temporal de runners por repositorio](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
