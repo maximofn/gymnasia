@@ -34,6 +34,12 @@ sources:
     resource: repo://apps/mobile/eas.json
   - id: openwiki-source-e86fe7b76c693666bc2cb828
     resource: repo://apps/mobile/package.json
+  - id: openwiki-source-27a8b5e6b4a4ada3c2dd8308
+    resource: repo://apps/mobile/platform/alertSound.test.ts
+  - id: openwiki-source-24f6532ac4ba8d7b256b82fb
+    resource: repo://apps/mobile/platform/alertSound.ts
+  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
+    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-229791acb3b83ab8fa63ffe5
     resource: repo://apps/mobile/scripts/agent-chat.e2e.mjs
   - id: openwiki-source-bd210931c947e300164b7a63
@@ -54,12 +60,14 @@ sources:
     resource: repo://ops/android-build/provision-controller.py
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-  - id: openwiki-source-f72d9584197a34510325b4c1
-    resource: repo://scripts/android-native-config/check.mjs
   - id: openwiki-source-eabbb9df6bf2993bf11b4c2d
     resource: repo://scripts/android-native-config/native-config.mjs
+  - id: openwiki-source-f216a5859a78da7068bbbf84
+    resource: repo://scripts/android-native-config/policy.json
   - id: openwiki-source-c657bdb933b7ed64c860ab05
     resource: repo://scripts/android-permissions/permissions.test.mjs
+  - id: openwiki-source-64cfb10f64bc60a5e55e4ded
+    resource: repo://scripts/android-permissions/policy.json
   - id: openwiki-source-7b89e371009dc17cea90ee60
     resource: repo://scripts/board-automation/verify-production.mjs
   - id: openwiki-source-2d527a0a2fddf1f1e4422fcf
@@ -104,10 +112,10 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-17T14:43:20.140Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-17T14:43:20.140Z
+    at: 2026-12-26T14:30:58.463Z
 ---
 
 # Build, release y estrategia de pruebas
@@ -153,7 +161,7 @@ npm --workspace apps/mobile exec tsc --noEmit
 | Tipos o integración TypeScript | `npm --workspace apps/mobile exec tsc --noEmit` | Compatibilidad estática; no ejecuta la aplicación. |
 | Un flujo que se representa en web | La E2E específica, por ejemplo `npm run test:agent:e2e`, `npm run test:train:e2e` o `npm run test:storage-recovery:e2e` | DOM y estado del cliente con fixtures; no proveedor real ni APIs Expo/Android. |
 | Recuperación mediante la utilidad Node | `npm run test:recovery-cli` | Contrato de la CLI; no la pantalla ni un selector de archivos nativo. |
-| Plugin, permiso, notificación o dependencia Android | Los cuatro comandos de contrato nativo siguientes | Política y resultado de `prebuild`; completar con artefacto y dispositivo si se publica o cambia el comportamiento. |
+| Plugin, permiso, notificación, aviso sonoro o dependencia Android | Los cuatro comandos de contrato nativo siguientes y `npm --workspace apps/mobile run test:deterministic` si cambia `platform/alertSound.ts` | Política, ciclo lógico del reproductor y resultado de `prebuild`; completar con artefacto y dispositivo si se publica o cambia el comportamiento. |
 | Controlador, transacción o verificador de release | `npm run test:production-release` | Contratos simulados de release; no firma, build o publicación reales. |
 
 `npm test` encadena `test:deterministic`, `test:dev-store`, `test:mobile-boundaries` y `test:memory-evals`. La parte determinista móvil ejecuta Vitest en Node y solo incluye los patrones declarados en `apps/mobile/vitest.config.mts`; una prueba nueva fuera de esos directorios no se ejecutará hasta que se incorpore al patrón adecuado.
@@ -177,9 +185,17 @@ npm run check:android-native-config
 npm run test:android-native-config
 ```
 
-`check:android-permissions` contrasta `apps/mobile/app.json` con la política y examina los `AndroidManifest.xml` de las dependencias instaladas para detectar aportes del *manifest merger*. Por tanto `npm ci` es un prerrequisito: sin los manifests no hay cobertura real de dependencias. La política permite `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`, y bloquea, entre otros, `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW`. El chequeo evita regresiones de configuración y dependencias, pero no demuestra una decisión de Google Play.
+`check:android-permissions` contrasta `apps/mobile/app.json` con la política y examina los `AndroidManifest.xml` de las dependencias instaladas para detectar aportes del *manifest merger*. Por tanto `npm ci` es un prerrequisito: sin los manifests no hay cobertura real de dependencias. La política declara exactamente `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`; bloquea `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Las pruebas comprueban el contrato del repositorio, cada clase de infracción y que el escáner realmente lee manifests. Esto detecta deriva declarativa y contribuciones de dependencias; no acredita que el usuario haya concedido `SCHEDULE_EXACT_ALARM`, que Play acepte el envío ni que una alarma se ejecute en un teléfono.
 
-`check:android-native-config` copia el proyecto móvil a un temporal y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Evalúa contra la política el manifest fuente generado, propiedades Gradle, atributos y marcadores de `MainActivity`, sonidos de notificación y advertencias de prebuild; finalmente limpia el temporal. Es un contrato del resultado generable de Expo, no un AAB firmado ni una ejecución en hardware. Las pruebas `native-config.test.mjs` cubren, entre otros fallos, pérdida de la cuota AsyncStorage, R8, permisos, directivas de retirada, sonidos, `MainActivity` y advertencias inesperadas. Para el detalle de permisos, consulte [Validación de permisos Android publicables](android-permissions.md).
+El contrato parte de `app.json`: el plugin `expo-audio` se configura sin micrófono ni grabación, y `withoutAudioServices.cjs` escribe directivas de retirada para sus dos servicios de primer plano. `app.config.ts` conserva los plugins base, sustituye únicamente `expo-notifications` por una entrada que deriva sus archivos de `notifications/notificationSounds.json` y aplica la variante exigida por `APP_ENV`. Así, permisos bloqueados y retirada de servicios son defensas distintas: los primeros neutralizan permisos aportados por dependencias; la segunda elimina los servicios de controles de bloqueo y grabación que Gymnasia no usa.
+
+`check:android-native-config` copia el proyecto móvil a un temporal, omite los directorios nativos generados y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Después compara el manifest de origen generado —incluidas declaraciones y directivas de retirada—, propiedades Gradle, atributos y marcadores de `MainActivity`, servicios retirados, sonidos `.wav` y advertencias con `policy.json`; el temporal se limpia salvo que se solicite conservarlo. Es un contrato del resultado que puede generar el prebuild, no un AAB firmado, permisos concedidos, reproducción de audio ni ejecución en hardware. Las pruebas unitarias verifican que el evaluador rechaza, entre otros, pérdida de la cuota AsyncStorage o R8, permisos/directivas/servicios divergentes, sonidos, `MainActivity` y advertencias inesperadas. Para el detalle de permisos, consulte [Validación de permisos Android publicables](android-permissions.md).
+
+### Avisos sonoros: prueba lógica y prueba física
+
+`alertSound.test.ts` inyecta el reproductor y las operaciones de audio, por lo que verifica la coordinación sin invocar `expo-audio` ni Android: activa y configura el audio antes de crear/reproducir, libera suscripción, pausa, eliminación y memoria una sola vez al terminar, reemplazar o fallar, y desactiva el audio si el aviso no finaliza antes de 15 segundos. También evita que una solicitud sustituida durante la preparación llegue a crear o reproducir un aviso. Esta suite acredita orden, cancelación y liberación de la lógica; no acredita foco de audio real, volumen, el archivo empaquetado ni audibilidad en dispositivo.
+
+Al cambiar esa integración, ejecute también los contratos de permisos y prebuild. El prebuild acredita que los cinco sonidos de notificación esperados se generan como recursos nativos, pero no los reproduce. La comprobación del AAB/APK inspecciona los sonidos compilados y permisos fusionados; la instalación en dispositivo sigue siendo necesaria para validar foco, interrupción de otra app y audibilidad.
 
 ## Release Production: fuente, bytes y promoción
 

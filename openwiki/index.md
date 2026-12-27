@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # Archivos
 
-- [Guía rápida para cambiar Gymnasia](quickstart.md) - Ruta de entrada para localizar el dominio de un cambio en Gymnasia y aplicar la validación mínima que corresponde. Orienta cambios en la app Expo local-first, el agente, el contenido y las integraciones auxiliares.
+- [Inicio rápido y enrutamiento de cambios](quickstart.md) - Mapa breve para dirigir un cambio al contrato de dominio, la evidencia y la validación que le corresponden. Cubre el shell móvil, avisos de descanso, fronteras nativas Android, release y diagnóstico runtime sin duplicar sus páginas propietarias.
 
 # Directorios
 
