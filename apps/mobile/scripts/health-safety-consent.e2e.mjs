@@ -314,7 +314,7 @@ try {
   assert.ok(chatRequests.length > requestsBeforeStopped, "el siguiente mensaje sí se envía");
   const nextRequest = chatRequests[chatRequests.length - 1];
   assert(!nextRequest.includes(STOPPED_MARKER), "el texto frenado no puede ir en la petición siguiente");
-  assert(!nextRequest.includes("semana sin comer"), "el aviso tampoco puede delatar el contenido");
+  assert(!nextRequest.includes("ni puedo ayudarte a planificar"), "el aviso tampoco puede delatar el contenido");
   assert(nextRequest.includes("La app detuvo este mensaje"), "debe ir la marca neutra");
   assert(![...chatRequests, ...classifierRequests].some((body) => body.includes(STOPPED_MARKER)));
 
