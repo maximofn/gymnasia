@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogRef, linkedCatalog } from "../catalogs/types";
 import { createInitialStore, normalizeStore, type LocalStore } from "../persistence/localStoreModel";
 import {
+  applyMemorySuggestion,
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
@@ -617,6 +618,26 @@ describe("historial de deshacer: propiedad", () => {
 });
 
 describe("list_recent_changes y undo_change", () => {
+  it("listan y deshacen una sugerencia de memoria aceptada (GYM-299)", async () => {
+    const h = harness();
+    const before = plainPersonalDataFields(h.personal.fields);
+    const operationId = "c".repeat(64);
+    h.personal = applyMemorySuggestion(h.personal, {
+      operationId,
+      type: "correct",
+      targetIds: [h.personal.fields[0].id],
+      change: { value: "ganar fuerza" },
+      source: { threadId: THREAD, messageId: "m1" },
+    }, h.now);
+
+    const { cambios } = await list(h);
+    expect(cambios).toMatchObject([{ change_id: operationId, estado: "se_puede_deshacer" }]);
+    const undone = await h.run("undo_change", { change_id: operationId });
+
+    expect(JSON.parse(undone.output).status).toBe("undone");
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual(before);
+  });
+
   const list = async (h: Harness, thread?: string) => JSON.parse((await h.run("list_recent_changes", {}, { thread })).output);
 
   it("sin cambios, lo dice en vez de devolver una lista muda", async () => {

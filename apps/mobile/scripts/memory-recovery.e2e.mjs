@@ -23,6 +23,7 @@ const scopedKey = (key) => `${DEVELOPMENT_NAMESPACE}:${key}`;
 const MEMORY_KEY = scopedKey("gymnasia.mobile.personal_data.v1");
 const ORIGINAL_KEY = scopedKey("gymnasia.mobile.personal_data.quarantine.v1");
 const STORE_KEY = scopedKey("gymnasia.mobile.local.v3");
+const SUGGESTIONS_KEY = scopedKey("gymnasia.mobile.memory_suggestions.v1");
 const mobileRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = dirname(dirname(mobileRoot));
 const PASSWORD = "memory recovery password";
@@ -264,7 +265,7 @@ async function run() {
 
     logStep("Una versión posterior no se toca, y borrar la actividad tampoco la toca");
     {
-      const future = JSON.stringify({ schemaVersion: 4, fields: [field("nombre", "Ana")] });
+      const future = JSON.stringify({ schemaVersion: 5, fields: [field("nombre", "Ana")] });
       const { context, page } = await open(browser, baseUrl, future);
       await openTab(page, "memory");
       await page.getByText("Tu memoria es de una versión más reciente").waitFor();
@@ -288,10 +289,21 @@ async function run() {
       assert.equal(await page.getByTestId("backup-import-confirm").count(), 0);
       assert.equal(await read(page, MEMORY_KEY), healthy);
       assert.equal(await read(page, STORE_KEY), before);
+      const pendingQuote = "frase-de-una-sugerencia-anterior";
+      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [SUGGESTIONS_KEY, JSON.stringify({
+        schemaVersion: 1,
+        cursors: {},
+        suggestions: [{
+          id: "s1", status: "pending", type: "add", targets: [], change: {},
+          origin: { threadId: "t1", messageId: "m1", quote: pendingQuote, date: "2026-12-20" },
+          createdAt: "2026-12-20T10:00:00.000Z", fingerprints: { content: "a", origin: "b" },
+        }],
+      })]);
       await importBackup(page, {});
       await page.getByTestId("backup-import-confirm").click();
       await page.getByText(/no incluía la memoria del coach/).waitFor();
       assert.equal(await read(page, MEMORY_KEY), healthy);
+      assert.deepEqual(JSON.parse(await read(page, SUGGESTIONS_KEY)).suggestions, []);
       await context.close();
     }
 

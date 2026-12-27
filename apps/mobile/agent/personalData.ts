@@ -80,6 +80,11 @@ export type PersonalDataMetadata = {
   kind?: PersonalDataKind;
   /** Fecha civil (AAAA-MM-DD) en que ocurrió. Solo en los `event`. */
   occurredOn?: string;
+  /**
+   * Fecha civil desde la que un `event` ya no vale («le dolía la rodilla»).
+   * Desaparece si el valor cambia: el texto nuevo vuelve a ser actual.
+   */
+  endedOn?: string;
   /** Instante ISO en que se guardó el valor actual. */
   recordedAt?: string;
   origin?: PersonalDataOrigin;
@@ -107,13 +112,16 @@ export type StoredPersonalDataField = PersonalDataField & {
   revision: number;
 };
 
+export const PERSONAL_DATA_SCHEMA_VERSION = 4;
+
 export type PersonalDataStore = {
   // `revision` y los `id` fueron añadidos compatibles dentro de la versión 2. La
   // 3 añade el tipo, las fechas, el origen y la historia de cada dato: un lector
   // de la 2 los ignoraría y los perdería al reescribir, así que la ve como
-  // «futura» y no la toca. Una memoria de la 2 se lee sin cambios y se escribe
-  // como 3.
-  schemaVersion: 3;
+  // «futura» y no la toca. La 4 añade la fecha de fin de los hechos puntuales
+  // (GYM-299) por el mismo motivo. Las memorias anteriores se leen sin cambios y
+  // se escriben como 4.
+  schemaVersion: typeof PERSONAL_DATA_SCHEMA_VERSION;
   /** Contador que solo crece; de él salen los `id` y las revisiones. */
   revision: number;
   fields: StoredPersonalDataField[];
@@ -143,6 +151,11 @@ export function isCivilDate(value: unknown): value is string {
   if (!match) return false;
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
   return date.toISOString().slice(0, 10) === value;
+}
+
+/** Una fecha civil que no es anterior al día en que ocurrió. */
+export function isValidEndDate(value: unknown, occurredOn: string | undefined): value is string {
+  return isCivilDate(value) && (occurredOn === undefined || value >= occurredOn);
 }
 
 function isInstant(value: unknown): value is string {
@@ -191,6 +204,11 @@ function readPersonalDataMetadata(candidate: Record<string, unknown>): { metadat
     if (isCivilDate(candidate.occurredOn) && metadata.kind === "event") metadata.occurredOn = candidate.occurredOn;
     else valid = false;
   }
+  if (candidate.endedOn !== undefined) {
+    if (metadata.kind === "event" && isValidEndDate(candidate.endedOn, metadata.occurredOn)) {
+      metadata.endedOn = candidate.endedOn;
+    } else valid = false;
+  }
   if (candidate.recordedAt !== undefined) {
     if (isInstant(candidate.recordedAt)) metadata.recordedAt = candidate.recordedAt;
     else valid = false;
@@ -225,6 +243,7 @@ function canonicalField(field: PersonalDataField): PersonalDataField {
     value: field.value,
     ...(field.kind !== undefined ? { kind: field.kind } : {}),
     ...(field.occurredOn !== undefined ? { occurredOn: field.occurredOn } : {}),
+    ...(field.endedOn !== undefined ? { endedOn: field.endedOn } : {}),
     ...(field.recordedAt !== undefined ? { recordedAt: field.recordedAt } : {}),
     ...(field.origin !== undefined ? { origin: field.origin } : {}),
     ...(field.source !== undefined ? { source: field.source } : {}),
@@ -368,12 +387,12 @@ function identifyStoredFields(
 }
 
 function emptyPersonalDataStore(): PersonalDataStore {
-  return { schemaVersion: 3, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+  return { schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
 }
 
 /** Versiones del almacén que esta app sabe leer. */
-function isKnownVersion(version: unknown): version is 2 | 3 {
-  return version === 2 || version === 3;
+function isKnownVersion(version: unknown): version is 2 | 3 | 4 {
+  return version === 2 || version === 3 || version === PERSONAL_DATA_SCHEMA_VERSION;
 }
 
 /** Solo dónde y qué falla: nunca el contenido, que es personal. */
@@ -465,7 +484,7 @@ export function inspectPersonalDataStore(raw: string | null, now = Date.now()): 
   if (!isRecord(parsed)) return damaged([{ path: "$", code: "invalid_root" }]);
   const version = parsed.schemaVersion;
   if (!isKnownVersion(version)) {
-    return typeof version === "number" && version > 3
+    return typeof version === "number" && version > PERSONAL_DATA_SCHEMA_VERSION
       ? { status: "future", version }
       : damaged([{ path: "schemaVersion", code: "unknown_version" }]);
   }
@@ -505,7 +524,7 @@ export function parsePersonalDataStore(raw: string | null, now = Date.now()): Pe
     const candidate = parsed as Record<string, unknown>;
     if (!isKnownVersion(candidate.schemaVersion)) return emptyPersonalDataStore();
     return {
-      schemaVersion: 3,
+      schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
       ...identifyStoredFields(candidate.fields, candidate.revision),
       toolOperationReceipts: normalizeToolOperationReceipts(
         candidate.toolOperationReceipts,
@@ -617,8 +636,13 @@ export function applyPersonalDataMutation(
       if (occurredOn !== undefined && !isCivilDate(occurredOn)) {
         return { store: current, outcome: { status: "invalid_date" } };
       }
-      const { occurredOn: _previousDate, ...rest } = previous;
-      next = canonicalField({ ...rest, kind: mutation.kind, ...(occurredOn !== undefined ? { occurredOn } : {}) });
+      const { occurredOn: _previousDate, endedOn, ...rest } = previous;
+      next = canonicalField({
+        ...rest,
+        kind: mutation.kind,
+        ...(occurredOn !== undefined ? { occurredOn } : {}),
+        ...(mutation.kind === "event" && isValidEndDate(endedOn, occurredOn) ? { endedOn } : {}),
+      });
     } else {
       const history = previous.history ?? [];
       if (!Number.isInteger(mutation.index) || mutation.index < 0 || mutation.index >= history.length) {
@@ -666,7 +690,7 @@ export function applyPersonalDataMutation(
   // valor ya lo ha escrito el usuario y deja de venir del mensaje original.
   const { id: _id, revision: _revision, ...previous } = existing;
   const valueChanged = value !== existing.value;
-  const { source: _source, ...withoutSource } = previous;
+  const { source: _source, endedOn: _endedOn, ...withoutSource } = previous;
   const field = {
     ...canonicalField({
       ...(valueChanged ? withoutSource : previous),
@@ -705,7 +729,7 @@ export function buildPersonalDataStore(
 ): PersonalDataStore {
   const nextFields = sanitizePersonalDataFields(fields);
   return {
-    schemaVersion: 3,
+    schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
     ...replaceStoredFields(journal?.current ?? { fields: [], revision: 0 }, nextFields),
     toolUndoJournal: nextPersonalDataUndoJournal(nextFields, journal),
     toolOperationReceipts: operationId
@@ -762,7 +786,8 @@ function patchedField(
     });
   }
   const valueChanged = value !== previous.value;
-  const { kind: _kind, occurredOn: _occurredOn, recordedAt, origin, source, history, ...base } = previous;
+  const { kind: _kind, occurredOn: _occurredOn, endedOn, recordedAt, origin, source, history, ...base } = previous;
+  const stillEnded = !valueChanged && kind === "event" && isValidEndDate(endedOn, occurredOn);
   const pastValue: PersonalDataPastValue | null = valueChanged && patch.supersede && canBeSuperseded(previous)
     ? { value: previous.value, ...(recordedAt !== undefined ? { recordedAt } : {}), supersededAt: write.recordedAt }
     : null;
@@ -775,6 +800,7 @@ function patchedField(
     value,
     ...(kind !== undefined ? { kind } : {}),
     ...(occurredOn !== undefined ? { occurredOn } : {}),
+    ...(stillEnded ? { endedOn } : {}),
     // Si el valor no cambia, sigue siendo el que se escribió entonces.
     ...(valueChanged ? written : {
       ...(recordedAt !== undefined ? { recordedAt } : {}),
@@ -825,6 +851,130 @@ export function applyPersonalDataUpsert(
     else fields.push(next);
   }
   return buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
+}
+
+/** Nombre con el que queda en el historial de deshacer y en el recibo. */
+export const MEMORY_SUGGESTION_TOOL_NAME = "accept_suggestion";
+
+export type AcceptedMemorySuggestion = {
+  operationId: string;
+  type: "add" | "correct" | "mark_past" | "merge";
+  /** En `merge`, el primero es el que queda. */
+  targetIds: readonly string[];
+  change: {
+    key?: string;
+    description?: string;
+    value?: string;
+    kind?: "event" | "preference";
+    occurredOn?: string;
+    endedOn?: string;
+  };
+  source: PersonalDataProvenance;
+};
+
+/** De dónde salió un valor: viaja con el texto, no con el dato que lo guarda. */
+function valueProvenance(field: PersonalDataField): Pick<PersonalDataField, "recordedAt" | "origin" | "source"> {
+  return {
+    ...(field.recordedAt !== undefined ? { recordedAt: field.recordedAt } : {}),
+    ...(field.origin !== undefined ? { origin: field.origin } : {}),
+    ...(field.source !== undefined ? { source: field.source } : {}),
+  };
+}
+
+function suggestedField(
+  targets: readonly PersonalDataField[],
+  suggestion: AcceptedMemorySuggestion,
+  now: number,
+): PersonalDataField {
+  const { change, source, type } = suggestion;
+  const written = {
+    recordedAt: new Date(now).toISOString(),
+    origin: "consolidation" as const,
+    source: { status: "linked" as const, ...source },
+  };
+  const [previous] = targets;
+  if (type === "add") {
+    return canonicalField({
+      key: (change.key ?? "").trim(),
+      description: change.description ?? "",
+      value: change.value ?? "",
+      kind: change.kind,
+      ...(change.occurredOn !== undefined ? { occurredOn: change.occurredOn } : {}),
+      ...written,
+    });
+  }
+  const value = change.value ?? previous.value;
+  const valueChanged = value !== previous.value;
+  // Si el texto ya era de otro de los datos juntados, conserva su procedencia.
+  const author = targets.find((field) => field.value === value);
+  const { recordedAt: _recordedAt, origin: _origin, source: _source, history, endedOn, ...base } = previous;
+  const kind = change.kind ?? previous.kind;
+  const occurredOn = change.occurredOn ?? previous.occurredOn;
+  const ended = change.endedOn
+    ?? (type === "correct" && valueChanged ? undefined : endedOn);
+  const superseded: PersonalDataPastValue[] = type === "correct" && valueChanged && canBeSuperseded(previous)
+    ? [{
+        value: previous.value,
+        ...(previous.recordedAt !== undefined ? { recordedAt: previous.recordedAt } : {}),
+        supersededAt: written.recordedAt,
+      }]
+    : [];
+  const nextHistory = [
+    ...(type === "merge" ? targets.flatMap((field) => field.history ?? []) : history ?? []),
+    ...superseded,
+  ]
+    .sort((left, right) => left.supersededAt.localeCompare(right.supersededAt))
+    .slice(-MAX_PERSONAL_DATA_HISTORY);
+  return canonicalField({
+    ...base,
+    description: change.description ?? previous.description,
+    value,
+    ...(kind !== undefined ? { kind } : {}),
+    ...(occurredOn !== undefined ? { occurredOn } : {}),
+    ...(ended !== undefined ? { endedOn: ended } : {}),
+    ...(author ? valueProvenance(author) : written),
+    ...(nextHistory.length > 0 ? { history: nextHistory } : {}),
+  });
+}
+
+/**
+ * Aplica una sugerencia que el usuario ha aceptado: el cambio, la entrada para
+ * deshacerlo y el recibo van en el mismo almacén. No comprueba si la sugerencia
+ * es válida; eso lo hace antes `memorySuggestionFilter.ts`.
+ */
+export function applyMemorySuggestion(
+  current: PersonalDataStore,
+  suggestion: AcceptedMemorySuggestion,
+  now = Date.now(),
+): PersonalDataStore {
+  const targets = suggestion.targetIds.map((id) => current.fields.find((field) => field.id === id));
+  if (targets.some((field) => !field)) return current;
+  const found = targets as StoredPersonalDataField[];
+  const next = suggestedField(found, suggestion, now);
+  const [survivor, ...absorbed] = suggestion.targetIds;
+  const fields: PersonalDataField[] = plainPersonalDataFields(
+    current.fields
+      .filter((field) => !absorbed.includes(field.id))
+      .map((field) => (field.id === survivor ? { ...next, id: field.id, revision: field.revision } : field)),
+  );
+  if (suggestion.type === "add") fields.push(next);
+  return buildPersonalDataStore(
+    fields,
+    current.toolOperationReceipts,
+    suggestion.operationId,
+    {
+      current,
+      update: {
+        mode: "record",
+        id: suggestion.operationId,
+        toolName: MEMORY_SUGGESTION_TOOL_NAME,
+        threadId: suggestion.source.threadId,
+        committedAt: now,
+      },
+      now,
+    },
+    MEMORY_SUGGESTION_TOOL_NAME,
+  );
 }
 
 export type PersonalDataDeletionOutcome = "deleted" | "replayed" | "missing";
@@ -896,7 +1046,7 @@ export function applyPersonalDataUndo(
   if (!reverted.ok) return { store: current, outcome: { kind: "conflict", entry } };
   return {
     store: {
-      schemaVersion: 3,
+      schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
       ...replaceStoredFields(current, sanitizePersonalDataFields(reverted.fields)),
       toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
       toolOperationReceipts: input.operationId
@@ -919,7 +1069,7 @@ export function markPersonalDataSourcesDeleted(current: PersonalDataStore): Pers
       ? canonicalField({ ...field, source: { status: "deleted" } })
       : field
   ));
-  return { ...current, schemaVersion: 3, ...replaceStoredFields(current, fields) };
+  return { ...current, schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, ...replaceStoredFields(current, fields) };
 }
 
 export type PersonalDataSourceState = "none" | "linked" | "deleted" | "unavailable";

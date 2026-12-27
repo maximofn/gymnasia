@@ -150,6 +150,10 @@ describe("LOCAL_DATA_MANIFEST", () => {
           activity: "rewrite",
         }),
         expect.objectContaining({
+          key: "gymnasia.mobile.memory_suggestions.v1",
+          activity: "delete",
+        }),
+        expect.objectContaining({
           key: "gymnasia.mobile.agent.tool_operations.v1",
           activity: "delete",
         }),

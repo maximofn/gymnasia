@@ -26,6 +26,7 @@ const keys = {
   sessionTemplate: scopedKey("gymnasia.mobile.training.session_template_snapshot.v1"),
   sessionTemplateDraft: scopedKey("gymnasia.mobile.training.session_template_draft.v1"),
   personalData: scopedKey("gymnasia.mobile.personal_data.v1"),
+  memorySuggestions: scopedKey("gymnasia.mobile.memory_suggestions.v1"),
   personalFoods: scopedKey("gymnasia.mobile.personal_foods.v1"),
   preferences: scopedKey("gymnasia.mobile.user_prefs.v1"),
   consent: scopedKey("gymnasia.mobile.health_safety.consent.v1"),
@@ -296,6 +297,9 @@ async function run() {
       localStorage.setItem(recoveryKeys.lastGood, JSON.stringify({ payload: `snapshot-${staleMarker}` }));
       localStorage.setItem(recoveryKeys.quarantine, JSON.stringify({ rawPayload: `quarantine-${staleMarker}` }));
       localStorage.setItem(recoveryKeys.session, JSON.stringify({ marker: `session-${staleMarker}` }));
+      localStorage.setItem(recoveryKeys.memorySuggestions, JSON.stringify({
+        schemaVersion: 1, cursors: { [`thread-${staleMarker}`]: "m1" }, suggestions: [],
+      }));
       localStorage.setItem(
         recoveryKeys.sessionTemplate,
         JSON.stringify({ marker: `session-template-${staleMarker}` }),
@@ -340,6 +344,7 @@ async function run() {
     );
     assert.equal(partial[keys.quarantine], undefined);
     assert.equal(partial[keys.session], undefined);
+    assert.equal(partial[keys.memorySuggestions], undefined);
     assert.equal(partial[keys.sessionTemplate], undefined);
     assert.equal(partial[keys.sessionTemplateDraft], undefined);
     assert.doesNotMatch(devStore, new RegExp(marker));

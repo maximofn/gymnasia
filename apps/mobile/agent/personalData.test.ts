@@ -25,7 +25,7 @@ describe("almacén versionado de memoria personal", () => {
   it("migra el array legado sin perder campos", () => {
     const fields = [{ key: "Objetivo", description: "", value: "Fuerza" }];
     expect(parsePersonalDataStore(JSON.stringify(fields))).toEqual({
-      schemaVersion: 3,
+      schemaVersion: 4,
       revision: 1,
       fields: [{ ...fields[0], id: "field_1", revision: 1 }],
       toolOperationReceipts: [],
@@ -103,7 +103,7 @@ describe("detecta una memoria que no se puede leer", () => {
   });
 
   it("una versión posterior no es un daño", () => {
-    expect(inspect(v2([good], { schemaVersion: 4 }))).toEqual({ status: "future", version: 4 });
+    expect(inspect(v2([good], { schemaVersion: 5 }))).toEqual({ status: "future", version: 5 });
   });
 
   it("al sustituirla conserva los recibos sanos y nada más", () => {
@@ -412,12 +412,12 @@ describe("tipo, fechas, origen e historia de cada dato (GYM-269)", () => {
   const v3 = (fields: unknown) => JSON.stringify({ schemaVersion: 3, revision: 0, fields, toolOperationReceipts: [] });
   const empty = () => parsePersonalDataStore(null);
 
-  it("lee la versión 2 sin cambiar nada y la escribe como 3", () => {
+  it("lee la versión 2 sin cambiar nada y la escribe como 4", () => {
     const raw = JSON.stringify({ schemaVersion: 2, fields: [{ key: "Lesión", description: "d", value: "Hombro" }], toolOperationReceipts: [] });
     const inspection = inspectPersonalDataStore(raw);
     expect(inspection.status).toBe("ready");
     if (inspection.status !== "ready") return;
-    expect(inspection.store.schemaVersion).toBe(3);
+    expect(inspection.store.schemaVersion).toBe(4);
     expect(plainPersonalDataFields(inspection.store.fields)).toEqual([{ key: "Lesión", description: "d", value: "Hombro" }]);
   });
 
@@ -639,5 +639,61 @@ describe("cambios de tipo, fecha y valores anteriores desde la pantalla (GYM-269
     expect(next.fields[0].history).toBeUndefined();
     expect(next.fields[0]).toMatchObject({ value: "Ganar fuerza", origin: "coach", source: { status: "linked" } });
     expect(applyPersonalDataMutation(store, { type: "forget_past_value", id: field.id, expectedRevision: field.revision, index: 5 }).store).toBe(store);
+  });
+});
+
+describe("fecha de fin de un hecho puntual (GYM-299)", () => {
+  const pain = {
+    key: "Rodilla", description: "", value: "Le duele", kind: "event" as const,
+    occurredOn: "2026-09-01", endedOn: "2026-12-01",
+  };
+  const store = () => buildPersonalDataStore([pain], []);
+
+  it("migra una memoria de la 3 sin perder nada y la escribe como 4", () => {
+    const { endedOn: _endedOn, ...field } = pain;
+    const stored = { ...field, id: "field_1", revision: 1 };
+    const raw = JSON.stringify({
+      schemaVersion: 3, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [],
+    });
+    expect(parsePersonalDataStore(raw)).toEqual({
+      schemaVersion: 4, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [],
+    });
+  });
+
+  it("conserva la fecha de fin al guardar y releer", () => {
+    expect(parsePersonalDataStore(JSON.stringify(store())).fields[0].endedOn).toBe("2026-12-01");
+  });
+
+  it.each([
+    ["anterior al hecho", { ...pain, endedOn: "2026-08-31" }],
+    ["en un dato que no es puntual", { key: "a", description: "", value: "b", endedOn: "2026-12-01" }],
+    ["que no es una fecha", { ...pain, endedOn: "ayer" }],
+  ])("da por dañada una fecha de fin %s", (_name, field) => {
+    expect(inspectPersonalDataFields([field], false).issues).toEqual([
+      { path: "fields[0]", code: "invalid_metadata" },
+    ]);
+  });
+
+  it("la quita cuando Coach o el usuario escriben un valor nuevo", () => {
+    const byCoach = applyPersonalDataUpsert(store(), [{ key: "Rodilla", value: "Vuelve a doler" }], {
+      update: { mode: "keep" },
+    });
+    expect(byCoach.fields[0].endedOn).toBeUndefined();
+    const byUser = applyPersonalDataMutation(store(), {
+      type: "update", id: "field_1", expectedRevision: 1,
+      field: { key: "Rodilla", description: "", value: "Ya no tanto" },
+    });
+    expect(byUser.store.fields[0].endedOn).toBeUndefined();
+  });
+
+  it("la conserva si el valor no cambia y la quita si deja de ser puntual", () => {
+    const same = applyPersonalDataUpsert(store(), [{ key: "Rodilla", description: "nota" }], {
+      update: { mode: "keep" },
+    });
+    expect(same.fields[0].endedOn).toBe("2026-12-01");
+    const stable = applyPersonalDataMutation(store(), {
+      type: "classify", id: "field_1", expectedRevision: 1, kind: "stable",
+    });
+    expect(stable.store.fields[0].endedOn).toBeUndefined();
   });
 });

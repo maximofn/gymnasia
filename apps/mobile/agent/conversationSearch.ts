@@ -38,7 +38,7 @@ export type StoredConversations = {
  * del dispositivo.
 
  */
-function recoverableMessages(messages: readonly ChatMessage[]): ChatMessage[] {
+export function recoverableMessages(messages: readonly ChatMessage[]): ChatMessage[] {
   return messages.filter((message, index) => (
     message.role !== "system" && !message.kind && !message.is_streaming && Boolean(message.content.trim())
     && !isStoppedBeforeSending(messages, index)
