@@ -853,6 +853,130 @@ export function applyPersonalDataUpsert(
   return buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
 }
 
+/** Nombre con el que queda en el historial de deshacer y en el recibo. */
+export const MEMORY_SUGGESTION_TOOL_NAME = "accept_suggestion";
+
+export type AcceptedMemorySuggestion = {
+  operationId: string;
+  type: "add" | "correct" | "mark_past" | "merge";
+  /** En `merge`, el primero es el que queda. */
+  targetIds: readonly string[];
+  change: {
+    key?: string;
+    description?: string;
+    value?: string;
+    kind?: "event" | "preference";
+    occurredOn?: string;
+    endedOn?: string;
+  };
+  source: PersonalDataProvenance;
+};
+
+/** De dónde salió un valor: viaja con el texto, no con el dato que lo guarda. */
+function valueProvenance(field: PersonalDataField): Pick<PersonalDataField, "recordedAt" | "origin" | "source"> {
+  return {
+    ...(field.recordedAt !== undefined ? { recordedAt: field.recordedAt } : {}),
+    ...(field.origin !== undefined ? { origin: field.origin } : {}),
+    ...(field.source !== undefined ? { source: field.source } : {}),
+  };
+}
+
+function suggestedField(
+  targets: readonly PersonalDataField[],
+  suggestion: AcceptedMemorySuggestion,
+  now: number,
+): PersonalDataField {
+  const { change, source, type } = suggestion;
+  const written = {
+    recordedAt: new Date(now).toISOString(),
+    origin: "consolidation" as const,
+    source: { status: "linked" as const, ...source },
+  };
+  const [previous] = targets;
+  if (type === "add") {
+    return canonicalField({
+      key: (change.key ?? "").trim(),
+      description: change.description ?? "",
+      value: change.value ?? "",
+      kind: change.kind,
+      ...(change.occurredOn !== undefined ? { occurredOn: change.occurredOn } : {}),
+      ...written,
+    });
+  }
+  const value = change.value ?? previous.value;
+  const valueChanged = value !== previous.value;
+  // Si el texto ya era de otro de los datos juntados, conserva su procedencia.
+  const author = targets.find((field) => field.value === value);
+  const { recordedAt: _recordedAt, origin: _origin, source: _source, history, endedOn, ...base } = previous;
+  const kind = change.kind ?? previous.kind;
+  const occurredOn = change.occurredOn ?? previous.occurredOn;
+  const ended = change.endedOn
+    ?? (type === "correct" && valueChanged ? undefined : endedOn);
+  const superseded: PersonalDataPastValue[] = type === "correct" && valueChanged && canBeSuperseded(previous)
+    ? [{
+        value: previous.value,
+        ...(previous.recordedAt !== undefined ? { recordedAt: previous.recordedAt } : {}),
+        supersededAt: written.recordedAt,
+      }]
+    : [];
+  const nextHistory = [
+    ...(type === "merge" ? targets.flatMap((field) => field.history ?? []) : history ?? []),
+    ...superseded,
+  ]
+    .sort((left, right) => left.supersededAt.localeCompare(right.supersededAt))
+    .slice(-MAX_PERSONAL_DATA_HISTORY);
+  return canonicalField({
+    ...base,
+    description: change.description ?? previous.description,
+    value,
+    ...(kind !== undefined ? { kind } : {}),
+    ...(occurredOn !== undefined ? { occurredOn } : {}),
+    ...(ended !== undefined ? { endedOn: ended } : {}),
+    ...(author ? valueProvenance(author) : written),
+    ...(nextHistory.length > 0 ? { history: nextHistory } : {}),
+  });
+}
+
+/**
+ * Aplica una sugerencia que el usuario ha aceptado: el cambio, la entrada para
+ * deshacerlo y el recibo van en el mismo almacén. No comprueba si la sugerencia
+ * es válida; eso lo hace antes `memorySuggestionFilter.ts`.
+ */
+export function applyMemorySuggestion(
+  current: PersonalDataStore,
+  suggestion: AcceptedMemorySuggestion,
+  now = Date.now(),
+): PersonalDataStore {
+  const targets = suggestion.targetIds.map((id) => current.fields.find((field) => field.id === id));
+  if (targets.some((field) => !field)) return current;
+  const found = targets as StoredPersonalDataField[];
+  const next = suggestedField(found, suggestion, now);
+  const [survivor, ...absorbed] = suggestion.targetIds;
+  const fields: PersonalDataField[] = plainPersonalDataFields(
+    current.fields
+      .filter((field) => !absorbed.includes(field.id))
+      .map((field) => (field.id === survivor ? { ...next, id: field.id, revision: field.revision } : field)),
+  );
+  if (suggestion.type === "add") fields.push(next);
+  return buildPersonalDataStore(
+    fields,
+    current.toolOperationReceipts,
+    suggestion.operationId,
+    {
+      current,
+      update: {
+        mode: "record",
+        id: suggestion.operationId,
+        toolName: MEMORY_SUGGESTION_TOOL_NAME,
+        threadId: suggestion.source.threadId,
+        committedAt: now,
+      },
+      now,
+    },
+    MEMORY_SUGGESTION_TOOL_NAME,
+  );
+}
+
 export type PersonalDataDeletionOutcome = "deleted" | "replayed" | "missing";
 
 /** Borra solo el dato que nombra Coach. Si no existe, devuelve el mismo almacén. */
