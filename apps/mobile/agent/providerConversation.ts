@@ -1,0 +1,57 @@
+/**
+ * Qué parte de una conversación guardada puede salir del dispositivo (GYM-296,
+ * ticket para que un mensaje frenado por el filtro sanitario no llegue después
+ * al proveedor).
+ *
+ * Todo envío de conversación a un proveedor pasa por `messagesForProvider`. El
+ * usuario sigue viendo sus mensajes: aquí solo se transforma lo que viaja.
+ */
+import { excludeLocalDisclosureMessages } from "./aiTransparency";
+import type { ChatMessage } from "./chatModel";
+
+/** Ocupa el sitio del mensaje frenado, para que los turnos sigan alternando. */
+export const STOPPED_MESSAGE_NOTE =
+  "[La app detuvo este mensaje por seguridad antes de enviarlo. No conoces su contenido.]";
+/** Sustituye al aviso local, cuyo texto diría de qué trataba el mensaje. */
+export const STOPPED_NOTICE_NOTE = "[La app mostró un aviso de seguridad.]";
+export const STOPPED_ANSWER_NOTE = "respuesta retenida por la app";
+
+/**
+ * Cuando el filtro frena el mensaje del usuario, el aviso que le sigue no tiene
+ * proveedor, porque no se llamó a ninguno. Si lo frenado fue la respuesta, sí
+ * lo tiene, y el mensaje del usuario ya había salido.
+ */
+export function isStoppedBeforeSending(messages: readonly ChatMessage[], index: number): boolean {
+  const next = messages[index + 1];
+  return messages[index]?.role === "user"
+    && next?.kind === "health_safety_intervention"
+    && !next.report_context?.provider;
+}
+
+/** Solo lo necesario para mantener el turno: nada más del original. */
+function placeholder(message: ChatMessage, content: string): ChatMessage {
+  return {
+    id: message.id,
+    role: message.role,
+    content,
+    created_at: message.created_at,
+    ...(message.utc_offset_minutes === undefined ? {} : { utc_offset_minutes: message.utc_offset_minutes }),
+  };
+}
+
+export function messagesForProvider(messages: readonly ChatMessage[]): ChatMessage[] {
+  const stoppedIds = new Set(
+    messages.filter((_, index) => isStoppedBeforeSending(messages, index)).map((message) => message.id),
+  );
+  return excludeLocalDisclosureMessages(messages.map((message, index) => {
+    if (stoppedIds.has(message.id)) return placeholder(message, STOPPED_MESSAGE_NOTE);
+    if (isStoppedBeforeSending(messages, index - 1)) return placeholder(message, STOPPED_NOTICE_NOTE);
+    // Una respuesta escrita a una pregunta con botones queda copiada dentro de
+    // la pregunta, y viajaría con el mensaje de Coach que la hizo.
+    const answer = message.question?.answer;
+    if (message.question && answer && stoppedIds.has(answer.message_id)) {
+      return { ...message, question: { ...message.question, answer: { ...answer, text: STOPPED_ANSWER_NOTE } } };
+    }
+    return message;
+  }));
+}

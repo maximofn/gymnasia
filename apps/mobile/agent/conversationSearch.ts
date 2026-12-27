@@ -10,6 +10,7 @@ import { isValidUtcOffsetMinutes, utcOffsetMinutes } from "./currentDateContext"
 import type { ChatMessage, ChatThread } from "./chatModel";
 import { personalDataSourceState, type PersonalDataField } from "./personalData";
 import { validatePeriod, type PeriodReadError } from "./periodReads";
+import { isStoppedBeforeSending } from "./providerConversation";
 
 export const CONVERSATION_SEARCH_MAX_RESULTS = 8;
 export const CONVERSATION_SEARCH_EXCERPT_CHARS = 500;
@@ -35,19 +36,13 @@ export type StoredConversations = {
  * Posiciones que Coach no puede recuperar: avisos, errores, respuestas
  * interceptadas por el filtro sanitario y mensajes que ese filtro no dejó salir
  * del dispositivo.
- *
- * Cuando el filtro intercepta el mensaje del usuario, el aviso no tiene
- * proveedor, porque no se llamó a ninguno. Si lo interceptado fue la respuesta,
- * sí lo tiene, y el mensaje del usuario sigue siendo recuperable.
+
  */
 function recoverableMessages(messages: readonly ChatMessage[]): ChatMessage[] {
-  return messages.filter((message, index) => {
-    if (message.role === "system" || message.kind || message.is_streaming || !message.content.trim()) return false;
-    const next = messages[index + 1];
-    return !(message.role === "user"
-      && next?.kind === "health_safety_intervention"
-      && !next.report_context?.provider);
-  });
+  return messages.filter((message, index) => (
+    message.role !== "system" && !message.kind && !message.is_streaming && Boolean(message.content.trim())
+    && !isStoppedBeforeSending(messages, index)
+  ));
 }
 
 const DIACRITICS = /[̀-ͯ]/g;
