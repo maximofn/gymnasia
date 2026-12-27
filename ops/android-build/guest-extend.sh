@@ -34,8 +34,11 @@ install -d -o runner -g runner -m 0700 /home/runner/actions
 tar -xzf "$runner_archive" -C /home/runner/actions
 chown -R runner:runner /home/runner/actions
 rm -f "$runner_archive"
-test "$(runuser -u runner -- /home/runner/actions/bin/Runner.Listener --version)" \
-  = "$(jq -r .runner.version /opt/gymnasia/downloads.json)"
+# El PATH de la toolchain no incluye /usr/sbin: ruta completa.
+runner_version="$(cd /home/runner/actions && /usr/sbin/runuser -u runner -- /usr/bin/env -i \
+  PATH=/usr/bin:/bin HOME=/home/runner LANG=C.UTF-8 ./bin/Runner.Listener --version)"
+test "$runner_version" = "$(jq -r .runner.version /opt/gymnasia/downloads.json)"
+rm -rf /home/runner/actions/_diag
 test ! -e /home/runner/actions/.runner
 chown -R root:root /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R go-w /opt/gymnasia /opt/android /usr/local/lib/gymnasia
