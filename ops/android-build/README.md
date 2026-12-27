@@ -257,10 +257,14 @@ Play Console; 53 no es un contador nuevo ni un valor fijado en el código.
    No dejar un runner persistente como sustituto de ese ciclo. Al fijar
    `--disableupdate`, renovar y probar la imagen cuando GitHub exija una
    actualización del runner (normalmente dentro de los 30 días de una release).
-   Síntoma de haberlo dejado pasar: el runner se registra, `registro-temporal`
+   Si el runner se registra pero sale sin recoger el job, `registro-temporal`
    pasa a `completado` en unos 8 segundos, el controlador escribe
-   `PROVISION_FAILED ValueError` y el job sigue en `queued` sin runner. Pasó el
-   27 de diciembre de 2026 con la 2.337.0. Se renueva cambiando `downloads.json`
+   `PROVISION_FAILED ValueError` y el job sigue en `queued` sin runner. El motivo
+   queda en el diario del host como `GYMNASIA_SMOKE_RUNNER_IDLE <motivo>`:
+   `journalctl --since today | grep RUNNER_IDLE`. `version-retirada` significa
+   que toca renovar. Pasó el 27 de diciembre de 2026 con la 2.337.0, antes de
+   existir ese registro, así que su causa no está confirmada: esa misma versión
+   había compilado el día 24, y entre medias se amplió la imagen. Se renueva cambiando `downloads.json`
    y `RUNNER_VERSION`, y después `bake-image.sh --extend-clean-base`,
    `audit-image.py` e `install-controller.sh`, porque el host guarda su copia.
 
