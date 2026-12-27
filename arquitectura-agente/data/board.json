@@ -126,7 +126,7 @@
         {
           "id": "GYM-302",
           "title": "Hacer que el aviso de fin de descanso suene con la app en segundo plano",
-          "state": "backlog",
+          "state": "done",
           "summary": "Con la pantalla bloqueada u otra app delante, el aviso de fin de descanso no suena. Encontrar la causa y respetar también ahí el sonido elegido en Ajustes.",
           "dependsOn": [],
           "related": [
