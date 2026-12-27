@@ -262,6 +262,12 @@ instalación limpia sin caché, permisos, notificaciones, segundo plano o
 almacenamiento seguro nativo. Indica qué parte verificaste en web y qué parte
 requiere una prueba nativa.
 
+**Hay un móvil Android conectado por USB a wallabot** (OnePlus 5, Android 10) con
+Gymnasia Staging y las claves de los tres proveedores ya puestas. Haz tú ahí las
+pruebas nativas antes de pedírselas al mantenedor. Lee primero
+`docs/memory/android-test-phone.md`: cómo conectar, qué no se puede tocar y qué no
+cubre Android 10.
+
 El mantenedor no usa la versión web como registro personal: los datos locales
 de esa sesión son desechables para QA. Puedes crear, modificar y borrar
 registros recuperables de prueba en la web, confirmar propuestas de Coach y
