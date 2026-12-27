@@ -75,6 +75,8 @@ import {
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
+import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
+import { expirePendingMemorySuggestions, resetMemorySuggestions } from "./agent/memorySuggestionService";
 import type { ToolUndoEntry } from "./agent/toolUndoJournal";
 import {
   createDetailedAgentToolExecutor,
@@ -765,6 +767,7 @@ const SESSION_TEMPLATE_SNAPSHOT_KEY = scopedStorageKey("gymnasia.mobile.training
 const SESSION_TEMPLATE_DRAFT_KEY = scopedStorageKey("gymnasia.mobile.training.session_template_draft.v1");
 const PERSONAL_DATA_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.v1");
 const PERSONAL_DATA_QUARANTINE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.quarantine.v1");
+const MEMORY_SUGGESTIONS_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.memory_suggestions.v1");
 const USER_PREFS_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.user_prefs.v1");
 const TOOL_OPERATION_LEDGER_STORAGE_KEY = scopedStorageKey(
   "gymnasia.mobile.agent.tool_operations.v1",
@@ -1047,10 +1050,28 @@ const personalDataRepository = createPersonalDataRepository({
   },
 });
 
+const memorySuggestionRepository = createMemorySuggestionRepository({
+  read: () => AsyncStorage.getItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
+  write: (raw) => AsyncStorage.setItem(MEMORY_SUGGESTIONS_STORAGE_KEY, raw),
+});
+
+// Con la memoria vacía, una sugerencia pendiente de añadir devolvería lo borrado.
+// Una bandeja ilegible no se toca y no puede impedir el borrado de la memoria.
+async function expireSuggestionsAfterClearing(): Promise<void> {
+  await expirePendingMemorySuggestions(memorySuggestionRepository).catch(() => undefined);
+}
+
 const MEMORY_EDITOR_STORAGE = {
   inspect: personalDataRepository.inspect,
-  mutate: personalDataRepository.mutate,
-  resolveDamage: personalDataRepository.resolveDamage,
+  mutate: async (mutation: Parameters<typeof personalDataRepository.mutate>[0]) => {
+    const outcome = await personalDataRepository.mutate(mutation);
+    if (mutation.type === "clear") await expireSuggestionsAfterClearing();
+    return outcome;
+  },
+  resolveDamage: async (action: "recover" | "discard", checksum: string) => {
+    await personalDataRepository.resolveDamage(action, checksum);
+    if (action === "discard") await expireSuggestionsAfterClearing();
+  },
   deleteOriginal: personalDataRepository.deleteOriginal,
   subscribe: personalDataRepository.subscribe,
 };
@@ -5829,6 +5850,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
+      const suggestionsReset = await resetMemorySuggestions(memorySuggestionRepository, mergedStore)
+        .then(() => true, () => false);
 
       // El snapshot de sesión activa no se incluye en el backup; cerramos cualquier
       // sesión en curso para no dejar un estado inconsistente con los datos nuevos.
@@ -5841,6 +5864,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       const warnings: string[] = [];
       if (data.personalData === undefined) {
         warnings.push("La copia no incluía la memoria del coach; se ha conservado la actual.");
+      }
+      if (!suggestionsReset) {
+        warnings.push("No se pudieron vaciar las sugerencias de memoria anteriores.");
       }
       if (details.length > 0) {
         warnings.push(`${details.length} foto(s) no pudieron recuperarse; sus mediciones numéricas se conservaron.`);
@@ -8677,6 +8703,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       ["gymnasia.mobile.training.session_template_draft.v1", "Borrador de la rutina en sesión"],
       ["gymnasia.mobile.personal_data.v1", "Memoria del coach"],
       ["gymnasia.mobile.personal_data.quarantine.v1", "Copia de la memoria dañada"],
+      ["gymnasia.mobile.memory_suggestions.v1", "Sugerencias de memoria del coach"],
       ["gymnasia.mobile.personal_foods.v1", "Alimentos personales"],
       ["gymnasia.mobile.user_prefs.v1", "Preferencias"],
       ["gymnasia.mobile.health_safety.consent.v1", "Consentimiento de seguridad sanitaria"],
@@ -8773,6 +8800,14 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           verify: async () => (await loadDevStoreFile()) === serializedDevStore,
         });
       }
+      tasks.push({
+        id: "memory-suggestions",
+        label: "Sugerencias de memoria del coach",
+        delete: () => memorySuggestionRepository.exclusive(
+          () => AsyncStorage.removeItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
+        ),
+        verify: async () => (await AsyncStorage.getItem(MEMORY_SUGGESTIONS_STORAGE_KEY)) === null,
+      });
       tasks.push({
         id: "personal-data-tool-receipts",
         label: "Control de operaciones de la memoria del coach",

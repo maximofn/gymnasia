@@ -118,7 +118,7 @@ function groupForKey(key: string): keyof typeof GROUPS {
   if (key.includes(".local.last_good.")) return "recovery";
   if (/\.(?:exercises_repo|exercise_catalog|foods_repo|products_repo|recipes_repo)\./.test(key)) return "catalogs";
   if (key.includes(".training.")) return "session";
-  if (/\.(?:personal_data|personal_foods)\./.test(key)) return "memory";
+  if (/\.(?:personal_data|personal_foods|memory_suggestions)\./.test(key)) return "memory";
   if (key === "gymnasia_debug_traces" || key.includes(".agent.tool_operations.")) return "diagnostics";
   if (key.includes(".signed_policy.")) return "policy";
   return "settings";
