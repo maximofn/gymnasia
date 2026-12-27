@@ -22,6 +22,21 @@ grep -q '^Pkg.Revision=37.0.0$' /opt/android/build-tools/37.0.0/source.propertie
 grep -q '^Pkg.Revision=36.0.0$' /opt/android/build-tools/36.0.0/source.properties
 grep -q '^Pkg.Revision=37.0.1$' /opt/android/platform-tools/source.properties
 sed -i 's|/opt/android/build-tools/36.0.0:|/opt/android/build-tools/37.0.0:|' /etc/gymnasia-toolchain.env
+echo GYMNASIA_IMAGE_PROGRESS runner-sin-registrar > /dev/ttyS0
+# GitHub deja de asignar trabajos a un runner con --disableupdate que no se
+# renueva en los 30 días siguientes a cada release. Se sustituye entero.
+runner_archive=/var/tmp/runner.download
+curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 1800 --retry 3 \
+  "$(jq -r .runner.url /opt/gymnasia/downloads.json)" -o "$runner_archive"
+echo "$(jq -r .runner.sha256 /opt/gymnasia/downloads.json)  $runner_archive" | sha256sum -c -
+rm -rf /home/runner/actions
+install -d -o runner -g runner -m 0700 /home/runner/actions
+tar -xzf "$runner_archive" -C /home/runner/actions
+chown -R runner:runner /home/runner/actions
+rm -f "$runner_archive"
+test "$(runuser -u runner -- /home/runner/actions/bin/Runner.Listener --version)" \
+  = "$(jq -r .runner.version /opt/gymnasia/downloads.json)"
+test ! -e /home/runner/actions/.runner
 chown -R root:root /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R go-w /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R a+rX /opt/gymnasia /opt/android

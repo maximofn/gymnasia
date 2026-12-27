@@ -257,6 +257,12 @@ Play Console; 53 no es un contador nuevo ni un valor fijado en el código.
    No dejar un runner persistente como sustituto de ese ciclo. Al fijar
    `--disableupdate`, renovar y probar la imagen cuando GitHub exija una
    actualización del runner (normalmente dentro de los 30 días de una release).
+   Síntoma de haberlo dejado pasar: el runner se registra, `registro-temporal`
+   pasa a `completado` en unos 8 segundos, el controlador escribe
+   `PROVISION_FAILED ValueError` y el job sigue en `queued` sin runner. Pasó el
+   27 de diciembre de 2026 con la 2.337.0. Se renueva cambiando `downloads.json`
+   y `RUNNER_VERSION`, y después `bake-image.sh --extend-clean-base`,
+   `audit-image.py` e `install-controller.sh`, porque el host guarda su copia.
 
 ## Prueba del registro temporal: verificada y retirada
 
@@ -291,7 +297,7 @@ y seed, la VM apagada y la imagen base y configuración del host sin cambios.
 
    El controlador rechaza un intento ya usado, crea el overlay sin credenciales
    en el seed y entrega el token por el canal limitado ya auditado. El runner
-   2.337.0 recibe `ACTIONS_RUNNER_INPUT_TOKEN` en su entorno; no en argumentos.
+   2.339.1 recibe `ACTIONS_RUNNER_INPUT_TOKEN` en su entorno; no en argumentos.
    Registra con `--ephemeral --disableupdate`, nombre aleatorio y etiquetas
    `wallabot,android-build`, sin sustituir identidades. Comprueba `.runner`, borra
    la identidad RSA y todo el directorio de runner y apaga la VM. El host repite
@@ -526,8 +532,8 @@ el servidor mediante éxito, cancelación, caída y timeout.
 - [Contador remoto de versiones](https://docs.expo.dev/build-reference/app-versions/)
 - [Hooks antes y después del job](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/run-scripts)
 - [Registro temporal de runners por repositorio](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
-- [Lectura y enmascarado del token en runner 2.337.0](https://github.com/actions/runner/blob/v2.337.0/src/Runner.Listener/CommandSettings.cs)
-- [Escritura UTF-8 de la configuración del runner](https://github.com/actions/runner/blob/v2.337.0/src/Runner.Sdk/Util/IOUtil.cs)
+- [Lectura y enmascarado del token en runner 2.339.1](https://github.com/actions/runner/blob/v2.339.1/src/Runner.Listener/CommandSettings.cs)
+- [Escritura UTF-8 de la configuración del runner](https://github.com/actions/runner/blob/v2.339.1/src/Runner.Sdk/Util/IOUtil.cs)
 - [Limpieza de cloud-init para una imagen base](https://docs.cloud-init.io/en/latest/reference/cli.html#clean)
 
 Pruebas de código: `npm run test:production-release`. Los tests deterministas no
