@@ -123,6 +123,7 @@ import {
 } from "./agent/providerChatClient";
 import { requestProviderToolChat } from "./agent/providerToolClient";
 import { selectCoachContext } from "./agent/coachContext";
+import { messagesForProvider } from "./agent/providerConversation";
 import { loadCoachProfileContext } from "./agent/coachProfileContext";
 import { answerCatalogCaloriesLookup } from "./agent/catalogLookup";
 import {
@@ -137,7 +138,6 @@ import {
 import {
   AI_DISCLOSURE_MESSAGE_KIND,
   createAiDisclosureMessage,
-  excludeLocalDisclosureMessages,
   getAiTransparencyCopy,
   type AiConversationSurface,
   type AiDisclosureMessageKind,
@@ -2159,7 +2159,7 @@ function MiniChat({
     try {
       const history: ChatInputMessage[] = [
         { role: "system", content: `${policyLease.prompt.content}\n\n${systemPrompt}` },
-        ...excludeLocalDisclosureMessages(mcMessages).map((message) => toDatedChatInput(message)),
+        ...messagesForProvider(mcMessages).map((message) => toDatedChatInput(message)),
         toDatedChatInput(userMsg),
       ];
       let googleTurn: GoogleConversationTurn | undefined;
@@ -5185,7 +5185,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         flushAssistantDraft(true);
       };
 
-      const allHistory = excludeLocalDisclosureMessages([...threadMessages, userMessage]);
+      const allHistory = messagesForProvider([...threadMessages, userMessage]);
       const history = selectCoachContext(allHistory).map((message) => toDatedChatInput(message));
       const visibleMessageIds = new Set(selectCoachContext(allHistory).map((message) => message.id));
       // GYM-139 (ticket para impedir que la memoria persistente altere el
@@ -6162,7 +6162,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           role: "system",
           content: `${policyLease.prompt.content}\n\n${FOOD_ESTIMATOR_SYSTEM_PROMPT}`,
         },
-        ...excludeLocalDisclosureMessages(nextMessages).map((message) => toDatedChatInput(message)),
+        ...messagesForProvider(nextMessages).map((message) => toDatedChatInput(message)),
       ];
       let assistantResult: AnthropicChatResult | null = null;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -6304,7 +6304,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
     try {
       // Build a summary of the conversation for the structured output call
-      const conversationSummary = foodEstimatorMessages
+      const conversationSummary = messagesForProvider(foodEstimatorMessages)
         .filter((m) => m.content.trim())
         .map((m) => `${m.role === "assistant" ? "Asistente" : "Usuario"}: ${m.content}`)
         .join("\n");

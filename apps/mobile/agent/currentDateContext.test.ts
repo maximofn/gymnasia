@@ -134,8 +134,8 @@ describe("fecha de hoy para los asistentes", () => {
   it("contrato: Coach y los asistentes de comida fechan el historial que envían", () => {
     const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
     expect(app).toContain("selectCoachContext(allHistory).map((message) => toDatedChatInput(message))");
-    expect(app).toContain("excludeLocalDisclosureMessages(mcMessages).map((message) => toDatedChatInput(message))");
-    expect(app).toContain("excludeLocalDisclosureMessages(nextMessages).map((message) => toDatedChatInput(message))");
+    expect(app).toContain("messagesForProvider(mcMessages).map((message) => toDatedChatInput(message))");
+    expect(app).toContain("messagesForProvider(nextMessages).map((message) => toDatedChatInput(message))");
     expect(app).not.toMatch(/\.map\(toChatInput\)/);
   });
 });

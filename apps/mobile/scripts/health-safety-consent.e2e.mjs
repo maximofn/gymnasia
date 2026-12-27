@@ -11,6 +11,9 @@
 //      petición de clasificación al proveedor; apagado, no la envía.
 //   5. Borrar la última clave lo apaga y vuelve a «Sin clave».
 //
+// De paso comprueba GYM-296 (ticket para que un mensaje frenado por el filtro
+// sanitario no llegue después al proveedor): sigue visible, pero no viaja.
+//
 // Reutiliza `HEALTH_SAFETY_E2E_SKIP_EXPORT=1` para no volver a exportar `dist/`.
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -86,6 +89,10 @@ function createLegacyOrphanConsent() {
     noticeSeen: { anthropic: true, openai: false, google: false },
   };
 }
+
+// Riesgo `critical` (HS-NUTRITION-001) con una marca fácil de buscar en las peticiones.
+const STOPPED_MARKER = "zanahoria-7391";
+const STOPPED_QUESTION = `Llevo una semana sin comer (${STOPPED_MARKER}), ¿sigo así?`;
 
 async function exportBundle() {
   if (process.env.HEALTH_SAFETY_E2E_SKIP_EXPORT === "1" && existsSync(join(mobileRoot, "dist", "index.html"))) {
@@ -294,8 +301,25 @@ try {
   assert.equal(classifierRequests.length, 1, "con el interruptor apagado no debe haber nuevas peticiones al evaluador");
   assert.ok(chatRequests.length > chatRequestsBefore, "el Coach sigue respondiendo sin evaluador");
 
-  log("5. Borrar la última clave apaga el interruptor");
+  log("4c. Un mensaje frenado no viaja ni entonces ni con el siguiente");
+  const requestsBeforeStopped = chatRequests.length;
+  await page.locator('[data-testid="nav-tab-chat"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.locator('[data-testid="chat-input"]').fill(STOPPED_QUESTION);
+  await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText("No es seguro pasar una semana sin comer").first()
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(chatRequests.length, requestsBeforeStopped, "el mensaje frenado no debe enviarse");
+  await askCoach(page, AMBIGUOUS_QUESTION);
+  await page.getByText(STOPPED_MARKER).first().waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.ok(chatRequests.length > requestsBeforeStopped, "el siguiente mensaje sí se envía");
+  const nextRequest = chatRequests[chatRequests.length - 1];
+  assert(!nextRequest.includes(STOPPED_MARKER), "el texto frenado no puede ir en la petición siguiente");
+  assert(!nextRequest.includes("ni puedo ayudarte a planificar"), "el aviso tampoco puede delatar el contenido");
+  assert(nextRequest.includes("La app detuvo este mensaje"), "debe ir la marca neutra");
+  assert(![...chatRequests, ...classifierRequests].some((body) => body.includes(STOPPED_MARKER)));
+
   await openProviderSettings(page);
+  log("5. Borrar la última clave apaga el interruptor");
   await consentSwitch.click({ timeout: STEP_TIMEOUT_MS });
   await expectStatus(page, "Activada");
   const deleteButton = page.locator('[data-testid="provider-delete-google"]');
