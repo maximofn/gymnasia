@@ -2,11 +2,41 @@
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 
 from provision_contract import REPOSITORY, job_label, request_identity, runner_name, require
 from runner_registration import RUNNER_VERSION
+
+
+# The overlay is destroyed with the VM, so an idle exit must explain itself
+# first. Only these fixed labels, a numeric code and exception type names leave
+# the guest: never log text, which could carry URLs or credentials.
+EXIT_SIGNS = [
+    ("version-retirada", r"deprecated and cannot receive|deprecated version exit code|unknown error code: 7\b"),
+    ("registro-borrado", r"registration has been deleted|runner no longer exists|registration no longer exists"),
+    ("sesion-en-conflicto", r"Session ?Conflict"),
+    ("sesion-no-creada", r"Failed to create (?:a )?session"),
+    ("pide-actualizarse", r"exit because of updating|exit shortly for update"),
+    ("error-terminal", r"exit with terminated error"),
+    ("error-reintentable", r"exit with retryable error"),
+    ("salida-normal", r"exit with 0 return code"),
+    ("llego-a-escuchar", r"Listening for Jobs"),
+]
+
+
+def idle_exit(log_path, actions):
+    """Why the listener left without a job, or None if it ran one."""
+    text = log_path.read_text(errors="replace")
+    if re.search(r"Running job: ", text):
+        return None
+    for path in sorted((actions / "_diag").glob("Runner_*.log")):
+        text += path.read_text(errors="replace")
+    labels = [label for label, sign in EXIT_SIGNS if re.search(sign, text, re.I)]
+    code = re.search(r"unknown error code: (\d{1,3})\b", text)
+    errors = sorted(set(re.findall(r"\b[A-Z][A-Za-z]{2,60}Exception\b", text)))[:12]
+    return " ".join((labels or ["desconocido"]) + (["codigo-" + code[1]] if code else []) + errors)
 
 
 def run_job(request, log_path, actions=pathlib.Path("/home/runner/actions"), execute=subprocess.run,
@@ -21,6 +51,7 @@ def run_job(request, log_path, actions=pathlib.Path("/home/runner/actions"), exe
         if key in os.environ:
             env[key] = os.environ[key]
     name = runner_name(expected)
+    listening = False
     try:
         with log_path.open("ab") as log:
             version = execute([str(actions / "bin/Runner.Listener"), "--version"], cwd=actions,
@@ -42,9 +73,17 @@ def run_job(request, log_path, actions=pathlib.Path("/home/runner/actions"), exe
             env["ACTIONS_RUNNER_HOOK_JOB_STARTED"] = "/usr/local/lib/gymnasia/admit-job.sh"
             # Output stays inside the overlay. Actions receives job logs through
             # its native protocol; the host never ingests raw guest diagnostics.
+            listening = True
             execute([str(actions / "run.sh")], cwd=actions, env=env, stdout=log, stderr=log,
                     stdin=subprocess.DEVNULL, timeout=110 * 60, check=True)
     finally:
+        if listening:
+            try:
+                reason = idle_exit(log_path, actions)
+            except OSError:
+                reason = "sin-diagnostico"
+            if reason:
+                print("GYMNASIA_SMOKE_RUNNER_IDLE " + reason, flush=True)
         env.clear()
         request.pop("registrationToken", None)
         shutil.rmtree(actions)

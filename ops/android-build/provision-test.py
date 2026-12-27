@@ -236,6 +236,34 @@ class GuestTests(unittest.TestCase):
                 self.assertEqual(len(seen), 3)
 
 
+class IdleExitTests(unittest.TestCase):
+    def reason(self, log, diag=None):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            (root / "log").write_text(log)
+            if diag is not None:
+                (root / "_diag").mkdir()
+                (root / "_diag/Runner_1.log").write_text(diag)
+            return job_runner.idle_exit(root / "log", root)
+
+    def test_a_listener_that_ran_a_job_has_nothing_to_explain(self):
+        self.assertIsNone(self.reason("Listening for Jobs\nRunning job: compile-android\nexit with 0 return code"))
+
+    def test_known_exits_are_named(self):
+        self.assertEqual(self.reason("Exiting with unknown error code: 7"), "version-retirada codigo-7")
+        self.assertEqual(self.reason("An error occurred: Runner version v2.337.0 is deprecated and cannot receive messages."),
+                         "version-retirada")
+        self.assertEqual(self.reason("Failed to create a session. The runner registration has been deleted from the server"),
+                         "registro-borrado sesion-no-creada")
+        self.assertEqual(self.reason("nada reconocible"), "desconocido")
+
+    def test_log_text_and_secrets_never_leave_the_guest(self):
+        secret = "ghs_" + "S" * 40
+        reason = self.reason("Exiting with unknown error code: 9 " + TOKEN,
+                             f"GitHub.Services.WebApi.VssUnauthorizedException: Bearer {secret} https://x.test/?t={TOKEN}")
+        self.assertEqual(reason, "desconocido codigo-9 VssUnauthorizedException")
+
+
 class MonitorTests(unittest.TestCase):
     def test_job_assignment_is_observed_until_the_vm_exits(self):
         with tempfile.TemporaryDirectory() as folder:
