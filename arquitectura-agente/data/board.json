@@ -1691,6 +1691,14 @@
           "why": "Control básico para el usuario; define en qué momentos es seguro cancelar."
         },
         {
+          "title": "Hacer llevadera la espera",
+          "tickets": [
+            "GYM-304",
+            "GYM-305"
+          ],
+          "why": "Enseña en qué paso está Coach y evita esperas sin fin. El límite reutiliza los momentos seguros para cancelar."
+        },
+        {
           "title": "Reanudar lo interrumpido",
           "tickets": [
             "GYM-69"
@@ -1870,6 +1878,31 @@
             "GYM-68",
             "GYM-87",
             "GYM-253"
+          ]
+        },
+        {
+          "id": "GYM-304",
+          "title": "Mostrar en el chat qué está haciendo Coach mientras trabaja",
+          "state": "backlog",
+          "summary": "Hoy el chat rota frases genéricas aunque Coach esté esperando o reintentando. Mostrar el paso real y el tiempo transcurrido.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-87",
+            "GYM-102"
+          ]
+        },
+        {
+          "id": "GYM-305",
+          "title": "Poner un límite de tiempo total a cada mensaje de Coach",
+          "state": "backlog",
+          "summary": "Cada petición se corta a los 2 minutos, pero un mensaje puede encadenar doce. Falta un plazo común que cierre bien y conserve lo guardado.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-67",
+            "GYM-87",
+            "GYM-295"
           ]
         }
       ]
@@ -2657,6 +2690,13 @@
       "summary": "Prometheus no puede raspar métricas de una app móvil, así que casi todo depende del servicio de GYM-107. Langfuse responde por qué el agente respondió mal; Prometheus y Grafana, por qué el servicio va lento.",
       "order": [
         {
+          "title": "Copiar solo los días que interesan",
+          "tickets": [
+            "GYM-306"
+          ],
+          "why": "Mejora pequeña e independiente que facilita diagnosticar los avisos de usuarios reales."
+        },
+        {
           "title": "Instrumentar una sola vez",
           "tickets": [
             "GYM-115"
@@ -2790,6 +2830,17 @@
           ],
           "related": [
             "GYM-13"
+          ]
+        },
+        {
+          "id": "GYM-306",
+          "title": "Copiar las trazas de un rango de fechas",
+          "state": "backlog",
+          "summary": "Copiar siempre el registro entero hace que, si el texto se corta, falte lo más reciente. Elegir desde y hasta qué día copiar.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-116"
           ]
         }
       ]
@@ -4651,6 +4702,8 @@
         "GYM-69",
         "GYM-253",
         "GYM-87",
+        "GYM-304",
+        "GYM-305",
         "GYM-222"
       ]
     },
@@ -4833,6 +4886,7 @@
       "title": "Observabilidad",
       "why": "Va después de Backend Engineering porque sin el servicio de GYM-107 no hay nada que monitorizar ni a dónde exportar. GYM-115 (OTel) primero porque decide si hay que instrumentar una vez o dos, y eso condiciona todo lo demás. GYM-120 al final: necesita que existan las mediciones, Prometheus y Grafana.",
       "tickets": [
+        "GYM-306",
         "GYM-115",
         "GYM-116",
         "GYM-47",
