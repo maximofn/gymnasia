@@ -1699,6 +1699,13 @@
           "why": "Enseña en qué paso está Coach y evita esperas sin fin. El límite reutiliza los momentos seguros para cancelar."
         },
         {
+          "title": "Leer mejor las respuestas",
+          "tickets": [
+            "GYM-284"
+          ],
+          "why": "Mejora visual independiente: negritas y listas en vez de asteriscos."
+        },
+        {
           "title": "Reanudar lo interrumpido",
           "tickets": [
             "GYM-69"
@@ -1904,6 +1911,17 @@
             "GYM-87",
             "GYM-295"
           ]
+        },
+        {
+          "id": "GYM-284",
+          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "state": "backlog",
+          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ],
+          "baseline": "missing"
         }
       ]
     },
@@ -4496,16 +4514,6 @@
           ]
         },
         {
-          "id": "GYM-284",
-          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
-          "state": "backlog",
-          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
-          "dependsOn": [],
-          "related": [
-            "GYM-280"
-          ]
-        },
-        {
           "id": "GYM-290",
           "title": "Resolver las vulnerabilidades de dependencias indirectas del package-lock raíz",
           "state": "done",
@@ -4704,6 +4712,7 @@
         "GYM-87",
         "GYM-304",
         "GYM-305",
+        "GYM-284",
         "GYM-222"
       ]
     },
