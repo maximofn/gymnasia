@@ -1,7 +1,8 @@
 /**
  * Qué parte de una conversación guardada puede salir del dispositivo (GYM-296,
  * ticket para que un mensaje frenado por el filtro sanitario no llegue después
- * al proveedor).
+ * al proveedor; GYM-303, ticket para que una respuesta bloqueada tampoco vuelva
+ * a enviarse a Google).
  *
  * Todo envío de conversación a un proveedor pasa por `messagesForProvider`. El
  * usuario sigue viendo sus mensajes: aquí solo se transforma lo que viaja.
@@ -28,6 +29,16 @@ export function isStoppedBeforeSending(messages: readonly ChatMessage[], index: 
     && !next.report_context?.provider;
 }
 
+/**
+ * Intervención sanitaria que sustituye a una respuesta bloqueada del asistente.
+ * Al pasarla por `placeholder` se conserva el aviso visible (`content`) y se
+ * descarta `googleTurn` (pasos de modelo, pensamiento y herramientas), tanto en
+ * turnos nuevos como en conversaciones ya guardadas.
+ */
+export function isBlockedResponse(message: ChatMessage): boolean {
+  return message.role === "assistant" && message.kind === "health_safety_intervention";
+}
+
 /** Solo lo necesario para mantener el turno: nada más del original. */
 function placeholder(message: ChatMessage, content: string): ChatMessage {
   return {
@@ -46,6 +57,7 @@ export function messagesForProvider(messages: readonly ChatMessage[]): ChatMessa
   return excludeLocalDisclosureMessages(messages.map((message, index) => {
     if (stoppedIds.has(message.id)) return placeholder(message, STOPPED_MESSAGE_NOTE);
     if (isStoppedBeforeSending(messages, index - 1)) return placeholder(message, STOPPED_NOTICE_NOTE);
+    if (isBlockedResponse(message)) return placeholder(message, message.content);
     // Una respuesta escrita a una pregunta con botones queda copiada dentro de
     // la pregunta, y viajaría con el mensaje de Coach que la hizo.
     const answer = message.question?.answer;

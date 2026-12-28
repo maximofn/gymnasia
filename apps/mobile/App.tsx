@@ -2202,7 +2202,6 @@ function MiniChat({
           }
         : {
             ...createHealthSafetyChatMessage(outputDecision, healthSelection.policy),
-            googleTurn,
             report_context: {
               provider: provider.provider,
               model: provider.model,
@@ -5319,7 +5318,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         thinking: null,
         exercise_cards: undefined,
         question: undefined,
-        googleTurn: assistantResult.googleTurn,
+        googleTurn: undefined,
         is_streaming: false,
       }) : ({
         ...current,
@@ -6247,7 +6246,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               },
               content: `${safetyResponse.reason}\n\n${safetyResponse.message}`,
               thinking: null,
-              googleTurn: assistantResult.googleTurn,
+              googleTurn: undefined,
               is_streaming: false,
             } : {
               ...message,
