@@ -7,5 +7,5 @@
 - [Wallabot: WEL, compilación y articulator](wallabot-gpu-coordination.md) — WEL tiene preferencia; a articulator se le pide pausa antes de compilar y se le avisa al terminar
 - [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
 - [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
-- [Móvil Android de pruebas conectado a wallabot](android-test-phone.md) — OnePlus 5 por USB con Gymnasia Staging y las tres claves; probar ahí lo nativo antes de pedírselo al mantenedor
+- [Móviles Android de pruebas conectados a wallabot](android-test-phone.md) — OnePlus 5 (Android 10, Gymnasia Staging + tres claves) y OnePlus One (Android 6.0.1, sin Gymnasia); usar siempre `adb -s <serial>` y probar ahí lo nativo antes de pedírselo al mantenedor
 - [Fusionar las PR que solo tocan el tablero](merge-board-only-prs.md) — siempre y sin preguntar, con las comprobaciones en verde
