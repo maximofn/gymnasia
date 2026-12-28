@@ -9,12 +9,18 @@ import {
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
+import type { MemorySuggestionAction } from "../agent/memorySuggestionPresentation";
 import type { EditablePersonalDataProperty, PersonalDataKind } from "../agent/personalData";
 import {
   createMemoryEditor,
   type MemoryEditorState,
   type MemoryEditorStorage,
 } from "./memorySettingsEditor";
+import {
+  createMemorySuggestionPanel,
+  type MemorySuggestionPanelSource,
+  type MemorySuggestionPanelState,
+} from "./memorySuggestionPanel";
 import type {
   OpenAIReasoningEffort,
   Provider,
@@ -838,6 +844,8 @@ export function useDataSettingsController(
   return useMemo(() => ({ model, actions, back }), [actions, back, model]);
 }
 
+export type { MemorySuggestionPanelSource } from "./memorySuggestionPanel";
+
 export {
   MEMORY_KIND_OPTIONS,
   civilDateFromLocalDate,
@@ -849,6 +857,7 @@ export {
 } from "./memoryFieldPresentation";
 
 export type MemorySettingsModel = MemoryEditorState & {
+  suggestions: MemorySuggestionPanelState;
   memoryReviewEnabled: boolean;
 };
 
@@ -871,11 +880,16 @@ export type MemorySettingsActions = {
   exportOriginal(): void;
   deleteOriginal(): void;
   setMemoryReviewEnabled(enabled: boolean): void;
+  resolveSuggestion(id: string, action: MemorySuggestionAction): void;
+  undoSuggestion(entryId: string): void;
+  dismissSuggestionNotice(): void;
 };
 
 export function useMemorySettingsRuntime(input: {
   active: boolean;
   storage: MemoryEditorStorage & { subscribe(listener: () => void): () => void };
+  /** Tiene que ser siempre el mismo objeto. */
+  suggestions: MemorySuggestionPanelSource;
   memoryReviewEnabled: boolean;
   setMemoryReviewEnabled(enabled: boolean): void;
   confirmClear(onConfirm: () => void): void;
@@ -884,7 +898,7 @@ export function useMemorySettingsRuntime(input: {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
-  const { active, storage, memoryReviewEnabled } = input;
+  const { active, storage, suggestions, memoryReviewEnabled } = input;
   const exportOriginalRef = useRef(input.exportOriginal);
   exportOriginalRef.current = input.exportOriginal;
   const confirmClearRef = useRef(input.confirmClear);
@@ -893,9 +907,11 @@ export function useMemorySettingsRuntime(input: {
   setMemoryReviewEnabledRef.current = input.setMemoryReviewEnabled;
   const editor = useMemo(() => createMemoryEditor(storage), [storage]);
   const editorModel = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+  const panel = useMemo(() => createMemorySuggestionPanel(suggestions), [suggestions]);
+  const panelModel = useSyncExternalStore(panel.subscribe, panel.getState, panel.getState);
   const model = useMemo<MemorySettingsModel>(
-    () => ({ ...editorModel, memoryReviewEnabled }),
-    [editorModel, memoryReviewEnabled],
+    () => ({ ...editorModel, suggestions: panelModel, memoryReviewEnabled }),
+    [editorModel, memoryReviewEnabled, panelModel],
   );
 
   useEffect(() => storage.subscribe(() => { void editor.refresh(); }), [editor, storage]);
@@ -906,6 +922,17 @@ export function useMemorySettingsRuntime(input: {
     // Al salir de la pestaña el campo con foco puede no llegar a perderlo.
     return () => { void editor.commitAll(); };
   }, [active, editor]);
+
+  // Solo con la pestaña abierta: leerlas caduca las que ya no valen.
+  useEffect(() => {
+    if (!active) return;
+    void panel.refresh();
+    const stop = suggestions.subscribe(() => { void panel.refresh(); });
+    return () => {
+      stop();
+      panel.clearNotice();
+    };
+  }, [active, panel, suggestions]);
 
   const actions = useMemo<MemorySettingsActions>(() => ({
     editField: editor.editField,
@@ -924,7 +951,10 @@ export function useMemorySettingsRuntime(input: {
     exportOriginal: () => exportOriginalRef.current(),
     deleteOriginal: () => { void editor.deleteOriginal(); },
     setMemoryReviewEnabled: (enabled) => setMemoryReviewEnabledRef.current(enabled),
-  }), [editor]);
+    resolveSuggestion: (id, action) => { void panel.resolve(id, action); },
+    undoSuggestion: (entryId) => { void panel.undo(entryId); },
+    dismissSuggestionNotice: panel.clearNotice,
+  }), [editor, panel]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);
 

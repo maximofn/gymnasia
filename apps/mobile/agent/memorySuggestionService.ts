@@ -1,6 +1,6 @@
 /**
  * Proponer, aceptar, rechazar y caducar sugerencias (GYM-299). La memoria solo
- * cambia en `accept`. Deshacer es el de siempre (`applyPersonalDataUndo`), con
+ * cambia en `accept` y `acceptAsStable`. Deshacer es el de siempre (`applyPersonalDataUndo`), con
  * `memorySuggestionOperationId` como identificador de la entrada.
  */
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -102,6 +102,8 @@ export type MemorySuggestionProposal = {
 
 export type MemorySuggestionResolution = MemorySuggestion["status"] | "missing";
 
+export type MemorySuggestionService = ReturnType<typeof createMemorySuggestionService>;
+
 export function createMemorySuggestionService(dependencies: MemorySuggestionDependencies) {
   const { repository, memory, conversations, createId } = dependencies;
   const now = dependencies.now ?? Date.now;
@@ -119,7 +121,7 @@ export function createMemorySuggestionService(dependencies: MemorySuggestionDepe
     );
   }
 
-  async function settle(id: string, status: "accepted" | "rejected" | "expired", surface?: MemorySuggestionSurface) {
+  async function settle(id: string, status: ResolvedMemorySuggestion["status"], surface?: MemorySuggestionSurface) {
     await repository.update((store) => mapPending(store, (item) => (
       item.id === id ? resolved(item, status, now(), surface) : item
     )));
@@ -137,6 +139,62 @@ export function createMemorySuggestionService(dependencies: MemorySuggestionDepe
 
   async function find(id: string): Promise<MemorySuggestion | undefined> {
     return (await repository.read()).suggestions.find((item) => item.id === id);
+  }
+
+  /** `asStable`: el usuario dice que el hecho puntual es algo crónico. */
+  function apply(id: string, surface: MemorySuggestionSurface, asStable: boolean): Promise<MemorySuggestionResolution> {
+    return exclusive(async () => {
+      await finishInterrupted();
+      const suggestion = await find(id);
+      if (!suggestion) return "missing";
+      if (suggestion.status !== "pending") return suggestion.status;
+      if (asStable && suggestion.type !== "mark_past") throw new Error("Solo un hecho puntual se puede guardar como rasgo.");
+      const talked = await conversations();
+      await repository.update((store) => mapPending(store, (item) => (
+        item.id === id ? { ...item, acceptingIn: surface } : item
+      )));
+      let status: "accepted" | "expired" = "accepted";
+      const { suggestions } = await repository.read();
+      // Se comprueba y se escribe sobre la misma lectura de la memoria.
+      await memory.update((current) => {
+        if (wasApplied(current, id)) return current;
+        const verdict = evaluateMemorySuggestion(suggestion, {
+          fields: current.fields,
+          conversations: talked,
+          suggestions,
+          today: civilDateOf(new Date(now())),
+          ignoreId: id,
+        });
+        if (!verdict.ok) {
+          status = "expired";
+          return current;
+        }
+        return applyMemorySuggestion(current, {
+          operationId: memorySuggestionOperationId(id),
+          type: asStable ? "mark_stable" : suggestion.type,
+          targetIds: suggestion.targets.map((target) => target.id),
+          change: asStable ? {} : suggestion.change,
+          source: { threadId: suggestion.origin.threadId, messageId: suggestion.origin.messageId },
+        }, now());
+      });
+      await settle(id, status, surface);
+      return status;
+    });
+  }
+
+  function dismiss(
+    id: string,
+    status: "rejected" | "answered",
+    surface: MemorySuggestionSurface,
+  ): Promise<MemorySuggestionResolution> {
+    return exclusive(async () => {
+      await finishInterrupted();
+      const suggestion = await find(id);
+      if (!suggestion) return "missing";
+      if (suggestion.status !== "pending") return suggestion.status;
+      await settle(id, status, surface);
+      return status;
+    });
   }
 
   return {
@@ -181,53 +239,18 @@ export function createMemorySuggestionService(dependencies: MemorySuggestionDepe
         return proposal;
       }),
 
-    accept: (id: string, surface: MemorySuggestionSurface): Promise<MemorySuggestionResolution> =>
-      exclusive(async () => {
-        await finishInterrupted();
-        const suggestion = await find(id);
-        if (!suggestion) return "missing";
-        if (suggestion.status !== "pending") return suggestion.status;
-        const talked = await conversations();
-        await repository.update((store) => mapPending(store, (item) => (
-          item.id === id ? { ...item, acceptingIn: surface } : item
-        )));
-        let status: "accepted" | "expired" = "accepted";
-        const { suggestions } = await repository.read();
-        // Se comprueba y se escribe sobre la misma lectura de la memoria.
-        await memory.update((current) => {
-          if (wasApplied(current, id)) return current;
-          const verdict = evaluateMemorySuggestion(suggestion, {
-            fields: current.fields,
-            conversations: talked,
-            suggestions,
-            today: civilDateOf(new Date(now())),
-            ignoreId: id,
-          });
-          if (!verdict.ok) {
-            status = "expired";
-            return current;
-          }
-          return applyMemorySuggestion(current, {
-            operationId: memorySuggestionOperationId(id),
-            type: suggestion.type,
-            targetIds: suggestion.targets.map((target) => target.id),
-            change: suggestion.change,
-            source: { threadId: suggestion.origin.threadId, messageId: suggestion.origin.messageId },
-          }, now());
-        });
-        await settle(id, status, surface);
-        return status;
-      }),
+    accept: (id: string, surface: MemorySuggestionSurface) => apply(id, surface, false),
 
-    reject: (id: string, surface: MemorySuggestionSurface): Promise<MemorySuggestionResolution> =>
-      exclusive(async () => {
-        await finishInterrupted();
-        const suggestion = await find(id);
-        if (!suggestion) return "missing";
-        if (suggestion.status !== "pending") return suggestion.status;
-        await settle(id, "rejected", surface);
-        return "rejected";
-      }),
+    /**
+     * «Es algo crónico»: solo para `mark_past` y solo porque lo pulsa el usuario.
+     * No es un tipo de sugerencia, así que el modelo no puede proponerlo.
+     */
+    acceptAsStable: (id: string, surface: MemorySuggestionSurface) => apply(id, surface, true),
+
+    reject: (id: string, surface: MemorySuggestionSurface) => dismiss(id, "rejected", surface),
+
+    /** Contestada con texto libre: se resuelve sin tocar la memoria. */
+    settleAsAnswered: (id: string) => dismiss(id, "answered", "chat"),
 
     /** Caduca las que ya no pasan el filtro: datos cambiados o conversación borrada. */
     expireStale: (): Promise<void> => exclusive(async () => {

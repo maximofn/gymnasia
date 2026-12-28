@@ -3,6 +3,7 @@ import { CIQUAL_ATTRIBUTION } from "../catalogs/ciqual";
 import { CIQUAL_IMAGE_ATTRIBUTION } from "../catalogs/imageUris";
 import { formatFoodNutrient, formatFoodServing, hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { normalizeCatalogName } from "../catalogs/matching";
+import { MemorySuggestionList } from "../components/MemorySuggestionList";
 import { NoticeFrame } from "../components/NoticeFrame";
 import { Thumbnail } from "../components/Thumbnail";
 import { ItemRow } from "../components/ItemRow";
@@ -1571,6 +1572,13 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
         />
       </View>
       {model.damage || model.hasOriginal || model.recoveryError ? <MemoryRecovery model={model} actions={actions} /> : null}
+      {model.damage ? null : (
+        <MemorySuggestionList
+          {...model.suggestions}
+          onResolve={actions.resolveSuggestion}
+          onUndo={actions.undoSuggestion}
+        />
+      )}
       {model.damage ? null : <MemoryFields model={model} actions={actions} />}
     </View>
   );

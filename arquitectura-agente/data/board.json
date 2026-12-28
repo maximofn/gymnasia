@@ -181,7 +181,7 @@
         {
           "id": "GYM-307",
           "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
-          "state": "todo",
+          "state": "in_progress",
           "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
           "dependsOn": [],
           "related": [
@@ -2734,6 +2734,20 @@
           "why": "Permite distinguir un fallo, un cierre de Android y un cierre del usuario sin tener el móvil delante."
         },
         {
+          "title": "Compartir las trazas en un archivo",
+          "tickets": [
+            "GYM-309"
+          ],
+          "why": "Un archivo no se corta al enviarlo, y la app ya tiene instalado lo necesario para compartirlo."
+        },
+        {
+          "title": "Recibir los fallos sin pedirlos",
+          "tickets": [
+            "GYM-310"
+          ],
+          "why": "Amplía el servidor de incidencias que ya existe. Antes hay que decidir cómo da permiso el usuario."
+        },
+        {
           "title": "Instrumentar una sola vez",
           "tickets": [
             "GYM-115"
@@ -2891,6 +2905,31 @@
             "GYM-306",
             "GYM-307",
             "GYM-69"
+          ]
+        },
+        {
+          "id": "GYM-309",
+          "title": "Guardar las trazas en un archivo y compartirlo",
+          "state": "backlog",
+          "summary": "Al copiar y pegar, las trazas largas se cortan. Generar un archivo de texto y abrir el menú de compartir del móvil para enviarlo completo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-310",
+          "title": "Enviar las trazas técnicas de la app a un servidor, anónimas y sin datos personales",
+          "state": "backlog",
+          "summary": "Leer los fallos de la app sin tener que pedir las trazas. Solo sale una lista cerrada de datos técnicos: nunca conversaciones, ejercicios ni identificadores.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-116",
+            "GYM-308",
+            "GYM-107"
           ]
         }
       ]
@@ -4554,6 +4593,665 @@
           "related": []
         }
       ]
+    },
+    {
+      "id": "suscripciones",
+      "kind": "group",
+      "title": "Usar suscripciones en Coach",
+      "summary": "Un ticket por cada plan con cuota de modelos de lenguaje que mide CodexBar. Cuelgan de GYM-57 (ticket para ampliar los proveedores y validar las suscripciones). Primero se confirma si el servicio lo permite; si no, el ticket se cancela.",
+      "tickets": [
+        {
+          "id": "GYM-311",
+          "title": "Usar la suscripción de ChatGPT (Codex) en Coach",
+          "state": "backlog",
+          "summary": "Usar el plan de ChatGPT en Coach sin clave de API. OpenAI ya ofrece una vía oficial para aplicaciones de código abierto; falta aclarar la licencia y el encaje en Android.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-312",
+          "title": "Usar la suscripción de NaN Builders en Coach",
+          "state": "backlog",
+          "summary": "Usar los créditos de NaN Builders en Coach. Es compatible con OpenAI, así que se prueba primero con el proveedor personalizado que ya existe.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57",
+            "GYM-250"
+          ]
+        },
+        {
+          "id": "GYM-313",
+          "title": "Usar la suscripción de ClinePass en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-314",
+          "title": "Usar la suscripción de OpenCode en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-315",
+          "title": "Usar la suscripción de OpenCode Go en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-316",
+          "title": "Usar la suscripción de Alibaba Coding Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-317",
+          "title": "Usar la suscripción de Alibaba Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-318",
+          "title": "Usar la suscripción de Qwen Cloud Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-319",
+          "title": "Usar la suscripción de GLM Coding Plan de Z.ai en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-320",
+          "title": "Usar la suscripción de MiniMax Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-321",
+          "title": "Usar la suscripción de Kimi Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-322",
+          "title": "Usar la suscripción de Kilo Pass en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-323",
+          "title": "Usar la suscripción de Ollama Cloud en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-324",
+          "title": "Usar la suscripción de Synthetic en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-325",
+          "title": "Usar la suscripción de Xiaomi MiMo Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-326",
+          "title": "Usar la suscripción de Doubao (Coding Plan y Agent Plan de Volcengine) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-327",
+          "title": "Usar la suscripción de Sakana Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-328",
+          "title": "Usar la suscripción de Mistral (plan mensual y Vibe) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-329",
+          "title": "Usar la suscripción de Command Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-330",
+          "title": "Usar la suscripción de StepFun Step Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-331",
+          "title": "Usar la suscripción de Poe en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-332",
+          "title": "Usar la suscripción de Chutes en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-333",
+          "title": "Usar la suscripción de Neuralwatt en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-334",
+          "title": "Usar la suscripción de Helmcode Cloud en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-335",
+          "title": "Usar la suscripción de ZenMux en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-336",
+          "title": "Usar la suscripción de Nous Portal en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-337",
+          "title": "Usar la suscripción de DevPass de LLM Gateway en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-338",
+          "title": "Usar la suscripción de Venice en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-339",
+          "title": "Usar la suscripción de Hugging Face PRO en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-340",
+          "title": "Usar la suscripción de Chatbox AI en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-341",
+          "title": "Usar la suscripción de v0 en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-342",
+          "title": "Usar la suscripción de xKiro en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-343",
+          "title": "Usar la suscripción de GitHub Copilot en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-344",
+          "title": "Usar la suscripción de Factory (Droid) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-345",
+          "title": "Usar la suscripción de Codebuff en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-346",
+          "title": "Usar la suscripción de Abacus AI (ChatLLM y RouteLLM) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-347",
+          "title": "Usar la suscripción de Warp en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-348",
+          "title": "Usar la suscripción de IBM Bob en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-349",
+          "title": "Usar la suscripción de Amp en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-350",
+          "title": "Usar la suscripción de Claude (Pro y Max) en Coach",
+          "state": "backlog",
+          "summary": "Anthropic no permite hoy que otras aplicaciones usen los planes de Claude; el ticket queda para revisarlo si cambia.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-351",
+          "title": "Usar la suscripción de Google AI Ultra en Coach",
+          "state": "backlog",
+          "summary": "Google solo lo permite en una lista cerrada de agentes de programación, hasta el 9 de enero de 2027; revisar después.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-352",
+          "title": "Usar la suscripción de Gemini (plan de Google AI) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-353",
+          "title": "Usar la suscripción de Google Antigravity en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-354",
+          "title": "Usar la suscripción de Grok Build (antes Cursor) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-355",
+          "title": "Usar la suscripción de SuperGrok en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-356",
+          "title": "Usar la suscripción de Devin en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-357",
+          "title": "Usar la suscripción de Manus en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-358",
+          "title": "Usar la suscripción de T3 Chat en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-359",
+          "title": "Usar la suscripción de ZoomMate en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-360",
+          "title": "Usar la suscripción de Kiro en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-361",
+          "title": "Usar la suscripción de Augment en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-362",
+          "title": "Usar la suscripción de JetBrains AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-363",
+          "title": "Usar la suscripción de Windsurf en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-364",
+          "title": "Usar la suscripción de Zed en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-365",
+          "title": "Usar la suscripción de Perplexity en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-366",
+          "title": "Usar la suscripción de Qoder en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-367",
+          "title": "Usar la suscripción de Notion AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-368",
+          "title": "Usar la suscripción de Muse Code en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-369",
+          "title": "Usar la suscripción de Muse (muse.ai) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-370",
+          "title": "Usar la suscripción de Raycast AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-371",
+          "title": "Usar la suscripción de GitKraken AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-372",
+          "title": "Usar la suscripción de Langdock en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-373",
+          "title": "Usar la suscripción de WorkBuddy en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-374",
+          "title": "Usar la suscripción de Trae CN en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-375",
+          "title": "Usar la suscripción de OpenDesign en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        }
+      ]
     }
   ],
   "recommendedOrder": [
@@ -4930,6 +5628,8 @@
       "tickets": [
         "GYM-306",
         "GYM-308",
+        "GYM-309",
+        "GYM-310",
         "GYM-115",
         "GYM-116",
         "GYM-47",
