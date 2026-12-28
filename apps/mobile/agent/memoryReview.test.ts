@@ -431,18 +431,41 @@ describe("integración con proveedor falso (OpenAI, Anthropic, Google y Custom O
 
   it("Google: usa Interactions con store:false, sin tools, y lee total_input_tokens", async () => {
     let capturedBody: Record<string, unknown> = {};
+    const sseBody = [
+      "event: interaction.created",
+      `data: ${JSON.stringify({ event_type: "interaction.created", interaction: { id: "inter-1", status: "in_progress" } })}`,
+      "",
+      "event: step.start",
+      `data: ${JSON.stringify({ event_type: "step.start", index: 0, step: { type: "model_output" } })}`,
+      "",
+      "event: step.delta",
+      `data: ${JSON.stringify({ event_type: "step.delta", index: 0, delta: { type: "text", text: JSON.stringify({ suggestions: [] }) } })}`,
+      "",
+      "event: step.stop",
+      `data: ${JSON.stringify({ event_type: "step.stop", index: 0 })}`,
+      "",
+      "event: interaction.completed",
+      `data: ${JSON.stringify({
+        event_type: "interaction.completed",
+        interaction: {
+          id: "inter-1",
+          status: "completed",
+          usage: { total_input_tokens: 140, total_output_tokens: 22, total_tokens: 162 },
+        },
+      })}`,
+      "",
+      "event: done",
+      "data: [DONE]",
+      "",
+      "",
+    ].join("\n");
     const originalFetch = globalThis.fetch;
     globalThis.fetch = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       capturedBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
-      return new Response(JSON.stringify({
-        id: "inter-1",
-        status: "completed",
-        outputs: [{
-          type: "text",
-          text: JSON.stringify({ suggestions: [] }),
-        }],
-        usage: { total_input_tokens: 140, total_output_tokens: 22 },
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(sseBody, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      });
     }) as unknown as typeof fetch;
 
     try {
