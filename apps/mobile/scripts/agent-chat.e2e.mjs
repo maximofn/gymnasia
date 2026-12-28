@@ -21,6 +21,34 @@ const STORE_KEY = scopedKey("gymnasia.mobile.local.v3");
 const STORE_SNAPSHOT_KEY = scopedKey("gymnasia.mobile.local.last_good.v1");
 const PROVIDER_CONFIGURATION_KEY = scopedKey("gymnasia.mobile.provider_configuration.v1");
 const PERSONAL_DATA_KEY = scopedKey("gymnasia.mobile.personal_data.v1");
+const USER_PREFS_KEY = scopedKey("gymnasia.mobile.user_prefs.v1");
+const E2E_USER_PREFS = {
+  schemaVersion: 1,
+  chartPeriod: "3m",
+  chartMetric: "weight",
+  notifications: { enabled: true, sound: true, vibrate: true, soundKey: "rest_finished" },
+  memoryReviewEnabled: false,
+};
+
+async function openTestContext(browser, options = { viewport: { width: 390, height: 844 } }) {
+  const context = await browser.newContext(options);
+  // agent-chat.e2e.mjs mide el recuento exacto de rondas de Coach; el repaso
+  // automático de conversaciones tiene su propia suite (memory-review.e2e.mjs).
+  await context.addInitScript(({ key, value }) => {
+    const originalClear = Storage.prototype.clear;
+    if (!window.__gymnasiaE2ePrefsHooked) {
+      window.__gymnasiaE2ePrefsHooked = true;
+      Storage.prototype.clear = function patchedClear() {
+        originalClear.call(this);
+        if (this === window.localStorage) this.setItem(key, value);
+      };
+    }
+    if (window.localStorage.getItem(key) === null) {
+      window.localStorage.setItem(key, value);
+    }
+  }, { key: USER_PREFS_KEY, value: JSON.stringify(E2E_USER_PREFS) });
+  return context;
+}
 const TOOL_OPERATION_LEDGER_KEY = scopedKey("gymnasia.mobile.agent.tool_operations.v1");
 const TRACE_KEY = scopedKey("gymnasia_debug_traces");
 const LEGACY_RELEASES_API = "https://api.github.com/repos/maximofn/gymnasia/releases/latest";
@@ -1647,7 +1675,7 @@ async function prepareRecoveryPage(
   ledger,
   feedbackStatus = "absent",
 ) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const feedbackMethods = [];
   await page.addInitScript(({ storeKey, ledgerKey, initialStore, initialLedger }) => {
@@ -2871,7 +2899,7 @@ async function main() {
   try {
     browser = await chromium.launch({ headless: process.env.AGENT_E2E_HEADLESS !== "0" });
     for (const provider of (process.env.AGENT_E2E_PROVIDER ? [process.env.AGENT_E2E_PROVIDER] : ["openai", "anthropic", "google"])) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${provider}][page] ${error.message}`));
       page.on("console", (message) => {
@@ -2889,7 +2917,7 @@ async function main() {
       }
     }
     for (const roundLimit of [false, true]) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       try {
         await runOpenAIStatelessE2E(page, server.baseUrl, roundLimit);
@@ -2899,7 +2927,7 @@ async function main() {
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
     for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E], ["ask-user", runAskUserE2E]]) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));
       try {
@@ -2914,7 +2942,7 @@ async function main() {
       }
     }
     {
-      const context = await browser.newContext({
+      const context = await openTestContext(browser, {
         viewport: { width: 390, height: 844 },
         timezoneId: RELATIVE_DATE_TIME_ZONE,
       });
@@ -2932,7 +2960,7 @@ async function main() {
       }
     }
     {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][undo][page] ${error.message}`));
       try {
@@ -2948,7 +2976,7 @@ async function main() {
     }
     if (process.env.AGENT_E2E_PROVIDER) return;
     for (const backendScenario of ["created", "down", "malformed", "retry"]) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => {
         console.error(`[agent-e2e][feature-issue/${backendScenario}][page] ${error.message}`);
@@ -2965,7 +2993,7 @@ async function main() {
       }
     }
 
-    const noKeyContext = await browser.newContext({ viewport: { width: 320, height: 568 } });
+    const noKeyContext = await openTestContext(browser, { viewport: { width: 320, height: 568 } });
     const noKeyPage = await noKeyContext.newPage();
     try {
       await runNoKeyDisclosureE2E(noKeyPage, server.baseUrl);
@@ -2973,7 +3001,7 @@ async function main() {
       await noKeyContext.close().catch(() => {});
     }
 
-    const byokContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const byokContext = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
     const byokPage = await byokContext.newPage();
     try {
       await runByokLifecycleE2E(byokPage, server.baseUrl);
