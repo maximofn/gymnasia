@@ -85,6 +85,12 @@ function readSourceAsUtf8(path = sourcePath) {
   }
 }
 
+export function readOptionalMemoryReviewPromptSource() {
+  return existsSync(memoryReviewSourcePath)
+    ? readSourceAsUtf8(memoryReviewSourcePath)
+    : null;
+}
+
 function usage() {
   console.error(
     "Uso: node apps/mobile/scripts/sync-chat-system-prompt.mjs --write|--check",
