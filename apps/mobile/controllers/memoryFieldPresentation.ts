@@ -3,6 +3,7 @@
  * dato. Sin React, para poder probarlos.
  */
 
+import { formatMemoryCivilDate, MEMORY_KIND_LABELS } from "../agent/memorySuggestionPresentation";
 import {
   personalDataKind,
   type PersonalDataField,
@@ -10,22 +11,14 @@ import {
   type PersonalDataPastValue,
 } from "../agent/personalData";
 
+export { formatMemoryCivilDate };
+
 export const MEMORY_KIND_OPTIONS: ReadonlyArray<{ kind: PersonalDataKind; label: string; hint: string }> = [
-  { kind: "stable", label: "Rasgo", hint: "Algo que sigue siendo cierto con el tiempo, como una lesión crónica o tu objetivo." },
-  { kind: "event", label: "Hecho puntual", hint: "Algo que pasó un día concreto, como una molestia de ayer." },
-  { kind: "preference", label: "Preferencia", hint: "Cómo te gusta que sean las cosas, como respuestas cortas." },
-  { kind: "instruction", label: "Instrucción", hint: "Una orden que le diste tú al coach, como «avísame si me salto la proteína»." },
+  { kind: "stable", label: MEMORY_KIND_LABELS.stable, hint: "Algo que sigue siendo cierto con el tiempo, como una lesión crónica o tu objetivo." },
+  { kind: "event", label: MEMORY_KIND_LABELS.event, hint: "Algo que pasó un día concreto, como una molestia de ayer." },
+  { kind: "preference", label: MEMORY_KIND_LABELS.preference, hint: "Cómo te gusta que sean las cosas, como respuestas cortas." },
+  { kind: "instruction", label: MEMORY_KIND_LABELS.instruction, hint: "Una orden que le diste tú al coach, como «avísame si me salto la proteína»." },
 ];
-
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
-
-/** «2026-12-12» → «12 dic 2026». Si no es una fecha, la devuelve tal cual. */
-export function formatMemoryCivilDate(civilDate: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(civilDate);
-  const month = match ? MONTHS[Number(match[2]) - 1] : undefined;
-  if (!match || !month) return civilDate;
-  return `${Number(match[3])} ${month} ${match[1]}`;
-}
 
 /** Instante ISO → día en la zona del dispositivo, o `null` si no se puede leer. */
 export function formatMemoryInstant(instant: string | undefined): string | null {

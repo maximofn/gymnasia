@@ -28,10 +28,17 @@ export type MemorySuggestionRepository = {
   replace(next: MemorySuggestionStore): Promise<void>;
   /** Ejecuta trabajo ajeno (un borrado) en la misma cola de escritura. */
   exclusive(work: () => Promise<void>): Promise<void>;
+  /** Avisa tras cada cambio. Devuelve cómo dejar de escuchar. */
+  subscribe(listener: () => void): () => void;
 };
 
 export function createMemorySuggestionRepository(storage: MemorySuggestionStorage): MemorySuggestionRepository {
+  const listeners = new Set<() => void>();
   let queue: Promise<void> = Promise.resolve();
+
+  function notify(): void {
+    for (const listener of [...listeners]) listener();
+  }
 
   function exclusive(work: () => Promise<void>): Promise<void> {
     const run = queue.then(work);
@@ -53,12 +60,28 @@ export function createMemorySuggestionRepository(storage: MemorySuggestionStorag
 
   return {
     read,
-    update: (change) => exclusive(async () => {
-      const current = await read();
-      const next = change(current);
-      if (next !== current) await writeVerified(next);
-    }),
-    replace: (next) => exclusive(() => writeVerified(next)),
-    exclusive,
+    update: async (change) => {
+      let written = false;
+      await exclusive(async () => {
+        const current = await read();
+        const next = change(current);
+        if (next === current) return;
+        await writeVerified(next);
+        written = true;
+      });
+      if (written) notify();
+    },
+    replace: async (next) => {
+      await exclusive(() => writeVerified(next));
+      notify();
+    },
+    exclusive: async (work) => {
+      await exclusive(work);
+      notify();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
   };
 }

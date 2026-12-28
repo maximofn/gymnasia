@@ -858,7 +858,8 @@ export const MEMORY_SUGGESTION_TOOL_NAME = "accept_suggestion";
 
 export type AcceptedMemorySuggestion = {
   operationId: string;
-  type: "add" | "correct" | "mark_past" | "merge";
+  /** `mark_stable` no lo propone nadie: es el usuario diciendo «es algo crónico». */
+  type: "add" | "correct" | "mark_past" | "merge" | "mark_stable";
   /** En `merge`, el primero es el que queda. */
   targetIds: readonly string[];
   change: {
@@ -902,6 +903,11 @@ function suggestedField(
       ...(change.occurredOn !== undefined ? { occurredOn: change.occurredOn } : {}),
       ...written,
     });
+  }
+  if (type === "mark_stable") {
+    // El texto es el mismo y conserva quién lo escribió; deja de tener fechas.
+    const { occurredOn: _occurredOn, endedOn: _endedOn, ...rest } = previous;
+    return canonicalField({ ...rest, kind: "stable" });
   }
   const value = change.value ?? previous.value;
   const valueChanged = value !== previous.value;

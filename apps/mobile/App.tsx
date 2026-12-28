@@ -406,6 +406,7 @@ import {
   useTraceSettingsController,
   useTrainingSettingsController,
   useUserPreferencesRuntime,
+  type MemorySuggestionPanelSource,
   type SettingsTabKey,
 } from "./controllers/settingsController";
 import {
@@ -2783,21 +2784,33 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   activeProviderRef.current = activeProvider;
   const backupBusyRef = useRef(backupBusy);
   backupBusyRef.current = backupBusy;
+  // Una sola instancia para el repaso y para Ajustes: la cola que evita aplicar
+  // dos veces la misma sugerencia vive dentro del servicio.
+  const [suggestionService] = useState(() => createMemorySuggestionService({
+    repository: memorySuggestionRepository,
+    memory: personalDataRepository,
+    conversations: async () => ({
+      threads: storeRef.current.threads,
+      messagesByThread: storeRef.current.messagesByThread,
+    }),
+    createId: () => (
+      typeof globalThis.crypto?.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : uid("sugg")
+    ),
+  }));
+  const [memorySuggestionSource] = useState<MemorySuggestionPanelSource>(() => ({
+    service: suggestionService,
+    inspectMemory: personalDataRepository.inspect,
+    conversations: () => ({ threads: storeRef.current.threads }),
+    undo: (entryId) => undoPersonalDataChange({ entryId }),
+    subscribe: (listener) => {
+      const stops = [personalDataRepository.subscribe(listener), memorySuggestionRepository.subscribe(listener)];
+      return () => { for (const stop of stops) stop(); };
+    },
+  }));
   const memoryReviewSchedulerRef = useRef<MemoryReviewScheduler | null>(null);
   if (!memoryReviewSchedulerRef.current) {
-    const suggestionService = createMemorySuggestionService({
-      repository: memorySuggestionRepository,
-      memory: personalDataRepository,
-      conversations: async () => ({
-        threads: storeRef.current.threads,
-        messagesByThread: storeRef.current.messagesByThread,
-      }),
-      createId: () => (
-        typeof globalThis.crypto?.randomUUID === "function"
-          ? globalThis.crypto.randomUUID()
-          : uid("sugg")
-      ),
-    });
     memoryReviewSchedulerRef.current = createMemoryReviewScheduler({
       isEnabled: () => userPrefsRef.current.memoryReviewEnabled,
       isForeground: () => workoutAppStateRef.current === "active",
@@ -3092,8 +3105,10 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     },
   });
   const memorySettingsRuntime = useMemorySettingsRuntime({
-    active: tab === "settings" && settingsTab === "memory",
+    // Sin las conversaciones cargadas, todas las sugerencias parecerían caducadas.
+    active: isHydrated && localStoreRecovery === null && tab === "settings" && settingsTab === "memory",
     storage: MEMORY_EDITOR_STORAGE,
+    suggestions: memorySuggestionSource,
     memoryReviewEnabled: userPrefs.memoryReviewEnabled,
     setMemoryReviewEnabled: (enabled) => {
       if (!enabled) memoryReviewSchedulerRef.current?.invalidate();
