@@ -2727,6 +2727,13 @@
           "why": "Mejora pequeña e independiente que facilita diagnosticar los avisos de usuarios reales."
         },
         {
+          "title": "Saber por qué se cerró la app",
+          "tickets": [
+            "GYM-308"
+          ],
+          "why": "Permite distinguir un fallo, un cierre de Android y un cierre del usuario sin tener el móvil delante."
+        },
+        {
           "title": "Instrumentar una sola vez",
           "tickets": [
             "GYM-115"
@@ -2871,6 +2878,19 @@
           "dependsOn": [],
           "related": [
             "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-308",
+          "title": "Guardar en las trazas por qué se cerró la app",
+          "state": "backlog",
+          "summary": "Si la app muere de golpe no puede escribir nada, pero Android 11 y posteriores guardan el motivo: leerlo al volver a abrirla y anotarlo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-307",
+            "GYM-69"
           ]
         }
       ]
@@ -4909,6 +4929,7 @@
       "why": "Va después de Backend Engineering porque sin el servicio de GYM-107 no hay nada que monitorizar ni a dónde exportar. GYM-115 (OTel) primero porque decide si hay que instrumentar una vez o dos, y eso condiciona todo lo demás. GYM-120 al final: necesita que existan las mediciones, Prometheus y Grafana.",
       "tickets": [
         "GYM-306",
+        "GYM-308",
         "GYM-115",
         "GYM-116",
         "GYM-47",
