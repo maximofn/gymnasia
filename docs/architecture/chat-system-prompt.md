@@ -3,9 +3,13 @@
 ## Fuente y precedencia
 
 `prompts/AGENTS.md` es la única fuente editable del prompt base de Gymnasia
-Coach. Development usa exclusivamente el snapshot local. Staging y Production
-consultan cada cinco minutos el último deployment firmado `gymnasia-policy` de
-su canal y seleccionan la política completa en este orden:
+Coach, y `prompts/MEMORY_REVIEW.md` es la fuente del prompt de repaso de
+conversaciones para consolidar la memoria (GYM-300, ticket para repasar las
+conversaciones con el proveedor para proponer cambios en la memoria). Ambos
+viajan juntos en el mismo paquete firmado `gymnasia-policy` (cada uno con su
+propio SHA-256). Development usa exclusivamente el snapshot local. Staging y
+Production consultan cada cinco minutos el último deployment firmado
+`gymnasia-policy` de su canal y seleccionan la política completa en este orden:
 
 1. bundle remoto con activación Ed25519 válida y secuencia admisible;
 2. copia firmada actual de ese mismo entorno y canal;

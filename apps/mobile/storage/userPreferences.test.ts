@@ -38,6 +38,7 @@ describe("normalizeUserPreferences", () => {
         vibrate: false,
         soundKey: "bell",
       },
+      memoryReviewEnabled: false,
     };
 
     expect(normalizeUserPreferences(input)).toEqual({ preferences: input, repairs: [] });
@@ -58,12 +59,14 @@ describe("normalizeUserPreferences", () => {
           vibrate: true,
           soundKey: "beep",
         },
+        memoryReviewEnabled: true,
       },
       repairs: [
         "legacy_unversioned",
         "chart_metric_defaulted",
         "notification_sound_defaulted",
         "notification_vibrate_defaulted",
+        "memory_review_enabled_defaulted",
       ],
     });
   });
@@ -81,6 +84,7 @@ describe("normalizeUserPreferences", () => {
         soundKey: "ascending",
         unknownNested: "private",
       },
+      memoryReviewEnabled: false,
     })).toEqual({
       preferences: {
         schemaVersion: 1,
@@ -92,6 +96,7 @@ describe("normalizeUserPreferences", () => {
           vibrate: true,
           soundKey: "ascending",
         },
+        memoryReviewEnabled: false,
       },
       repairs: ["unsupported_schema_version"],
     });
@@ -108,6 +113,7 @@ describe("normalizeUserPreferences", () => {
         vibrate: null,
         soundKey: "custom.wav",
       },
+      memoryReviewEnabled: "yes",
     })).toEqual({
       preferences: createDefaultUserPreferences(),
       repairs: [
@@ -118,6 +124,7 @@ describe("normalizeUserPreferences", () => {
         "notification_sound_defaulted",
         "notification_vibrate_defaulted",
         "notification_sound_key_defaulted",
+        "memory_review_enabled_defaulted",
       ],
     });
   });
@@ -128,6 +135,7 @@ describe("normalizeUserPreferences", () => {
       chartPeriod: "3m",
       chartMetric: "weight",
       notifications: [],
+      memoryReviewEnabled: true,
     })).toEqual({
       preferences: createDefaultUserPreferences(),
       repairs: ["notifications_defaulted"],
@@ -163,6 +171,7 @@ describe("normalizeUserPreferences", () => {
       expect(Object.keys(first.preferences).sort()).toEqual([
         "chartMetric",
         "chartPeriod",
+        "memoryReviewEnabled",
         "notifications",
         "schemaVersion",
       ]);
@@ -178,6 +187,7 @@ describe("normalizeUserPreferences", () => {
       expect(typeof first.preferences.notifications.enabled).toBe("boolean");
       expect(typeof first.preferences.notifications.sound).toBe("boolean");
       expect(typeof first.preferences.notifications.vibrate).toBe("boolean");
+      expect(typeof first.preferences.memoryReviewEnabled).toBe("boolean");
       expect(first.repairs.every((code) => /^[a-z_]+$/.test(code))).toBe(true);
     }), { numRuns: 500 });
   });

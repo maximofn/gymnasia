@@ -9,7 +9,7 @@ import { canonicalJson, sha256Hex, utf8Bytes, verifySignedPolicy } from "./signi
 const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 
 function generatedValue(source, name, suffix = "") {
-  const match = source?.match(new RegExp(`^export const ${name} = ([\\s\\S]*?)${suffix};\\s*$`, "m"));
+  const match = source?.match(new RegExp(`^export const ${name}(?::\\s*[^=]+)? = ([\\s\\S]*?)${suffix};\\s*$`, "m"));
   assert.ok(match, `Falta ${name} en el snapshot integrado.`);
   try {
     return JSON.parse(match[1]);
@@ -46,6 +46,9 @@ export function verifyBundledSnapshot({
     schemaVersion: 2, environment, channel,
     candidate: verified.bundle.id,
     sha256: verified.bundle.prompt.sha256,
+    ...(verified.bundle.memoryReviewPrompt
+      ? { memoryReviewSha256: verified.bundle.memoryReviewPrompt.sha256 }
+      : {}),
     bundleSha256: sha256Hex(bundleBytes),
     runtimePolicySha256: verified.bundle.healthSafetyRuntime.sha256,
     runtimePolicyVersion: verified.bundle.healthSafetyRuntime.policyVersion,
@@ -60,6 +63,21 @@ export function verifyBundledSnapshot({
     "El prompt integrado no corresponde al snapshot firmado.");
   assert.equal(generatedValue(promptModule, "BUNDLED_CHAT_SYSTEM_PROMPT_SHA256"), verified.bundle.prompt.sha256);
   assert.equal(generatedValue(promptModule, "BUNDLED_CHAT_SYSTEM_PROMPT_VERSION"), `sha256:${verified.bundle.prompt.sha256}`);
+  if (verified.bundle.memoryReviewPrompt) {
+    assert.equal(
+      generatedValue(promptModule, "BUNDLED_MEMORY_REVIEW_PROMPT"),
+      verified.bundle.memoryReviewPrompt.content,
+      "El prompt del repaso integrado no corresponde al snapshot firmado.",
+    );
+    assert.equal(
+      generatedValue(promptModule, "BUNDLED_MEMORY_REVIEW_PROMPT_SHA256"),
+      verified.bundle.memoryReviewPrompt.sha256,
+    );
+    assert.equal(
+      generatedValue(promptModule, "BUNDLED_MEMORY_REVIEW_PROMPT_VERSION"),
+      `sha256:${verified.bundle.memoryReviewPrompt.sha256}`,
+    );
+  }
   assert.ok(canonicalJson(generatedValue(runtimeModule, "BUNDLED_HEALTH_SAFETY_POLICY", " as const"))
     === canonicalJson(verified.bundle.healthSafetyRuntime.content),
     "La política sanitaria integrada no corresponde al snapshot firmado.");

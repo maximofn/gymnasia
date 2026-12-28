@@ -247,4 +247,74 @@ describe("signed policy verification", () => {
     packageValue.activationBody = JSON.stringify(JSON.parse(packageValue.activationBody));
     expect(() => verifyFixture(packageValue, roots)).toThrow(/canónico/);
   });
+
+  it("verifica un bundle firmado que incluye el prompt del repaso de memoria con su hash", () => {
+    const root = generateKeyPairSync("ed25519");
+    const signer = generateKeyPairSync("ed25519");
+    const issuedAt = "2026-12-28T10:00:00.000Z";
+    const prompt = "Política Coach.\n";
+    const reviewPrompt = "Política Repaso.\n";
+    const promptSha = sha256(prompt);
+    const reviewSha = sha256(reviewPrompt);
+    const idDigest = sha256(`${promptSha}:${reviewSha}`);
+    const runtime = { policyVersion: "2026.08.1", rules: [], schemaVersion: 1 };
+    const bundle = {
+      critical: false,
+      healthSafetyRuntime: {
+        content: runtime,
+        policyVersion: runtime.policyVersion,
+        sha256: sha256(canonicalPolicyJson(runtime)),
+      },
+      id: `policy-v2026.12.10-${idDigest.slice(0, 12)}`,
+      issuedAt,
+      memoryReviewPrompt: {
+        content: reviewPrompt,
+        encoding: "utf-8",
+        sha256: reviewSha,
+      },
+      minClientProtocol: 2,
+      prompt: { content: prompt, encoding: "utf-8", sha256: promptSha },
+      requiredTools: ["read_field_value"],
+      schemaVersion: 1,
+      version: "2026.12.10",
+    };
+    const bundleBody = canonicalPolicyJson(bundle);
+    const activation = {
+      action: "activate",
+      bundleId: bundle.id,
+      bundleSha256: sha256(bundleBody),
+      channel: "Production",
+      critical: false,
+      fromBundleId: null,
+      id: "activation-fedcba9876543210fedcba9876543210",
+      issuedAt,
+      schemaVersion: 1,
+      sequence: 8,
+    };
+    const activationBody = canonicalPolicyJson(activation);
+    const roots: PolicyTrustedRoots = {
+      roots: [{
+        algorithm: "Ed25519",
+        keyId: "gymnasia-policy-root-2026-01",
+        publicKeyBase64Url: publicKeyBase64Url(root.publicKey),
+      }],
+      schemaVersion: 1,
+    };
+    const packageValue: SignedPolicyPackage = {
+      activationBody,
+      activationSignature: envelope(activationBody, issuedAt, signer.privateKey, signer.publicKey, root.privateKey),
+      bundleBody,
+      bundleSignature: envelope(bundleBody, issuedAt, signer.privateKey, signer.publicKey, root.privateKey),
+      candidate: bundle.id,
+      channel: "Production",
+      deploymentId: 43,
+      environment: "production",
+      schemaVersion: 1,
+    };
+
+    const verified = verifyFixture(packageValue, roots, 2);
+    expect(verified.bundle.memoryReviewPrompt?.content).toBe(reviewPrompt);
+    expect(verified.bundle.memoryReviewPrompt?.sha256).toBe(reviewSha);
+    expect(() => verifyFixture(packageValue, roots, 1)).toThrow(/protocolo/);
+  });
 });

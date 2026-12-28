@@ -1,7 +1,7 @@
 import { hashes, verify } from "@noble/ed25519";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";
 
-export const POLICY_PROTOCOL_VERSION = 1 as const;
+export const POLICY_PROTOCOL_VERSION = 2 as const;
 export const SIGNED_POLICY_PACKAGE_SCHEMA_VERSION = 1 as const;
 export const MAX_POLICY_BUNDLE_BYTES = 256 * 1024;
 
@@ -46,6 +46,12 @@ export type PolicySignatureEnvelope = {
   signedSha256: string;
 };
 
+export type PolicyPromptAsset = {
+  content: string;
+  encoding: "utf-8";
+  sha256: string;
+};
+
 export type PolicyBundle = {
   critical: boolean;
   healthSafetyRuntime: {
@@ -55,12 +61,9 @@ export type PolicyBundle = {
   };
   id: string;
   issuedAt: string;
+  memoryReviewPrompt?: PolicyPromptAsset;
   minClientProtocol: number;
-  prompt: {
-    content: string;
-    encoding: "utf-8";
-    sha256: string;
-  };
+  prompt: PolicyPromptAsset;
   requiredTools: string[];
   schemaVersion: 1;
   version: string;
@@ -160,17 +163,49 @@ function exactObject(
   value: unknown,
   required: string[],
   label: string,
+  optional: string[] = [],
 ): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${label} debe ser un objeto.`);
   }
   const record = value as Record<string, unknown>;
   const keys = Object.keys(record).sort();
-  const expected = [...required].sort();
-  if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+  const allowed = new Set([...required, ...optional]);
+  if (
+    required.some((key) => !(key in record))
+    || keys.some((key) => !allowed.has(key))
+  ) {
     throw new Error(`${label} contiene campos ausentes o desconocidos.`);
   }
   return record;
+}
+
+function bundleIdFor(
+  version: string,
+  promptSha256: string,
+  memoryReviewPromptSha256?: string,
+): string {
+  const digest = memoryReviewPromptSha256
+    ? policySha256Hex(`${promptSha256}:${memoryReviewPromptSha256}`)
+    : promptSha256;
+  return `policy-v${version}-${digest.slice(0, 12)}`;
+}
+
+function validatePromptAsset(value: unknown, label: string): PolicyPromptAsset {
+  const prompt = exactObject(value, ["content", "encoding", "sha256"], label);
+  if (
+    prompt.encoding !== "utf-8"
+    || typeof prompt.content !== "string"
+    || !prompt.content.trim()
+    || prompt.content.includes("\u0000")
+    || /^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prompt.content)
+    || typeof prompt.sha256 !== "string"
+    || !SHA256_PATTERN.test(prompt.sha256)
+    || policySha256Hex(prompt.content) !== prompt.sha256
+  ) {
+    throw new Error(`${label} del bundle es inválido.`);
+  }
+  return prompt as PolicyPromptAsset;
 }
 
 function isoTimestamp(value: unknown, label: string): number {
@@ -362,34 +397,25 @@ function validateBundle(value: unknown, announcedTools: readonly string[]): Poli
     "requiredTools",
     "schemaVersion",
     "version",
-  ], "El bundle");
-  const prompt = exactObject(bundle.prompt, ["content", "encoding", "sha256"], "El prompt");
+  ], "El bundle", ["memoryReviewPrompt"]);
+  const prompt = validatePromptAsset(bundle.prompt, "El prompt");
+  const memoryReviewPrompt = bundle.memoryReviewPrompt !== undefined
+    ? validatePromptAsset(bundle.memoryReviewPrompt, "El prompt del repaso")
+    : undefined;
   if (
     bundle.schemaVersion !== 1
     || typeof bundle.version !== "string"
     || !VERSION_PATTERN.test(bundle.version)
     || typeof bundle.id !== "string"
     || !BUNDLE_ID_PATTERN.test(bundle.id)
-    || typeof prompt.sha256 !== "string"
-    || bundle.id !== `policy-v${bundle.version}-${prompt.sha256.slice(0, 12)}`
+    || bundle.id !== bundleIdFor(bundle.version, prompt.sha256, memoryReviewPrompt?.sha256)
     || typeof bundle.critical !== "boolean"
     || !Number.isSafeInteger(bundle.minClientProtocol)
-    || Number(bundle.minClientProtocol) < 1
+    || Number(bundle.minClientProtocol) < (memoryReviewPrompt ? 2 : 1)
   ) {
     throw new Error("El bundle contiene metadatos inválidos.");
   }
   isoTimestamp(bundle.issuedAt, "bundle.issuedAt");
-  if (
-    prompt.encoding !== "utf-8"
-    || typeof prompt.content !== "string"
-    || !prompt.content.trim()
-    || prompt.content.includes("\u0000")
-    || /^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prompt.content)
-    || !SHA256_PATTERN.test(prompt.sha256)
-    || policySha256Hex(prompt.content) !== prompt.sha256
-  ) {
-    throw new Error("El prompt del bundle es inválido.");
-  }
   const runtime = exactObject(
     bundle.healthSafetyRuntime,
     ["content", "policyVersion", "sha256"],

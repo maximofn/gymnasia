@@ -5,6 +5,9 @@ import {
   BUNDLED_CHAT_SYSTEM_PROMPT,
   BUNDLED_CHAT_SYSTEM_PROMPT_SHA256,
   BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
+  BUNDLED_MEMORY_REVIEW_PROMPT,
+  BUNDLED_MEMORY_REVIEW_PROMPT_SHA256,
+  BUNDLED_MEMORY_REVIEW_PROMPT_VERSION,
 } from "./generated/chatSystemPrompt.generated";
 import {
   BUNDLED_RUNTIME_HEALTH_SAFETY_POLICY,
@@ -30,6 +33,7 @@ export type AgentPolicyLease = Readonly<{
     deploymentId: number | null;
   }>;
   prompt: Readonly<ChatSystemPromptSelection>;
+  memoryReviewPrompt: Readonly<ChatSystemPromptSelection> | null;
   status: Readonly<PolicyRuntimeStatus>;
 }>;
 
@@ -91,6 +95,22 @@ function localLease(boundary: PolicyBoundary): AgentPolicyLease {
     propagationMs: null,
     state: "active",
   };
+  const memoryReviewPrompt: ChatSystemPromptSelection | null = (
+    BUNDLED_MEMORY_REVIEW_PROMPT
+    && BUNDLED_MEMORY_REVIEW_PROMPT_SHA256
+    && BUNDLED_MEMORY_REVIEW_PROMPT_VERSION
+  )
+    ? {
+      content: BUNDLED_MEMORY_REVIEW_PROMPT,
+      source,
+      sha256: BUNDLED_MEMORY_REVIEW_PROMPT_SHA256,
+      version: BUNDLED_MEMORY_REVIEW_PROMPT_VERSION,
+      environment: RUNTIME_ENVIRONMENT.environment,
+      channel: RUNTIME_ENVIRONMENT.policyChannel,
+      candidate: RUNTIME_ENVIRONMENT.policyCandidate,
+      deploymentId: null,
+    }
+    : null;
   return deepFreeze({
     boundary,
     context,
@@ -101,6 +121,7 @@ function localLease(boundary: PolicyBoundary): AgentPolicyLease {
       deploymentId: null,
     },
     prompt,
+    memoryReviewPrompt,
     status,
   });
 }
@@ -157,6 +178,18 @@ export function createSignedAgentPolicyLease(
     source,
     version: selected.bundle.version,
   };
+  const memoryReviewPrompt: ChatSystemPromptSelection | null = selected.bundle.memoryReviewPrompt
+    ? {
+      content: selected.bundle.memoryReviewPrompt.content,
+      source,
+      sha256: selected.bundle.memoryReviewPrompt.sha256,
+      version: `sha256:${selected.bundle.memoryReviewPrompt.sha256}`,
+      environment: RUNTIME_ENVIRONMENT.environment,
+      channel: selected.activation.channel,
+      candidate: selected.bundle.id,
+      deploymentId: selected.package.deploymentId,
+    }
+    : null;
   return deepFreeze({
     boundary,
     context,
@@ -167,6 +200,7 @@ export function createSignedAgentPolicyLease(
       deploymentId: selected.package.deploymentId,
     },
     prompt,
+    memoryReviewPrompt,
     status: resolution.status,
   });
 }

@@ -1543,6 +1543,33 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
       <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13 }}>
         Datos personales que el coach recuerda entre conversaciones. Puedes editarlos o dejar que el coach los guarde cuando le compartas información. Se envían con cada mensaje al coach, al proveedor de IA que hayas elegido. Tus preferencias e instrucciones ajustan cómo te responde, pero ningún dato cambia sus reglas ni sus límites de seguridad.
       </Text>
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: mobileTheme.color.borderSubtle,
+          borderRadius: mobileTheme.radius.lg,
+          backgroundColor: mobileTheme.color.bgApp,
+          padding: 12,
+          gap: 8,
+        }}
+      >
+        <Text style={{ color: mobileTheme.color.textPrimary, fontWeight: "700", fontSize: 14 }}>
+          Repaso de conversaciones
+        </Text>
+        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12, lineHeight: 18 }}>
+          Con la app abierta, Gymnasia puede enviar tus conversaciones nuevas y tu memoria actual al proveedor de IA elegido para proponerte cambios que después tú apruebas o rechazas. Nunca modifica la memoria sin tu permiso ni incluye mensajes frenados por el filtro sanitario. Si lo apagas, no sale ninguna petición fuera de tus turnos.
+        </Text>
+        <ToggleField
+          variant="inline"
+          testID="memory-review-switch"
+          checked={model.memoryReviewEnabled}
+          accessibilityLabel="Repasar conversaciones con la IA para proponer cambios en la memoria"
+          onPress={() => actions.setMemoryReviewEnabled(!model.memoryReviewEnabled)}
+          label="Repasar conversaciones para proponer mejoras"
+          status={model.memoryReviewEnabled ? "Activado" : "Desactivado"}
+          statusTestID="memory-review-status"
+        />
+      </View>
       {model.damage || model.hasOriginal || model.recoveryError ? <MemoryRecovery model={model} actions={actions} /> : null}
       {model.damage ? null : <MemoryFields model={model} actions={actions} />}
     </View>

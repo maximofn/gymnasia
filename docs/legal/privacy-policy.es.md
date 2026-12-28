@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v20
-effective_date: 2026-12-27
+version: 2026-12-v21
+effective_date: 2026-12-28
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -89,8 +89,9 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
   credenciales en el llavero seguro, una actualización normal puede conservarlas
   cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las
   transmite. «Borrar todos mis datos» las elimina.
-- **Preferencias**: ajustes de la interfaz y de las notificaciones, y tu consentimiento
-  para la evaluación adicional opcional de seguridad sanitaria.
+- **Preferencias**: ajustes de la interfaz y de las notificaciones, tu consentimiento
+  para la evaluación adicional opcional de seguridad sanitaria y si permites que la app
+  repase tus conversaciones nuevas para proponer mejoras en la memoria.
 - **Configuración de proveedores de IA**: el modelo elegido, la URL base HTTPS si
   configuras un servidor compatible con OpenAI y, si Anthropic lo exige para una clave
   vinculada a identidad, el identificador del workspace (`wrkspc_…`). También se guarda
@@ -219,6 +220,18 @@ envía, la petición incluye:
   de la petición.
 - para Anthropic, el identificador del workspace, únicamente si lo has configurado
   porque el tipo de clave lo requiere.
+
+Si mantienes activado en Configuración → Memoria el interruptor **Repasar conversaciones
+para proponer mejoras** (activado por defecto) y tienes una clave de proveedor
+configurada, la aplicación puede enviar una petición separada **solo mientras está
+abierta en primer plano** —al arrancar si quedan conversaciones sin revisar, o tras unos
+minutos de pausa después de hablar con Coach, nunca mientras está respondiendo—. Esa
+petición envía únicamente los mensajes nuevos desde el último repaso que no haya frenado
+el filtro sanitario junto con tu memoria actual y la fecha de hoy, sin herramientas de
+escritura. Las conversaciones se envían como datos históricos para proponer sugerencias
+que después tú apruebas o rechazas: el repaso nunca cambia tu memoria por sí solo. Si
+apagas ese interruptor en Configuración → Memoria, no sale ninguna petición hacia el
+proveedor fuera de tus turnos.
 
 Si activas en Ajustes la **evaluación adicional de seguridad sanitaria**, el texto de
 una consulta que la comprobación local considera dudosa puede enviarse al proveedor que
