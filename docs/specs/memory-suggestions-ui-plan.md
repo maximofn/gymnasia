@@ -38,7 +38,7 @@ Del 28 de diciembre de 2026:
 4. Pulsar un botón aplica el cambio y muestra una confirmación con «Deshacer»,
    **sin llamar a la IA**.
 
-### Propuestas en este plan, pendientes de confirmar
+Propuestas en este plan y confirmadas también el 28 de diciembre de 2026:
 
 5. **Frecuencia:** como mucho una sugerencia en el chat cada vez que se abre la
    app. Cada sugerencia se pregunta en el chat una sola vez; el resto se resuelve
