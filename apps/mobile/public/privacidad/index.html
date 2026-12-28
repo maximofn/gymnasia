@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad de Gymnasia</title>
 <meta name="description" content="Qué datos guarda Gymnasia, dónde se almacenan, qué se envía al proveedor de IA que elijas y cómo borrar tus datos o ejercer tus derechos.">
-<meta name="gymnasia-policy-version" content="2026-12-v21">
-<meta name="gymnasia-policy-digest" content="sha256:404b24f606f4560a82bd53592246dd9102b0321e2c55c30c0852baf800257220">
+<meta name="gymnasia-policy-version" content="2026-12-v22">
+<meta name="gymnasia-policy-digest" content="sha256:d6b3f890d7408f5efb7669716d09ca20c518901b80387750e670dc6855e0fb41">
 <link rel="canonical" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="es" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="en" href="https://gymnasia.maximofn.com/privacy">
@@ -55,7 +55,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
 <body>
 <main>
   <h1>Política de privacidad de Gymnasia</h1>
-  <p class="meta">Versión 2026-12-v21 · en vigor desde 2026-12-28 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
+  <p class="meta">Versión 2026-12-v22 · en vigor desde 2026-12-28 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
   <p class="langs"><a href="https://gymnasia.maximofn.com/privacy">English version</a></p>
   <nav>
     <h2>Contenido</h2>
@@ -158,6 +158,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
       <li>para Anthropic, el identificador del workspace, únicamente si lo has configurado porque el tipo de clave lo requiere.</li>
     </ul>
     <p>Si mantienes activado en Configuración → Memoria el interruptor <strong>Repasar conversaciones para proponer mejoras</strong> (activado por defecto) y tienes una clave de proveedor configurada, la aplicación puede enviar una petición separada <strong>solo mientras está abierta en primer plano</strong> —al arrancar si quedan conversaciones sin revisar, o tras unos minutos de pausa después de hablar con Coach, nunca mientras está respondiendo—. Esa petición envía únicamente los mensajes nuevos desde el último repaso que no haya frenado el filtro sanitario junto con tu memoria actual y la fecha de hoy, sin herramientas de escritura. Las conversaciones se envían como datos históricos para proponer sugerencias que después tú apruebas o rechazas: el repaso nunca cambia tu memoria por sí solo. Si apagas ese interruptor en Configuración → Memoria, no sale ninguna petición hacia el proveedor fuera de tus turnos.</p>
+    <p>La app puede preguntarte por una de esas sugerencias dentro del chat. Contestar con un botón se resuelve en tu dispositivo, sin enviar nada en ese momento. La pregunta, que cita el dato de tu memoria, y tu respuesta quedan en la conversación: viajan al proveedor con tus mensajes siguientes, como el resto del chat, y se incluyen en las copias. Borrar después ese dato en Configuración → Memoria no las quita del chat; para eso, borra tus conversaciones con «Borrar actividad y conversaciones».</p>
     <p>Si activas en Ajustes la <strong>evaluación adicional de seguridad sanitaria</strong>, el texto de una consulta que la comprobación local considera dudosa puede enviarse al proveedor que estés usando en ese momento (el del Coach o el del Estimador) en una petición de clasificación separada antes de generar la respuesta normal. Es un único interruptor para todos los proveedores: solo se puede activar si has guardado la clave de al menos uno, se desactiva solo si borras la última clave, está desactivado por defecto y puedes revocarlo en cualquier momento. Los mensajes que la comprobación local clasifica como riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor, ni entonces ni con tus mensajes siguientes: aunque lo sigas viendo en el chat, en su lugar solo viaja una nota que dice que la app detuvo un mensaje, sin su contenido ni el motivo. Hay una excepción: si la evaluación adicional está activada y es ella la que eleva el riesgo de una consulta dudosa, ese texto ya se habrá enviado una vez para clasificarlo.</p>
     <p>Todas las consultas de generación a Google desactivan el guardado de conversaciones de Interactions mediante <code>store: false</code>. La app vuelve a enviar desde el dispositivo el contexto reciente que cabe dentro de esos límites y no utiliza una conversación almacenada en Google para continuar el diálogo. El historial íntegro sigue guardado en el dispositivo y no se borra al preparar una petición más pequeña. Este ajuste no sustituye los términos generales del proveedor.</p>
     <p>Las peticiones del Coach a OpenAI Responses también usan <code>store: false</code>: la app selecciona el historial en el dispositivo y, durante una consulta con herramientas, reenvía las respuestas y los resultados necesarios para continuar. Los elementos técnicos de razonamiento cifrado se mantienen solo en memoria durante esa consulta; no se muestran ni se guardan en el historial de la app. Este ajuste evita guardar las respuestas como estado de la aplicación en OpenAI, pero no elimina los registros de vigilancia de abusos que OpenAI pueda conservar según la configuración de tu cuenta.</p>
@@ -284,7 +285,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
   </section>
 
   <footer>
-    <p>Política de privacidad de Gymnasia · 2026-12-v21 · 2026-12-28</p>
+    <p>Política de privacidad de Gymnasia · 2026-12-v22 · 2026-12-28</p>
   </footer>
 </main>
 </body>

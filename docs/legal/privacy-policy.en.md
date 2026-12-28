@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v21
+version: 2026-12-v22
 effective_date: 2026-12-28
 locale: en
 lang: en
@@ -221,6 +221,14 @@ and today's date, with no write tools. Conversations are sent as historical data
 propose suggestions that you later approve or reject: the review never modifies your
 memory on its own. If you turn that switch off in Settings → Memory, no request is sent
 to the provider outside your own turns.
+
+The app may ask you about one of those suggestions inside the chat. Answering with a
+button is handled on your device, with nothing sent at that moment. The question, which
+quotes the item from your memory, and your answer stay in the conversation: they travel
+to the provider with your later messages, like the rest of the chat, and are included in
+backups. Deleting that item later in Settings → Memory does not remove them from the
+chat; to do that, delete your conversations with "Delete activity and
+conversations".
 
 If you enable **additional health-safety evaluation** in Settings, the text of a query
 that the local check considers ambiguous may be sent to the provider you are using at

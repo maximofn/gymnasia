@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gymnasia Privacy Policy</title>
 <meta name="description" content="What data Gymnasia keeps, where it is stored, what is sent to the AI provider you choose, and how to delete your data or exercise your rights.">
-<meta name="gymnasia-policy-version" content="2026-12-v21">
-<meta name="gymnasia-policy-digest" content="sha256:067a28326afe2ac23d6cc2d1168ac50dd4133d83eb572c3105dd630e3ad7885c">
+<meta name="gymnasia-policy-version" content="2026-12-v22">
+<meta name="gymnasia-policy-digest" content="sha256:cb5baa17d7d45c059db6c57f15768fca3a170cc244c1602d5d8577bd690b5e9e">
 <link rel="canonical" href="https://gymnasia.maximofn.com/privacy">
 <link rel="alternate" hreflang="en" href="https://gymnasia.maximofn.com/privacy">
 <link rel="alternate" hreflang="es" href="https://gymnasia.maximofn.com/privacidad">
@@ -55,7 +55,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
 <body>
 <main>
   <h1>Gymnasia Privacy Policy</h1>
-  <p class="meta">Version 2026-12-v21 · in force since 2026-12-28 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
+  <p class="meta">Version 2026-12-v22 · in force since 2026-12-28 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
   <p class="langs"><a href="https://gymnasia.maximofn.com/privacidad">Versión en español</a></p>
   <nav>
     <h2>Contents</h2>
@@ -158,6 +158,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
       <li>for Anthropic, the workspace identifier, only when you configured one because the key type requires it.</li>
     </ul>
     <p>While the <strong>Review conversations to propose improvements</strong> switch in Settings → Memory is enabled (on by default) and you have configured a provider key, the app may send a separate request <strong>only while open in the foreground</strong> —on startup if unreviewed conversations exist, or after a few minutes of pause after talking with Coach, never while Coach is replying—. That request sends only new messages since the last review that were not stopped by the health-safety filter, together with your current memory and today's date, with no write tools. Conversations are sent as historical data to propose suggestions that you later approve or reject: the review never modifies your memory on its own. If you turn that switch off in Settings → Memory, no request is sent to the provider outside your own turns.</p>
+    <p>The app may ask you about one of those suggestions inside the chat. Answering with a button is handled on your device, with nothing sent at that moment. The question, which quotes the item from your memory, and your answer stay in the conversation: they travel to the provider with your later messages, like the rest of the chat, and are included in backups. Deleting that item later in Settings → Memory does not remove them from the chat; to do that, delete your conversations with &quot;Delete activity and conversations&quot;.</p>
     <p>If you enable <strong>additional health-safety evaluation</strong> in Settings, the text of a query that the local check considers ambiguous may be sent to the provider you are using at that moment (the Coach's or the Estimator's) in a separate classification request before the normal response is generated. It is a single switch for all providers: it can only be enabled once you have saved the key of at least one provider, it turns itself off if you delete the last key, it is off by default, and it can be revoked at any time. Messages classified locally as high or critical risk are intercepted on the device and are not sent to the provider, neither then nor along with your later messages: you still see the message in the chat, but in its place only a note saying that the app stopped a message is sent, without its content or the reason. There is one exception: if additional evaluation is enabled and it is what raises the risk of an ambiguous query, that text will already have been sent once to be classified.</p>
     <p>All generation requests to Google disable Interactions conversation storage using <code>store: false</code>. The app resends the recent context that fits within those limits from the device and does not use a conversation stored at Google to continue the dialogue. The complete history remains stored on the device and is not deleted when preparing a smaller request. This setting does not replace the provider's general terms.</p>
     <p>The Coach's OpenAI Responses requests also use <code>store: false</code>: the app selects the history on the device and, during a tool workflow, resends the responses and results needed to continue. Encrypted reasoning items remain in memory only for that request; they are neither displayed nor saved in the app's conversation history. This setting prevents OpenAI from storing the responses as application state, but does not remove abuse monitoring logs that OpenAI may retain under your account's configuration.</p>
@@ -284,7 +285,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
   </section>
 
   <footer>
-    <p>Gymnasia Privacy Policy · 2026-12-v21 · 2026-12-28</p>
+    <p>Gymnasia Privacy Policy · 2026-12-v22 · 2026-12-28</p>
   </footer>
 </main>
 </body>

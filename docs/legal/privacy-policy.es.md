@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v21
+version: 2026-12-v22
 effective_date: 2026-12-28
 locale: es
 lang: es
@@ -232,6 +232,13 @@ escritura. Las conversaciones se envían como datos históricos para proponer su
 que después tú apruebas o rechazas: el repaso nunca cambia tu memoria por sí solo. Si
 apagas ese interruptor en Configuración → Memoria, no sale ninguna petición hacia el
 proveedor fuera de tus turnos.
+
+La app puede preguntarte por una de esas sugerencias dentro del chat. Contestar con un
+botón se resuelve en tu dispositivo, sin enviar nada en ese momento. La pregunta, que
+cita el dato de tu memoria, y tu respuesta quedan en la conversación: viajan al proveedor
+con tus mensajes siguientes, como el resto del chat, y se incluyen en las copias. Borrar
+después ese dato en Configuración → Memoria no las quita del chat; para eso, borra tus
+conversaciones con «Borrar actividad y conversaciones».
 
 Si activas en Ajustes la **evaluación adicional de seguridad sanitaria**, el texto de
 una consulta que la comprobación local considera dudosa puede enviarse al proveedor que

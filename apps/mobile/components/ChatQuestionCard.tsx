@@ -8,6 +8,7 @@ import {
   type QuestionReply,
 } from "../agent/chatQuestions";
 import { mobileTheme } from "../theme";
+import { Button } from "./Button";
 import { ChoiceChip } from "./ChoiceChip";
 import { TextField } from "./TextField";
 
@@ -18,14 +19,17 @@ const MIN_TOUCH = 44;
  * Pregunta con botones que Coach hace debajo de su respuesta. Las opciones y
  * la respuesta libre envían un mensaje normal del usuario; el cuadro de texto
  * del chat sigue disponible debajo, y la ✕ cierra la tarjeta sin contestar.
+ * En las preguntas de la app sobre la memoria, `status` cuenta en qué quedó.
  */
 export const ChatQuestionCard = memo(function ChatQuestionCard({
   question,
   answerable,
   busy,
   testIDPrefix,
+  status = null,
   onAnswer,
   onDismiss,
+  onUndo,
 }: {
   question: ChatQuestion;
   /** Abierta y la más reciente de la conversación. */
@@ -33,20 +37,49 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
   /** Coach está respondiendo: los botones esperan. */
   busy: boolean;
   testIDPrefix: string;
+  status?: { tone: "info" | "error"; text: string; canUndo: boolean } | null;
   onAnswer(reply: QuestionReply): void;
   onDismiss(): void;
+  onUndo?(): void;
 }) {
   const [freeTextOpen, setFreeTextOpen] = useState(false);
   const [freeText, setFreeText] = useState("");
   const testID = `${testIDPrefix}-question`;
 
+  const statusLine = status ? (
+    <View testID={`${testID}-status`} style={{ gap: 10 }}>
+      <Text
+        accessibilityLiveRegion="polite"
+        style={{ color: status.tone === "error" ? "#FFB0B0" : mobileTheme.color.textSecondary, fontSize: 13, lineHeight: 18 }}
+      >
+        {status.text}
+      </Text>
+      {status.canUndo ? (
+        <Button
+          testID={`${testID}-undo`}
+          variant="outline"
+          label="Deshacer"
+          accessibilityLabel="Deshacer el cambio en la memoria"
+          icon={<Feather name="rotate-ccw" size={14} color={mobileTheme.color.textPrimary} />}
+          disabled={busy}
+          onPress={onUndo}
+          style={{ minHeight: MIN_TOUCH, alignSelf: "flex-start", paddingHorizontal: 14 }}
+          textStyle={{ fontSize: 13 }}
+        />
+      ) : null}
+    </View>
+  ) : null;
+
   if (question.status === "dismissed") {
     return (
-      <View testID={`${testID}-dismissed`} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 4 }}>
-        <Feather name="help-circle" size={13} color={mobileTheme.color.textSecondary} />
-        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, flex: 1 }} numberOfLines={1}>
-          {`Pregunta cerrada: ${question.prompt}`}
-        </Text>
+      <View testID={`${testID}-dismissed`} style={{ gap: 4, paddingHorizontal: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Feather name="help-circle" size={13} color={mobileTheme.color.textSecondary} />
+          <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, flex: 1 }} numberOfLines={1}>
+            {`Pregunta cerrada: ${question.prompt}`}
+          </Text>
+        </View>
+        {statusLine}
       </View>
     );
   }
@@ -197,6 +230,8 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
           </Text>
         </View>
       ) : null}
+
+      {statusLine}
     </View>
   );
 });

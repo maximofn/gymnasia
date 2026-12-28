@@ -33,7 +33,7 @@ export type MemorySuggestionPanelSource = {
   now?(): number;
 };
 
-const FAILED: MemorySuggestionNotice = { tone: "error", text: "No se ha podido guardar. Vuelve a intentarlo." };
+export const FAILED: MemorySuggestionNotice = { tone: "error", text: "No se ha podido guardar. Vuelve a intentarlo." };
 
 function resolutionNotice(action: MemorySuggestionAction, result: MemorySuggestionResolution): MemorySuggestionNotice {
   if (result === "expired" || result === "missing") {
@@ -50,7 +50,7 @@ function resolutionNotice(action: MemorySuggestionAction, result: MemorySuggesti
   };
 }
 
-const UNDO_NOTICES: Record<PersonalDataUndoOutcome["kind"], MemorySuggestionNotice> = {
+export const UNDO_NOTICES: Record<PersonalDataUndoOutcome["kind"], MemorySuggestionNotice> = {
   undone: { tone: "info", text: "Cambio deshecho. El dato vuelve a estar como antes." },
   replayed: { tone: "info", text: "Ese cambio ya estaba deshecho." },
   missing: { tone: "error", text: "Ese cambio ya no se puede deshacer: ya se deshizo o han pasado 7 días." },

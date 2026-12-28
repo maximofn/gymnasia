@@ -9,6 +9,7 @@
  */
 import { excludeLocalDisclosureMessages } from "./aiTransparency";
 import type { ChatMessage } from "./chatModel";
+import { memorySuggestionContextNote, memorySuggestionIdOf } from "./chatQuestions";
 
 /** Ocupa el sitio del mensaje frenado, para que los turnos sigan alternando. */
 export const STOPPED_MESSAGE_NOTE =
@@ -50,11 +51,37 @@ function placeholder(message: ChatMessage, content: string): ChatMessage {
   };
 }
 
+/**
+ * Las preguntas de la app sobre la memoria no son respuestas de Coach: viajan
+ * como nota en el siguiente mensaje del usuario. Sueltas podrían abrir la
+ * conversación, y Anthropic exige que empiece el usuario.
+ */
+function foldMemorySuggestionQuestions(messages: readonly ChatMessage[]): ChatMessage[] {
+  const folded: ChatMessage[] = [];
+  let notes: string[] = [];
+  for (const message of messages) {
+    if (message.question && memorySuggestionIdOf(message)) {
+      notes.push(memorySuggestionContextNote(message.question));
+    } else if (message.role === "user" && notes.length > 0) {
+      const text = notes.join("\n");
+      folded.push({
+        ...message,
+        content: `${text}\n\n${message.content}`,
+        ...(message.googleInput ? { googleInput: [{ type: "text", text }, ...message.googleInput] } : {}),
+      });
+      notes = [];
+    } else {
+      folded.push(message);
+    }
+  }
+  return folded;
+}
+
 export function messagesForProvider(messages: readonly ChatMessage[]): ChatMessage[] {
   const stoppedIds = new Set(
     messages.filter((_, index) => isStoppedBeforeSending(messages, index)).map((message) => message.id),
   );
-  return excludeLocalDisclosureMessages(messages.map((message, index) => {
+  return foldMemorySuggestionQuestions(excludeLocalDisclosureMessages(messages.map((message, index) => {
     if (stoppedIds.has(message.id)) return placeholder(message, STOPPED_MESSAGE_NOTE);
     if (isStoppedBeforeSending(messages, index - 1)) return placeholder(message, STOPPED_NOTICE_NOTE);
     if (isBlockedResponse(message)) return placeholder(message, message.content);
@@ -65,5 +92,5 @@ export function messagesForProvider(messages: readonly ChatMessage[]): ChatMessa
       return { ...message, question: { ...message.question, answer: { ...answer, text: STOPPED_ANSWER_NOTE } } };
     }
     return message;
-  }));
+  })));
 }

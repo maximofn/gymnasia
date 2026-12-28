@@ -3,6 +3,7 @@
  * mostrar y resolver las sugerencias de memoria): el antes y el después, la
  * pregunta y qué hace cada botón. Sin React, para poder probarlo.
  */
+import { QUESTION_PROMPT_MAX_CHARS } from "./chatQuestions";
 import type { StoredConversations } from "./conversationSearch";
 import { memorySuggestionOperationId } from "./memorySuggestionService";
 import type { MemorySuggestionType, PendingMemorySuggestion } from "./memorySuggestions";
@@ -150,12 +151,8 @@ function questionAndOptions(
   }
 }
 
-/** `null` si ya no están los datos de los que habla. */
-export function presentMemorySuggestion(
-  suggestion: PendingMemorySuggestion,
-  memory: PersonalDataStore,
-  conversations: Pick<StoredConversations, "threads">,
-): MemorySuggestionView | null {
+/** El dato tal como está y como quedaría; `null` si ya no están los afectados. */
+function beforeAndAfter(suggestion: PendingMemorySuggestion, memory: PersonalDataStore) {
   const targets = suggestion.targets.map((target) => memory.fields.find((field) => field.id === target.id));
   if (targets.some((field) => !field)) return null;
   const found = targets as PersonalDataField[];
@@ -171,7 +168,102 @@ export function presentMemorySuggestion(
   const after = suggestion.type === "add"
     ? applied[applied.length - 1]
     : applied.find((field) => field.id === suggestion.targets[0].id);
-  if (!after) return null;
+  return after ? { found, after } : null;
+}
+
+function clip(text: string, max: number): string {
+  const characters = Array.from(text.replace(/\s+/gu, " ").trim());
+  return characters.length <= max ? characters.join("") : `${characters.slice(0, Math.max(0, max - 1)).join("")}…`;
+}
+
+/** Recorta los datos, no la pregunta, para que quepa en una tarjeta del chat. */
+function fitPrompt(build: (...parts: string[]) => string, ...parts: string[]): string {
+  let room = QUESTION_PROMPT_MAX_CHARS - Array.from(build(...parts.map(() => ""))).length;
+  const fitted: string[] = [];
+  // Los cortos primero: lo que no usan queda para los largos.
+  const order = parts.map((_, index) => index).sort((a, b) => parts[a].length - parts[b].length);
+  order.forEach((index, position) => {
+    fitted[index] = clip(parts[index], Math.floor(room / (order.length - position)));
+    room -= Array.from(fitted[index]).length;
+  });
+  return build(...fitted);
+}
+
+/** Pregunta de una corrección cuando solo cambia una cosa; si no, `null`. */
+function correctionPrompt(before: PersonalDataField, after: PersonalDataField): string | null {
+  const name = (field: PersonalDataField) => `${field.key}: ${field.value}`;
+  const changes = {
+    text: before.key !== after.key || before.value !== after.value,
+    description: before.description !== after.description,
+    kind: personalDataKind(before) !== personalDataKind(after),
+    date: before.occurredOn !== after.occurredOn,
+  };
+  const kind = personalDataKind(after);
+  const date = after.occurredOn ? formatMemoryCivilDate(after.occurredOn) : null;
+  if (changes.text) {
+    if (changes.description || changes.kind || changes.date) return null;
+    return fitPrompt(
+      (old, next) => `Tengo apuntado «${old}». ¿Lo cambio por «${next}»?`,
+      name(before), before.key === after.key ? after.value : name(after),
+    );
+  }
+  if (changes.description) {
+    if (changes.kind || changes.date || !after.description) return null;
+    return fitPrompt((old, next) => `Tengo apuntado «${old}». ¿Cambio su explicación por «${next}»?`, name(before), after.description);
+  }
+  if (changes.kind && kind === "event" && date) {
+    return fitPrompt((old) => `Tengo apuntado «${old}». ¿Fue algo puntual del ${date}?`, name(before));
+  }
+  if (changes.kind && kind === "preference" && !changes.date) {
+    return fitPrompt((old) => `Tengo apuntado «${old}». ¿Lo guardo como una preferencia tuya?`, name(before));
+  }
+  if (!changes.kind && changes.date && date) {
+    return fitPrompt((old) => `Tengo apuntado «${old}». ¿Cambio su fecha al ${date}?`, name(before));
+  }
+  return null;
+}
+
+/**
+ * La pregunta para el chat, donde no se ven el antes y el después: tiene que
+ * decir ella sola qué va a cambiar. Si no puede, `null` y se responde en Ajustes.
+ */
+export function chatMemorySuggestionQuestion(
+  suggestion: PendingMemorySuggestion,
+  memory: PersonalDataStore,
+): { prompt: string; options: MemorySuggestionOption[] } | null {
+  const change = beforeAndAfter(suggestion, memory);
+  if (!change) return null;
+  const { found, after } = change;
+  const subject = found[0] ?? after;
+  const text = `${subject.key}: ${subject.value}`;
+  const date = subject.occurredOn ? ` (${formatMemoryCivilDate(subject.occurredOn)})` : "";
+  let prompt: string | null;
+  switch (suggestion.type) {
+    case "add":
+      prompt = fitPrompt((value) => `¿Quieres que recuerde esto? «${value}»${date}`, text);
+      break;
+    case "mark_past":
+      prompt = fitPrompt((value) => `Tengo apuntado: «${value}»${date}. ¿Sigue siendo así?`, text);
+      break;
+    case "merge":
+      prompt = fitPrompt((value) => `Tengo apuntado lo mismo varias veces. ¿Lo junto en «${value}»?`, `${after.key}: ${after.value}`);
+      break;
+    case "correct":
+      prompt = correctionPrompt(found[0], after);
+      break;
+  }
+  return prompt ? { prompt, options: questionAndOptions(suggestion, found).options } : null;
+}
+
+/** `null` si ya no están los datos de los que habla. */
+export function presentMemorySuggestion(
+  suggestion: PendingMemorySuggestion,
+  memory: PersonalDataStore,
+  conversations: Pick<StoredConversations, "threads">,
+): MemorySuggestionView | null {
+  const change = beforeAndAfter(suggestion, memory);
+  if (!change) return null;
+  const { found, after } = change;
   const title = conversations.threads?.find((thread) => thread.id === suggestion.origin.threadId)?.title?.trim();
   return {
     id: suggestion.id,

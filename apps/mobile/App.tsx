@@ -12,6 +12,7 @@ import {
   dismissChatQuestion,
   hasPendingQuestion as threadHasPendingQuestion,
   isQuestionAnswerable,
+  memorySuggestionIdOf,
   questionReplyText,
   withQuestionContext,
   type ChatQuestion,
@@ -378,7 +379,11 @@ import {
   useFoodCatalogRuntime,
   usePersonalFoodsRuntime,
 } from "./controllers/catalogController";
-import { useAiReportController, useChatController } from "./controllers/chatController";
+import {
+  createMemorySuggestionChat,
+  useAiReportController,
+  useChatController,
+} from "./controllers/chatController";
 import { useDietRuntime } from "./controllers/dietController";
 import { useHomeController } from "./controllers/homeController";
 import { useMeasurementsRuntime } from "./controllers/measurementsController";
@@ -1157,6 +1162,9 @@ async function loadPersonalDataUndoJournal(): Promise<{
   return { fields: plainPersonalDataFields(stored.fields), journal: stored.toolUndoJournal };
 }
 
+// La tarjeta del chat se entera de lo que se deshace desde Ajustes o con Coach.
+const personalDataUndoListeners = new Set<(entryId: string) => void>();
+
 async function undoPersonalDataChange(input: {
   entryId: string;
   operationId?: string;
@@ -1167,7 +1175,9 @@ async function undoPersonalDataChange(input: {
     outcome = result.outcome;
     return result.store;
   });
-  return outcome;
+  const settled = outcome as PersonalDataUndoOutcome;
+  if (settled.kind === "undone") for (const listener of [...personalDataUndoListeners]) listener(input.entryId);
+  return settled;
 }
 
 async function clearPersonalDataOperationReceipts(): Promise<void> {
@@ -2407,6 +2417,39 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const chatThinkingLabel = useThinkingLabel(sendingChat);
   const [expandedThinking, setExpandedThinking] = useState<Record<string, boolean>>({});
   const [showByokExplain, setShowByokExplain] = useState(false);
+  // Una sola instancia para el repaso, Ajustes y el chat: la cola que evita
+  // aplicar dos veces la misma sugerencia vive dentro del servicio.
+  const [suggestionService] = useState(() => createMemorySuggestionService({
+    repository: memorySuggestionRepository,
+    memory: personalDataRepository,
+    conversations: async () => ({
+      threads: storeRef.current.threads,
+      messagesByThread: storeRef.current.messagesByThread,
+    }),
+    createId: () => (
+      typeof globalThis.crypto?.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : uid("sugg")
+    ),
+  }));
+  // Conversación a la vista y sin nada en marcha; se rellena en cada render.
+  const idleChatThreadRef = useRef<() => string | null>(() => null);
+  const [suggestionChat] = useState(() => createMemorySuggestionChat({
+    service: suggestionService,
+    suggestions: async () => (await memorySuggestionRepository.read()).suggestions,
+    inspectMemory: personalDataRepository.inspect,
+    undo: (entryId) => undoPersonalDataChange({ entryId }),
+    threads: () => storeRef.current.messagesByThread,
+    updateThreads: (change) => setStore((previous) => {
+      const messagesByThread = change(previous.messagesByThread);
+      return messagesByThread === previous.messagesByThread ? previous : { ...previous, messagesByThread };
+    }),
+    idleThreadId: () => idleChatThreadRef.current(),
+    createId: () => uid("msg"),
+  }));
+  const suggestionChatState = useSyncExternalStore(
+    suggestionChat.subscribe, suggestionChat.getState, suggestionChat.getState,
+  );
   const chatController = useChatController({
     error,
     hasConfiguredProvider: IS_FAKE_PROVIDER_MODE || store.keys.some((key) => key.api_key.trim()),
@@ -2417,6 +2460,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     isSending: sendingChat,
     showByokExplanation: showByokExplain,
     inputBottomPadding: Platform.OS === "android" ? 24 : 16,
+    suggestions: suggestionChatState,
+    undoSuggestion: (messageId) => { void suggestionChat.undo(messageId); },
     changeInput: setChatInput,
     send: () => { void sendMessage(); },
     answerQuestion,
@@ -2785,21 +2830,6 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   activeProviderRef.current = activeProvider;
   const backupBusyRef = useRef(backupBusy);
   backupBusyRef.current = backupBusy;
-  // Una sola instancia para el repaso y para Ajustes: la cola que evita aplicar
-  // dos veces la misma sugerencia vive dentro del servicio.
-  const [suggestionService] = useState(() => createMemorySuggestionService({
-    repository: memorySuggestionRepository,
-    memory: personalDataRepository,
-    conversations: async () => ({
-      threads: storeRef.current.threads,
-      messagesByThread: storeRef.current.messagesByThread,
-    }),
-    createId: () => (
-      typeof globalThis.crypto?.randomUUID === "function"
-        ? globalThis.crypto.randomUUID()
-        : uid("sugg")
-    ),
-  }));
   const [memorySuggestionSource] = useState<MemorySuggestionPanelSource>(() => ({
     service: suggestionService,
     inspectMemory: personalDataRepository.inspect,
@@ -2848,6 +2878,31 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     if (!isHydrated || localStoreRecovery !== null) return;
     void memoryReviewSchedulerRef.current?.triggerStartup();
   }, [isHydrated, localStoreRecovery]);
+  const chatReady = isHydrated && localStoreRecovery === null;
+  const chatConfigured = chatController.model.hasConfiguredProvider;
+  idleChatThreadRef.current = () => (
+    chatReady && chatConfigured && tab === "chat" && workoutAppStateRef.current === "active"
+      && !sendingChatRef.current && !dataDeletionBusyRef.current && backupBusyRef.current === null
+      && chatInput.trim() === ""
+      ? activeThreadId
+      : null
+  );
+  useEffect(() => {
+    if (!chatReady) return;
+    void suggestionChat.sync();
+    // La bandeja cambia al terminar un repaso y al responder en Ajustes.
+    const stop = memorySuggestionRepository.subscribe(() => {
+      void suggestionChat.sync().then(suggestionChat.maybeAsk);
+    });
+    personalDataUndoListeners.add(suggestionChat.undone);
+    return () => {
+      stop();
+      personalDataUndoListeners.delete(suggestionChat.undone);
+    };
+  }, [chatReady, suggestionChat]);
+  useEffect(() => {
+    if (chatReady && chatConfigured && tab === "chat" && activeThreadId) void suggestionChat.maybeAsk();
+  }, [activeThreadId, chatConfigured, chatReady, suggestionChat, tab]);
   const orderedProviderKeys = useMemo(
     () =>
       (["anthropic", "openai", "google", "custom_openai"] as Provider[])
@@ -4778,6 +4833,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       workoutAppStateRef.current = nextAppState;
       if (nextAppState === "active") {
         void memoryReviewSchedulerRef.current?.notifyForeground();
+        void suggestionChat.maybeAsk();
         foregroundRestRecoveryRef.current = true;
         // El usuario puede haber cambiado permisos o ajustes del canal mientras
         // estaba fuera; sin esto el aviso se quedaría obsoleto en pantalla.
@@ -5125,6 +5181,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     if (!question || !isQuestionAnswerable(threadMessages, messageId)) return;
     const text = questionReplyText(question, reply);
     if (text === null) return;
+    // Un botón de una sugerencia de memoria se aplica aquí, sin llamar a la IA.
+    if (reply.kind === "option" && threadMessages.some((message) => (
+      message.id === messageId && memorySuggestionIdOf(message) !== null
+    ))) {
+      void suggestionChat.answerOption(messageId, reply.optionIndex);
+      return;
+    }
     void sendMessage({ text, questionMessageId: messageId, reply });
   }
 
@@ -5133,6 +5196,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     updateThreadMessage(activeThreadId, messageId, (current) => (
       current.question ? { ...current, question: dismissChatQuestion(current.question) } : current
     ));
+    suggestionChat.dismissed(messageId);
   }
 
   async function sendMessage(questionReply?: {
@@ -5160,7 +5224,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         : message
     );
     const markQuestionAnswered = () => {
-      if (questionReply) updateThreadMessage(threadId, questionReply.questionMessageId, answerQuestionInMessage);
+      if (!questionReply) return;
+      updateThreadMessage(threadId, questionReply.questionMessageId, answerQuestionInMessage);
+      void suggestionChat.answeredInWords(questionReply.questionMessageId);
     };
     // Al responder con un botón, lo que haya en el cuadro de texto se conserva.
     const clearComposer = () => {

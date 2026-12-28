@@ -9,12 +9,12 @@ import {
   getAiTransparencyCopy,
 } from "../agent/aiTransparency";
 import { chatRoleLabel } from "../agent/chatModel";
-import { isQuestionAnswerable } from "../agent/chatQuestions";
+import { isQuestionAnswerable, memorySuggestionIdOf } from "../agent/chatQuestions";
 import { ChatExerciseCards } from "../components/ChatExerciseCards";
 import { ChatQuestionCard } from "../components/ChatQuestionCard";
 import { AiIdentityDisclosure, AiIdentityPersistentDisclosure } from "../AiIdentityDisclosure";
 import { AiResponseReportAction } from "../AiResponseReportModal";
-import type { ChatScreenActions, ChatScreenModel } from "../controllers/chatController";
+import { suggestionCardStatus, type ChatScreenActions, type ChatScreenModel } from "../controllers/chatController";
 import { HealthSafetyNotice } from "../HealthSafetyNotice";
 import { shellSurfaceTestId } from "../shell/shellRegistry";
 import { mobileTheme } from "../theme";
@@ -54,6 +54,8 @@ export const ChatScreen = memo(function ChatScreen({
                   </View>
                 );
               }
+              // La pregunta de la app no lleva texto: solo se pinta su tarjeta.
+              const isSuggestion = memorySuggestionIdOf(message) !== null;
               return (
                 <View
                   key={message.id}
@@ -93,38 +95,40 @@ export const ChatScreen = memo(function ChatScreen({
                       ) : null}
                     </Pressable>
                   ) : null}
-                  <View
-                    style={{
-                      borderWidth: 1,
-                      borderColor: message.kind === "technical_error"
-                        ? "rgba(255,122,122,0.55)"
-                        : message.role === "assistant"
-                          ? "rgba(203,255,26,0.45)"
-                          : mobileTheme.color.borderSubtle,
-                      backgroundColor: message.role === "assistant"
-                        ? "rgba(203,255,26,0.08)"
-                        : mobileTheme.color.bgSurface,
-                      borderRadius: mobileTheme.radius.md,
-                      padding: 10,
-                    }}
-                  >
-                    <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>
-                      {chatRoleLabel(message.role)}
-                    </Text>
-                    {message.content.trim() ? (
-                      <Text style={{ color: message.kind === "technical_error" ? "#FF8A8A" : mobileTheme.color.textPrimary, marginTop: 4 }}>
-                        {message.content}
+                  {isSuggestion ? null : (
+                    <View
+                      style={{
+                        borderWidth: 1,
+                        borderColor: message.kind === "technical_error"
+                          ? "rgba(255,122,122,0.55)"
+                          : message.role === "assistant"
+                            ? "rgba(203,255,26,0.45)"
+                            : mobileTheme.color.borderSubtle,
+                        backgroundColor: message.role === "assistant"
+                          ? "rgba(203,255,26,0.08)"
+                          : mobileTheme.color.bgSurface,
+                        borderRadius: mobileTheme.radius.md,
+                        padding: 10,
+                      }}
+                    >
+                      <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>
+                        {chatRoleLabel(message.role)}
                       </Text>
-                    ) : null}
-                    {message.is_streaming ? (
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: message.content.trim() ? 8 : 4 }}>
-                        <ActivityIndicator size="small" color={mobileTheme.color.textSecondary} />
-                        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, fontStyle: "italic" }}>
-                          {`${model.thinkingLabel}...`}
+                      {message.content.trim() ? (
+                        <Text style={{ color: message.kind === "technical_error" ? "#FF8A8A" : mobileTheme.color.textPrimary, marginTop: 4 }}>
+                          {message.content}
                         </Text>
-                      </View>
-                    ) : null}
-                  </View>
+                      ) : null}
+                      {message.is_streaming ? (
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: message.content.trim() ? 8 : 4 }}>
+                          <ActivityIndicator size="small" color={mobileTheme.color.textSecondary} />
+                          <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, fontStyle: "italic" }}>
+                            {`${model.thinkingLabel}...`}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  )}
                   {message.role === "assistant" && message.exercise_cards?.length ? (
                     <ChatExerciseCards cards={message.exercise_cards} testIDPrefix={`chat-message-${message.id}`} />
                   ) : null}
@@ -132,10 +136,12 @@ export const ChatScreen = memo(function ChatScreen({
                     <ChatQuestionCard
                       question={message.question}
                       answerable={isQuestionAnswerable(model.messages, message.id)}
-                      busy={model.isSending}
+                      busy={model.isSending || (isSuggestion && model.suggestions.busy)}
+                      status={suggestionCardStatus(message, model.suggestions)}
                       testIDPrefix={`chat-message-${message.id}`}
                       onAnswer={(reply) => actions.answerQuestion(message.id, reply)}
                       onDismiss={() => actions.dismissQuestion(message.id)}
+                      onUndo={() => actions.undoSuggestion(message.id)}
                     />
                   ) : null}
                   <AiResponseReportAction
