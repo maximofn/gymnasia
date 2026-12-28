@@ -170,7 +170,8 @@ Run from repo root unless noted.
   `arquitectura-agente/README.md`.
 - `.github/workflows/board-reconcile.yml` compara Linear cada seis horas. Estados
   y títulos generan una PR revisable; altas y bajas abren la issue deduplicada de
-  alerta y no aplican cambios parciales. La PR nunca se fusiona sola.
+  alerta y no aplican cambios parciales. La PR nunca se fusiona sola: la fusionas tú
+  (ver «PR que solo actualizan el tablero» en «Commit & Pull Request Guidelines»).
 - Un cambio publicable que llega a `main` ejecuta
   `.github/workflows/board-deploy.yml`: repite los tests, despliega con el entorno
   `Board Production` y exige que el SHA-256 publicado coincida con el local.
@@ -326,6 +327,12 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
 - Pull requests authored by `@maximofn` are authorized automatically. An
   external PR that touches a sensitive path from `.github/prompt-policy.json`
   requires a current-commit approval from `@maximofn`; all merges remain manual.
+- **PR que solo actualizan el tablero: fusiónalas siempre, sin preguntar.** Vale
+  cuando lo único que cambia es `arquitectura-agente/data/board.json`, la haya
+  abierto tú o la conciliación automática, y las comprobaciones están en verde.
+  Al fusionarla el tablero se publica solo; comprueba que ese despliegue termina
+  bien. Si la PR toca cualquier otro fichero, no entra en esta regla. Ver
+  `docs/memory/merge-board-only-prs.md`.
 - If a PR touches build-triggering files under `apps/mobile/**`, ask for explicit
   confirmation before merging: la fusión inicia una compilación Android real.
   **Excepción:** si el mantenedor ya ha pedido subir ese cambio a Google Play, esa

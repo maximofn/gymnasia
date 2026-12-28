@@ -8,3 +8,4 @@
 - [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
 - [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
 - [Móvil Android de pruebas conectado a wallabot](android-test-phone.md) — OnePlus 5 por USB con Gymnasia Staging y las tres claves; probar ahí lo nativo antes de pedírselo al mantenedor
+- [Fusionar las PR que solo tocan el tablero](merge-board-only-prs.md) — siempre y sin preguntar, con las comprobaciones en verde
