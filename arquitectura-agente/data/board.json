@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-27",
+    "updated": "2026-12-28",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1422,7 +1422,7 @@
         {
           "id": "GYM-299",
           "title": "Guardar las sugerencias de memoria de Coach y la fecha de fin de los hechos puntuales",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Primer paso de la consolidación: dónde se guardan las sugerencias, cómo marcar que un hecho puntual ya no vale y un filtro en código que impide proponer órdenes o rasgos estables.",
           "dependsOn": [],
