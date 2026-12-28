@@ -181,7 +181,7 @@
         {
           "id": "GYM-307",
           "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
-          "state": "todo",
+          "state": "in_progress",
           "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
           "dependsOn": [],
           "related": [
@@ -2734,6 +2734,20 @@
           "why": "Permite distinguir un fallo, un cierre de Android y un cierre del usuario sin tener el móvil delante."
         },
         {
+          "title": "Compartir las trazas en un archivo",
+          "tickets": [
+            "GYM-309"
+          ],
+          "why": "Un archivo no se corta al enviarlo, y la app ya tiene instalado lo necesario para compartirlo."
+        },
+        {
+          "title": "Recibir los fallos sin pedirlos",
+          "tickets": [
+            "GYM-310"
+          ],
+          "why": "Amplía el servidor de incidencias que ya existe. Antes hay que decidir cómo da permiso el usuario."
+        },
+        {
           "title": "Instrumentar una sola vez",
           "tickets": [
             "GYM-115"
@@ -2891,6 +2905,31 @@
             "GYM-306",
             "GYM-307",
             "GYM-69"
+          ]
+        },
+        {
+          "id": "GYM-309",
+          "title": "Guardar las trazas en un archivo y compartirlo",
+          "state": "backlog",
+          "summary": "Al copiar y pegar, las trazas largas se cortan. Generar un archivo de texto y abrir el menú de compartir del móvil para enviarlo completo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-310",
+          "title": "Enviar las trazas técnicas de la app a un servidor, anónimas y sin datos personales",
+          "state": "backlog",
+          "summary": "Leer los fallos de la app sin tener que pedir las trazas. Solo sale una lista cerrada de datos técnicos: nunca conversaciones, ejercicios ni identificadores.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-116",
+            "GYM-308",
+            "GYM-107"
           ]
         }
       ]
@@ -4930,6 +4969,8 @@
       "tickets": [
         "GYM-306",
         "GYM-308",
+        "GYM-309",
+        "GYM-310",
         "GYM-115",
         "GYM-116",
         "GYM-47",
