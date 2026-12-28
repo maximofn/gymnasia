@@ -80,6 +80,9 @@ export function verifyArtifactFiles(options) {
     critical: verified.activation.critical,
     policyVersion: verified.bundle.healthSafetyRuntime.policyVersion,
     promptSha256: verified.bundle.prompt.sha256,
+    ...(verified.bundle.memoryReviewPrompt
+      ? { memoryReviewPromptSha256: verified.bundle.memoryReviewPrompt.sha256 }
+      : {}),
     sequence: verified.activation.sequence,
     version: verified.bundle.version,
   };

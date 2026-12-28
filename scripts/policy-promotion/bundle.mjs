@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -75,6 +75,10 @@ export function loadBundleInputs(root = repositoryRoot) {
     "policy/signing/bundle.config.json",
   ));
   const prompt = normalizePrompt(readFileSync(join(root, "prompts", "AGENTS.md"), "utf8"));
+  const memoryReviewPath = join(root, "prompts", "MEMORY_REVIEW.md");
+  const memoryReviewPrompt = existsSync(memoryReviewPath)
+    ? normalizePrompt(readFileSync(memoryReviewPath, "utf8"))
+    : undefined;
   const healthSafetyRuntime = readJson(
     join(root, "policy", "health-safety", "runtime.json"),
     "policy/health-safety/runtime.json",
@@ -83,11 +87,11 @@ export function loadBundleInputs(root = repositoryRoot) {
   for (const tool of config.requiredTools) {
     if (!announcedTools.includes(tool)) throw new Error(`La tool requerida ${tool} no existe en el catálogo móvil.`);
   }
-  return { config, prompt, healthSafetyRuntime, announcedTools };
+  return { config, prompt, memoryReviewPrompt, healthSafetyRuntime, announcedTools };
 }
 
 export function buildCurrentBundle({ issuedAt, root = repositoryRoot } = {}) {
-  const { config, prompt, healthSafetyRuntime, announcedTools } = loadBundleInputs(root);
+  const { config, prompt, memoryReviewPrompt, healthSafetyRuntime, announcedTools } = loadBundleInputs(root);
   const result = createPolicyBundle({
     version: config.version,
     issuedAt,
@@ -95,6 +99,7 @@ export function buildCurrentBundle({ issuedAt, root = repositoryRoot } = {}) {
     minClientProtocol: config.minClientProtocol,
     requiredTools: config.requiredTools,
     prompt,
+    memoryReviewPrompt,
     healthSafetyRuntime,
   });
   parsePolicyBundleBytes(result.bytes, announcedTools);
@@ -142,13 +147,14 @@ export function verifyBundleFiles({ bundlePath, signaturePath, rootsPath, announ
 }
 
 export function verifyBundleAgainstSources(bundle, root = repositoryRoot) {
-  const { config, prompt, healthSafetyRuntime } = loadBundleInputs(root);
+  const { config, prompt, memoryReviewPrompt, healthSafetyRuntime } = loadBundleInputs(root);
   if (
     bundle.version !== config.version
     || bundle.critical !== config.critical
     || bundle.minClientProtocol !== config.minClientProtocol
     || canonicalJson(bundle.requiredTools) !== canonicalJson([...config.requiredTools].sort())
     || bundle.prompt.content !== prompt
+    || (bundle.memoryReviewPrompt?.content ?? undefined) !== memoryReviewPrompt
     || canonicalJson(bundle.healthSafetyRuntime.content) !== canonicalJson(healthSafetyRuntime)
   ) {
     throw new Error("El bundle firmado no corresponde a sus fuentes canónicas.");

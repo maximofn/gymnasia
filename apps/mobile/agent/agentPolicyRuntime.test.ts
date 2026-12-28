@@ -110,5 +110,22 @@ describe("AgentPolicyLease", () => {
     expect(Object.isFrozen(lease.healthSafety.policy.rules)).toBe(true);
     expect(Object.isFrozen(lease.context)).toBe(true);
     expect(Object.isFrozen(lease.context.activation)).toBe(true);
+    expect(lease.memoryReviewPrompt).toBeNull();
+  });
+
+  it("expone e inmoviliza el prompt del repaso del mismo bundle firmado cuando existe", () => {
+    const withReview = resolution();
+    withReview.selection.bundle.memoryReviewPrompt = {
+      content: "review-prompt-content",
+      encoding: "utf-8",
+      sha256: "f".repeat(64),
+    };
+    const lease = createSignedAgentPolicyLease("background", withReview);
+
+    expect(lease.memoryReviewPrompt?.content).toBe("review-prompt-content");
+    expect(lease.memoryReviewPrompt?.sha256).toBe("f".repeat(64));
+    expect(lease.memoryReviewPrompt?.candidate).toBe(lease.context.candidate);
+    expect(lease.memoryReviewPrompt?.source).toBe("remote");
+    expect(Object.isFrozen(lease.memoryReviewPrompt)).toBe(true);
   });
 });

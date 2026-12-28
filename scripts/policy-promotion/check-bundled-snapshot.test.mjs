@@ -91,3 +91,71 @@ test("EAS verifica el snapshot antes de instalar dependencias y compilar Android
   const mobile = JSON.parse(readFileSync(new URL("../../apps/mobile/package.json", import.meta.url)));
   assert.equal(mobile.scripts["eas-build-pre-install"], "node ../../scripts/policy-promotion/check-bundled-snapshot.mjs");
 });
+
+test("verifica el prompt del repaso cuando el bundle firmado lo incluye", () => {
+  const environment = "production";
+  const channel = "Production";
+  const issuedAt = "2026-12-28T00:00:00.000Z";
+  const runtime = { schemaVersion: 1, policyVersion: "2026.08.1", rules: [{ id: "SAFE-1", enabled: true }] };
+  const { bundle, bytes: bundleBytes } = createPolicyBundle({
+    version: "2026.12.10",
+    issuedAt,
+    critical: false,
+    requiredTools: ["search_exercises"],
+    prompt: "Política Coach\n",
+    memoryReviewPrompt: "Política Repaso\n",
+    healthSafetyRuntime: runtime,
+  });
+  const { activation, bytes: activationBytes } = createPolicyActivation({
+    id: `activation-${"b".repeat(32)}`,
+    action: "activate",
+    channel,
+    sequence: 2,
+    bundleId: bundle.id,
+    bundleSha256: sha256Hex(bundleBytes),
+    issuedAt,
+    critical: false,
+  });
+  const snapshot = {
+    schemaVersion: 1,
+    environment,
+    channel,
+    candidate: bundle.id,
+    deploymentId: 2,
+    bundleBody: canonicalJson(bundle),
+    bundleSignature: createSignatureEnvelope(bundleBytes, certificate, signer.privateKeyPkcs8Base64),
+    activationBody: canonicalJson(activation),
+    activationSignature: createSignatureEnvelope(activationBytes, certificate, signer.privateKeyPkcs8Base64),
+  };
+  const input = {
+    environment,
+    trustedRoots,
+    announcedTools: ["search_exercises"],
+    signedModule: literal("BUNDLED_SIGNED_POLICY_PACKAGE", snapshot, " satisfies SignedPolicyPackage"),
+    metadata: {
+      schemaVersion: 2,
+      environment,
+      channel,
+      candidate: bundle.id,
+      sha256: bundle.prompt.sha256,
+      memoryReviewSha256: bundle.memoryReviewPrompt.sha256,
+      bundleSha256: sha256Hex(bundleBytes),
+      runtimePolicySha256: bundle.healthSafetyRuntime.sha256,
+      runtimePolicyVersion: runtime.policyVersion,
+      activationId: activation.id,
+      sequence: 2,
+      deploymentId: 2,
+    },
+    promptModule: literal("BUNDLED_CHAT_SYSTEM_PROMPT", bundle.prompt.content)
+      + literal("BUNDLED_CHAT_SYSTEM_PROMPT_SHA256", bundle.prompt.sha256)
+      + literal("BUNDLED_CHAT_SYSTEM_PROMPT_VERSION", `sha256:${bundle.prompt.sha256}`)
+      + `export const BUNDLED_MEMORY_REVIEW_PROMPT: string | null = ${JSON.stringify(bundle.memoryReviewPrompt.content)};\n`
+      + `export const BUNDLED_MEMORY_REVIEW_PROMPT_SHA256: string | null = ${JSON.stringify(bundle.memoryReviewPrompt.sha256)};\n`
+      + `export const BUNDLED_MEMORY_REVIEW_PROMPT_VERSION: string | null = ${JSON.stringify(`sha256:${bundle.memoryReviewPrompt.sha256}`)};\n`,
+    runtimeModule: renderRuntimePolicyModule(runtime),
+  };
+  assert.equal(verifyBundledSnapshot(input).signed, true);
+
+  const altered = { ...input, promptModule: input.promptModule.replace("Política Repaso", "Alterado") };
+  assert.throws(() => verifyBundledSnapshot(altered), /prompt del repaso.*no corresponde/);
+});
