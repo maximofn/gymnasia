@@ -848,7 +848,9 @@ export {
   memorySourceText,
 } from "./memoryFieldPresentation";
 
-export type MemorySettingsModel = MemoryEditorState;
+export type MemorySettingsModel = MemoryEditorState & {
+  memoryReviewEnabled: boolean;
+};
 
 export type MemorySettingsActions = {
   editField(id: string, property: EditablePersonalDataProperty, value: string): void;
@@ -868,24 +870,33 @@ export type MemorySettingsActions = {
   /** Pide la contraseña con la que cifrar el archivo. */
   exportOriginal(): void;
   deleteOriginal(): void;
+  setMemoryReviewEnabled(enabled: boolean): void;
 };
 
 export function useMemorySettingsRuntime(input: {
   active: boolean;
   storage: MemoryEditorStorage & { subscribe(listener: () => void): () => void };
+  memoryReviewEnabled: boolean;
+  setMemoryReviewEnabled(enabled: boolean): void;
   confirmClear(onConfirm: () => void): void;
   exportOriginal(): void;
 }): {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
-  const { active, storage } = input;
+  const { active, storage, memoryReviewEnabled } = input;
   const exportOriginalRef = useRef(input.exportOriginal);
   exportOriginalRef.current = input.exportOriginal;
   const confirmClearRef = useRef(input.confirmClear);
   confirmClearRef.current = input.confirmClear;
+  const setMemoryReviewEnabledRef = useRef(input.setMemoryReviewEnabled);
+  setMemoryReviewEnabledRef.current = input.setMemoryReviewEnabled;
   const editor = useMemo(() => createMemoryEditor(storage), [storage]);
-  const model = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+  const editorModel = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+  const model = useMemo<MemorySettingsModel>(
+    () => ({ ...editorModel, memoryReviewEnabled }),
+    [editorModel, memoryReviewEnabled],
+  );
 
   useEffect(() => storage.subscribe(() => { void editor.refresh(); }), [editor, storage]);
 
@@ -912,6 +923,7 @@ export function useMemorySettingsRuntime(input: {
     resolveDamage: (action) => { void editor.resolveDamage(action); },
     exportOriginal: () => exportOriginalRef.current(),
     deleteOriginal: () => { void editor.deleteOriginal(); },
+    setMemoryReviewEnabled: (enabled) => setMemoryReviewEnabledRef.current(enabled),
   }), [editor]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);

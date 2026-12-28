@@ -24,6 +24,7 @@ const userPreferencesArbitrary: fc.Arbitrary<UserPreferences> = fc.record({
     vibrate: fc.boolean(),
     soundKey: fc.constantFrom(...USER_PREFERENCES_NOTIFICATION_SOUNDS),
   }),
+  memoryReviewEnabled: fc.boolean(),
 });
 
 function expectHumanReadable(preferences: UserPreferences): void {
@@ -49,7 +50,10 @@ describe("buildUserPreferencesPanelModel", () => {
       { key: "chartPeriod", label: "Vista del gráfico", value: "3 meses" },
       { key: "chartMetric", label: "Métrica del gráfico", value: "Peso" },
     ]);
-    expect(model.notes).toEqual(["Las notificaciones se configuran en la pestaña Notificaciones."]);
+    expect(model.notes).toEqual([
+      "Las notificaciones se configuran en la pestaña Notificaciones.",
+      "El repaso de conversaciones se configura en la pestaña Memoria.",
+    ]);
     expectHumanReadable(createDefaultUserPreferences());
   });
 

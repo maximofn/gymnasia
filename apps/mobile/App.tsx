@@ -76,7 +76,17 @@ import {
 } from "./agent/personalData";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
 import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
-import { expirePendingMemorySuggestions, resetMemorySuggestions } from "./agent/memorySuggestionService";
+import {
+  createMemorySuggestionService,
+  expirePendingMemorySuggestions,
+  resetMemorySuggestions,
+} from "./agent/memorySuggestionService";
+import { requestMemoryReview } from "./agent/memoryReviewClient";
+import { memoryReviewTracePayload } from "./agent/memoryReviewMetrics";
+import {
+  createMemoryReviewScheduler,
+  type MemoryReviewScheduler,
+} from "./agent/memoryReviewScheduler";
 import type { ToolUndoEntry } from "./agent/toolUndoJournal";
 import {
   createDetailedAgentToolExecutor,
@@ -2390,6 +2400,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [sendingChat, setSendingChat] = useState(false);
+  const sendingChatRef = useRef(sendingChat);
+  sendingChatRef.current = sendingChat;
   const chatThinkingLabel = useThinkingLabel(sendingChat);
   const [expandedThinking, setExpandedThinking] = useState<Record<string, boolean>>({});
   const [showByokExplain, setShowByokExplain] = useState(false);
@@ -2534,6 +2546,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   });
   const userPrefs = userPreferencesRuntime.preferences;
   const setUserPrefs = userPreferencesRuntime.update;
+  const userPrefsRef = useRef(userPrefs);
+  userPrefsRef.current = userPrefs;
   const [alarmHealth, setAlarmHealth] = useState<AlarmHealth>({ ...DEFAULT_ALARM_HEALTH });
   // null = aún no comprobado. Diferenciarlo de false evita alarmar al usuario
   // antes de saber nada.
@@ -2765,6 +2779,61 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     },
     [store.keys, store.chatProvider],
   );
+  const activeProviderRef = useRef(activeProvider);
+  activeProviderRef.current = activeProvider;
+  const backupBusyRef = useRef(backupBusy);
+  backupBusyRef.current = backupBusy;
+  const memoryReviewSchedulerRef = useRef<MemoryReviewScheduler | null>(null);
+  if (!memoryReviewSchedulerRef.current) {
+    const suggestionService = createMemorySuggestionService({
+      repository: memorySuggestionRepository,
+      memory: personalDataRepository,
+      conversations: async () => ({
+        threads: storeRef.current.threads,
+        messagesByThread: storeRef.current.messagesByThread,
+      }),
+      createId: () => (
+        typeof globalThis.crypto?.randomUUID === "function"
+          ? globalThis.crypto.randomUUID()
+          : uid("sugg")
+      ),
+    });
+    memoryReviewSchedulerRef.current = createMemoryReviewScheduler({
+      isEnabled: () => userPrefsRef.current.memoryReviewEnabled,
+      isForeground: () => workoutAppStateRef.current === "active",
+      isCoachBusy: () => sendingChatRef.current || dataDeletionBusyRef.current || backupBusyRef.current !== null,
+      getProvider: () => activeProviderRef.current,
+      getPrompt: async () => (await acquireAgentPolicyLease("background")).memoryReviewPrompt?.content ?? null,
+      readConversations: async () => ({
+        threads: storeRef.current.threads,
+        messagesByThread: storeRef.current.messagesByThread,
+      }),
+      readMemory: () => personalDataRepository.read(),
+      readCursors: async () => (await memorySuggestionRepository.read()).cursors,
+      propose: (inputs, cursors) => suggestionService.propose(inputs, cursors),
+      requestReview: (provider, systemPrompt, payload) => requestMemoryReview(
+        provider,
+        systemPrompt,
+        payload,
+        {
+          platform: Platform.OS,
+          environment: RUNTIME_ENVIRONMENT.environment,
+          googleFixturePort: Constants.expoConfig?.extra?.googleFixturePort,
+          anthropicWebProxyUrl: anthropicWebProxyUrl("/chat/providers/anthropic/messages"),
+        },
+      ),
+      onMetric: (event) => {
+        void pushTrace("memoryReview", event.outcome, memoryReviewTracePayload(event));
+      },
+    });
+  }
+  useEffect(() => () => {
+    memoryReviewSchedulerRef.current?.dispose();
+  }, []);
+  useEffect(() => {
+    if (!isHydrated || localStoreRecovery !== null) return;
+    void memoryReviewSchedulerRef.current?.triggerStartup();
+  }, [isHydrated, localStoreRecovery]);
   const orderedProviderKeys = useMemo(
     () =>
       (["anthropic", "openai", "google", "custom_openai"] as Provider[])
@@ -3025,6 +3094,11 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const memorySettingsRuntime = useMemorySettingsRuntime({
     active: tab === "settings" && settingsTab === "memory",
     storage: MEMORY_EDITOR_STORAGE,
+    memoryReviewEnabled: userPrefs.memoryReviewEnabled,
+    setMemoryReviewEnabled: (enabled) => {
+      if (!enabled) memoryReviewSchedulerRef.current?.invalidate();
+      setUserPrefs((prev) => ({ ...prev, memoryReviewEnabled: enabled }));
+    },
     exportOriginal: () => {
       setPortablePasswordError(null);
       setPortablePasswordRequest({ kind: "memory-export" });
@@ -4687,6 +4761,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     const subscription = AppState.addEventListener("change", async (nextAppState) => {
       workoutAppStateRef.current = nextAppState;
       if (nextAppState === "active") {
+        void memoryReviewSchedulerRef.current?.notifyForeground();
         foregroundRestRecoveryRef.current = true;
         // El usuario puede haber cambiado permisos o ajustes del canal mientras
         // estaba fuera; sin esto el aviso se quedaría obsoleto en pantalla.
@@ -4748,6 +4823,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         }
       }
       if (/inactive|background/.test(nextAppState)) {
+        memoryReviewSchedulerRef.current?.notifyBackground();
         const current = activeWorkoutSessionRef.current;
         if (current) {
           const result = reconcileWorkoutSessionClock(current, Date.now());
@@ -5351,7 +5427,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       }));
       setExpandedThinking((prev) => ({ ...prev, [assistantMessageId]: false }));
     } finally {
+      sendingChatRef.current = false;
       setSendingChat(false);
+      memoryReviewSchedulerRef.current?.notifyConversationActivity();
     }
   }
 
@@ -5849,6 +5927,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
+      memoryReviewSchedulerRef.current?.invalidate();
       const suggestionsReset = await resetMemorySuggestions(memorySuggestionRepository, mergedStore)
         .then(() => true, () => false);
 
@@ -8802,9 +8881,12 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       tasks.push({
         id: "memory-suggestions",
         label: "Sugerencias de memoria del coach",
-        delete: () => memorySuggestionRepository.exclusive(
-          () => AsyncStorage.removeItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
-        ),
+        delete: () => {
+          memoryReviewSchedulerRef.current?.invalidate();
+          return memorySuggestionRepository.exclusive(
+            () => AsyncStorage.removeItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
+          );
+        },
         verify: async () => (await AsyncStorage.getItem(MEMORY_SUGGESTIONS_STORAGE_KEY)) === null,
       });
       tasks.push({

@@ -59,6 +59,10 @@ const USER_PREFERENCE_PRESENTERS: Readonly<Record<keyof UserPreferences, UserPre
     kind: "elsewhere",
     note: "Las notificaciones se configuran en la pestaña Notificaciones.",
   },
+  memoryReviewEnabled: {
+    kind: "elsewhere",
+    note: "El repaso de conversaciones se configura en la pestaña Memoria.",
+  },
 };
 
 export const USER_PREFERENCE_PRESENTED_KEYS = Object.freeze(

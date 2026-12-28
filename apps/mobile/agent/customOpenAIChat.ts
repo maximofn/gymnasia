@@ -23,6 +23,7 @@ export type ChatCompletionTool = {
 export type ChatCompletionResult = {
   content: string;
   toolCalls: ChatCompletionToolCall[];
+  usage?: { inputTokens: number | null; outputTokens: number | null };
 };
 
 export class CustomOpenAIError extends Error {
@@ -76,6 +77,7 @@ function parseToolCalls(raw: unknown): ChatCompletionToolCall[] {
 function parseJsonCompletion(raw: unknown): ChatCompletionResult {
   const payload = raw as {
     choices?: Array<{ message?: { content?: unknown; tool_calls?: unknown } }>;
+    usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
   } | null;
   const message = payload?.choices?.[0]?.message;
   if (!message) throw new CustomOpenAIError("El proveedor no devolvió una respuesta Chat Completions válida.");
@@ -84,7 +86,19 @@ function parseJsonCompletion(raw: unknown): ChatCompletionResult {
   if (!content && toolCalls.length === 0) {
     throw new CustomOpenAIError("El modelo no devolvió contenido ni herramientas.");
   }
-  return { content, toolCalls };
+  const promptTokens = typeof payload?.usage?.prompt_tokens === "number" && Number.isFinite(payload.usage.prompt_tokens)
+    ? payload.usage.prompt_tokens
+    : null;
+  const completionTokens = typeof payload?.usage?.completion_tokens === "number" && Number.isFinite(payload.usage.completion_tokens)
+    ? payload.usage.completion_tokens
+    : null;
+  return {
+    content,
+    toolCalls,
+    ...(promptTokens !== null || completionTokens !== null
+      ? { usage: { inputTokens: promptTokens, outputTokens: completionTokens } }
+      : {}),
+  };
 }
 
 function createStreamParser(onContentDelta?: (delta: string) => void) {
