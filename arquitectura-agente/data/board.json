@@ -631,7 +631,7 @@
         {
           "id": "GYM-303",
           "title": "Evitar que una respuesta bloqueada por el filtro sanitario se vuelva a enviar a Google",
-          "state": "todo",
+          "state": "done",
           "summary": "Con Google, la respuesta que el filtro bloquea se le vuelve a enviar en el turno siguiente en lugar del aviso.",
           "baseline": "partial",
           "dependsOn": [],
