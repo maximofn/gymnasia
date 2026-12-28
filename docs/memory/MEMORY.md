@@ -5,6 +5,7 @@
 - [Promoción de política: commit exacto](policy-promotion-exact-commit.md) — actualizar la rama con main ANTES de firmar; un update-branch después invalida la promoción
 - [Aprobar siempre las builds de Production](approve-production-builds.md) — aprobar sin preguntar; fusionar y rechazar siguen siendo del mantenedor
 - [Wallabot: WEL, compilación y articulator](wallabot-gpu-coordination.md) — WEL tiene preferencia; a articulator se le pide pausa antes de compilar y se le avisa al terminar
+- [Escribir a sesiones de T3 en otra máquina](t3-sessions-across-machines.md) — del Mac a wallabot: enlazar con `t3 pair` + `t3 environment link` y usar `t3_thread_send`; `SendMessage` se queda retenido
 - [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
 - [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
 - [Móviles Android de pruebas conectados a wallabot](android-test-phone.md) — OnePlus 5 (Android 10, Gymnasia Staging + tres claves) y OnePlus One (Android 6.0.1, sin Gymnasia); usar siempre `adb -s <serial>` y probar ahí lo nativo antes de pedírselo al mantenedor
