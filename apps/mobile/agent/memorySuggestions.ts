@@ -4,7 +4,8 @@
  * memoria: nada de lo que hay aquí la cambia hasta que el usuario lo acepta.
  */
 
-export const MEMORY_SUGGESTIONS_SCHEMA_VERSION = 1;
+/** La 2 añade el estado `answered` (GYM-301); la 1 se lee igual y se escribe como 2. */
+export const MEMORY_SUGGESTIONS_SCHEMA_VERSION = 2;
 
 export const MEMORY_SUGGESTION_TYPES = ["add", "correct", "mark_past", "merge"] as const;
 export type MemorySuggestionType = (typeof MEMORY_SUGGESTION_TYPES)[number];
@@ -47,7 +48,8 @@ export type PendingMemorySuggestion = Omit<MemorySuggestionCandidate, "origin"> 
 /** De una sugerencia resuelta solo queda la huella: ni la frase ni el cambio. */
 export type ResolvedMemorySuggestion = {
   id: string;
-  status: "accepted" | "rejected" | "expired";
+  /** `answered`: el usuario contestó con texto; la memoria no cambió por ello. */
+  status: "accepted" | "rejected" | "expired" | "answered";
   resolvedAt: string;
   resolvedIn?: MemorySuggestionSurface;
   fingerprints: MemorySuggestionFingerprints;
@@ -125,7 +127,7 @@ function isSuggestion(value: unknown): value is MemorySuggestion {
       && isRecord(value.origin) && isText(value.origin.date)
       && readMemorySuggestionCandidate(value) !== null;
   }
-  return (value.status === "accepted" || value.status === "rejected" || value.status === "expired")
+  return ["accepted", "rejected", "expired", "answered"].includes(value.status as string)
     && isText(value.resolvedAt)
     && isSurface(value.resolvedIn);
 }
@@ -149,7 +151,7 @@ export function inspectMemorySuggestionStore(raw: string | null): MemorySuggesti
     return { status: "future" };
   }
   if (
-    schemaVersion !== MEMORY_SUGGESTIONS_SCHEMA_VERSION
+    (schemaVersion !== 1 && schemaVersion !== MEMORY_SUGGESTIONS_SCHEMA_VERSION)
     || !isRecord(cursors) || !Object.values(cursors).every(isText)
     || !Array.isArray(suggestions) || !suggestions.every(isSuggestion)
   ) {
@@ -157,6 +159,6 @@ export function inspectMemorySuggestionStore(raw: string | null): MemorySuggesti
   }
   return {
     status: "ready",
-    store: { schemaVersion, cursors: cursors as Record<string, string>, suggestions },
+    store: { schemaVersion: MEMORY_SUGGESTIONS_SCHEMA_VERSION, cursors: cursors as Record<string, string>, suggestions },
   };
 }

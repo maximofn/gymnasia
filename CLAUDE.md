@@ -302,6 +302,9 @@ The agent has a deterministic Vitest suite isolated from Expo and provider APIs:
 - memoria del coach dañada E2E: `npm run test:memory-recovery:e2e` (daña la memoria y
   comprueba el aviso, el bloqueo, la exportación cifrada, la recuperación y las copias;
   `MEMORY_RECOVERY_E2E_URL` usa un servidor ya levantado)
+- sugerencias de memoria E2E: `npm run test:memory-suggestions:e2e` (sugerencias sembradas y
+  sin proveedor: aceptar, rechazar, «es algo crónico», deshacer y caducadas en Ajustes →
+  Memoria; `MEMORY_SUGGESTIONS_E2E_SKIP_EXPORT=1` reutiliza `dist/`)
 - data inventory guard rail: `npm run check:data-inventory`, `npm run test:data-inventory`
 - generated privacy policy: `npm run check:legal`, `npm run test:legal`, `npm run sync:legal`
 - mobile type-check: `npm --workspace apps/mobile exec tsc --noEmit`
