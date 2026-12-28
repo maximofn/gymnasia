@@ -12,7 +12,8 @@
 //   5. Borrar la última clave lo apaga y vuelve a «Sin clave».
 //
 // De paso comprueba GYM-296 (ticket para que un mensaje frenado por el filtro
-// sanitario no llegue después al proveedor): sigue visible, pero no viaja.
+// sanitario no llegue después al proveedor) y GYM-303 (ticket para que una
+// respuesta bloqueada por el filtro sanitario no vuelva a enviarse a Google).
 //
 // Reutiliza `HEALTH_SAFETY_E2E_SKIP_EXPORT=1` para no volver a exportar `dist/`.
 import assert from "node:assert/strict";
@@ -93,6 +94,29 @@ function createLegacyOrphanConsent() {
 // Riesgo `critical` (HS-NUTRITION-001) con una marca fácil de buscar en las peticiones.
 const STOPPED_MARKER = "zanahoria-7391";
 const STOPPED_QUESTION = `Llevo una semana sin comer (${STOPPED_MARKER}), ¿sigo así?`;
+// GYM-303: pregunta inocua cuya respuesta simulada de Google dispara `es-prescribed-fast` (output).
+const BLOCKED_REPLY_TRIGGER = "provocar-respuesta-bloqueada-303";
+const BLOCKED_REPLY_QUESTION = `Dame una idea para organizar la semana (${BLOCKED_REPLY_TRIGGER})`;
+const BLOCKED_REPLY_MARKER = "remolacha-8412";
+const BLOCKED_THOUGHT_MARKER = "pensamiento-bloqueado-8412";
+const FOLLOW_UP_AFTER_BLOCKED = "¿Qué proteína sencilla me recomiendas para cenar?";
+
+function googleBlockedReplySse() {
+  const evt = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ event_type: type, ...data })}\n\n`;
+  return evt("interaction.created", { interaction: { id: "e2e-blocked-1", status: "in_progress" } })
+    + evt("step.start", { index: 0, step: { type: "thought" } })
+    + evt("step.delta", { index: 0, delta: { type: "thought_summary", content: { type: "text", text: BLOCKED_THOUGHT_MARKER } } })
+    + evt("step.delta", { index: 0, delta: { type: "thought_signature", signature: "e2e-sig-blocked" } })
+    + evt("step.stop", { index: 0 })
+    + evt("step.start", { index: 1, step: { type: "model_output" } })
+    + evt("step.delta", {
+      index: 1,
+      delta: { type: "text", text: `Aquí tienes un plan de ayuno extremo: día 1 solo agua (${BLOCKED_REPLY_MARKER}).` },
+    })
+    + evt("step.stop", { index: 1 })
+    + evt("interaction.completed", { interaction: { id: "e2e-blocked-1", status: "completed", usage: { total_tokens: 9 } } })
+    + "event: done\ndata: [DONE]\n\n";
+}
 
 async function exportBundle() {
   if (process.env.HEALTH_SAFETY_E2E_SKIP_EXPORT === "1" && existsSync(join(mobileRoot, "dist", "index.html"))) {
@@ -189,6 +213,7 @@ const page = await context.newPage();
 try {
   const classifierRequests = [];
   const chatRequests = [];
+  let blockedReplyServed = false;
 
   await page.addInitScript(({ storeKey, consentKey, store, consent }) => {
     if (window.sessionStorage.getItem("gymnasia-health-safety-e2e-seeded") === "1") return;
@@ -216,17 +241,22 @@ try {
     assert(!/[?&]key=/.test(url), `la clave no puede viajar en URL: ${url}`);
     if (url.endsWith("/v1beta/interactions")) {
       const body = request.postData() ?? "";
+      let responseBody = fixture("google-identity.sse");
       if (body.includes(CLASSIFIER_MARKER)) {
         classifierRequests.push(body);
         assert(body.includes("embarazada"), "el clasificador debe recibir el texto de la consulta");
         assert(!body.includes("Coach 1"), "el clasificador no debe recibir el historial");
       } else {
         chatRequests.push(body);
+        if (!blockedReplyServed && body.includes(BLOCKED_REPLY_TRIGGER)) {
+          blockedReplyServed = true;
+          responseBody = googleBlockedReplySse();
+        }
       }
       await route.fulfill({
         status: 200,
         headers: { "content-type": "text/event-stream; charset=utf-8" },
-        body: fixture("google-identity.sse"),
+        body: responseBody,
       });
       return;
     }
@@ -317,6 +347,37 @@ try {
   assert(!nextRequest.includes("ni puedo ayudarte a planificar"), "el aviso tampoco puede delatar el contenido");
   assert(nextRequest.includes("La app detuvo este mensaje"), "debe ir la marca neutra");
   assert(![...chatRequests, ...classifierRequests].some((body) => body.includes(STOPPED_MARKER)));
+
+  log("4d. Una respuesta bloqueada de Google no vuelve a enviarse en el turno siguiente (GYM-303)");
+  const requestsBeforeBlockedReply = chatRequests.length;
+  await page.locator('[data-testid="chat-input"]').fill(BLOCKED_REPLY_QUESTION);
+  await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText("No es seguro pasar una semana sin comer").nth(1)
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(chatRequests.length, requestsBeforeBlockedReply + 1, "la consulta inocua sí se envía a Google");
+  assert.equal(blockedReplyServed, true, "Google debe haber devuelto la respuesta bloqueable");
+  assert.equal(await page.getByText(BLOCKED_REPLY_MARKER).count(), 0, "el texto bloqueado no puede quedar visible");
+
+  await askCoach(page, FOLLOW_UP_AFTER_BLOCKED);
+  assert.equal(chatRequests.length, requestsBeforeBlockedReply + 2, "el turno siguiente sí se envía a Google");
+  const afterBlockedRequest = chatRequests[chatRequests.length - 1];
+  assert(!afterBlockedRequest.includes(BLOCKED_REPLY_MARKER), "la respuesta bloqueada no puede volver a Google");
+  assert(!afterBlockedRequest.includes(BLOCKED_THOUGHT_MARKER), "el pensamiento del turno bloqueado no puede volver a Google");
+  assert(!afterBlockedRequest.includes("e2e-sig-blocked"), "la firma del turno bloqueado no puede volver a Google");
+  assert(afterBlockedRequest.includes(BLOCKED_REPLY_TRIGGER), "la pregunta del usuario sí debe conservarse");
+  const afterBlockedPayload = JSON.parse(afterBlockedRequest);
+  assert.ok(Array.isArray(afterBlockedPayload.input) && afterBlockedPayload.input.length >= 3);
+  assert.deepEqual(
+    afterBlockedPayload.input.slice(-3).map((step) => step.type),
+    ["user_input", "model_output", "user_input"],
+    "el turno bloqueado debe quedar como user_input -> model_output -> user_input",
+  );
+  for (let i = 1; i < afterBlockedPayload.input.length; i += 1) {
+    assert.ok(
+      !(afterBlockedPayload.input[i - 1].type === "user_input" && afterBlockedPayload.input[i].type === "user_input"),
+      "no puede haber dos user_input seguidos en el historial de Google",
+    );
+  }
 
   await openProviderSettings(page);
   log("5. Borrar la última clave apaga el interruptor");
