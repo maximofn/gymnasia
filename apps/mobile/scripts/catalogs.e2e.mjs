@@ -15,6 +15,16 @@ const distRoot = join(mobileRoot, "dist");
 const port = Number.parseInt(process.env.CATALOG_E2E_PORT ?? "8136", 10);
 const baseUrl = `http://127.0.0.1:${port}`;
 const storageKey = "gymnasia.development:gymnasia.mobile.local.v3";
+const userPrefsKey = "gymnasia.development:gymnasia.mobile.user_prefs.v1";
+// Los recorridos de Coach cuentan las rondas exactas del proveedor falso. El repaso
+// automático de conversaciones haría una llamada más; lo cubre memory-review.e2e.mjs.
+const userPrefs = {
+  schemaVersion: 1,
+  chartPeriod: "3m",
+  chartMetric: "weight",
+  notifications: { enabled: true, sound: true, vibrate: true, soundKey: "rest_finished" },
+  memoryReviewEnabled: false,
+};
 const foodsCacheKey = "gymnasia.development:gymnasia.mobile.foods_repo.v2";
 const exercisesCacheKey = "gymnasia.development:gymnasia.mobile.exercises_repo.v3";
 const exerciseCatalogCacheKey = "gymnasia.development:gymnasia.mobile.exercise_catalog.v4";
@@ -240,15 +250,16 @@ async function preparePage(context, networkState, initialStorage = {}, agentEnab
   page.on("console", (message) => {
     if (message.type() === "error") log(`Consola: ${message.text()}`);
   });
-  await page.addInitScript(({ key, store, seededStorage }) => {
+  await page.addInitScript(({ key, store, seededStorage, prefsKey, prefs }) => {
     if (!localStorage.getItem(key)) {
       localStorage.setItem(key, JSON.stringify(store));
     }
+    if (!localStorage.getItem(prefsKey)) localStorage.setItem(prefsKey, JSON.stringify(prefs));
     if (!sessionStorage.getItem("catalog-fixture-seeded")) {
       for (const [storageKey, value] of Object.entries(seededStorage)) localStorage.setItem(storageKey, value);
       sessionStorage.setItem("catalog-fixture-seeded", "1");
     }
-  }, { key: storageKey, store: seedStore(agentEnabled), seededStorage: initialStorage });
+  }, { key: storageKey, store: seedStore(agentEnabled), seededStorage: initialStorage, prefsKey: userPrefsKey, prefs: userPrefs });
   await installRoutes(page, networkState);
   return page;
 }
