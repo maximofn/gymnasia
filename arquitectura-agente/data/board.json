@@ -1433,7 +1433,7 @@
         {
           "id": "GYM-300",
           "title": "Repasar las conversaciones con el proveedor para proponer cambios en la memoria",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Con la app abierta, Coach relee las conversaciones nuevas y propone cambios sin escribir nada; sus instrucciones van firmadas en prompts/ y se puede apagar en Ajustes.",
           "dependsOn": [
