@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Feather } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type {
   AppliedMemorySuggestionView,
@@ -47,29 +47,16 @@ export const MemorySuggestionList = memo(function MemorySuggestionList({
   pending,
   applied,
   busy,
-  notice,
-  noticeArea,
   onResolve,
   onUndo,
 }: {
   pending: readonly MemorySuggestionView[];
   applied: readonly AppliedMemorySuggestionView[];
   busy: boolean;
-  notice: { tone: "info" | "error"; text: string } | null;
-  noticeArea: "pending" | "applied";
   onResolve(id: string, action: MemorySuggestionAction): void;
   onUndo(entryId: string): void;
 }) {
-  if (pending.length === 0 && applied.length === 0 && !notice) return null;
-  const noticeText = notice ? (
-    <Text
-      testID="memory-suggestions-notice"
-      accessibilityLiveRegion="polite"
-      style={{ ...secondaryText, color: notice.tone === "error" ? "#FFB0B0" : mobileTheme.color.textPrimary }}
-    >
-      {notice.text}
-    </Text>
-  ) : null;
+  if (pending.length === 0 && applied.length === 0) return null;
   return (
     <View
       testID="memory-suggestions"
@@ -83,7 +70,6 @@ export const MemorySuggestionList = memo(function MemorySuggestionList({
           <Text style={secondaryText}>Salen de lo que has escrito en el chat. Nada cambia hasta que respondas.</Text>
         </View>
       ) : null}
-      {noticeArea === "pending" ? noticeText : null}
       {pending.map((suggestion, index) => (
         <View key={suggestion.id} testID={`memory-suggestion-${index}`} style={cardStyle}>
           <Text style={{ color: mobileTheme.color.textPrimary, fontSize: 15, lineHeight: 21, fontWeight: "700" }}>{suggestion.question}</Text>
@@ -112,7 +98,6 @@ export const MemorySuggestionList = memo(function MemorySuggestionList({
           Aplicadas hace poco
         </Text>
       ) : null}
-      {noticeArea === "applied" ? noticeText : null}
       {applied.map((change, index) => (
         <View key={change.entryId} testID={`memory-applied-${index}`} style={cardStyle}>
           {change.before.length > 0 ? <FieldList title="Antes" fields={change.before} /> : null}
@@ -132,3 +117,29 @@ export const MemorySuggestionList = memo(function MemorySuggestionList({
     </View>
   );
 });
+
+/**
+ * Resultado de la última respuesta. Va fuera de la zona que se desplaza: al
+ * resolver una sugerencia la lista se encoge y dentro quedaría fuera de la vista.
+ */
+export function MemorySuggestionNoticeBar({ notice, onDismiss }: {
+  notice: { tone: "info" | "error"; text: string } | null;
+  onDismiss(): void;
+}) {
+  if (!notice) return null;
+  const failed = notice.tone === "error";
+  return (
+    <View
+      testID="memory-suggestions-notice"
+      style={{ ...cardStyle, flexDirection: "row", alignItems: "center", marginHorizontal: mobileTheme.spacing[4], marginBottom: 8 }}
+    >
+      <Feather name={failed ? "alert-circle" : "check-circle"} size={18} color={failed ? "#FFB0B0" : mobileTheme.color.brandPrimary} />
+      <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: failed ? "#FFB0B0" : mobileTheme.color.textPrimary, fontSize: 13, lineHeight: 18 }}>
+        {notice.text}
+      </Text>
+      <Pressable testID="memory-suggestions-notice-close" accessibilityRole="button" accessibilityLabel="Cerrar aviso" hitSlop={13} onPress={onDismiss}>
+        <Feather name="x" size={18} color={mobileTheme.color.textSecondary} />
+      </Pressable>
+    </View>
+  );
+}

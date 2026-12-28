@@ -21,8 +21,6 @@ export type MemorySuggestionPanelState = {
   /** Hay una respuesta guardándose: los botones esperan. */
   busy: boolean;
   notice: MemorySuggestionNotice | null;
-  /** Junto a qué lista va el aviso: la del botón que se pulsó. */
-  noticeArea: "pending" | "applied";
 };
 
 export type MemorySuggestionPanelSource = {
@@ -62,7 +60,7 @@ const UNDO_NOTICES: Record<PersonalDataUndoOutcome["kind"], MemorySuggestionNoti
 export function createMemorySuggestionPanel(source: MemorySuggestionPanelSource) {
   const listeners = new Set<() => void>();
   const now = source.now ?? Date.now;
-  let state: MemorySuggestionPanelState = { pending: [], applied: [], busy: false, notice: null, noticeArea: "pending" };
+  let state: MemorySuggestionPanelState = { pending: [], applied: [], busy: false, notice: null };
   let loadSequence = 0;
 
   function set(next: Partial<MemorySuggestionPanelState>): void {
@@ -88,9 +86,9 @@ export function createMemorySuggestionPanel(source: MemorySuggestionPanelSource)
       : { pending: [], applied: [] });
   }
 
-  async function run(noticeArea: MemorySuggestionPanelState["noticeArea"], work: () => Promise<MemorySuggestionNotice>): Promise<void> {
+  async function run(work: () => Promise<MemorySuggestionNotice>): Promise<void> {
     if (state.busy) return;
-    set({ busy: true, notice: null, noticeArea });
+    set({ busy: true, notice: null });
     const notice = await work().catch(() => FAILED);
     await refresh().catch(() => undefined);
     set({ busy: false, notice });
@@ -104,7 +102,7 @@ export function createMemorySuggestionPanel(source: MemorySuggestionPanelSource)
     },
     refresh,
     clearNotice: () => { if (state.notice) set({ notice: null }); },
-    resolve: (id: string, action: MemorySuggestionAction) => run("pending", async () => {
+    resolve: (id: string, action: MemorySuggestionAction) => run(async () => {
       const { service } = source;
       const result = action === "reject"
         ? await service.reject(id, "settings")
@@ -113,6 +111,6 @@ export function createMemorySuggestionPanel(source: MemorySuggestionPanelSource)
           : await service.accept(id, "settings");
       return resolutionNotice(action, result);
     }),
-    undo: (entryId: string) => run("applied", async () => UNDO_NOTICES[(await source.undo(entryId)).kind]),
+    undo: (entryId: string) => run(async () => UNDO_NOTICES[(await source.undo(entryId)).kind]),
   };
 }

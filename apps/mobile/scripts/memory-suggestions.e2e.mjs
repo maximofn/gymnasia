@@ -169,11 +169,21 @@ async function main() {
     const card = (question) => page.locator('[data-testid^="memory-suggestion-"]').filter({ hasText: question }).first();
     const button = (scope, name) => scope.getByRole("button", { name, exact: true });
     const pendingCount = (count) => page.getByText(`Sugerencias de Coach (${count})`).waitFor({ timeout: 15_000 });
-    const notice = (text) => page.getByTestId("memory-suggestions-notice").filter({ hasText: text }).waitFor({ timeout: 15_000 });
+    // Al responder, la lista se encoge: el aviso tiene que verse sin desplazarse.
+    const notice = async (text) => {
+      const bar = page.getByTestId("memory-suggestions-notice").filter({ hasText: text });
+      await bar.waitFor({ timeout: 15_000 });
+      const { y, height } = await bar.boundingBox();
+      assert(y >= 0 && y + height <= page.viewportSize().height, `El aviso «${text}» queda fuera de la vista.`);
+      assert.equal(await bar.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      }), true, `Algo tapa el aviso «${text}».`);
+    };
     const screenshot = async (name) => {
       const directory = process.env.MEMORY_SUGGESTIONS_E2E_SCREENSHOTS;
       if (!directory) return;
-      await page.getByTestId("memory-suggestions").screenshot({ path: join(directory, `${name}.png`) });
+      await page.screenshot({ path: join(directory, `${name}.png`) });
     };
     async function openMemory() {
       await page.goto(server.baseUrl, { waitUntil: "domcontentloaded" });
@@ -233,6 +243,8 @@ async function main() {
     await page.waitForFunction((key) => localStorage.getItem(key)?.includes("Hombro operado"), PERSONAL_DATA_KEY);
     await page.getByTestId("memory-applied-0-undo").click();
     await notice("ha cambiado después");
+    await page.getByTestId("memory-suggestions-notice-close").click();
+    await page.getByTestId("memory-suggestions-notice").waitFor({ state: "detached" });
     assert.equal((await memoryOf("Hombro")).value, "Hombro operado");
 
     logStep("Editar el dato a mano retira la sugerencia que hablaba de él");

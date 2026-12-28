@@ -409,6 +409,7 @@ import {
   type MemorySuggestionPanelSource,
   type SettingsTabKey,
 } from "./controllers/settingsController";
+import { MemorySuggestionNoticeBar } from "./components/MemorySuggestionList";
 import {
   BackupImportConfirmation,
   ActiveSessionMiniBar,
@@ -9355,6 +9356,12 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}>
         {tab === "settings" ? (
           <SettingsTabs model={settingsTabsController.model} actions={settingsTabsController.actions} />
+        ) : null}
+        {tab === "settings" && settingsTab === "memory" ? (
+          <MemorySuggestionNoticeBar
+            notice={memorySettingsController.model.suggestions.notice}
+            onDismiss={memorySettingsController.actions.dismissSuggestionNotice}
+          />
         ) : null}
         {tab === "chat" ? (
           <ChatScreen model={chatController.model} actions={chatController.actions} />

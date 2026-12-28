@@ -882,6 +882,7 @@ export type MemorySettingsActions = {
   setMemoryReviewEnabled(enabled: boolean): void;
   resolveSuggestion(id: string, action: MemorySuggestionAction): void;
   undoSuggestion(entryId: string): void;
+  dismissSuggestionNotice(): void;
 };
 
 export function useMemorySettingsRuntime(input: {
@@ -952,6 +953,7 @@ export function useMemorySettingsRuntime(input: {
     setMemoryReviewEnabled: (enabled) => setMemoryReviewEnabledRef.current(enabled),
     resolveSuggestion: (id, action) => { void panel.resolve(id, action); },
     undoSuggestion: (entryId) => { void panel.undo(entryId); },
+    dismissSuggestionNotice: panel.clearNotice,
   }), [editor, panel]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);
