@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v20
-effective_date: 2026-12-27
+version: 2026-12-v21
+effective_date: 2026-12-28
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -88,8 +88,9 @@ All of the following is stored on your device only:
   in the secure keystore, a normal update may keep them encrypted so they can be reused
   if the feature returns. The current version neither reads nor transmits them. “Delete
   all my data” deletes them.
-- **Preferences**: interface and notification settings, and your consent for the
-  optional additional health-safety evaluation.
+- **Preferences**: interface and notification settings, your consent for the
+  optional additional health-safety evaluation, and whether you allow the app to review
+  new conversations to propose memory improvements.
 - **AI provider configuration**: the selected model, the HTTPS base URL if you set up
   an OpenAI-compatible server and, when Anthropic requires it for an identity-linked
   key, the workspace identifier (`wrkspc_…`). The app also stores which provider, model
@@ -209,6 +210,17 @@ catalogue does not make that request. When sent, the request includes:
 - in the food estimator, **the images you provide**, encoded within the request.
 - for Anthropic, the workspace identifier, only when you configured one because the key
   type requires it.
+
+While the **Review conversations to propose improvements** switch in Settings → Memory
+is enabled (on by default) and you have configured a provider key, the app may send a
+separate request **only while open in the foreground** —on startup if unreviewed
+conversations exist, or after a few minutes of pause after talking with Coach, never
+while Coach is replying—. That request sends only new messages since the last review
+that were not stopped by the health-safety filter, together with your current memory
+and today's date, with no write tools. Conversations are sent as historical data to
+propose suggestions that you later approve or reject: the review never modifies your
+memory on its own. If you turn that switch off in Settings → Memory, no request is sent
+to the provider outside your own turns.
 
 If you enable **additional health-safety evaluation** in Settings, the text of a query
 that the local check considers ambiguous may be sent to the provider you are using at

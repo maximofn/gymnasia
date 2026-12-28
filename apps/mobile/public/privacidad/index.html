@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad de Gymnasia</title>
 <meta name="description" content="Qué datos guarda Gymnasia, dónde se almacenan, qué se envía al proveedor de IA que elijas y cómo borrar tus datos o ejercer tus derechos.">
-<meta name="gymnasia-policy-version" content="2026-12-v20">
-<meta name="gymnasia-policy-digest" content="sha256:1c1d8f1b7355298e89f29afbda593f5377e53d227874792a92ba41dec8c88518">
+<meta name="gymnasia-policy-version" content="2026-12-v21">
+<meta name="gymnasia-policy-digest" content="sha256:404b24f606f4560a82bd53592246dd9102b0321e2c55c30c0852baf800257220">
 <link rel="canonical" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="es" href="https://gymnasia.maximofn.com/privacidad">
 <link rel="alternate" hreflang="en" href="https://gymnasia.maximofn.com/privacy">
@@ -55,7 +55,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
 <body>
 <main>
   <h1>Política de privacidad de Gymnasia</h1>
-  <p class="meta">Versión 2026-12-v20 · en vigor desde 2026-12-27 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
+  <p class="meta">Versión 2026-12-v21 · en vigor desde 2026-12-28 · <a href="mailto:maximofn@maximofn.com">maximofn@maximofn.com</a></p>
   <p class="langs"><a href="https://gymnasia.maximofn.com/privacy">English version</a></p>
   <nav>
     <h2>Contenido</h2>
@@ -114,7 +114,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
       <li><strong>Conversaciones con el asistente</strong>: el historial completo de tus hilos de chat, incluidos los mensajes del modelo. Los turnos nuevos de Google conservan además los pasos de respuesta, resúmenes de pensamiento, firmas técnicas, llamadas a herramientas, argumentos y resultados necesarios para continuar el diálogo. Estos datos siguen el borrado y las copias manuales del chat; no contienen la clave API.</li>
       <li><strong>Memoria del asistente</strong>: notas en texto libre que tú o el propio asistente guardáis para recordar cosas entre conversaciones. Puede contener cualquier dato que hayas contado en el chat, incluidos datos de salud. Cada nota puede llevar también su tipo (rasgo, hecho puntual, preferencia o instrucción tuya), el día en que ocurrió si es un hecho puntual, quién la escribió y cuándo, un enlace a la conversación de la que salió y hasta 20 valores anteriores que ya no son ciertos. Lo ves en Configuración → Memoria, donde puedes cambiar el tipo y la fecha y borrar cada valor anterior. Al borrar la actividad, la nota se conserva y su enlace pasa a indicar que la conversación se borró.</li>
       <li><strong>Credenciales heredadas de funciones retiradas</strong>: si una versión anterior guardó credenciales en el llavero seguro, una actualización normal puede conservarlas cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las transmite. «Borrar todos mis datos» las elimina.</li>
-      <li><strong>Preferencias</strong>: ajustes de la interfaz y de las notificaciones, y tu consentimiento para la evaluación adicional opcional de seguridad sanitaria.</li>
+      <li><strong>Preferencias</strong>: ajustes de la interfaz y de las notificaciones, tu consentimiento para la evaluación adicional opcional de seguridad sanitaria y si permites que la app repase tus conversaciones nuevas para proponer mejoras en la memoria.</li>
       <li><strong>Configuración de proveedores de IA</strong>: el modelo elegido, la URL base HTTPS si configuras un servidor compatible con OpenAI y, si Anthropic lo exige para una clave vinculada a identidad, el identificador del workspace (<code>wrkspc_…</code>). También se guarda qué combinación de proveedor, modelo y URL rechazó explícitamente una foto para mostrarte un aviso hasta que cambies la configuración.</li>
       <li><strong>Registro de depuración</strong>: un histórico técnico de hasta 1000 entradas con los avisos de fin de descanso entregados, que incluyen el nombre del ejercicio y el número de serie; eventos técnicos de selección de políticas; y contadores del contexto preparado para Google, como número de intercambios, bytes y cantidad de imágenes antiguas omitidas. Esos diagnósticos de Google no contienen mensajes, imágenes, argumentos de herramientas ni claves. El registro nunca se envía por red; puedes verlo y borrarlo desde Ajustes.</li>
       <li><strong>Copias locales de recuperación</strong>: la aplicación conserva una única copia verificada del estado principal. Si encuentra datos que no puede leer con seguridad, mantiene el payload original en cuarentena para no sobrescribirlo. Ambas copias permanecen solo en el dispositivo y se sustituyen o eliminan al completar la recuperación. Si lo que no se puede leer es la memoria del asistente, se guarda una copia del original antes de recuperarla, vaciarla o sustituirla. Esa copia se conserva hasta que la borres en Configuración → Memoria, donde también puedes exportarla cifrada con una contraseña.</li>
@@ -157,6 +157,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
       <li>en el estimador de comida, <strong>las imágenes que le proporcionas</strong>, codificadas dentro de la petición.</li>
       <li>para Anthropic, el identificador del workspace, únicamente si lo has configurado porque el tipo de clave lo requiere.</li>
     </ul>
+    <p>Si mantienes activado en Configuración → Memoria el interruptor <strong>Repasar conversaciones para proponer mejoras</strong> (activado por defecto) y tienes una clave de proveedor configurada, la aplicación puede enviar una petición separada <strong>solo mientras está abierta en primer plano</strong> —al arrancar si quedan conversaciones sin revisar, o tras unos minutos de pausa después de hablar con Coach, nunca mientras está respondiendo—. Esa petición envía únicamente los mensajes nuevos desde el último repaso que no haya frenado el filtro sanitario junto con tu memoria actual y la fecha de hoy, sin herramientas de escritura. Las conversaciones se envían como datos históricos para proponer sugerencias que después tú apruebas o rechazas: el repaso nunca cambia tu memoria por sí solo. Si apagas ese interruptor en Configuración → Memoria, no sale ninguna petición hacia el proveedor fuera de tus turnos.</p>
     <p>Si activas en Ajustes la <strong>evaluación adicional de seguridad sanitaria</strong>, el texto de una consulta que la comprobación local considera dudosa puede enviarse al proveedor que estés usando en ese momento (el del Coach o el del Estimador) en una petición de clasificación separada antes de generar la respuesta normal. Es un único interruptor para todos los proveedores: solo se puede activar si has guardado la clave de al menos uno, se desactiva solo si borras la última clave, está desactivado por defecto y puedes revocarlo en cualquier momento. Los mensajes que la comprobación local clasifica como riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor, ni entonces ni con tus mensajes siguientes: aunque lo sigas viendo en el chat, en su lugar solo viaja una nota que dice que la app detuvo un mensaje, sin su contenido ni el motivo. Hay una excepción: si la evaluación adicional está activada y es ella la que eleva el riesgo de una consulta dudosa, ese texto ya se habrá enviado una vez para clasificarlo.</p>
     <p>Todas las consultas de generación a Google desactivan el guardado de conversaciones de Interactions mediante <code>store: false</code>. La app vuelve a enviar desde el dispositivo el contexto reciente que cabe dentro de esos límites y no utiliza una conversación almacenada en Google para continuar el diálogo. El historial íntegro sigue guardado en el dispositivo y no se borra al preparar una petición más pequeña. Este ajuste no sustituye los términos generales del proveedor.</p>
     <p>Las peticiones del Coach a OpenAI Responses también usan <code>store: false</code>: la app selecciona el historial en el dispositivo y, durante una consulta con herramientas, reenvía las respuestas y los resultados necesarios para continuar. Los elementos técnicos de razonamiento cifrado se mantienen solo en memoria durante esa consulta; no se muestran ni se guardan en el historial de la app. Este ajuste evita guardar las respuestas como estado de la aplicación en OpenAI, pero no elimina los registros de vigilancia de abusos que OpenAI pueda conservar según la configuración de tu cuenta.</p>
@@ -283,7 +284,7 @@ footer { margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border)
   </section>
 
   <footer>
-    <p>Política de privacidad de Gymnasia · 2026-12-v20 · 2026-12-27</p>
+    <p>Política de privacidad de Gymnasia · 2026-12-v21 · 2026-12-28</p>
   </footer>
 </main>
 </body>
