@@ -36,6 +36,8 @@ export const ChatScreen = memo(function ChatScreen({
           <ScrollView
             ref={scrollRef}
             testID="chat-message-list-main-chat"
+            // Con el teclado abierto, el primer toque ya pulsa el botón de la tarjeta.
+            keyboardShouldPersistTaps="handled"
             style={{ flex: 1 }}
             contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
             showsVerticalScrollIndicator={false}
