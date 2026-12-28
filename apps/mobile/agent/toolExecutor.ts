@@ -50,6 +50,7 @@ import {
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
+import type { ExerciseCatalogSummary } from "../catalogs/exerciseCatalogRuntime";
 import {
   catalogRef,
   linkedCatalog,
@@ -168,6 +169,17 @@ export type ToolExecutionContext = {
     /** Máximo de resultados que devuelve el catálogo; por defecto, 15. */
     limit?: number;
   }) => Promise<ToolExerciseRepoEntry[]>;
+  searchExerciseCatalogSummaries?: (criteria: {
+    query: string;
+    muscleGroup: string;
+    secondaryMuscle: string;
+    equipment: string;
+    difficulty: string;
+    limit?: number;
+  }) => Promise<ExerciseCatalogSummary[]>;
+  resolveExerciseCatalogSummaries?: (
+    summaries: ExerciseCatalogSummary[],
+  ) => Promise<ToolExerciseRepoEntry[]>;
   resolveExerciseCatalogIds?: (ids: string[]) => Promise<ToolExerciseRepoEntry[]>;
   foodCatalogAvailability?: CatalogSearchAvailability;
   exerciseCatalogAvailability?: CatalogSearchAvailability;
@@ -1444,7 +1456,9 @@ const searchExercises: ToolHandler = async (args, context) => {
   const equipment = (args.equipment as string) ?? "";
   const difficulty = (args.difficulty as string) ?? "";
 
-  const applyFilters = (list: ToolExerciseRepoEntry[], nameNeedle: string): ToolExerciseRepoEntry[] => {
+  const applyFilters = <
+    T extends Pick<ToolExerciseRepoEntry, "name" | "muscle_group" | "secondary_muscles" | "equipment" | "difficulty">,
+  >(list: T[], nameNeedle: string): T[] => {
     let filtered = list;
     if (nameNeedle) {
       filtered = filtered.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(nameNeedle));
@@ -1470,41 +1484,77 @@ const searchExercises: ToolHandler = async (args, context) => {
     return filtered;
   };
 
-  const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
-    const found = context.searchExerciseCatalog
-      ? await context.searchExerciseCatalog({
-        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
-      })
-      : [...(context.exercisesRepo ?? [])];
-    return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
-  };
-
-  let results = await lookup(query);
+  let results: ToolExerciseRepoEntry[];
   let matchMode: "exacta" | "por_palabras" = "exacta";
-
-  // La búsqueda literal exige que la frase entera esté en el nombre. Si no
-  // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
-  // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
-  // pierna adelante y atrás» aunque Coach no use el nombre exacto.
   const terms = query.trim() ? significantExerciseSearchTerms(query) : [];
-  if (results.length === 0 && terms.length > 0) {
-    const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
-    let order = 0;
-    for (const term of terms) {
-      for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
-        const key = `${exercise.sourceId}:${exercise.id}`;
-        const current = scored.get(key);
-        if (current) current.score += 1;
-        else scored.set(key, { exercise, score: 1, order: order++ });
-      }
-    }
-    results = [...scored.values()]
-      .sort((left, right) => right.score - left.score || left.order - right.order)
-      .map((entry) => entry.exercise);
-    matchMode = "por_palabras";
-  }
 
-  results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+  if (context.searchExerciseCatalogSummaries && context.resolveExerciseCatalogSummaries) {
+    const lookupSummaries = async (text: string, limit?: number): Promise<ExerciseCatalogSummary[]> => {
+      const found = await context.searchExerciseCatalogSummaries!({
+        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+      });
+      return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+    };
+
+    let summaries = await lookupSummaries(query);
+    // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+    // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+    // coinciden usando los resúmenes antes de cargar las fichas completas.
+    if (summaries.length === 0 && terms.length > 0) {
+      const scored = new Map<string, { summary: ExerciseCatalogSummary; score: number; order: number }>();
+      let order = 0;
+      for (const term of terms) {
+        for (const summary of await lookupSummaries(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+          const key = `${summary.sourceId}:${summary.id}`;
+          const current = scored.get(key);
+          if (current) current.score += 1;
+          else scored.set(key, { summary, score: 1, order: order++ });
+        }
+      }
+      summaries = [...scored.values()]
+        .sort((left, right) => right.score - left.score || left.order - right.order)
+        .map((entry) => entry.summary);
+      matchMode = "por_palabras";
+    }
+
+    const selectedSummaries = summaries.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+    results = selectedSummaries.length > 0
+      ? await context.resolveExerciseCatalogSummaries(selectedSummaries)
+      : [];
+  } else {
+    const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
+      const found = context.searchExerciseCatalog
+        ? await context.searchExerciseCatalog({
+          query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+        })
+        : [...(context.exercisesRepo ?? [])];
+      return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+    };
+
+    results = await lookup(query);
+    // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+    // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+    // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
+    // pierna adelante y atrás» aunque Coach no use el nombre exacto.
+    if (results.length === 0 && terms.length > 0) {
+      const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
+      let order = 0;
+      for (const term of terms) {
+        for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+          const key = `${exercise.sourceId}:${exercise.id}`;
+          const current = scored.get(key);
+          if (current) current.score += 1;
+          else scored.set(key, { exercise, score: 1, order: order++ });
+        }
+      }
+      results = [...scored.values()]
+        .sort((left, right) => right.score - left.score || left.order - right.order)
+        .map((entry) => entry.exercise);
+      matchMode = "por_palabras";
+    }
+
+    results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+  }
   return serializeCatalogSearch(
     context.getExerciseCatalogAvailability?.() ?? context.exerciseCatalogAvailability,
     results.map((exercise) => ({

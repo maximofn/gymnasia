@@ -667,6 +667,8 @@ type ChatProviderCallOptions = StreamingHandlers & {
   };
   exercisesRepo?: ExerciseRepoEntry[];
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"];
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"];
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"];
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"];
   exerciseCatalogAvailability?: CatalogSearchAvailability;
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"];
@@ -1362,6 +1364,8 @@ function createToolExecutionContext(
   exerciseCatalogAvailability?: CatalogSearchAvailability,
   operationId?: string,
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"],
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"],
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"],
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
@@ -1385,6 +1389,8 @@ function createToolExecutionContext(
     exerciseCatalogAvailability,
     operationId,
     searchExerciseCatalog,
+    searchExerciseCatalogSummaries,
+    resolveExerciseCatalogSummaries,
     resolveExerciseCatalogIds,
     getExerciseCatalogAvailability,
     getActiveWorkoutTemplateId,
@@ -1408,6 +1414,8 @@ async function executeChatTool(
   exerciseCatalogAvailability?: CatalogSearchAvailability,
   operationId?: string,
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"],
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"],
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"],
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
@@ -1430,6 +1438,8 @@ async function executeChatTool(
       exerciseCatalogAvailability,
       operationId,
       searchExerciseCatalog,
+      searchExerciseCatalogSummaries,
+      resolveExerciseCatalogSummaries,
       resolveExerciseCatalogIds,
       getExerciseCatalogAvailability,
       getActiveWorkoutTemplateId,
@@ -1931,6 +1941,8 @@ async function callProviderChatAPIWithTools(
           options?.exerciseCatalogAvailability,
           operationId,
           options?.searchExerciseCatalog,
+          options?.searchExerciseCatalogSummaries,
+          options?.resolveExerciseCatalogSummaries,
           options?.resolveExerciseCatalogIds,
           options?.getExerciseCatalogAvailability,
           options?.getActiveWorkoutTemplateId,
@@ -5318,6 +5330,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         { role: "system" as const, content: systemPromptSelection.content },
         ...history,
       ];
+      // Comprueba el índice remoto del catálogo como mucho una vez por mensaje.
+      const exerciseCatalogSession = exerciseCatalogRuntime.actions.createMessageSession();
       for (let attempt = 0; attempt < 3 && !assistantResult; attempt++) {
         try {
           if (attempt > 0) {
@@ -5330,8 +5344,10 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             getFoodCatalogContext: () => foodCatalogContextRef.current,
             exercisesRepo,
             exerciseCatalogAvailability,
-            searchExerciseCatalog: exerciseCatalogRuntime.actions.search,
-            resolveExerciseCatalogIds: exerciseCatalogRuntime.actions.resolveIds,
+            searchExerciseCatalog: exerciseCatalogSession.search,
+            searchExerciseCatalogSummaries: exerciseCatalogSession.searchSummaries,
+            resolveExerciseCatalogSummaries: exerciseCatalogSession.resolveSummaries,
+            resolveExerciseCatalogIds: exerciseCatalogSession.resolveIds,
             getExerciseCatalogAvailability: exerciseCatalogRuntime.actions.currentAvailability,
             getActiveWorkoutTemplateId: () => activeWorkoutSessionRef.current?.template_id ?? null,
             threadId,

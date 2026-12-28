@@ -467,3 +467,190 @@ it("conserva los fragmentos de AsyncStorage y los usa offline cuando la copia se
   expect((await next.search({ query: "curl" })).items[0].id).toBe("e-030");
   expect((await next.resolveByIds(["e-030"])).get("e-030")?.instructions).toBe("Instrucciones 30");
 });
+
+describe("GYM-307 caché en memoria acotada, deduplicación y getEntries", () => {
+  it("búsquedas repetidas y simultáneas leen de disco cada shard y página una sola vez", async () => {
+    const data = fixture("v1");
+    const storage = memoryStorage();
+    const artifacts = memoryStorage();
+    const fetcher = catalogFetcher(data.artifacts, []);
+    const primer = createExerciseCatalogService({
+      storage, artifacts, fetcher, baseUrl: "https://catalog.test", yieldToEventLoop: async () => {},
+    });
+    await primer.open();
+    await primer.search({ query: "curl" });
+    await primer.getEntry({ id: "e-030", page: 1 });
+
+    // Nuevo servicio con caché en memoria fría pero disco ya poblado
+    const diskStorage = memoryStorage(Object.fromEntries(storage.values));
+    const diskArtifacts = memoryStorage(Object.fromEntries(artifacts.values));
+    const service = createExerciseCatalogService({
+      storage: diskStorage,
+      artifacts: diskArtifacts,
+      fetcher: catalogFetcher(data.artifacts, []),
+      baseUrl: "https://catalog.test",
+      yieldToEventLoop: async () => {},
+    });
+    await service.open();
+    // Limpia la caché en memoria forzando un arranque con otro objeto? No: usamos
+    // una versión donde search/63.json y pages/0001.json aún no estaban en memoria
+    // (o medimos sobre un segundo servicio que hace open con storage separado sin legacy).
+    diskArtifacts.getItem.mockClear();
+    diskStorage.getItem.mockClear();
+
+    // 4 búsquedas simultáneas + 4 repetidas secuenciales sobre el mismo shard y página
+    const concurrent = await Promise.all(
+      Array.from({ length: 4 }, () => service.search({ query: "curl" })),
+    );
+    expect(concurrent.every((r) => r.items[0]?.id === "e-030")).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      expect((await service.search({ query: "curl" })).items[0]?.id).toBe("e-030");
+    }
+
+    // Ya estaba en memoria tras initialize/open o se leyó como mucho 1 vez en frío;
+    // nunca 8 veces, y cero lecturas legacy a diskStorage para artefactos existentes.
+    const shardReads = diskArtifacts.getItem.mock.calls.filter(([k]) => k.endsWith(":search/63.json")).length;
+    expect(shardReads).toBeLessThanOrEqual(1);
+    const legacyChecks = diskStorage.getItem.mock.calls.filter(([k]) => k.includes(":artifact:")).length;
+    expect(legacyChecks).toBe(0);
+  });
+
+  it("getEntries agrupa resultados de la misma página y conserva el orden exacto", async () => {
+    const data = fixture("v-entries");
+    const storage = memoryStorage();
+    const artifacts = memoryStorage();
+    const service = createExerciseCatalogService({
+      storage,
+      artifacts,
+      fetcher: catalogFetcher(data.artifacts, []),
+      baseUrl: "https://catalog.test",
+      maxMemoryCacheBytes: 0, // sin caché en memoria para verificar que getEntries solo lee 1 vez cada página
+      yieldToEventLoop: async () => {},
+    });
+    await service.open();
+    artifacts.getItem.mockClear();
+
+    const ordered = await service.getEntries([
+      { id: "e-005", page: 0 },
+      { id: "e-030", page: 1 },
+      { id: "e-002", page: 0 },
+      { id: "e-010", page: 0 },
+    ]);
+
+    expect(ordered.map((e) => e.id)).toEqual(["e-005", "e-030", "e-002", "e-010"]);
+    const page0Reads = artifacts.getItem.mock.calls.filter(([k]) => k.endsWith(":pages/0000.json")).length;
+    expect(page0Reads).toBe(1);
+  });
+
+  it("cambiar de versión invalida la memoria de la versión anterior", async () => {
+    const v1 = fixture("v1");
+    const v2 = fixture("v2");
+    const storage = memoryStorage();
+    const artifacts = memoryStorage();
+    let currentArtifacts = v1.artifacts;
+    const calls: string[] = [];
+    const fetcher = vi.fn(async (url: string) => {
+      const path = url.replace(/^https:\/\/catalog\.test\//, "").split("?")[0];
+      calls.push(path);
+      const value = currentArtifacts[path];
+      return value
+        ? { ok: true, status: 200, text: async () => JSON.stringify(value) }
+        : { ok: false, status: 404, text: async () => "" };
+    });
+
+    const service = createExerciseCatalogService({
+      storage, artifacts, fetcher, baseUrl: "https://catalog.test", yieldToEventLoop: async () => {},
+    });
+    await service.open();
+    expect((await service.search({ query: "curl" })).items[0]?.id).toBe("e-030");
+
+    // Cambia la versión remota
+    currentArtifacts = v2.artifacts;
+    await service.open();
+    calls.length = 0;
+    const res = await service.search({ query: "curl" });
+    expect(res.items[0]?.id).toBe("e-030");
+    // Al cambiar de versión tuvo que pedir el shard de v2, no reutilizar el de v1 en memoria
+    expect(calls).toContain("search/63.json");
+  });
+
+  it("respeta el tamaño máximo de caché en memoria desalojando entradas LRU", async () => {
+    const data = fixture("v-lru");
+    const storage = memoryStorage();
+    const artifacts = memoryStorage();
+    const page1Bytes = JSON.stringify(data.artifacts["pages/0001.json"]).length;
+    const shardBytes = JSON.stringify(data.artifacts["search/63.json"]).length;
+    // Presupuesto que cabe solo 1 de los dos artefactos pequeños, no ambos ni page0
+    const budget = Math.max(page1Bytes, shardBytes) + 16;
+
+    const service = createExerciseCatalogService({
+      storage,
+      artifacts,
+      fetcher: catalogFetcher(data.artifacts, []),
+      baseUrl: "https://catalog.test",
+      maxMemoryCacheBytes: budget,
+      yieldToEventLoop: async () => {},
+    });
+    await service.open();
+    // Descarga ambos a disco primero
+    await service.search({ query: "curl" });
+    await service.getEntry({ id: "e-030", page: 1 });
+    artifacts.getItem.mockClear();
+
+    // Leer page1 desaloja search/63.json (o viceversa) porque no caben ambos
+    await service.getEntry({ id: "e-030", page: 1 });
+    await service.search({ query: "curl" });
+    await service.getEntry({ id: "e-030", page: 1 });
+
+    const page1Reads = artifacts.getItem.mock.calls.filter(([k]) => k.endsWith(":pages/0001.json")).length;
+    const shardReads = artifacts.getItem.mock.calls.filter(([k]) => k.endsWith(":search/63.json")).length;
+    expect(page1Reads).toBeGreaterThanOrEqual(1);
+    expect(shardReads).toBeGreaterThanOrEqual(1);
+  });
+
+  it("open() concurrente deduplica la petición de manifest.json", async () => {
+    const data = fixture("v-open-dedup");
+    const calls: string[] = [];
+    const service = createExerciseCatalogService({
+      storage: memoryStorage(),
+      artifacts: memoryStorage(),
+      fetcher: catalogFetcher(data.artifacts, calls),
+      baseUrl: "https://catalog.test",
+      yieldToEventLoop: async () => {},
+    });
+    await Promise.all([service.open(), service.open(), service.open(), service.open()]);
+    expect(calls.filter((p) => p === "manifest.json")).toHaveLength(1);
+  });
+
+  it("un fichero dañado en disco sigue rechazándose y nunca entra en caché", async () => {
+    const data = fixture("v-corrupt");
+    const storage = memoryStorage();
+    const artifacts = memoryStorage();
+    const service = createExerciseCatalogService({
+      storage,
+      artifacts,
+      fetcher: catalogFetcher(data.artifacts, []),
+      baseUrl: "https://catalog.test",
+      yieldToEventLoop: async () => {},
+    });
+    await service.open();
+    await service.search({ query: "curl" });
+
+    // Corrompe el shard en disco y crea una instancia con memoria fría y red caída
+    const shardKey = `${EXERCISE_CATALOG_V4_CACHE_KEY}:artifact:${data.manifest.catalogVersion}:search/63.json`;
+    artifacts.values.set(shardKey, JSON.stringify({ ...data.artifacts["search/63.json"] as object, shardId: "ff" }));
+
+    const offlineService = createExerciseCatalogService({
+      storage,
+      artifacts,
+      fetcher: async () => ({ ok: false, status: 503, text: async () => "" }),
+      baseUrl: "https://catalog.test",
+      yieldToEventLoop: async () => {},
+    });
+    await offlineService.initialize();
+    const result = await offlineService.search({ query: "curl" });
+    // Rechaza el shard corrupto y cae al modo fallback de páginas cacheadas
+    expect(result.warning).toBe("remote_failed");
+    expect(result.globalCoverage).toBe(false);
+  });
+});
