@@ -177,6 +177,18 @@
             "GYM-18",
             "GYM-230"
           ]
+        },
+        {
+          "id": "GYM-307",
+          "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
+          "state": "todo",
+          "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
+          "dependsOn": [],
+          "related": [
+            "GYM-18",
+            "GYM-304",
+            "GYM-305"
+          ]
         }
       ]
     },
@@ -4543,11 +4555,12 @@
     {
       "id": "rendimiento-interactivo",
       "title": "Prioridad absoluta: recuperar la respuesta inmediata de la app",
-      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal.",
+      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal. GYM-307 (ticket para acelerar la búsqueda de ejercicios de Coach) es lo pendiente más urgente: un usuario real esperó 11 minutos una respuesta.",
       "tickets": [
         "GYM-229",
         "GYM-230",
-        "GYM-231"
+        "GYM-231",
+        "GYM-307"
       ]
     },
     {
