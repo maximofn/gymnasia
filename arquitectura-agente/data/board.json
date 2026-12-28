@@ -177,6 +177,18 @@
             "GYM-18",
             "GYM-230"
           ]
+        },
+        {
+          "id": "GYM-307",
+          "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
+          "state": "todo",
+          "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
+          "dependsOn": [],
+          "related": [
+            "GYM-18",
+            "GYM-304",
+            "GYM-305"
+          ]
         }
       ]
     },
@@ -1699,6 +1711,13 @@
           "why": "Enseña en qué paso está Coach y evita esperas sin fin. El límite reutiliza los momentos seguros para cancelar."
         },
         {
+          "title": "Leer mejor las respuestas",
+          "tickets": [
+            "GYM-284"
+          ],
+          "why": "Mejora visual independiente: negritas y listas en vez de asteriscos."
+        },
+        {
           "title": "Reanudar lo interrumpido",
           "tickets": [
             "GYM-69"
@@ -1904,6 +1923,17 @@
             "GYM-87",
             "GYM-295"
           ]
+        },
+        {
+          "id": "GYM-284",
+          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "state": "backlog",
+          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ],
+          "baseline": "missing"
         }
       ]
     },
@@ -2697,6 +2727,13 @@
           "why": "Mejora pequeña e independiente que facilita diagnosticar los avisos de usuarios reales."
         },
         {
+          "title": "Saber por qué se cerró la app",
+          "tickets": [
+            "GYM-308"
+          ],
+          "why": "Permite distinguir un fallo, un cierre de Android y un cierre del usuario sin tener el móvil delante."
+        },
+        {
           "title": "Instrumentar una sola vez",
           "tickets": [
             "GYM-115"
@@ -2841,6 +2878,19 @@
           "dependsOn": [],
           "related": [
             "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-308",
+          "title": "Guardar en las trazas por qué se cerró la app",
+          "state": "backlog",
+          "summary": "Si la app muere de golpe no puede escribir nada, pero Android 11 y posteriores guardan el motivo: leerlo al volver a abrirla y anotarlo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-307",
+            "GYM-69"
           ]
         }
       ]
@@ -4496,16 +4546,6 @@
           ]
         },
         {
-          "id": "GYM-284",
-          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
-          "state": "backlog",
-          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
-          "dependsOn": [],
-          "related": [
-            "GYM-280"
-          ]
-        },
-        {
           "id": "GYM-290",
           "title": "Resolver las vulnerabilidades de dependencias indirectas del package-lock raíz",
           "state": "done",
@@ -4535,11 +4575,12 @@
     {
       "id": "rendimiento-interactivo",
       "title": "Prioridad absoluta: recuperar la respuesta inmediata de la app",
-      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal.",
+      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal. GYM-307 (ticket para acelerar la búsqueda de ejercicios de Coach) es lo pendiente más urgente: un usuario real esperó 11 minutos una respuesta.",
       "tickets": [
         "GYM-229",
         "GYM-230",
-        "GYM-231"
+        "GYM-231",
+        "GYM-307"
       ]
     },
     {
@@ -4704,6 +4745,7 @@
         "GYM-87",
         "GYM-304",
         "GYM-305",
+        "GYM-284",
         "GYM-222"
       ]
     },
@@ -4887,6 +4929,7 @@
       "why": "Va después de Backend Engineering porque sin el servicio de GYM-107 no hay nada que monitorizar ni a dónde exportar. GYM-115 (OTel) primero porque decide si hay que instrumentar una vez o dos, y eso condiciona todo lo demás. GYM-120 al final: necesita que existan las mediciones, Prometheus y Grafana.",
       "tickets": [
         "GYM-306",
+        "GYM-308",
         "GYM-115",
         "GYM-116",
         "GYM-47",
