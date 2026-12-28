@@ -257,6 +257,58 @@ describe("aceptar, rechazar y deshacer", () => {
   });
 });
 
+describe("es algo crónico y contestar con texto (GYM-301)", () => {
+  it("guarda el hecho puntual como rasgo, con su texto y sin fechas, y se puede deshacer", async () => {
+    const s = setup();
+    const before = plainPersonalDataFields(s.memory().fields);
+    const id = await s.proposeOne(markPast(s));
+    expect(await s.service.acceptAsStable(id, "settings")).toBe("accepted");
+    expect(s.field("Rodilla")).toMatchObject({
+      value: "Le duele la rodilla", kind: "stable", origin: "coach", source: { threadId: "t0", messageId: "m0" },
+    });
+    expect(s.field("Rodilla")).not.toHaveProperty("occurredOn");
+    expect(s.field("Rodilla")).not.toHaveProperty("endedOn");
+    const undone = applyPersonalDataUndo(s.memory(), { entryId: memorySuggestionOperationId(id), now: NOW });
+    expect(plainPersonalDataFields(undone.store.fields)).toEqual(before);
+  });
+
+  it.each(CASES.filter(([type]) => type !== "mark_past"))("no vale para una sugerencia de tipo %s", async (_type, candidate) => {
+    const s = setup();
+    const id = await s.proposeOne(candidate(s));
+    const before = s.memory();
+    await expect(s.service.acceptAsStable(id, "settings")).rejects.toThrow();
+    expect(s.memory()).toBe(before);
+    expect((await s.service.pending()).map((item) => item.id)).toEqual([id]);
+  });
+
+  it("el modelo no puede proponerlo", async () => {
+    const s = setup();
+    expect(await s.proposeOne({ ...markPast(s), type: "mark_stable" as never, change: {} })).toBe("invalid_shape");
+  });
+
+  it("contestar con texto la resuelve sin tocar la memoria ni dejar la frase", async () => {
+    const s = setup();
+    const id = await s.proposeOne(markPast(s));
+    const before = s.memory();
+    expect(await s.service.settleAsAnswered(id)).toBe("answered");
+    expect(s.memory()).toBe(before);
+    expect(s.raw()).not.toContain("ya no me duele");
+    expect(inspectMemorySuggestionStore(s.raw()).status).toBe("ready");
+    expect(await s.service.accept(id, "settings")).toBe("answered");
+    expect(await s.proposeOne(markPast(s))).toBe("duplicate");
+  });
+
+  it("aceptar desde dos sitios a la vez solo la aplica una vez", async () => {
+    const s = setup();
+    const id = await s.proposeOne(add());
+    const results = await Promise.all([
+      s.service.accept(id, "chat"), s.service.reject(id, "settings"), s.service.accept(id, "settings"),
+    ]);
+    expect(results).toEqual(["accepted", "accepted", "accepted"]);
+    expect(s.memory().fields.filter((item) => item.key === "Dieta semana 51")).toHaveLength(1);
+  });
+});
+
 describe("cortes a medias", () => {
   it("si falla antes de escribir la memoria, sigue pendiente y no cambia nada", async () => {
     const s = setup();
@@ -289,7 +341,7 @@ describe("cortes a medias", () => {
 });
 
 describe("almacén, borrado e importación", () => {
-  it.each([["dañada", "{", "damaged"], ["de una versión futura", "{\"schemaVersion\":2}", "future"]])(
+  it.each([["dañada", "{", "damaged"], ["de una versión futura", "{\"schemaVersion\":3}", "future"]])(
     "una bandeja %s no se sobrescribe",
     async (_name, raw, status) => {
       expect(inspectMemorySuggestionStore(raw).status).toBe(status);
@@ -298,6 +350,31 @@ describe("almacén, borrado e importación", () => {
       expect(s.raw()).toBe(raw);
     },
   );
+
+  it("lee una bandeja de la versión 1 sin perder nada y la escribe como 2", async () => {
+    const first = setup();
+    const id = await first.proposeOne(markPast(first));
+    const old = { ...JSON.parse(first.raw()!), schemaVersion: 1, cursors: { t1: "m2" } };
+    const s = setup(FIELDS, JSON.stringify(old));
+    expect(await s.repository.read()).toEqual({ ...old, schemaVersion: 2 });
+    expect(await s.service.accept(id, "settings")).toBe("accepted");
+    expect(JSON.parse(s.raw()!)).toMatchObject({ schemaVersion: 2, cursors: { t1: "m2" } });
+  });
+
+  it("avisa solo cuando algo cambia", async () => {
+    const s = setup();
+    let calls = 0;
+    const stop = s.repository.subscribe(() => { calls += 1; });
+    const id = await s.proposeOne(markPast(s));
+    expect(calls).toBe(1);
+    await s.service.expireStale();
+    expect(calls).toBe(1);
+    await s.service.reject(id, "settings");
+    expect(calls).toBe(2);
+    stop();
+    await s.repository.replace(await s.repository.read());
+    expect(calls).toBe(2);
+  });
 
   it("al borrar toda la memoria caducan las pendientes", async () => {
     const s = setup();
@@ -309,7 +386,7 @@ describe("almacén, borrado e importación", () => {
   it("al importar una copia se vacía y las conversaciones quedan repasadas", async () => {
     const s = setup(FIELDS, "{");
     await resetMemorySuggestions(s.repository, s.conversations);
-    expect(await s.repository.read()).toEqual({ schemaVersion: 1, cursors: { t1: "m2" }, suggestions: [] });
+    expect(await s.repository.read()).toEqual({ schemaVersion: 2, cursors: { t1: "m2" }, suggestions: [] });
   });
 });
 
