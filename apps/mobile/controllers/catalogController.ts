@@ -39,6 +39,13 @@ import type {
 import type { LocalStoreRuntime } from "../persistence/localStoreRuntime";
 import type { AppPlatformServices } from "../platform";
 
+export type ExerciseCatalogMessageSession = {
+  search(criteria: ExerciseSearchCriteria & { limit?: number }): Promise<ExerciseCatalogEntry[]>;
+  searchSummaries(criteria: ExerciseSearchCriteria & { limit?: number }): Promise<ExerciseCatalogSummary[]>;
+  resolveSummaries(summaries: ExerciseCatalogSummary[]): Promise<ExerciseCatalogEntry[]>;
+  resolveIds(ids: string[]): Promise<ExerciseCatalogEntry[]>;
+};
+
 export type ExerciseCatalogRuntime = {
   entries: ExerciseCatalogEntry[];
   availability: CatalogSearchAvailability;
@@ -65,6 +72,7 @@ export type ExerciseCatalogRuntime = {
     choose(summary: ExerciseCatalogSummary): Promise<ExerciseCatalogEntry | null>;
     search(criteria: ExerciseSearchCriteria & { limit?: number }): Promise<ExerciseCatalogEntry[]>;
     resolveIds(ids: string[]): Promise<ExerciseCatalogEntry[]>;
+    createMessageSession(): ExerciseCatalogMessageSession;
     hasExactName(name: string): Promise<{ exact: boolean; globalCoverage: boolean }>;
     currentAvailability(): CatalogSearchAvailability;
   };
@@ -207,8 +215,7 @@ export function useExerciseCatalogRuntime(input: {
     const linked = [...(await service.resolveByIds(linkedExerciseIds())).values()];
     const searched = await Promise.all(unlinkedExerciseNames().map(async (name) => {
       const searchResult = await service.search({ query: name, queryFields: ["name"] }, undefined, 15);
-      const resolved = await Promise.all(searchResult.items.map((item) => service.getEntry(item)));
-      return resolved.filter((entry): entry is ExerciseCatalogEntry => !!entry);
+      return service.getEntries(searchResult.items);
     }));
     mergeResolved([...linked, ...searched.flat()], true);
   }, [getService, linkedExerciseIds, mergeResolved, unlinkedExerciseNames]);
@@ -289,8 +296,7 @@ export function useExerciseCatalogRuntime(input: {
     const nextState = await getService().open();
     applyState(nextState);
     const searchResult = await getService().search({ ...criteria, queryFields: ["name"] }, undefined, limit);
-    const candidates = await Promise.all(searchResult.items.map((item) => getService().getEntry(item)));
-    const resolved = candidates.filter((entry): entry is ExerciseCatalogEntry => !!entry);
+    const resolved = await getService().getEntries(searchResult.items);
     mergeResolved(resolved);
     return resolved;
   }, [applyState, getService, mergeResolved]);
@@ -301,6 +307,49 @@ export function useExerciseCatalogRuntime(input: {
     const resolved = [...(await getService().resolveByIds(ids)).values()];
     mergeResolved(resolved);
     return resolved;
+  }, [applyState, getService, mergeResolved]);
+
+  const createMessageSession = useCallback((): ExerciseCatalogMessageSession => {
+    let openPromise: Promise<ExerciseCatalogState> | null = null;
+    const ensureOpen = (): Promise<ExerciseCatalogState> => {
+      if (!openPromise) {
+        openPromise = getService().open().then((nextState) => {
+          applyState(nextState);
+          return nextState;
+        }).catch((error) => {
+          openPromise = null;
+          throw error;
+        });
+      }
+      return openPromise;
+    };
+    return {
+      searchSummaries: async ({ limit = 15, ...criteria }) => {
+        await ensureOpen();
+        const searchResult = await getService().search({ ...criteria, queryFields: ["name"] }, undefined, limit);
+        return searchResult.items;
+      },
+      resolveSummaries: async (summaries) => {
+        if (summaries.length === 0) return [];
+        await ensureOpen();
+        const resolved = await getService().getEntries(summaries);
+        mergeResolved(resolved);
+        return resolved;
+      },
+      search: async ({ limit = 15, ...criteria }) => {
+        await ensureOpen();
+        const searchResult = await getService().search({ ...criteria, queryFields: ["name"] }, undefined, limit);
+        const resolved = await getService().getEntries(searchResult.items);
+        mergeResolved(resolved);
+        return resolved;
+      },
+      resolveIds: async (ids) => {
+        await ensureOpen();
+        const resolved = [...(await getService().resolveByIds(ids)).values()];
+        mergeResolved(resolved);
+        return resolved;
+      },
+    };
   }, [applyState, getService, mergeResolved]);
 
   const hasExactName = useCallback(async (name: string): Promise<{ exact: boolean; globalCoverage: boolean }> => {
@@ -441,11 +490,13 @@ export function useExerciseCatalogRuntime(input: {
     choose,
     search,
     resolveIds,
+    createMessageSession,
     hasExactName,
     currentAvailability,
   }), [
     choose,
     closePicker,
+    createMessageSession,
     currentAvailability,
     hasExactName,
     loadMore,
