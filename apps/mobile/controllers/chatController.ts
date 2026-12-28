@@ -8,7 +8,10 @@ import {
   type AiReportSurface,
   type AiResponseReportContext,
 } from "../agent/feedbackIssues";
+import type { MemorySuggestionChatState } from "./memorySuggestionChat";
 import type { ScreenController } from "./types";
+
+export { createMemorySuggestionChat, suggestionCardStatus } from "./memorySuggestionChat";
 
 export type ChatScreenModel = {
   error: string | null;
@@ -20,6 +23,8 @@ export type ChatScreenModel = {
   isSending: boolean;
   showByokExplanation: boolean;
   inputBottomPadding: number;
+  /** Preguntas de la app sobre la memoria: qué se puede deshacer y qué falló. */
+  suggestions: MemorySuggestionChatState;
 };
 
 export type ChatScreenActions = {
@@ -27,6 +32,8 @@ export type ChatScreenActions = {
   send(): void;
   answerQuestion(messageId: string, reply: QuestionReply): void;
   dismissQuestion(messageId: string): void;
+  /** Deshace el cambio que se aplicó desde esta pregunta. */
+  undoSuggestion(messageId: string): void;
   toggleThinking(messageId: string): void;
   reportMessage(surface: AiReportSurface, message: ChatMessage, messages: ChatMessage[]): void;
   openProviderSettings(): void;
@@ -38,6 +45,8 @@ type ChatControllerInput = ChatScreenModel & {
   send(): void;
   answerQuestion(messageId: string, reply: QuestionReply): void;
   dismissQuestion(messageId: string): void;
+  /** Deshace el cambio que se aplicó desde esta pregunta. */
+  undoSuggestion(messageId: string): void;
   toggleThinking(messageId: string): void;
   reportMessage(surface: AiReportSurface, message: ChatMessage, messages: ChatMessage[]): void;
   openProviderSettings(): void;
@@ -59,6 +68,7 @@ export function useChatController(
     isSending: input.isSending,
     showByokExplanation: input.showByokExplanation,
     inputBottomPadding: input.inputBottomPadding,
+    suggestions: input.suggestions,
   }), [
     input.error,
     input.expandedThinking,
@@ -68,6 +78,7 @@ export function useChatController(
     input.isSending,
     input.messages,
     input.showByokExplanation,
+    input.suggestions,
     input.thinkingLabel,
   ]);
   const changeInput = useCallback((value: string) => targetsRef.current.changeInput(value), []);
@@ -78,6 +89,10 @@ export function useChatController(
   );
   const dismissQuestion = useCallback(
     (messageId: string) => targetsRef.current.dismissQuestion(messageId),
+    [],
+  );
+  const undoSuggestion = useCallback(
+    (messageId: string) => targetsRef.current.undoSuggestion(messageId),
     [],
   );
   const toggleThinking = useCallback(
@@ -107,6 +122,7 @@ export function useChatController(
     send,
     answerQuestion,
     dismissQuestion,
+    undoSuggestion,
     toggleThinking,
     reportMessage,
     openProviderSettings,
@@ -120,6 +136,7 @@ export function useChatController(
     send,
     toggleByokExplanation,
     toggleThinking,
+    undoSuggestion,
   ]);
   const layers = useMemo(
     () => ({ "byok-explanation": input.showByokExplanation }),

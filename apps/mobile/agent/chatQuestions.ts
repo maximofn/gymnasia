@@ -32,6 +32,10 @@ export type ChatQuestionAnswer = {
   answered_at: string;
 };
 
+/** En qué quedó una pregunta de la app sobre una sugerencia de memoria. */
+export const CHAT_QUESTION_OUTCOMES = ["applied", "kept", "answered", "expired", "undone"] as const;
+export type ChatQuestionOutcome = (typeof CHAT_QUESTION_OUTCOMES)[number];
+
 export type ChatQuestion = {
   id: string;
   prompt: string;
@@ -41,7 +45,26 @@ export type ChatQuestion = {
   origin?: string;
   status: ChatQuestionStatus;
   answer?: ChatQuestionAnswer;
+  /** Solo en las preguntas de la app sobre la memoria. */
+  outcome?: ChatQuestionOutcome;
 };
+
+const SUGGESTION_ORIGIN_PREFIX = "consolidation:";
+
+export function memorySuggestionOrigin(suggestionId: string): string {
+  return `${SUGGESTION_ORIGIN_PREFIX}${suggestionId}`;
+}
+
+/**
+ * Sugerencia de memoria por la que pregunta este mensaje, o `null`. Estas
+ * preguntas las pone la app, no Coach: el mensaje no tiene texto. Exigirlo evita
+ * que una pregunta del modelo pueda hacerse pasar por una de ellas.
+ */
+export function memorySuggestionIdOf(message: { content: string; question?: ChatQuestion }): string | null {
+  const origin = message.question?.origin;
+  if (!origin?.startsWith(SUGGESTION_ORIGIN_PREFIX) || message.content.trim()) return null;
+  return origin.slice(SUGGESTION_ORIGIN_PREFIX.length) || null;
+}
 
 /** Lo mínimo que hace falta de un mensaje para razonar sobre sus preguntas. */
 export type QuestionCarrier = {
@@ -199,6 +222,9 @@ export function normalizeChatQuestion(raw: unknown): ChatQuestion | undefined {
     // Una pregunta «contestada» sin respuesta legible vuelve a estar abierta.
     status: status === "answered" && !answer ? "open" : status,
     ...(answer ? { answer } : {}),
+    ...(CHAT_QUESTION_OUTCOMES.includes(record.outcome as ChatQuestionOutcome)
+      ? { outcome: record.outcome as ChatQuestionOutcome }
+      : {}),
   };
 }
 
@@ -292,6 +318,26 @@ export function questionContextNote(question: ChatQuestion): string {
       ? "el usuario la cerró sin contestar"
       : "sin contestar";
   return `[Pregunta con botones que mostraste al usuario: «${question.prompt}». Opciones: ${options}${freeText}. Estado: ${state}.]`;
+}
+
+/**
+ * Lo que Coach sabe de una pregunta que puso la app. No repite el texto libre:
+ * ya viaja en su propio mensaje, si el filtro sanitario lo dejó salir.
+ */
+export function memorySuggestionContextNote(question: ChatQuestion): string {
+  const chosen = question.answer && question.answer.option_index !== null
+    ? ` El usuario contestó «${question.answer.text}».`
+    : "";
+  const states: Record<ChatQuestionOutcome, string> = {
+    applied: "La app ya aplicó el cambio en la memoria.",
+    kept: "Lo dejó como estaba: la memoria no cambió.",
+    answered: "El usuario contestó con sus propias palabras: la app no cambió la memoria.",
+    expired: "La pregunta dejó de tener sentido y la app no cambió la memoria.",
+    undone: "La app aplicó el cambio y el usuario lo deshizo después.",
+  };
+  const outcome = question.outcome ?? (question.status === "answered" ? "answered" : null);
+  const state = outcome ? states[outcome] : "El usuario no ha contestado: la memoria no cambió.";
+  return `[Nota de la app, no escrita por el usuario: la app le preguntó por un dato de la memoria: «${question.prompt}».${chosen} ${state}]`;
 }
 
 export function withQuestionContext<T extends { content: string; question?: ChatQuestion }>(message: T): T {
