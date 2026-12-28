@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "2026.12.9",
+  "version": "2026.12.10",
   "critical": false,
-  "minClientProtocol": 1,
+  "minClientProtocol": 2,
   "requiredTools": [
     "create_feature_issue",
     "delete_personal_data",
