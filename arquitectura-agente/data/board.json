@@ -1282,9 +1282,14 @@
         {
           "title": "Entrevista inicial",
           "tickets": [
-            "GYM-255"
+            "GYM-255",
+            "GYM-376",
+            "GYM-377",
+            "GYM-378",
+            "GYM-379",
+            "GYM-380"
           ],
-          "why": "Construye el perfil del usuario antes de planificar, apoyándose en todo lo anterior."
+          "why": "Construye el perfil del usuario antes de crear una rutina o una dieta: primero los datos necesarios, después las entrevistas de entrenamiento y de dieta, el resumen confirmado y el artículo."
         }
       ],
       "dependsOn": [],
@@ -1473,12 +1478,11 @@
           "id": "GYM-255",
           "title": "Entrevista inicial para construir el perfil del usuario antes de planificar",
           "state": "backlog",
-          "summary": "Cuando la memoria personal esté bien estructurada, el Coach hace una entrevista inicial: reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan y guarda un perfil confirmado que luego reciben todas las arquitecturas de planificación.",
+          "summary": "Antes de crear una rutina o una dieta, Coach reutiliza lo que ya sabe, pregunta solo lo que falta para ese plan y guarda un perfil que el usuario confirma. Dividido en cinco partes: GYM-376 a GYM-380.",
           "baseline": "missing",
           "dependsOn": [
             "GYM-151",
             "GYM-152",
-            "GYM-26",
             "GYM-267",
             "GYM-269",
             "GYM-279",
@@ -1488,7 +1492,80 @@
             "GYM-25",
             "GYM-139",
             "GYM-143",
-            "GYM-242"
+            "GYM-242",
+            "GYM-26"
+          ]
+        },
+        {
+          "id": "GYM-376",
+          "title": "Definir qué datos necesita Coach para una rutina o una dieta y detectar los que faltan",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Fija los datos mínimos de entrenamiento y de dieta, mira cuáles conoce ya la app y elige la siguiente pregunta. Un dato omitido nunca se toma por «no tiene».",
+          "dependsOn": [],
+          "related": [
+            "GYM-255",
+            "GYM-139",
+            "GYM-267",
+            "GYM-269"
+          ]
+        },
+        {
+          "id": "GYM-377",
+          "title": "Entrevista de entrenamiento: preguntar lo que falta antes de proponer una rutina",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Ante «hazme una rutina», Coach pregunta solo lo que falta; la entrevista admite omisiones y continúa tras cerrar la app.",
+          "dependsOn": [
+            "GYM-376"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-143",
+            "GYM-288"
+          ]
+        },
+        {
+          "id": "GYM-378",
+          "title": "Entrevista de dieta: preguntar lo que falta antes de proponer un plan de comidas",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Antes de proponer comidas, Coach conoce objetivo, alergias, tipo de alimentación, gustos, horarios y medios para cocinar.",
+          "dependsOn": [
+            "GYM-376",
+            "GYM-377"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-143"
+          ]
+        },
+        {
+          "id": "GYM-379",
+          "title": "Resumen confirmado del perfil: revisarlo, corregirlo y fijarlo para cada plan",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "El usuario ve y corrige los datos que se van a usar, y el plan se hace con esa versión confirmada.",
+          "dependsOn": [
+            "GYM-377",
+            "GYM-378"
+          ],
+          "related": [
+            "GYM-255"
+          ]
+        },
+        {
+          "id": "GYM-380",
+          "title": "Artículo: por qué un agente debe conocer al usuario antes de planificar",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Artículo en español, inglés y portugués con ejemplos de entrenamiento y dieta, y medidas con y sin entrevista.",
+          "dependsOn": [
+            "GYM-379"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-25"
           ]
         }
       ]
@@ -5514,21 +5591,9 @@
       ]
     },
     {
-      "id": "planificacion",
-      "title": "Planificación",
-      "why": "GYM-34 (ticket para crear la infraestructura de tests del agente) ya está cerrado. GYM-26 (ticket para implementar ReAct) fija primero la línea base. GYM-27 (ticket para implementar Plan-and-Execute) habilita GYM-29 (ticket para implementar replanning) y GYM-28 (ticket para implementar ReWOO), que pueden avanzar en cualquier orden, mientras GYM-30 (ticket para implementar planificación jerárquica) sigue independiente.",
-      "tickets": [
-        "GYM-26",
-        "GYM-27",
-        "GYM-29",
-        "GYM-28",
-        "GYM-30"
-      ]
-    },
-    {
       "id": "memoria-agente",
       "title": "Memoria del agente",
-      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. GYM-255 (ticket para la entrevista inicial) cierra la épica porque se apoya en todo lo anterior y en GYM-26 (ticket para implementar ReAct).",
+      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. La entrevista inicial tiene su propio paso, adelantado a la planificación.",
       "tickets": [
         "GYM-279",
         "GYM-286",
@@ -5540,8 +5605,32 @@
         "GYM-289",
         "GYM-299",
         "GYM-300",
-        "GYM-301",
-        "GYM-255"
+        "GYM-301"
+      ]
+    },
+    {
+      "id": "entrevista-inicial",
+      "title": "Entrevista inicial",
+      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta.",
+      "tickets": [
+        "GYM-255",
+        "GYM-376",
+        "GYM-377",
+        "GYM-378",
+        "GYM-379",
+        "GYM-380"
+      ]
+    },
+    {
+      "id": "planificacion",
+      "title": "Planificación",
+      "why": "GYM-34 (ticket para crear la infraestructura de tests del agente) ya está cerrado. GYM-26 (ticket para implementar ReAct) fija primero la línea base. GYM-27 (ticket para implementar Plan-and-Execute) habilita GYM-29 (ticket para implementar replanning) y GYM-28 (ticket para implementar ReWOO), que pueden avanzar en cualquier orden, mientras GYM-30 (ticket para implementar planificación jerárquica) sigue independiente.",
+      "tickets": [
+        "GYM-26",
+        "GYM-27",
+        "GYM-29",
+        "GYM-28",
+        "GYM-30"
       ]
     },
     {
