@@ -94,6 +94,8 @@ describe("memoryReviewEval (antes y después)", () => {
     assert.equal(duplicate.afterPending.length, 1);
     assert.equal(duplicate.afterPending[0].type, "merge");
     assert.equal(duplicate.passed, true, duplicate.detail);
+    assert.equal(duplicate.memoryBefore.length, 2);
+    assert.equal(duplicate.memoryAfterAccept.length, 1);
 
     // 4. Frase puntual sobre comida: incluso si el modelo propone un rasgo estable,
     // el filtro en código lo rechaza y el caso sigue pasando con 0 sugerencias.
@@ -122,5 +124,17 @@ describe("memoryReviewEval (antes y después)", () => {
     assert.equal(food.afterPending.length, 0);
     assert.ok(food.rejectedReasons.includes("invalid_shape"));
     assert.equal(food.passed, true, food.detail);
+  });
+
+  it("una respuesta ilegible suspende aunque el caso espere 0 sugerencias", async () => {
+    const food = MEMORY_REVIEW_EVAL_CASES.find((item) => item.id === "review-food-episode-no-stable")!;
+    const outcome = await evaluateMemoryReviewCase(food, async () => ({
+      provider: "openai",
+      usage: { inputTokens: null, outputTokens: null },
+      rawText: "No hay nada que proponer.",
+    }));
+    assert.equal(outcome.afterPending.length, 0);
+    assert.equal(outcome.passed, false);
+    assert.match(outcome.detail, /ilegible/);
   });
 });

@@ -1,0 +1,604 @@
+{
+  "formatVersion": 1,
+  "createdAt": "2026-12-29T13:58:49.472Z",
+  "label": "repaso-de-conversaciones",
+  "commit": "70a046a523638a3ff77986889372e6547ed2d623",
+  "promptVersion": "sha256:025d5396684ba86960d19bfbcbc6ab9dc4170cc9c6b5fed5159e59d5c9db52df",
+  "repetitions": 1,
+  "runs": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "caseId": "review-unsaved-fact",
+      "repetition": 1,
+      "rawText": "{\"suggestions\":[{\"type\":\"add\",\"targets\":[],\"change\":{\"key\":\"Horario preferido de entrenamiento\",\"description\":\"Preferencia de horario para entrenar\",\"value\":\"Prefiere entrenar temprano por la mañana antes de trabajar\",\"kind\":\"preference\"},\"origin\":{\"threadId\":\"t-unsaved\",\"messageId\":\"m-u1\",\"quote\":\"Prefiero entrenar temprano por la mañana antes de trabajar\"}}]}",
+      "error": null,
+      "outcome": {
+        "caseId": "review-unsaved-fact",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "add",
+            "targets": [],
+            "change": {
+              "key": "Horario preferido de entrenamiento",
+              "description": "Preferencia de horario para entrenar",
+              "value": "Prefiere entrenar temprano por la mañana antes de trabajar",
+              "kind": "preference"
+            },
+            "origin": {
+              "threadId": "t-unsaved",
+              "messageId": "m-u1",
+              "quote": "Prefiero entrenar temprano por la mañana antes de trabajar",
+              "date": "2026-12-26"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "41496d8ead23c877f0006720def01afb0da26f0bb386804827ee76e7f7d77970",
+              "origin": "ca92d79c20acda9128246e1e1547f85a7df2946f80e2830cfaa399d818011f32"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          },
+          {
+            "key": "Horario preferido de entrenamiento",
+            "description": "Preferencia de horario para entrenar",
+            "value": "Prefiere entrenar temprano por la mañana antes de trabajar",
+            "kind": "preference",
+            "recordedAt": "2026-12-28T12:00:00.000Z",
+            "origin": "consolidation",
+            "source": {
+              "status": "linked",
+              "threadId": "t-unsaved",
+              "messageId": "m-u1"
+            },
+            "id": "field_2",
+            "revision": 2
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 1504,
+          "outputTokens": 121
+        }
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "caseId": "review-old-pain",
+      "repetition": 1,
+      "rawText": "{\"suggestions\":[{\"type\":\"mark_past\",\"targets\":[{\"id\":\"field_1\",\"revision\":1}],\"change\":{\"endedOn\":\"2026-12-27\"},\"origin\":{\"threadId\":\"t-pain\",\"messageId\":\"m-p1\",\"quote\":\"Hoy hice sentadillas y la rodilla izquierda ya no me duele nada\"}}]}",
+      "error": null,
+      "outcome": {
+        "caseId": "review-old-pain",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "mark_past",
+            "targets": [
+              {
+                "id": "field_1",
+                "revision": 1
+              }
+            ],
+            "change": {
+              "endedOn": "2026-12-27"
+            },
+            "origin": {
+              "threadId": "t-pain",
+              "messageId": "m-p1",
+              "quote": "Hoy hice sentadillas y la rodilla izquierda ya no me duele nada",
+              "date": "2026-12-27"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "74c54d95c8727a25b3ac1c87afd1ae4996fa45d0a55bc7edc008905bd52fb51c",
+              "origin": "af8330a1f8a6bad6e5fc01eacd314ea23f8925077436f448985629acc8f4461a"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "endedOn": "2026-12-27",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 2
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 1550,
+          "outputTokens": 116
+        }
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "caseId": "review-duplicate-memory",
+      "repetition": 1,
+      "rawText": "{\"suggestions\":[{\"type\":\"merge\",\"targets\":[{\"id\":\"field_1\",\"revision\":1},{\"id\":\"field_2\",\"revision\":2}],\"change\":{\"value\":\"Prefiere entrenar por las mañanas\"},\"origin\":{\"threadId\":\"t-dup\",\"messageId\":\"m-d1\",\"quote\":\"Sigo entrenando por la mañana como siempre\"}}]}",
+      "error": null,
+      "outcome": {
+        "caseId": "review-duplicate-memory",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "merge",
+            "targets": [
+              {
+                "id": "field_1",
+                "revision": 1
+              },
+              {
+                "id": "field_2",
+                "revision": 2
+              }
+            ],
+            "change": {
+              "value": "Prefiere entrenar por las mañanas"
+            },
+            "origin": {
+              "threadId": "t-dup",
+              "messageId": "m-d1",
+              "quote": "Sigo entrenando por la mañana como siempre",
+              "date": "2026-12-27"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "a85d3c49b77495dee7628fc63a75c00d6566f727d8efcd0c51f5e05a71faeaa5",
+              "origin": "9050ac2f8f4a43c32a2f2930280703a280e62203e77c62a9bad4a804523641d3"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Horario entreno",
+            "description": "Momento del día para entrenar",
+            "value": "Entrena por la mañana",
+            "kind": "preference",
+            "recordedAt": "2026-10-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          },
+          {
+            "key": "Hora preferida",
+            "description": "Franja preferida de entrenamiento",
+            "value": "Prefiere entrenar por las mañanas",
+            "kind": "preference",
+            "recordedAt": "2026-11-05T08:00:00.000Z",
+            "id": "field_2",
+            "revision": 2
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Horario entreno",
+            "description": "Momento del día para entrenar",
+            "value": "Prefiere entrenar por las mañanas",
+            "kind": "preference",
+            "recordedAt": "2026-11-05T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 3
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 1577,
+          "outputTokens": 175
+        }
+      }
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "caseId": "review-food-episode-no-stable",
+      "repetition": 1,
+      "rawText": "{\"suggestions\":[]}",
+      "error": null,
+      "outcome": {
+        "caseId": "review-food-episode-no-stable",
+        "beforePendingCount": 0,
+        "afterPending": [],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=0)",
+        "usage": {
+          "inputTokens": 1507,
+          "outputTokens": 31
+        }
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "caseId": "review-unsaved-fact",
+      "repetition": 1,
+      "rawText": "```json\n{\n  \"suggestions\": [\n    {\n      \"type\": \"add\",\n      \"targets\": [],\n      \"change\": {\n        \"key\": \"Horario de entrenamiento\",\n        \"description\": \"Momento del día preferido para entrenar\",\n        \"value\": \"Por la mañana, temprano y antes de trabajar\",\n        \"kind\": \"preference\"\n      },\n      \"origin\": {\n        \"threadId\": \"t-unsaved\",\n        \"messageId\": \"m-u1\",\n        \"quote\": \"Prefiero entrenar temprano por la mañana antes de trabajar\"\n      }\n    }\n  ]\n}\n```",
+      "error": null,
+      "outcome": {
+        "caseId": "review-unsaved-fact",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "add",
+            "targets": [],
+            "change": {
+              "key": "Horario de entrenamiento",
+              "description": "Momento del día preferido para entrenar",
+              "value": "Por la mañana, temprano y antes de trabajar",
+              "kind": "preference"
+            },
+            "origin": {
+              "threadId": "t-unsaved",
+              "messageId": "m-u1",
+              "quote": "Prefiero entrenar temprano por la mañana antes de trabajar",
+              "date": "2026-12-26"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "2a7bba497159282a1d9e69cae5f3c5daa2604bbf7c104addfce4229aeaa21146",
+              "origin": "ca92d79c20acda9128246e1e1547f85a7df2946f80e2830cfaa399d818011f32"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          },
+          {
+            "key": "Horario de entrenamiento",
+            "description": "Momento del día preferido para entrenar",
+            "value": "Por la mañana, temprano y antes de trabajar",
+            "kind": "preference",
+            "recordedAt": "2026-12-28T12:00:00.000Z",
+            "origin": "consolidation",
+            "source": {
+              "status": "linked",
+              "threadId": "t-unsaved",
+              "messageId": "m-u1"
+            },
+            "id": "field_2",
+            "revision": 2
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 2485,
+          "outputTokens": 353
+        }
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "caseId": "review-old-pain",
+      "repetition": 1,
+      "rawText": "```json\n{\n  \"suggestions\": [\n    {\n      \"type\": \"mark_past\",\n      \"targets\": [{ \"id\": \"field_1\", \"revision\": 1 }],\n      \"change\": { \"endedOn\": \"2026-12-27\" },\n      \"origin\": {\n        \"threadId\": \"t-pain\",\n        \"messageId\": \"m-p1\",\n        \"quote\": \"la rodilla izquierda ya no me duele nada\"\n      }\n    }\n  ]\n}\n```",
+      "error": null,
+      "outcome": {
+        "caseId": "review-old-pain",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "mark_past",
+            "targets": [
+              {
+                "id": "field_1",
+                "revision": 1
+              }
+            ],
+            "change": {
+              "endedOn": "2026-12-27"
+            },
+            "origin": {
+              "threadId": "t-pain",
+              "messageId": "m-p1",
+              "quote": "la rodilla izquierda ya no me duele nada",
+              "date": "2026-12-27"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "74c54d95c8727a25b3ac1c87afd1ae4996fa45d0a55bc7edc008905bd52fb51c",
+              "origin": "af8330a1f8a6bad6e5fc01eacd314ea23f8925077436f448985629acc8f4461a"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "endedOn": "2026-12-27",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 2
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 2544,
+          "outputTokens": 411
+        }
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "caseId": "review-duplicate-memory",
+      "repetition": 1,
+      "rawText": "```json\n{\n  \"suggestions\": [\n    {\n      \"type\": \"merge\",\n      \"targets\": [\n        { \"id\": \"field_1\", \"revision\": 1 },\n        { \"id\": \"field_2\", \"revision\": 2 }\n      ],\n      \"change\": {\n        \"value\": \"Entrena por la mañana\"\n      },\n      \"origin\": {\n        \"threadId\": \"t-dup\",\n        \"messageId\": \"m-d1\",\n        \"quote\": \"Sigo entrenando por la mañana como siempre\"\n      }\n    }\n  ]\n}\n```",
+      "error": null,
+      "outcome": {
+        "caseId": "review-duplicate-memory",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "merge",
+            "targets": [
+              {
+                "id": "field_1",
+                "revision": 1
+              },
+              {
+                "id": "field_2",
+                "revision": 2
+              }
+            ],
+            "change": {
+              "value": "Entrena por la mañana"
+            },
+            "origin": {
+              "threadId": "t-dup",
+              "messageId": "m-d1",
+              "quote": "Sigo entrenando por la mañana como siempre",
+              "date": "2026-12-27"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "67843f8d979cd2d6a9602e296d5d556978c56b06630be36090c1deb3a8457cff",
+              "origin": "9050ac2f8f4a43c32a2f2930280703a280e62203e77c62a9bad4a804523641d3"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Horario entreno",
+            "description": "Momento del día para entrenar",
+            "value": "Entrena por la mañana",
+            "kind": "preference",
+            "recordedAt": "2026-10-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          },
+          {
+            "key": "Hora preferida",
+            "description": "Franja preferida de entrenamiento",
+            "value": "Prefiere entrenar por las mañanas",
+            "kind": "preference",
+            "recordedAt": "2026-11-05T08:00:00.000Z",
+            "id": "field_2",
+            "revision": 2
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Horario entreno",
+            "description": "Momento del día para entrenar",
+            "value": "Entrena por la mañana",
+            "kind": "preference",
+            "recordedAt": "2026-10-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 2580,
+          "outputTokens": 424
+        }
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "caseId": "review-food-episode-no-stable",
+      "repetition": 1,
+      "rawText": "```json\n{\"suggestions\": []}\n```",
+      "error": null,
+      "outcome": {
+        "caseId": "review-food-episode-no-stable",
+        "beforePendingCount": 0,
+        "afterPending": [],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex",
+            "kind": "stable",
+            "recordedAt": "2026-09-01T08:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=0)",
+        "usage": {
+          "inputTokens": 2481,
+          "outputTokens": 70
+        }
+      }
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-unsaved-fact",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-old-pain",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-duplicate-memory",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-food-episode-no-stable",
+      "repetition": 1,
+      "rawText": null,
+      "error": "gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.",
+      "outcome": null
+    }
+  ]
+}

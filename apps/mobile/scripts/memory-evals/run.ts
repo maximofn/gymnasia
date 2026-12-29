@@ -11,7 +11,7 @@
  * No forma parte del CI: cuesta dinero y depende de servicios externos.
  */
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -26,6 +26,7 @@ import {
   type MemoryConfiguration,
 } from "./configurations";
 import { gradeCase } from "./grader";
+import { readProviderKeys } from "./providerKeys";
 import { buildReport, renderReportMarkdown, type ReportRun } from "./report";
 
 const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
@@ -34,12 +35,6 @@ export const DEFAULT_MODELS: Record<EvalProvider, string> = {
   openai: "gpt-6-luna",
   anthropic: "claude-haiku-5-5",
   google: "gemini-4-hydrogen",
-};
-
-const KEY_VARIABLES: Record<EvalProvider, string> = {
-  openai: "OPENAI_API_KEY",
-  anthropic: "ANTHROPIC_API_KEY",
-  google: "GOOGLE_API_KEY",
 };
 
 const PROVIDERS = Object.keys(DEFAULT_MODELS) as EvalProvider[];
@@ -53,25 +48,6 @@ function listOption<T extends string>(raw: string | undefined, allowed: readonly
     }
   }
   return values as T[];
-}
-
-/** Lee el `.env` sin imprimirlo: solo devuelve las variables pedidas. */
-async function readKeys(providers: EvalProvider[]): Promise<Record<EvalProvider, string>> {
-  const text = await readFile(join(REPO_ROOT, ".env"), "utf8").catch(() => "");
-  const values = new Map<string, string>();
-  for (const line of text.split("\n")) {
-    const match = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
-    if (!match) continue;
-    values.set(match[1], match[2].replace(/^(['"])(.*)\1$/, "$2"));
-  }
-  const keys = {} as Record<EvalProvider, string>;
-  for (const provider of providers) {
-    const variable = KEY_VARIABLES[provider];
-    const value = process.env[variable] ?? values.get(variable);
-    if (!value) throw new Error(`Falta ${variable} en el entorno o en el .env de la raíz.`);
-    keys[provider] = value;
-  }
-  return keys;
 }
 
 function gitState(): { commit: string; dirty: boolean } {
@@ -151,7 +127,7 @@ async function main(): Promise<void> {
     anthropic: values["anthropic-model"] ?? DEFAULT_MODELS.anthropic,
     google: values["google-model"] ?? DEFAULT_MODELS.google,
   };
-  const keys = await readKeys(providers);
+  const keys = await readProviderKeys(providers);
   const exercises = await loadExerciseCatalog();
   const setups = new Map<MemoryConfiguration, ConfigurationSetup>(
     configurations.map((configuration) => [configuration, setupConfiguration(configuration)]),

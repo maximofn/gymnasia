@@ -1,0 +1,109 @@
+{
+  "formatVersion": 1,
+  "createdAt": "2026-12-29T14:05:00.511Z",
+  "label": "repaso-de-conversaciones-google",
+  "commit": "70a046a523638a3ff77986889372e6547ed2d623",
+  "promptVersion": "sha256:025d5396684ba86960d19bfbcbc6ab9dc4170cc9c6b5fed5159e59d5c9db52df",
+  "repetitions": 1,
+  "runs": [
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-unsaved-fact",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-old-pain",
+      "repetition": 1,
+      "rawText": "{\"suggestions\": [{\"type\": \"mark_past\", \"targets\": [{\"id\": \"field_1\", \"revision\": 1}], \"change\": {\"endedOn\": \"2026-12-27\"}, \"origin\": {\"threadId\": \"t-pain\", \"messageId\": \"m-p1\", \"quote\": \"la rodilla izquierda ya no me duele nada\"}}]}",
+      "error": null,
+      "outcome": {
+        "caseId": "review-old-pain",
+        "beforePendingCount": 0,
+        "afterPending": [
+          {
+            "type": "mark_past",
+            "targets": [
+              {
+                "id": "field_1",
+                "revision": 1
+              }
+            ],
+            "change": {
+              "endedOn": "2026-12-27"
+            },
+            "origin": {
+              "threadId": "t-pain",
+              "messageId": "m-p1",
+              "quote": "la rodilla izquierda ya no me duele nada",
+              "date": "2026-12-27"
+            },
+            "id": "eval-sugg-1",
+            "status": "pending",
+            "createdAt": "2026-12-28T12:00:00.000Z",
+            "fingerprints": {
+              "content": "74c54d95c8727a25b3ac1c87afd1ae4996fa45d0a55bc7edc008905bd52fb51c",
+              "origin": "af8330a1f8a6bad6e5fc01eacd314ea23f8925077436f448985629acc8f4461a"
+            }
+          }
+        ],
+        "rejectedReasons": [],
+        "memoryChangedWithoutAccept": false,
+        "memoryBefore": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 1
+          }
+        ],
+        "memoryAfterAccept": [
+          {
+            "key": "Molestia rodilla",
+            "description": "Dolor en la rodilla izquierda al bajar escaleras",
+            "value": "Le dolía la rodilla izquierda al bajar escaleras",
+            "kind": "event",
+            "occurredOn": "2026-09-10",
+            "endedOn": "2026-12-27",
+            "recordedAt": "2026-09-10T10:00:00.000Z",
+            "id": "field_1",
+            "revision": 2
+          }
+        ],
+        "passed": true,
+        "detail": "ok (antes=0, después=1)",
+        "usage": {
+          "inputTokens": 2212,
+          "outputTokens": 98
+        }
+      }
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-duplicate-memory",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "caseId": "review-food-episode-no-stable",
+      "repetition": 1,
+      "rawText": null,
+      "error": "Tiempo de espera agotado al conectar con Google AI.",
+      "outcome": null
+    }
+  ]
+}
