@@ -25,7 +25,8 @@ describe("almacén versionado de memoria personal", () => {
   it("migra el array legado sin perder campos", () => {
     const fields = [{ key: "Objetivo", description: "", value: "Fuerza" }];
     expect(parsePersonalDataStore(JSON.stringify(fields))).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      profileResolutions: {},
       revision: 1,
       fields: [{ ...fields[0], id: "field_1", revision: 1 }],
       toolOperationReceipts: [],
@@ -103,7 +104,7 @@ describe("detecta una memoria que no se puede leer", () => {
   });
 
   it("una versión posterior no es un daño", () => {
-    expect(inspect(v2([good], { schemaVersion: 5 }))).toEqual({ status: "future", version: 5 });
+    expect(inspect(v2([good], { schemaVersion: 6 }))).toEqual({ status: "future", version: 6 });
   });
 
   it("al sustituirla conserva los recibos sanos y nada más", () => {
@@ -412,12 +413,12 @@ describe("tipo, fechas, origen e historia de cada dato (GYM-269)", () => {
   const v3 = (fields: unknown) => JSON.stringify({ schemaVersion: 3, revision: 0, fields, toolOperationReceipts: [] });
   const empty = () => parsePersonalDataStore(null);
 
-  it("lee la versión 2 sin cambiar nada y la escribe como 4", () => {
+  it("lee la versión 2 sin cambiar nada y la escribe como 5", () => {
     const raw = JSON.stringify({ schemaVersion: 2, fields: [{ key: "Lesión", description: "d", value: "Hombro" }], toolOperationReceipts: [] });
     const inspection = inspectPersonalDataStore(raw);
     expect(inspection.status).toBe("ready");
     if (inspection.status !== "ready") return;
-    expect(inspection.store.schemaVersion).toBe(4);
+    expect(inspection.store.schemaVersion).toBe(5);
     expect(plainPersonalDataFields(inspection.store.fields)).toEqual([{ key: "Lesión", description: "d", value: "Hombro" }]);
   });
 
@@ -649,14 +650,14 @@ describe("fecha de fin de un hecho puntual (GYM-299)", () => {
   };
   const store = () => buildPersonalDataStore([pain], []);
 
-  it("migra una memoria de la 3 sin perder nada y la escribe como 4", () => {
+  it("migra una memoria de la 3 sin perder nada y la escribe como 5", () => {
     const { endedOn: _endedOn, ...field } = pain;
     const stored = { ...field, id: "field_1", revision: 1 };
     const raw = JSON.stringify({
       schemaVersion: 3, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [],
     });
     expect(parsePersonalDataStore(raw)).toEqual({
-      schemaVersion: 4, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [],
+      schemaVersion: 5, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {},
     });
   });
 

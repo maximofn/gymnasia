@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { createDefaultDietSettings, type DietSettings } from "../diet/model";
 import type { Measurement } from "../measurements/measurementContract";
+import type { PersonalDataField } from "./personalData";
 import {
   assessUserProfile,
   PROFILE_DATUM_IDS,
   type ProfileDatumId,
-  type ProfileMemoryField,
   type ProfileNeed,
   type ProfilePurpose,
   type ProfileResolution,
@@ -23,7 +23,7 @@ const DIET: ProfileDatumId[] = [
   "diet_goal", "allergies_intolerances", "diet_type", "disliked_foods", "meal_schedule", "cooking_resources", "eating_out",
 ];
 
-function tagged(profileDatum: ProfileDatumId, extra: Partial<ProfileMemoryField> = {}): ProfileMemoryField {
+function tagged(profileDatum: ProfileDatumId, extra: Partial<PersonalDataField> = {}): PersonalDataField {
   return { key: `dato ${profileDatum}`, description: "", value: "SECRETO", kind: "stable", profileDatum, ...extra };
 }
 
@@ -140,7 +140,7 @@ describe("datos que necesita Coach (GYM-376, ticket para detectar los datos que 
     const open = tagged("pain_limitations", {
       kind: "event", occurredOn: "2026-12-10", recordedAt: "2026-12-10T12:00:00.000Z",
     });
-    const status = (memory: ProfileMemoryField[], resolution?: ProfileResolution) => statusOf(
+    const status = (memory: PersonalDataField[], resolution?: ProfileResolution) => statusOf(
       "pain_limitations", "training", { memory, resolutions: resolution ? { pain_limitations: resolution } : {} },
     );
     expect(status([open])).toBe("reconfirm");
@@ -206,7 +206,7 @@ describe("propiedades del perfil", () => {
   const input = fc.record({
     purpose: fc.constantFrom("training" as const, "diet" as const),
     needs: fc.subarray(["energy_targets" as const, "health_screening" as const]),
-    memory: memory as fc.Arbitrary<ProfileMemoryField[]>,
+    memory: memory as fc.Arbitrary<PersonalDataField[]>,
     dietSettings: dietSettings as fc.Arbitrary<DietSettings>,
     measurements: fc.array(instant.map((value) => weighed(value.slice(0, 10))), { maxLength: 3 }),
     resolutions: fc.dictionary(datum, fc.record({

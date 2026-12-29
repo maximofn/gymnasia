@@ -265,7 +265,7 @@ async function run() {
 
     logStep("Una versión posterior no se toca, y borrar la actividad tampoco la toca");
     {
-      const future = JSON.stringify({ schemaVersion: 5, fields: [field("nombre", "Ana")] });
+      const future = JSON.stringify({ schemaVersion: 99, fields: [field("nombre", "Ana")] });
       const { context, page } = await open(browser, baseUrl, future);
       await openTab(page, "memory");
       await page.getByText("Tu memoria es de una versión más reciente").waitFor();

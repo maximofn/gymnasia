@@ -12,6 +12,9 @@
 import { normalizeDietSettings, parseNonNegativeNumberInput, type DietSettings } from "../diet/model";
 import { prepareMeasurementHistory, type Measurement } from "../measurements/measurementContract";
 import { isCivilDate, sanitizePersonalDataFields, type PersonalDataField } from "./personalData";
+import type { ProfileDatumId, ProfileResolution, ProfileResolutions } from "./profileDatum";
+
+export { PROFILE_DATUM_IDS, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./profileDatum";
 
 export const USER_PROFILE_SCHEMA_VERSION = 1;
 
@@ -27,35 +30,6 @@ export type ProfilePurpose = "training" | "diet";
  *   solo si el objetivo guardado es perder grasa.
  */
 export type ProfileNeed = "energy_targets" | "health_screening";
-
-export const PROFILE_DATUM_IDS = [
-  "main_goal",
-  "pain_limitations",
-  "training_experience",
-  "current_activity",
-  "training_place_equipment",
-  "training_days",
-  "session_duration",
-  "training_preferences",
-  "avoided_exercises",
-  "diet_goal",
-  "allergies_intolerances",
-  "diet_type",
-  "disliked_foods",
-  "meal_schedule",
-  "cooking_resources",
-  "eating_out",
-  "birth_date",
-  "sex",
-  "height",
-  "weight",
-  "activity_level",
-  "pregnancy_breastfeeding",
-  "medical_conditions",
-  "medication",
-  "eating_disorder_history",
-] as const;
-export type ProfileDatumId = (typeof PROFILE_DATUM_IDS)[number];
 
 /**
  * Datos que viven en los ajustes de dieta o en las mediciones. Un recuerdo que
@@ -92,7 +66,7 @@ const LEGACY_KEYS: Record<MemoryDatumId, readonly string[]> = {
 };
 
 /** En el orden en que se preguntan. */
-const MINIMUM_DATA: Record<ProfilePurpose, readonly ProfileDatumId[]> = {
+export const MINIMUM_DATA: Record<ProfilePurpose, readonly ProfileDatumId[]> = {
   training: [
     "main_goal",
     "pain_limitations",
@@ -120,30 +94,14 @@ const HEALTH_DATA: Record<ProfilePurpose, readonly ProfileDatumId[]> = {
   diet: ["birth_date", "pregnancy_breastfeeding", "medical_conditions", "medication", "eating_disorder_history"],
 };
 
-/**
- * Recuerdo etiquetado con el dato que contiene. La etiqueta va en el recuerdo, y
- * no en un enlace aparte por `id`, porque las copias de seguridad no guardan los
- * `id`. Todavía no la escribe nadie: lo hará GYM-377 (ticket para la entrevista
- * de entrenamiento), que tendrá que conservarla en `canonicalField`.
- */
-export type ProfileMemoryField = PersonalDataField & { profileDatum?: ProfileDatumId };
-
-/** Lo que el usuario respondió sobre un dato, aparte de su valor. */
-export type ProfileResolution = {
-  /** `omitted`: no lo sabe o prefiere no decirlo. `confirmed`: lo guardado sigue siendo cierto. */
-  status: "omitted" | "confirmed";
-  /** Instante ISO de la respuesta, no anterior al guardado del dato que resuelve. */
-  at: string;
-};
-
 export type UserProfileInput = {
   purpose: ProfilePurpose;
   needs?: readonly ProfileNeed[];
   /** `null` en cualquiera de las tres fuentes: no se ha podido leer. */
-  memory: readonly ProfileMemoryField[] | null;
+  memory: readonly PersonalDataField[] | null;
   dietSettings: DietSettings | null;
   measurements: readonly Measurement[] | null;
-  resolutions?: Partial<Record<ProfileDatumId, ProfileResolution>>;
+  resolutions?: ProfileResolutions;
   now: Date;
 };
 
@@ -200,9 +158,7 @@ function readMemory(memory: unknown): MemoryEntry[] {
   return memory.flatMap((raw: unknown): MemoryEntry[] => {
     const [field] = sanitizePersonalDataFields([raw]);
     if (!field || field.value.trim() === "") return [];
-    // El saneado descarta la etiqueta, que aún no forma parte del almacén.
-    const tag = (raw as { profileDatum?: unknown }).profileDatum;
-    const datum = PROFILE_DATUM_IDS.find((id) => id === tag);
+    const datum = field.profileDatum;
     if (datum) return isAppDatum(datum) ? [] : [{ field, datum, tagged: true }];
     const key = comparableKey(field.key);
     const legacy = (Object.keys(LEGACY_KEYS) as MemoryDatumId[]).find((id) => LEGACY_KEYS[id].includes(key));

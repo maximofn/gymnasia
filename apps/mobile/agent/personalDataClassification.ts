@@ -16,6 +16,7 @@ import {
   type PersonalDataKind,
   type PersonalDataPatch,
 } from "./personalData";
+import { isProfileDatumId } from "./profileDatum";
 
 export type PersonalDataClassification =
   | { ok: true; patches: PersonalDataPatch[] }
@@ -31,6 +32,17 @@ function comparableText(text: string): string {
     .replace(/[“”«»"'‘’]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Como `isUserQuote`, pero vale también el mensaje entero aunque sea una sola
+ * palabra: «Paso» o «Sí» son respuestas completas a una pregunta.
+ */
+export function isUserAnswer(quote: unknown, userMessages: readonly string[]): boolean {
+  if (typeof quote !== "string" || !comparableText(quote)) return false;
+  return userMessages.some((message) => (
+    comparableText(message) === comparableText(quote) || isUserQuote(quote, message)
+  ));
 }
 
 /** La cita aparece literalmente en lo que escribió el usuario, sin contar mayúsculas, comillas ni espacios. */
@@ -51,7 +63,17 @@ function classifyPatch(
   userMessage: string | undefined,
 ): PersonalDataPatch | string {
   const name = `«${patch.key}»`;
-  const { kind: rawKind, occurred_on: rawDate, change } = candidate;
+  const { kind: rawKind, occurred_on: rawDate, change, profile_datum: rawDatum } = candidate;
+
+  if (!isAbsent(rawDatum)) {
+    if (!isProfileDatumId(rawDatum)) return `${name}: profile_datum no es uno de los admitidos.`;
+    const value = patch.value ?? previous?.value ?? "";
+    if (!value.trim()) return `${name}: un dato con profile_datum necesita value.`;
+    // Etiquetar lo que ya había sin que el usuario lo repita lo daría por actual.
+    if (previous && value === previous.value && previous.profileDatum !== rawDatum) {
+      return `${name} ya tenía ese valor. Si el usuario confirma que sigue igual, usa answer_profile_question con status confirmed.`;
+    }
+  }
 
   if (!isAbsent(rawKind) && !PERSONAL_DATA_KINDS.includes(rawKind as PersonalDataKind)) {
     return `${name}: kind debe ser stable, event, preference o instruction.`;
@@ -99,6 +121,7 @@ function classifyPatch(
     ...patch,
     ...(requestedKind ? { kind: requestedKind } : {}),
     ...(kind === "event" && !isAbsent(rawDate) ? { occurredOn: rawDate as string } : {}),
+    ...(isProfileDatumId(rawDatum) ? { profileDatum: rawDatum } : {}),
     ...(correction ? {} : { supersede: true }),
   };
 }
@@ -165,6 +188,7 @@ export function personalDataForCoach(field: PersonalDataField, today: Date): Rec
     ...(field.occurredOn ? { occurred_on: field.occurredOn } : {}),
     ...(days === null ? {} : days >= 0 ? { days_ago: days } : { days_until: -days }),
     ...(field.endedOn ? { ended_on: field.endedOn } : {}),
+    ...(field.profileDatum ? { profile_datum: field.profileDatum } : {}),
     ...(field.recordedAt ? { saved_on: localCivilDate(new Date(field.recordedAt)) } : {}),
     ...(field.history?.length
       ? {

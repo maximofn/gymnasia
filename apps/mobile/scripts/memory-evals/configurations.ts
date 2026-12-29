@@ -40,6 +40,7 @@ export const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
   "read_memory_source",
   "search_past_conversations",
   "save_personal_data",
+  "answer_profile_question",
   "delete_personal_data",
 ]);
 

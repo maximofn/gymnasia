@@ -161,6 +161,13 @@ const dispatchScenarios: Record<string, {
       expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa", supersede: true }]]);
     },
   },
+  answer_profile_question: {
+    args: { data: ["main_goal"], status: "omitted", user_quote: "Prefiero no decirlo" },
+    // Sin acceso al perfil no se apunta nada; el recorrido real está en trainingInterview.test.ts.
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "storage_unavailable", recoverable: true });
+    },
+  },
   delete_personal_data: {
     args: { key: "Objetivo" },
     verify: ({ output, deletedKeys }) => {

@@ -34,7 +34,10 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
   it("sendMessage solo usa la memoria como bloque de datos, nunca en el system prompt", () => {
     const body = componentFunctionBody(appSource, "  async function sendMessage(");
     expect(body.match(/loadPersonalData/g)).toHaveLength(1);
-    expect(body).toContain("await loadCoachProfileContext(loadPersonalData, new Date())");
+    expect(body).toContain("loadCoachProfileContext(loadPersonalData, new Date())");
+    // GYM-377: lo que falta por preguntar viaja por el mismo camino.
+    expect(body.match(/loadProfileSources/g)).toHaveLength(1);
+    expect(body).toContain("loadTrainingInterviewContext(loadProfileSources, new Date())");
     expect(body).not.toContain("personalDataFields");
     expect(body).toContain("{ role: \"system\" as const, content: systemPromptSelection.content },\n        ...history,\n      ];");
     // Se declara y se pasa al envío; no se guarda en ningún mensaje.
@@ -57,13 +60,14 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(appSource).toContain("return personalDataRepository.exclusive(");
     expect(appSource).toContain("buildPersonalDataStore(");
     expect(appSource).toContain(
-      'await replacePersonalData(sanitizePersonalDataFields(data.personalData));',
+      'await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions);',
     );
     // Solo la importación, ya confirmada, puede sustituir una memoria dañada.
     expect(appSource.match(/personalDataRepository\.replace\(/g)).toHaveLength(1);
     // La importación vacía además el historial de deshacer de la memoria.
-    const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown): Promise<void> {");
+    const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {");
     expect(replace).toContain('update: { mode: "clear" }');
+    expect(replace).toContain("sanitizeProfileResolutions(profileResolutions)");
     expect(appSource).not.toContain("Array.isArray(data.personalData)");
   });
 
@@ -86,12 +90,12 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
 
   it("solo la importación sustituye la memoria entera; Coach guarda y borra dato a dato", () => {
     expect(appSource.match(/buildPersonalDataStore\(/g)).toHaveLength(1);
-    expect(componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown): Promise<void> {"))
+    expect(componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {"))
       .toContain("buildPersonalDataStore(");
     expect(appSource).toContain("applyPersonalDataUpsert(");
     expect(appSource).toContain("applyPersonalDataDeletion(");
     // Un borrado interrumpido se concilia con el almacén de la memoria, no con el principal.
-    expect(appSource).toContain('toolName === "save_personal_data" || toolName === "delete_personal_data"');
+    expect(appSource).toContain('toolName === "save_personal_data" || toolName === "delete_personal_data" || toolName === "answer_profile_question"');
   });
 
   it("App.tsx no redeclara el tipo ni serializa datos personales por su cuenta", () => {
@@ -109,6 +113,7 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(body).toContain("toolUndoJournal: _toolUndoJournal");
     expect(body).toContain("store: backupStore as LocalStore");
     expect(body).toContain("personalData: data.personalData");
+    expect(body).toContain("profileResolutions: data.profileResolutions");
     expect(appSource).toContain(
       "toolOperationReceipts: storeRef.current.toolOperationReceipts",
     );
