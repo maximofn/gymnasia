@@ -1499,7 +1499,7 @@
         {
           "id": "GYM-376",
           "title": "Definir qué datos necesita Coach para una rutina o una dieta y detectar los que faltan",
-          "state": "backlog",
+          "state": "in_progress",
           "baseline": "missing",
           "summary": "Fija los datos mínimos de entrenamiento y de dieta, mira cuáles conoce ya la app y elige la siguiente pregunta. Un dato omitido nunca se toma por «no tiene».",
           "dependsOn": [],
