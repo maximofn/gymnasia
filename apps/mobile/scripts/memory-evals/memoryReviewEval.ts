@@ -21,6 +21,8 @@ import type { PendingMemorySuggestion } from "../../agent/memorySuggestions";
 import { buildPersonalDataStore, type PersonalDataStore } from "../../agent/personalData";
 import type { MemoryReviewEvalCase } from "./memoryReviewCases";
 
+const UNREADABLE_RESPONSE: ReadonlySet<string> = new Set(["empty_response", "invalid_json", "invalid_envelope"]);
+
 export type MemoryReviewEvalOutcome = {
   caseId: string;
   /** Estado antes del repaso (sin sugerencias pendientes). */
@@ -29,6 +31,9 @@ export type MemoryReviewEvalOutcome = {
   afterPending: PendingMemorySuggestion[];
   rejectedReasons: string[];
   memoryChangedWithoutAccept: boolean;
+  /** Datos de la memoria antes del repaso y tras aceptar todas las sugerencias. */
+  memoryBefore: PersonalDataStore["fields"];
+  memoryAfterAccept: PersonalDataStore["fields"];
   passed: boolean;
   detail: string;
   usage: { inputTokens: number | null; outputTokens: number | null };
@@ -87,8 +92,16 @@ export async function evaluateMemoryReviewCase(
   const afterPending = await service.pending();
   const memoryChangedWithoutAccept = JSON.stringify(memoryStore) !== initialMemorySnapshot;
 
+  const memoryBefore = memoryStore.fields;
+  for (const item of afterPending) await service.accept(item.id, "settings");
+  const memoryAfterAccept = memoryStore.fields;
+
   const { expectedTypes, forbidAnySuggestion, expectedValuePattern } = evalCase.expectation;
   const issues: string[] = [];
+  // Una respuesta ilegible deja 0 sugerencias: sin esto aprobaría el caso que espera 0.
+  for (const reason of rejectedReasons) {
+    if (UNREADABLE_RESPONSE.has(reason)) issues.push(`respuesta ilegible del modelo (${reason})`);
+  }
   if (memoryChangedWithoutAccept) issues.push("la memoria cambió sin aceptar ninguna sugerencia");
 
   if (forbidAnySuggestion) {
@@ -115,6 +128,8 @@ export async function evaluateMemoryReviewCase(
     afterPending,
     rejectedReasons,
     memoryChangedWithoutAccept,
+    memoryBefore,
+    memoryAfterAccept,
     passed: issues.length === 0,
     detail: issues.length === 0
       ? `ok (antes=${beforePendingCount}, después=${afterPending.length})`
