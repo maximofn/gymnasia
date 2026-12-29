@@ -5,7 +5,8 @@ metadata:
   type: feedback
 ---
 
-Las sesiones de Claude `WEL` y `articulator`, que corren en el Mac del mantenedor, usan los
+Las sesiones de Claude `WEL`, que corre en el Mac del mantenedor, y `articulator`, que
+desde el 28-12-2026 corre en wallabot (hilo `articulator-master` de su T3 Code), usan los
 modelos de IA de wallabot. Cada modelo cargado activa el bloqueo
 `/run/wallabot-maintenance.block`, y con él la compilación de Android no empieza o
 se corta a medias.
@@ -23,8 +24,11 @@ Orden de preferencia: **`WEL` > compilación de Android > `articulator`**.
 4. En cuanto `compile-android` termina, **bien o mal**, se envía a `articulator`
    `WALLABOT LIBRE` para que continúe.
 
-Son los mismos mensajes que ya usan `WEL` y `articulator` entre ellas. Se envían con
-`SendMessage`, después de buscar la sesión con `ListAgents`.
+Son los mismos mensajes que ya usan `WEL` y `articulator` entre ellas. A
+`articulator-master` se le escribe con la skill global `t3-entre-entornos`, no con
+`SendMessage`: desde el Mac no aparece en `ListAgents`. En el Mac puede seguir abierta una
+sesión antigua, `articulator master` (con espacio), que ya no coordina nada: no escribirle.
+A `WEL` se la busca en el Mac con `ListAgents`.
 
 **Why:** lo decidió el mantenedor el 16-12-2026, después de perder las compilaciones
 de la 1.79.0 y la 1.80.1. Esperar a un hueco de 5 minutos sin bloqueo no basta:
