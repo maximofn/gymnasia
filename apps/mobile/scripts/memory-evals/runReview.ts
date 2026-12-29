@@ -90,6 +90,8 @@ async function main(): Promise<void> {
   if (!Number.isInteger(repetitions) || repetitions < 1) throw new Error("--repetitions debe ser un entero positivo.");
   if (!/^[a-z0-9-]+$/.test(values.label)) throw new Error("--label: solo minúsculas, números y guiones.");
 
+  const systemPrompt = BUNDLED_MEMORY_REVIEW_PROMPT;
+  if (!systemPrompt) throw new Error("Faltan las instrucciones del repaso en el módulo generado.");
   const keys = await readProviderKeys(providers);
   // El cliente de Google usa los globales; los tres comparten los reintentos por 429.
   const network = rateLimitRetryingFetch(globalThis.fetch.bind(globalThis), {
@@ -109,7 +111,7 @@ async function main(): Promise<void> {
           run.outcome = await evaluateMemoryReviewCase(evalCase, async (payload) => {
             const result = await requestMemoryReview(
               { provider, is_active: true, api_key: keys[provider], model: MODELS[provider] },
-              BUNDLED_MEMORY_REVIEW_PROMPT,
+              systemPrompt,
               payload,
               { platform: "web", fetchImpl: network },
             );
