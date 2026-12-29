@@ -221,7 +221,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     allowedOnElevatedHealthRisk: true,
     description:
       "Apunta que el usuario no quiere o no sabe contestar un dato que hace falta para una rutina (omitted), o que lo guardado sigue igual (confirmed). " +
-      "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Si pide la rutina ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
+      "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Que dicte su propia rutina no es negarse a contestar: guárdala sin usar esta herramienta. Si pide la rutina ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
       "Si te da el dato, no uses esta herramienta: guárdalo con save_personal_data y su profile_datum.",
     inputSchema: {
       type: "object",
@@ -795,7 +795,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
         dictated_by_user: {
           type: "boolean",
           description:
-            "true solo si el usuario ha dictado él mismo los ejercicios de su rutina y tú no has elegido ninguno. " +
+            "true solo si el usuario ha dictado él mismo los ejercicios de su rutina y tú no has elegido ninguno. Entonces no hacen falta los datos de <datos_para_rutina>. " +
             "Si la rutina la has propuesto tú, aunque él la haya aprobado, no lo pongas.",
         },
         data: {

@@ -240,7 +240,7 @@ describe("contrato", () => {
     const context = await h.context();
     expect(context).toMatch(/^<datos_para_rutina>[\s\S]*<\/datos_para_rutina>$/);
     expect(context).not.toContain("SECRETO");
-    expect(context).toContain("En cualquier otra conversación ignóralo");
+    expect(context).toContain("Si no, ignóralo");
     expect(createTrainingInterviewContext(assessTraining({ memory: [], resolutions: {} }, new Date(NOW)))).toContain('"siguiente":"main_goal"');
   });
 

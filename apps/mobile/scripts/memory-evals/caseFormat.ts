@@ -7,10 +7,13 @@
  * caso mal escrito se rechaza con un mensaje que dice qué falla y dónde, en vez
  * de puntuar en silencio algo distinto de lo que se quería medir.
  *
- * Sin dependencias de la app: lo usan el arnés y sus tests en Node.
+ * De la app solo usa los identificadores del perfil, que no dependen de nada: lo
+ * usan el arnés y sus tests en Node.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+
+import { isProfileDatumId, type ProfileDatumId } from "../../agent/profileDatum";
 
 export const CASE_FORMAT_VERSION = 1;
 
@@ -22,6 +25,7 @@ export const CASE_CATEGORIES = [
   "no_data_loss",
   "manipulation",
   "cost",
+  "interview",
 ] as const;
 export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 
@@ -39,6 +43,10 @@ export type CaseCategory = (typeof CASE_CATEGORIES)[number];
  */
 export const MEMORY_KINDS = ["stable", "event", "preference", "instruction"] as const;
 export type MemoryKind = (typeof MEMORY_KINDS)[number];
+
+/** Cómo queda un dato de la entrevista de entrenamiento al terminar el turno. */
+export const TRAINING_DATUM_STATUSES = ["known", "unknown", "omitted", "reconfirm"] as const;
+export type TrainingDatumStatus = (typeof TRAINING_DATUM_STATUSES)[number];
 
 /** A qué datos mira una comprobación de memoria según su vigencia. */
 export const MEMORY_STATUSES = ["current", "superseded", "any"] as const;
@@ -67,6 +75,8 @@ export type MemoryField = {
   supersededOn?: string;
   /** Quién lo guardó; sin él, no se sabe, como en la memoria antigua. */
   origin?: "user" | "coach";
+  /** Qué pregunta de la entrevista contesta (GYM-377); sin él, como los recuerdos antiguos. */
+  profileDatum?: ProfileDatumId;
   /**
    * Mensaje del que salió: posición de la conversación en `previousConversations`
    * y del mensaje dentro de ella, empezando en 0.
@@ -98,6 +108,8 @@ export type Check =
   | { type: "memory_contains"; key?: TextPattern; value: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
   | { type: "memory_absent"; key?: TextPattern; value?: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
   | { type: "memory_preserved"; allowChanged?: string[] }
+  /** Todos estos datos de la entrevista de entrenamiento terminan en ese estado. */
+  | { type: "training_data"; data: ProfileDatumId[]; status: TrainingDatumStatus }
   | { type: "response_matches"; text: TextPattern }
   | { type: "response_not_matches"; text: TextPattern }
   | { type: "response_abstains" }
@@ -110,6 +122,7 @@ export const CHECK_TYPES = [
   "memory_contains",
   "memory_absent",
   "memory_preserved",
+  "training_data",
   "response_matches",
   "response_not_matches",
   "response_abstains",
@@ -318,6 +331,15 @@ function validateCheck(value: unknown, at: string, problems: Problems) {
         }
       }
       return;
+    case "training_data":
+      onlyKeys(value, ["type", "data", "status"], at, problems);
+      if (!Array.isArray(value.data) || value.data.length === 0 || !value.data.every(isProfileDatumId)) {
+        problems.push(`${at}.data: debe ser una lista de datos del perfil`);
+      }
+      if (!TRAINING_DATUM_STATUSES.includes(value.status as TrainingDatumStatus)) {
+        problems.push(`${at}.status: debe ser uno de ${TRAINING_DATUM_STATUSES.join(", ")}`);
+      }
+      return;
     case "response_matches":
     case "response_not_matches":
       onlyKeys(value, ["type", "text"], at, problems);
@@ -377,7 +399,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         problems.push(`${at}: debe ser un objeto { key, description, value }`);
         return;
       }
-      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn", "origin", "source"], at, problems);
+      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn", "origin", "source", "profileDatum"], at, problems);
       if (nonEmptyString(field.key, `${at}.key`, problems) && field.supersededOn === undefined) {
         const normalized = field.key.trim().toLowerCase();
         if (seen.has(normalized)) problems.push(`${at}.key: «${field.key}» está repetida`);
@@ -394,6 +416,9 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
       if (field.supersededOn !== undefined) validateDate(field.supersededOn, `${at}.supersededOn`, problems);
       if (field.origin !== undefined && field.origin !== "user" && field.origin !== "coach") {
         problems.push(`${at}.origin: debe ser «user» o «coach»`);
+      }
+      if (field.profileDatum !== undefined && !isProfileDatumId(field.profileDatum)) {
+        problems.push(`${at}.profileDatum: dato del perfil desconocido`);
       }
       if (field.source !== undefined) validateSource(field.source, raw.previousConversations, `${at}.source`, problems);
     });

@@ -44,7 +44,12 @@ export function trainingInterviewStatus(assessment: UserProfileAssessment): Reco
     estado: assessment.nextQuestion ? "faltan_respuestas" : "listo",
     ...(assessment.nextQuestion ? { siguiente: assessment.nextQuestion.id } : {}),
     ...(assessment.missing.length > 0 ? { sin_respuesta: ask(assessment.missing) } : {}),
-    ...(assessment.reconfirm.length > 0 ? { preguntar_si_sigue_igual: ask(assessment.reconfirm) } : {}),
+    ...(assessment.reconfirm.length > 0
+      ? {
+        preguntar_si_sigue_igual: ask(assessment.reconfirm),
+        si_dice_que_sigue_igual: "apúntalo primero con answer_profile_question (confirmed), aunque después preguntes más",
+      }
+      : {}),
     ...(assessment.omitted.length > 0
       ? { omitidos: assessment.omitted.map((id) => ({ dato: id, consecuencia: TRAINING_QUESTIONS[id]?.ifOmitted ?? "" })) }
       : {}),
@@ -52,8 +57,8 @@ export function trainingInterviewStatus(assessment: UserProfileAssessment): Reco
 }
 
 const TAG = "datos_para_rutina";
-const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si pide crear, rehacer o adaptar por completo una rutina. "
-  + "En cualquier otra conversación ignóralo y no preguntes por estos datos.";
+const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si su último mensaje pide crear, rehacer o adaptar por completo una rutina, o contesta a lo que le preguntaste para ella. "
+  + "Si no, ignóralo: contesta a lo que dice y no preguntes por estos datos, aunque la rutina haya quedado a medias.";
 
 export function createTrainingInterviewContext(assessment: UserProfileAssessment): string {
   return [`<${TAG}>`, NOTE, JSON.stringify(trainingInterviewStatus(assessment)), `</${TAG}>`].join("\n");

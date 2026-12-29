@@ -32,7 +32,7 @@ import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
 import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
 import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
-import { loadTrainingInterviewContext } from "../../agent/trainingInterview";
+import { assessTraining, loadTrainingInterviewContext } from "../../agent/trainingInterview";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
 import type { ChatMessage, ChatThread } from "../../agent/chatModel";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
@@ -131,7 +131,7 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
   const instant = (day: string) => `${day}T12:00:00.000Z`;
   return memory
     .filter((field) => field.supersededOn === undefined)
-    .map(({ key, description, value, kind, occurredOn, recordedAt, origin, source }) => {
+    .map(({ key, description, value, kind, occurredOn, recordedAt, origin, source, profileDatum }) => {
       const history = memory
         .filter((past) => past.key === key && past.supersededOn !== undefined)
         .map((past) => ({
@@ -148,6 +148,7 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
         ...(occurredOn ? { occurredOn } : {}),
         ...(recordedAt ? { recordedAt: instant(recordedAt) } : {}),
         ...(origin ? { origin } : {}),
+        ...(profileDatum ? { profileDatum } : {}),
         ...(source ? {
           source: {
             status: "linked" as const,
@@ -447,10 +448,12 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
 
   const finished = events.find((event) => event.phase === "loop_finished");
   const finalMemory = transcriptMemory((await memory.repository.read()).fields);
+  const { data } = assessTraining(await memory.dependencies.loadProfileSources(), new Date(nowMs));
   return {
     toolCalls,
     initialMemory,
     finalMemory,
+    trainingData: Object.fromEntries(data.map(({ id, status }) => [id, status])),
     response,
     usage: {
       providerCalls: events.filter((event) => event.phase === "round").length,
