@@ -1422,7 +1422,7 @@
         {
           "id": "GYM-289",
           "title": "Consolidar la memoria de Coach proponiendo cambios que aprueba el usuario",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Con la app abierta, repasa las conversaciones y propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria.",
           "dependsOn": [
