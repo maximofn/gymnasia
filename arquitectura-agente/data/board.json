@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-28",
+    "updated": "2026-12-29",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -181,7 +181,7 @@
         {
           "id": "GYM-307",
           "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
-          "state": "in_progress",
+          "state": "done",
           "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
           "dependsOn": [],
           "related": [
@@ -1458,7 +1458,7 @@
         {
           "id": "GYM-301",
           "title": "Mostrar y resolver las sugerencias de memoria en el chat y en Ajustes → Memoria",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "El usuario acepta o rechaza cada sugerencia con botones en el chat o en Ajustes → Memoria; contestar en un sitio la resuelve en el otro y se puede deshacer.",
           "dependsOn": [
