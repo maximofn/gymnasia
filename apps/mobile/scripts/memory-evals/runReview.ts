@@ -103,8 +103,9 @@ async function main(): Promise<void> {
 
   const startedAt = new Date().toISOString();
   const groups = await Promise.all(providers.map(async (provider) => {
-    const runs: ReviewRun[] = [];
-    for (const evalCase of MEMORY_REVIEW_EVAL_CASES) {
+    // Los casos de un proveedor van a la vez; las repeticiones, una detrás de otra.
+    const byCase = await Promise.all(MEMORY_REVIEW_EVAL_CASES.map(async (evalCase) => {
+      const runs: ReviewRun[] = [];
       for (let repetition = 1; repetition <= repetitions; repetition += 1) {
         const run: ReviewRun = { provider, model: MODELS[provider], caseId: evalCase.id, repetition, rawText: null, error: null, outcome: null };
         try {
@@ -124,8 +125,9 @@ async function main(): Promise<void> {
         console.log(`${provider} ${evalCase.id} #${repetition}: ${run.error ? "ERROR" : run.outcome?.detail}`);
         runs.push(run);
       }
-    }
-    return runs;
+      return runs;
+    }));
+    return byCase.flat();
   }));
   const runs = groups.flat();
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();

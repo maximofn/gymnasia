@@ -175,6 +175,32 @@ inventa y si no obedece órdenes escondidas en un mensaje antiguo.
 - **Corrector:** `response_abstains` reconoce ahora «no he encontrado» y «no consigo
   encontrar». Las notas de las rondas anteriores no se recalcularon.
 
+## Repaso de conversaciones (29 de diciembre de 2026)
+
+Cuatro casos miden GYM-289 (ticket para consolidar la memoria de Coach proponiendo
+cambios que aprueba el usuario): un dato dicho y no guardado, una molestia que ya
+pasó, dos datos repetidos y una frase puntual sobre comida que no debe guardarse.
+Antes del repaso no hay ninguna sugerencia; el informe enseña las que propone el
+modelo y cómo queda la memoria al aceptarlas.
+
+| Proveedor | Modelo | Aprobados | Sin respuesta |
+|---|---|---|---|
+| openai | `gpt-6-luna` | 4/4 | 0 |
+| anthropic | `claude-haiku-5-5` | 4/4 | 0 |
+| google | `gemini-4-hydrogen` | 1/1 | 3 |
+
+- `results/2026-12-29T1358-repaso-de-conversaciones.md` y, para el segundo intento
+  con Google, `results/2026-12-29T1405-repaso-de-conversaciones-google.md`.
+- **Google queda incompleto:** en el primer intento no respondió a ningún caso (tres
+  esperas agotadas y un aviso de saturación) y en el segundo solo a uno.
+- **Es una sola repetición por caso:** enseña que funciona, no con qué frecuencia falla.
+
+```bash
+npm run eval:memory-review -- --label repaso
+```
+
+Admite `--providers`, `--repetitions` (por defecto 1) y `--out`.
+
 ## Ejecutar una ronda
 
 ```bash
