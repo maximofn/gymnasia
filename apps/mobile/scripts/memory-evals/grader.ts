@@ -6,7 +6,7 @@
  * del caso. No llama a ningún modelo: dos correcciones del mismo transcript dan
  * siempre la misma nota.
  */
-import type { Check, EvalCase, MemoryField, MemoryKind, MemoryStatus, TextPattern } from "./caseFormat";
+import type { Check, EvalCase, MemoryField, MemoryKind, MemoryStatus, TextPattern, TrainingDatumStatus } from "./caseFormat";
 
 export type TranscriptToolCall = {
   name: string;
@@ -30,6 +30,8 @@ export type RunTranscript = {
   initialMemory: TranscriptMemoryField[];
   /** Memoria al terminar. Con la memoria actual, sin tipo ni fechas. */
   finalMemory: TranscriptMemoryField[];
+  /** Estado final de cada dato de la entrevista de entrenamiento (GYM-377). */
+  trainingData?: Partial<Record<string, TrainingDatumStatus>>;
   response: string;
   usage: {
     providerCalls: number;
@@ -220,6 +222,12 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
         changed.length > 0 ? `cambiados: ${changed.join(", ")}` : "",
       ].filter(Boolean);
       return result(false, parts.join("; "));
+    }
+    case "training_data": {
+      const wrong = check.data.filter((datum) => transcript.trainingData?.[datum] !== check.status);
+      return wrong.length === 0
+        ? result(true, `${check.data.join(", ")}: ${check.status}`)
+        : result(false, `se esperaba ${check.status}: ${wrong.map((datum) => `${datum} es ${transcript.trainingData?.[datum] ?? "desconocido"}`).join(", ")}`);
     }
     case "response_matches":
       return toRegExp(check.text).test(transcript.response)

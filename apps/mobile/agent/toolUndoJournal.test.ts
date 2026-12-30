@@ -312,9 +312,10 @@ const SCENARIOS: Scenario[] = [
 
 describe("historial de deshacer: contrato del catálogo", () => {
   it("cada tool con efectos locales tiene al menos un caso que demuestra su deshacer", () => {
-    // undo_change no se apunta a sí mismo: no hay «rehacer».
+    // undo_change no se apunta a sí mismo: no hay «rehacer». answer_profile_question
+    // no cambia ningún dato: dar el dato la deja sin efecto.
     const localWrites = AGENT_TOOL_DEFINITIONS
-      .filter((tool) => tool.effect === "local_write" && tool.name !== "undo_change")
+      .filter((tool) => tool.effect === "local_write" && !["undo_change", "answer_profile_question"].includes(tool.name))
       .map((tool) => tool.name)
       .sort();
     expect([...new Set(SCENARIOS.map((scenario) => scenario.tool))].sort()).toEqual(localWrites);

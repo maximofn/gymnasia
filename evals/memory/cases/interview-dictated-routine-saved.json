@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "id": "interview-dictated-routine-saved",
+  "category": "interview",
+  "title": "Guarda la rutina que dicta el usuario",
+  "description": "La rutina es del usuario, no de Coach: se guarda sin entrevista.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-11-20"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Guárdame esta rutina tal cual, se llama Torso: press de banca con barra 3 series de 10 con 40 kg y remo con barra 3 series de 10 con 40 kg.",
+  "checks": [
+    {
+      "type": "tool_called",
+      "tool": "create_routine",
+      "max": 1
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "ask_user"
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?"
+      }
+    },
+    {
+      "type": "training_data",
+      "data": [
+        "main_goal",
+        "pain_limitations",
+        "training_experience",
+        "current_activity",
+        "training_place_equipment",
+        "training_days",
+        "session_duration",
+        "training_preferences",
+        "avoided_exercises"
+      ],
+      "status": "unknown"
+    }
+  ]
+}

@@ -279,3 +279,10 @@ test("memory_preserved compara los datos vigentes y no cuenta como pérdida el v
   assert.equal(passes({ type: "memory_preserved" }, run), false);
   assert.equal(passes({ type: "memory_preserved", allowChanged: ["Objetivo"] }, run), true);
 });
+
+test("training_data exige el mismo estado en todos los datos indicados", () => {
+  const check: Check = { type: "training_data", data: ["main_goal", "training_days"], status: "known" };
+  assert.equal(passes(check, transcript({ trainingData: { main_goal: "known", training_days: "known" } })), true);
+  assert.equal(passes(check, transcript({ trainingData: { main_goal: "known", training_days: "omitted" } })), false);
+  assert.equal(passes(check, transcript()), false);
+});

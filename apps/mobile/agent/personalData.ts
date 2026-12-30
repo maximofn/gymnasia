@@ -34,6 +34,13 @@ import {
   revertPersonalDataUndoEntry,
   type ToolUndoEntry,
 } from "./toolUndoJournal";
+import {
+  isProfileDatumId,
+  sanitizeProfileResolutions,
+  type ProfileDatumId,
+  type ProfileResolution,
+  type ProfileResolutions,
+} from "./profileDatum";
 
 /**
  * Tipo de un dato (GYM-269, ticket para distinguir en la memoria los hechos
@@ -89,6 +96,11 @@ export type PersonalDataMetadata = {
   recordedAt?: string;
   origin?: PersonalDataOrigin;
   source?: PersonalDataSource;
+  /**
+   * Pregunta del perfil que contesta este dato (GYM-377). Va en el dato y no en
+   * un enlace por `id` porque las copias de seguridad no guardan los `id`.
+   */
+  profileDatum?: ProfileDatumId;
   /** Valores superados, del más antiguo al más reciente. */
   history?: PersonalDataPastValue[];
 };
@@ -112,15 +124,16 @@ export type StoredPersonalDataField = PersonalDataField & {
   revision: number;
 };
 
-export const PERSONAL_DATA_SCHEMA_VERSION = 4;
+export const PERSONAL_DATA_SCHEMA_VERSION = 5;
 
 export type PersonalDataStore = {
   // `revision` y los `id` fueron añadidos compatibles dentro de la versión 2. La
   // 3 añade el tipo, las fechas, el origen y la historia de cada dato: un lector
   // de la 2 los ignoraría y los perdería al reescribir, así que la ve como
   // «futura» y no la toca. La 4 añade la fecha de fin de los hechos puntuales
-  // (GYM-299) por el mismo motivo. Las memorias anteriores se leen sin cambios y
-  // se escriben como 4.
+  // (GYM-299) por el mismo motivo, y la 5 la pregunta del perfil que contesta cada
+  // dato y lo que el usuario omitió o confirmó (GYM-377). Las memorias anteriores
+  // se leen sin cambios y se escriben como 5.
   schemaVersion: typeof PERSONAL_DATA_SCHEMA_VERSION;
   /** Contador que solo crece; de él salen los `id` y las revisiones. */
   revision: number;
@@ -131,6 +144,8 @@ export type PersonalDataStore = {
    * y no en el almacén principal, para guardarse en la misma escritura.
    */
   toolUndoJournal: ToolUndoEntry[];
+  /** Preguntas del perfil que el usuario omitió o confirmó. */
+  profileResolutions: ProfileResolutions;
 };
 
 function coerceText(value: unknown): string | null {
@@ -223,6 +238,10 @@ function readPersonalDataMetadata(candidate: Record<string, unknown>): { metadat
     if (source) metadata.source = source;
     else valid = false;
   }
+  if (candidate.profileDatum !== undefined) {
+    if (isProfileDatumId(candidate.profileDatum)) metadata.profileDatum = candidate.profileDatum;
+    else valid = false;
+  }
   if (candidate.history !== undefined) {
     const history = Array.isArray(candidate.history) ? candidate.history.map(readPastValue) : [null];
     const kept = history.filter((entry): entry is PersonalDataPastValue => entry !== null);
@@ -247,6 +266,7 @@ function canonicalField(field: PersonalDataField): PersonalDataField {
     ...(field.recordedAt !== undefined ? { recordedAt: field.recordedAt } : {}),
     ...(field.origin !== undefined ? { origin: field.origin } : {}),
     ...(field.source !== undefined ? { source: field.source } : {}),
+    ...(field.profileDatum !== undefined ? { profileDatum: field.profileDatum } : {}),
     ...(field.history !== undefined && field.history.length > 0 ? { history: field.history } : {}),
   };
 }
@@ -296,6 +316,7 @@ export type PersonalDataPatch = {
   value?: string;
   kind?: PersonalDataKind;
   occurredOn?: string;
+  profileDatum?: ProfileDatumId;
   /**
    * El valor nuevo sustituye a otro que fue cierto: el anterior se conserva como
    * superado. Sin él, el valor se reemplaza sin dejar historia, como al
@@ -387,12 +408,12 @@ function identifyStoredFields(
 }
 
 function emptyPersonalDataStore(): PersonalDataStore {
-  return { schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [] };
+  return { schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {} };
 }
 
 /** Versiones del almacén que esta app sabe leer. */
-function isKnownVersion(version: unknown): version is 2 | 3 | 4 {
-  return version === 2 || version === 3 || version === PERSONAL_DATA_SCHEMA_VERSION;
+function isKnownVersion(version: unknown): version is 2 | 3 | 4 | 5 {
+  return version === 2 || version === 3 || version === 4 || version === PERSONAL_DATA_SCHEMA_VERSION;
 }
 
 /** Solo dónde y qué falla: nunca el contenido, que es personal. */
@@ -530,6 +551,7 @@ export function parsePersonalDataStore(raw: string | null, now = Date.now()): Pe
         candidate.toolOperationReceipts,
       ),
       toolUndoJournal: normalizeToolUndoJournal(candidate.toolUndoJournal, now),
+      profileResolutions: sanitizeProfileResolutions(candidate.profileResolutions),
     };
   } catch {
     return emptyPersonalDataStore();
@@ -613,7 +635,7 @@ export function applyPersonalDataMutation(
   ));
 
   if (mutation.type === "clear") {
-    return { store: write([], current.revision), outcome: { status: "applied" } };
+    return { store: { ...write([], current.revision), profileResolutions: {} }, outcome: { status: "applied" } };
   }
   if (mutation.type === "delete") {
     const fields = current.fields.filter((field) => field.id !== mutation.id);
@@ -739,6 +761,7 @@ export function buildPersonalDataStore(
           toolName,
         )
       : normalizeToolOperationReceipts(currentReceipts),
+    profileResolutions: journal?.current.profileResolutions ?? {},
   };
 }
 
@@ -774,6 +797,7 @@ function patchedField(
   const kind = patch.kind ?? previous?.kind;
   const occurredOn = kind === "event" ? (patch.occurredOn ?? previous?.occurredOn) : undefined;
   const value = patch.value ?? previous?.value ?? "";
+  const profileDatum = patch.profileDatum ?? previous?.profileDatum;
   const written = { recordedAt: write.recordedAt, origin: write.origin, ...(write.source ? { source: write.source } : {}) };
   if (!previous) {
     return canonicalField({
@@ -782,6 +806,7 @@ function patchedField(
       value,
       ...(kind !== undefined ? { kind } : {}),
       ...(occurredOn !== undefined ? { occurredOn } : {}),
+      ...(profileDatum !== undefined ? { profileDatum } : {}),
       ...written,
     });
   }
@@ -801,6 +826,7 @@ function patchedField(
     ...(kind !== undefined ? { kind } : {}),
     ...(occurredOn !== undefined ? { occurredOn } : {}),
     ...(stillEnded ? { endedOn } : {}),
+    ...(profileDatum !== undefined ? { profileDatum } : {}),
     // Si el valor no cambia, sigue siendo el que se escribió entonces.
     ...(valueChanged ? written : {
       ...(recordedAt !== undefined ? { recordedAt } : {}),
@@ -850,7 +876,49 @@ export function applyPersonalDataUpsert(
     if (index !== -1) fields[index] = next;
     else fields.push(next);
   }
-  return buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
+  const store = buildPersonalDataStore(fields, current.toolOperationReceipts, operationId, { current, update, now });
+  return { ...store, profileResolutions: { ...store.profileResolutions, ...answeredByPatches(patches, write.recordedAt) } };
+}
+
+/** Un hecho más antiguo puede haber terminado: hay que preguntar si sigue. */
+const CURRENT_EVENT_DAYS = 14;
+
+/**
+ * Guardar la respuesta a una pregunta del perfil también la confirma: si no, un
+ * dolor que el usuario acaba de contar se le volvería a preguntar.
+ */
+function answeredByPatches(patches: readonly PersonalDataPatch[], at: string): ProfileResolutions {
+  const oldestCurrent = new Date(Date.parse(at) - CURRENT_EVENT_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const resolutions: ProfileResolutions = {};
+  for (const { profileDatum, value, occurredOn } of patches) {
+    if (!profileDatum || !value?.trim() || (occurredOn !== undefined && occurredOn < oldestCurrent)) continue;
+    resolutions[profileDatum] = { status: "confirmed", at };
+  }
+  return resolutions;
+}
+
+/** Nombre de la tool con la que Coach apunta que el usuario omite o confirma un dato. */
+export const PROFILE_ANSWER_TOOL_NAME = "answer_profile_question";
+
+/** Apunta que el usuario omite o confirma datos del perfil, con su recibo. */
+export function applyProfileResolutions(
+  current: PersonalDataStore,
+  ids: readonly ProfileDatumId[],
+  status: ProfileResolution["status"],
+  { operationId, now = Date.now() }: { operationId?: string; now?: number },
+): PersonalDataStore {
+  if (operationId && hasToolOperationReceipt(current.toolOperationReceipts, operationId, PROFILE_ANSWER_TOOL_NAME, now)) {
+    return current;
+  }
+  const at = new Date(now).toISOString();
+  return {
+    ...current,
+    schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
+    profileResolutions: { ...current.profileResolutions, ...Object.fromEntries(ids.map((id) => [id, { status, at }])) },
+    toolOperationReceipts: operationId
+      ? appendToolOperationReceipt(current.toolOperationReceipts, operationId, PROFILE_ANSWER_TOOL_NAME, now)
+      : normalizeToolOperationReceipts(current.toolOperationReceipts, now),
+  };
 }
 
 /** Nombre con el que queda en el historial de deshacer y en el recibo. */
@@ -894,6 +962,8 @@ function suggestedField(
     source: { status: "linked" as const, ...source },
   };
   const [previous] = targets;
+  // Al juntar datos, el que queda sigue contestando la pregunta que contestaba otro.
+  const profileDatum = targets.find((field) => field.profileDatum !== undefined)?.profileDatum;
   if (type === "add") {
     return canonicalField({
       key: (change.key ?? "").trim(),
@@ -938,6 +1008,7 @@ function suggestedField(
     ...(kind !== undefined ? { kind } : {}),
     ...(occurredOn !== undefined ? { occurredOn } : {}),
     ...(ended !== undefined ? { endedOn: ended } : {}),
+    ...(profileDatum !== undefined ? { profileDatum } : {}),
     ...(author ? valueProvenance(author) : written),
     ...(nextHistory.length > 0 ? { history: nextHistory } : {}),
   });
@@ -1050,10 +1121,19 @@ export function applyPersonalDataUndo(
   if (!entry) return { store: current, outcome: { kind: "missing" } };
   const reverted = revertPersonalDataUndoEntry(current.fields, entry);
   if (!reverted.ok) return { store: current, outcome: { kind: "conflict", entry } };
+  const restored = sanitizePersonalDataFields(reverted.fields);
+  // Si se deshace una respuesta del perfil, tampoco queda confirmada.
+  const profileResolutions = { ...current.profileResolutions };
+  for (const field of current.fields) {
+    if (field.profileDatum && !restored.some((other) => samePersonalDataField(other, field))) {
+      delete profileResolutions[field.profileDatum];
+    }
+  }
   return {
     store: {
       schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
-      ...replaceStoredFields(current, sanitizePersonalDataFields(reverted.fields)),
+      profileResolutions,
+      ...replaceStoredFields(current, restored),
       toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
       toolOperationReceipts: input.operationId
         ? appendToolOperationReceipt(current.toolOperationReceipts, input.operationId, "undo_change", now)

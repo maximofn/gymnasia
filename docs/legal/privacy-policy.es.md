@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v22
-effective_date: 2026-12-28
+version: 2026-12-v23
+effective_date: 2026-12-29
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -84,7 +84,9 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
   y hasta 20 valores anteriores que ya no son ciertos. Lo ves en Configuración →
   Memoria, donde puedes cambiar el tipo y la fecha y borrar cada valor anterior. Al
   borrar la actividad, la nota se conserva y su enlace pasa a indicar que la
-  conversación se borró.
+  conversación se borró. Junto a las notas se guarda a qué pregunta sobre tu
+  entrenamiento responde cada una, y qué preguntas preferiste no contestar o
+  confirmaste, con su fecha.
 - **Credenciales heredadas de funciones retiradas**: si una versión anterior guardó
   credenciales en el llavero seguro, una actualización normal puede conservarlas
   cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las
@@ -196,7 +198,8 @@ envía, la petición incluye:
   solo se envían si el asistente los consulta para responderte. Quién las escribió y la
   conversación de la que salieron solo se envían si el asistente consulta el origen de
   una nota. Si no quieres que una nota o un valor anterior se envíe, bórralo en
-  Configuración → Memoria;
+  Configuración → Memoria. Con cada mensaje se envía también qué datos faltan para
+  prepararte una rutina, cuáles hay que confirmar y cuáles preferiste no contestar;
 - en el chat principal, **fragmentos de conversaciones anteriores, si el asistente los
   busca para responderte**. La búsqueda se hace en tu dispositivo, en todos tus chats
   guardados y sin límite de antigüedad. De cada búsqueda se envían como mucho ocho

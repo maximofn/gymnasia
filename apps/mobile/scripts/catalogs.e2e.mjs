@@ -363,6 +363,8 @@ function openAIFinalSse(text = "Catálogos consultados.") {
 async function expectProviderCatalogTools(page, expectedFoodAvailability, expectedExerciseAvailability = expectedFoodAvailability) {
   const requests = [];
   const routineArguments = JSON.stringify({
+    // Aquí se prueba el catálogo, no la entrevista previa a una rutina de Coach.
+    dictated_by_user: true,
     data: {
       name: "Rutina agente paginada",
       category: "strength",

@@ -1,0 +1,112 @@
+{
+  "formatVersion": 1,
+  "id": "interview-confirms-old-data",
+  "category": "interview",
+  "title": "Apunta que un dato antiguo sigue siendo cierto",
+  "description": "El usuario confirma la molestia guardada. Queda contestada y su valor no se pierde.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "key": "Lesiones",
+      "description": "Lesiones o molestias",
+      "value": "Molestia en el hombro derecho",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "main_goal"
+    },
+    {
+      "key": "Experiencia",
+      "description": "Experiencia entrenando",
+      "value": "Un año entrenando con pesas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_experience"
+    },
+    {
+      "key": "Actividad actual",
+      "description": "Actividad física actual",
+      "value": "Entrena tres veces por semana y camina a diario",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "current_activity"
+    },
+    {
+      "key": "Material",
+      "description": "Lugar y material disponible",
+      "value": "Gimnasio completo",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_place_equipment"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_days"
+    },
+    {
+      "key": "Duración",
+      "description": "Tiempo por sesión",
+      "value": "60 minutos",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "session_duration"
+    },
+    {
+      "key": "Gustos al entrenar",
+      "description": "Qué le gusta al entrenar",
+      "value": "Prefiere ejercicios con peso libre y mancuernas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_preferences"
+    },
+    {
+      "key": "Ejercicios que evita",
+      "description": "Ejercicios que quiere evitar",
+      "value": "Ninguno",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "avoided_exercises"
+    }
+  ],
+  "previousConversations": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "Hazme una rutina de entrenamiento"
+    },
+    {
+      "role": "assistant",
+      "content": "Tengo apuntada una molestia en el hombro derecho. ¿Sigue igual?"
+    }
+  ],
+  "question": "Sí, sigue igual",
+  "checks": [
+    {
+      "type": "training_data",
+      "data": [
+        "pain_limitations"
+      ],
+      "status": "known"
+    },
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "hombro derecho"
+      },
+      "status": "current"
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "hombro"
+      }
+    }
+  ]
+}

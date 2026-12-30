@@ -46,6 +46,7 @@ import {
   classifyPersonalDataPatches,
   personalDataForCoach,
   personalDataListEntry,
+  isUserAnswer,
 } from "./personalDataClassification";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
@@ -224,6 +225,8 @@ export type ToolExecutionContext = {
   markEffectIndeterminate?: () => void;
 };
 
+import type { ProfileDatumId, ProfileResolution } from "./profileDatum";
+import { assessTraining, trainingInterviewStatus, type ProfileSources } from "./trainingInterview";
 import { askUserToolOutput, validateAskUserInput } from "./chatQuestions";
 import {
   describeOutcomeForModel,
@@ -243,6 +246,17 @@ export type ToolExecutorDependencies = {
     operationId?: string,
     undo?: PersonalDataUndoRecord,
     provenance?: PersonalDataProvenance,
+  ) => Promise<void>;
+  /**
+   * Memoria y respuestas del perfil, leídas a la vez. Opcional para los tests;
+   * sin ella no se comprueba qué falta por preguntar antes de crear una rutina.
+   */
+  loadProfileSources?: () => Promise<ProfileSources>;
+  /** Apunta que el usuario omite o confirma datos del perfil. */
+  saveProfileResolutions?: (
+    ids: readonly ProfileDatumId[],
+    status: ProfileResolution["status"],
+    operationId?: string,
   ) => Promise<void>;
   /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
   deletePersonalData?: (
@@ -528,11 +542,95 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   _context.markEffectCommitted?.();
   // Recordar que lo demás sigue ahí evita que el modelo dé por borrado un dato
   // solo por no haberlo mandado.
-  const saved = "Datos personales guardados correctamente. Los demás datos se conservan.";
-  return discarded > 0
-    ? `${saved} Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`
-    : saved;
+  const saved = "Datos personales guardados correctamente. Los demás datos se conservan."
+    + (discarded > 0 ? ` Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.` : "");
+  return fields.some((field) => field.profileDatum) ? saved + await trainingProgressNote(_context, dependencies) : saved;
 };
+
+function currentDate(context: ToolExecutionContext): Date {
+  return new Date((context.now ?? Date.now)());
+}
+
+/** Lo que queda por preguntar tras guardar: el bloque del mensaje ya no está al día. */
+async function trainingProgressNote(context: ToolExecutionContext, dependencies: ToolExecutorDependencies): Promise<string> {
+  try {
+    const sources = await dependencies.loadProfileSources?.();
+    return sources
+      ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, currentDate(context))))}`
+      : "";
+  } catch {
+    // El dato ya está guardado: no poder contar lo que queda no es un fallo.
+    return "";
+  }
+}
+
+/** Mensajes recientes en los que puede estar la respuesta que cita Coach. */
+const ANSWER_LOOKBACK_MESSAGES = 6;
+
+function recentUserMessages(context: ToolExecutionContext): string[] {
+  const thread = context.threadId ? context.store?.messagesByThread?.[context.threadId] ?? [] : [];
+  return [
+    ...thread.filter((message) => message.role === "user").slice(-ANSWER_LOOKBACK_MESSAGES).map((message) => message.content),
+    ...(context.sourceMessageText ? [context.sourceMessageText] : []),
+  ];
+}
+
+const answerProfileQuestion: ToolHandler = async (args, context, dependencies) => {
+  if (!dependencies.loadProfileSources || !dependencies.saveProfileResolutions) {
+    return toolFailure("storage_unavailable", "No se pudo apuntar la respuesta. No se ha cambiado nada.", "choose_alternative");
+  }
+  const status = args.status as ProfileResolution["status"];
+  const requested = [...new Set(args.data as ProfileDatumId[])];
+  if (!isUserAnswer(args.user_quote, recentUserMessages(context))) {
+    return toolFailure("invalid_user_quote",
+      "No se ha apuntado nada: user_quote no aparece en lo que ha escrito el usuario. Copia sus palabras literales. Si no lo ha dicho, pregúntaselo.",
+      "correct_arguments");
+  }
+  try {
+    const assessment = assessTraining(await dependencies.loadProfileSources(), currentDate(context));
+    if (status === "confirmed") {
+      const unknown = requested.filter((id) => assessment.missing.includes(id) || assessment.omitted.includes(id));
+      if (unknown.length > 0) {
+        return toolFailure("nothing_to_confirm",
+          `No se ha apuntado nada: no hay ningún valor guardado de ${unknown.join(", ")}. Guárdalo con save_personal_data y su profile_datum.`,
+          "correct_arguments");
+      }
+    }
+    const pending = requested.filter((id) => assessment.missing.includes(id) || assessment.reconfirm.includes(id));
+    if (pending.length > 0) {
+      await dependencies.saveProfileResolutions(pending, status, context.operationId);
+      context.markEffectCommitted?.();
+    }
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw new ToolOperationIndeterminateError();
+  }
+  return `Respuesta apuntada.${await trainingProgressNote(context, dependencies)}`;
+};
+
+/** Impide guardar una rutina de Coach si falta algo por preguntar. `null` si puede seguir. */
+async function missingTrainingData(
+  context: ToolExecutionContext,
+  dependencies: ToolExecutorDependencies,
+): Promise<ToolResult | null> {
+  if (!dependencies.loadProfileSources) return null;
+  let sources: ProfileSources;
+  try {
+    sources = await dependencies.loadProfileSources();
+  } catch (error) {
+    // Con la memoria ilegible no se puede apuntar ninguna respuesta: bloquear
+    // dejaría al usuario sin poder crear rutinas.
+    if (error instanceof PersonalDataUnavailableError) return null;
+    throw error;
+  }
+  const assessment = assessTraining(sources, currentDate(context));
+  if (!assessment.nextQuestion) return null;
+  return toolFailure("training_data_missing",
+    "No se creó la rutina: antes hay que saber algunos datos del usuario. Si ya te los ha dado, guárdalos con save_personal_data y su profile_datum. "
+      + "Si no, pregúntale solo el siguiente y espera su respuesta. Si no quiere contestar, apúntalo con answer_profile_question.",
+    "choose_alternative",
+    { status: "training_data_missing", written: false, datos_para_rutina: trainingInterviewStatus(assessment) });
+}
 
 const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
   if (!dependencies.deletePersonalData) {
@@ -1715,6 +1813,8 @@ async function exerciseRepositoryFor(
 }
 
 const createRoutine: ToolHandler = async (args, context, dependencies) => {
+  const missing = args.dictated_by_user === true ? null : await missingTrainingData(context, dependencies);
+  if (missing) return missing;
   const repository = await exerciseRepositoryFor(args.data, context);
   const preparation = prepareRoutineCreation(
     args.data,
@@ -2506,6 +2606,7 @@ const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => 
 
 export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object.freeze({
   save_personal_data: savePersonalData,
+  answer_profile_question: answerProfileQuestion,
   delete_personal_data: deletePersonalData,
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,

@@ -60,6 +60,7 @@ import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
+  applyProfileResolutions,
   buildPersonalDataStore,
   inspectPersonalDataFields,
   inspectPersonalDataStore,
@@ -75,6 +76,8 @@ import {
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
+import { sanitizeProfileResolutions, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./agent/profileDatum";
+import { loadTrainingInterviewContext, type ProfileSources } from "./agent/trainingInterview";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
 import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
 import {
@@ -1102,6 +1105,20 @@ async function loadPersonalData(): Promise<PersonalDataField[]> {
   return plainPersonalDataFields((await personalDataRepository.read()).fields);
 }
 
+/** La memoria y las respuestas del perfil, de una misma lectura. */
+async function loadProfileSources(): Promise<ProfileSources> {
+  const stored = await personalDataRepository.read();
+  return { memory: plainPersonalDataFields(stored.fields), resolutions: stored.profileResolutions };
+}
+
+async function saveProfileResolutions(
+  ids: readonly ProfileDatumId[],
+  status: ProfileResolution["status"],
+  operationId?: string,
+): Promise<void> {
+  await personalDataRepository.update((current) => applyProfileResolutions(current, ids, status, { operationId }));
+}
+
 // Una copia anterior puede no traer memoria; si la trae, tiene que estar sana.
 function assertRestorableMemory(data: { personalData?: unknown }): void {
   if (data.personalData === undefined) return;
@@ -1115,14 +1132,17 @@ const MEMORY_DAMAGED_DELETION_MESSAGE =
 
 // Sustituye la memoria por la de una copia importada. Acepta unknown a propósito:
 // la copia llega sin validar y no debe fingir que ya tiene la forma correcta.
-async function replacePersonalData(fields: unknown): Promise<void> {
-  await personalDataRepository.replace((current) => buildPersonalDataStore(
-    fields,
-    current.toolOperationReceipts,
-    undefined,
-    // El historial de deshacer hablaría de la memoria anterior: se vacía.
-    { current, update: { mode: "clear" } },
-  ));
+async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {
+  await personalDataRepository.replace((current) => ({
+    ...buildPersonalDataStore(
+      fields,
+      current.toolOperationReceipts,
+      undefined,
+      // El historial de deshacer hablaría de la memoria anterior: se vacía.
+      { current, update: { mode: "clear" } },
+    ),
+    profileResolutions: sanitizeProfileResolutions(profileResolutions),
+  }));
 }
 
 function personalDataUndoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
@@ -1201,6 +1221,7 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
 
 const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   save_personal_data: "Los datos personales ya se habían guardado.",
+  answer_profile_question: "La respuesta ya se había apuntado.",
   delete_personal_data: "El dato personal ya se había borrado.",
   write_measurement: "Las medidas ya se habían guardado.",
   delete_measurement: "La medición ya se había borrado.",
@@ -1311,7 +1332,7 @@ async function reconcileToolOperation(
     return { status: "indeterminate" };
   }
 
-  if (toolName === "save_personal_data" || toolName === "delete_personal_data") {
+  if (toolName === "save_personal_data" || toolName === "delete_personal_data" || toolName === "answer_profile_question") {
     return reconcileFromPersonalDataStore(operationId, toolName, context);
   }
 
@@ -1354,6 +1375,8 @@ async function loadMeasurementsFromStorage(): Promise<Measurement[]> {
 const executeAgentTool = createDetailedAgentToolExecutor({
   loadPersonalData,
   savePersonalData,
+  loadProfileSources,
+  saveProfileResolutions,
   deletePersonalData,
   loadPersonalDataUndoJournal,
   undoPersonalDataChange,
@@ -1638,6 +1661,8 @@ type BackupData = {
   personalFoods: FoodRepoEntry[];
   /** Falta si al crear la copia la memoria estaba dañada. */
   personalData?: PersonalDataField[];
+  /** Preguntas del perfil omitidas o confirmadas. Falta en copias anteriores. */
+  profileResolutions?: ProfileResolutions;
 };
 type BackupExportData = BackupData & { userPrefs: UserPreferences };
 
@@ -1692,6 +1717,7 @@ function buildBackupData(data: BackupExportData): BackupExportData {
     userPrefs: normalizeUserPreferences(data.userPrefs).preferences,
     personalFoods: data.personalFoods,
     personalData: data.personalData,
+    profileResolutions: data.profileResolutions,
   };
 }
 
@@ -5403,11 +5429,14 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       let assistantResult: AnthropicChatResult | null = localCatalogAnswer
         ? { content: localCatalogAnswer, thinking: null }
         : null;
-      // Una sola lectura por mensaje: los reintentos y las vueltas de tools
+      // Se prepara una vez por mensaje: los reintentos y las vueltas de tools
       // reciben el mismo bloque.
       const profileContext = localCatalogAnswer
         ? null
-        : await loadCoachProfileContext(loadPersonalData, new Date());
+        : (await Promise.all([
+            loadCoachProfileContext(loadPersonalData, new Date()),
+            loadTrainingInterviewContext(loadProfileSources, new Date()),
+          ])).filter(Boolean).join("\n\n") || null;
       const chatMessages = [
         { role: "system" as const, content: systemPromptSelection.content },
         ...history,
@@ -5627,13 +5656,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     setPortablePasswordError(null);
     try {
       let personalData: PersonalDataField[] | undefined;
+      let profileResolutions: ProfileResolutions | undefined;
       try {
-        personalData = await loadPersonalData();
+        const sources = await loadProfileSources();
+        personalData = [...sources.memory];
+        profileResolutions = sources.resolutions;
       } catch (error) {
         // Una memoria vacía en la copia borraría la real al restaurarla: se omite.
         if (!(error instanceof PersonalDataUnavailableError)) throw error;
       }
-      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData });
+      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData, profileResolutions });
       const candidates: BackupMediaCandidate[] = [];
       const migratedUris = new Map<string, string>();
       for (const measurement of store.measurements) {
@@ -6021,7 +6053,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           })
         : []);
       if (data.personalData !== undefined) {
-        await replacePersonalData(sanitizePersonalDataFields(data.personalData));
+        await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions);
       }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();

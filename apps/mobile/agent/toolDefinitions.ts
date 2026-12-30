@@ -1,3 +1,4 @@
+import { TRAINING_DATUM_IDS } from "./trainingInterview";
 import type { ToolEffect } from "./healthSafety";
 import { toolError } from "./toolErrors";
 import {
@@ -197,6 +198,8 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
       "o instruction (una orden que te ha dado el usuario). Ante la duda entre stable y event, usa event. " +
       "Un event lleva además occurred_on, el día en que ocurrió (AAAA-MM-DD), y una key propia. " +
       "Una instruction lleva además user_quote, las palabras literales del último mensaje del usuario. " +
+      `Si el dato contesta algo que hace falta para una rutina, lleva además profile_datum con uno de estos: ${TRAINING_DATUM_IDS.join(", ")}. ` +
+      "Guarda cada uno en un dato distinto, también cuando la respuesta es que no tiene ninguno (por ejemplo, sin lesiones). " +
       "Si el valor anterior era un error, añade change con el valor correction; si no, el anterior se conserva como antiguo. " +
       'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan","kind":"stable"}]',
     inputSchema: {
@@ -204,12 +207,36 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
       properties: {
         personal_data: stringProperty(
           "Array JSON con los datos nuevos o que cambian. Cada objeto tiene key, description, value y kind (stable, event, preference o instruction), " +
-          "y según el caso occurred_on, user_quote o change. " +
+          "y según el caso occurred_on, user_quote, profile_datum o change. " +
           'Ejemplo: [{"key":"Objetivo","description":"Objetivo principal de fitness","value":"Ganar masa muscular","kind":"stable"},' +
           '{"key":"Molestia hombro 2026-03-05","description":"Molestia física puntual","value":"Le dolía el hombro al hacer press","kind":"event","occurred_on":"2026-03-05"}]',
         ),
       },
       required: ["personal_data"],
+    },
+  },
+  {
+    name: "answer_profile_question",
+    effect: "local_write",
+    allowedOnElevatedHealthRisk: true,
+    description:
+      "Apunta que el usuario no quiere o no sabe contestar un dato que hace falta para una rutina (omitted), o que lo guardado sigue igual (confirmed). " +
+      "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Que dicte su propia rutina no es negarse a contestar: guárdala sin usar esta herramienta. Si pide la rutina ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
+      "Si te da el dato, no uses esta herramienta: guárdalo con save_personal_data y su profile_datum.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        data: {
+          type: "array",
+          description: "Datos a los que se refiere la respuesta.",
+          minItems: 1,
+          items: stringProperty("Identificador del dato.", TRAINING_DATUM_IDS),
+        },
+        status: stringProperty("omitted o confirmed.", ["omitted", "confirmed"]),
+        user_quote: stringProperty("Las palabras literales del usuario que lo dicen."),
+      },
+      required: ["data", "status", "user_quote"],
+      additionalProperties: false,
     },
   },
   {
@@ -760,10 +787,17 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     effect: "local_write",
     description:
       "Crea una nueva rutina de entrenamiento. IMPORTANTE: Antes de usar esta herramienta DEBES haber buscado los ejercicios con search_exercises " +
-      "para obtener source_id e item_id. Si algún ejercicio no se puede resolver, no se guardará ninguna parte de la rutina.",
+      "para obtener source_id e item_id. Si algún ejercicio no se puede resolver, no se guardará ninguna parte de la rutina. " +
+      "Tampoco se guarda si falta por preguntar algún dato del usuario: la respuesta dice cuál es el siguiente.",
     inputSchema: {
       type: "object",
       properties: {
+        dictated_by_user: {
+          type: "boolean",
+          description:
+            "true solo si el usuario ha dictado él mismo los ejercicios de su rutina y tú no has elegido ninguno. Entonces no hacen falta los datos de <datos_para_rutina>. " +
+            "Si la rutina la has propuesto tú, aunque él la haya aprobado, no lo pongas.",
+        },
         data: {
           type: "object",
           description: "Rutina completa que se validará de forma atómica antes de guardarse.",

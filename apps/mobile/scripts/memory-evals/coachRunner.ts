@@ -20,6 +20,7 @@ import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
+  applyProfileResolutions,
   buildPersonalDataStore,
   PersonalDataUnavailableError,
   plainPersonalDataFields,
@@ -30,6 +31,8 @@ import {
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
 import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
+import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
+import { assessTraining, loadTrainingInterviewContext } from "../../agent/trainingInterview";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
 import type { ChatMessage, ChatThread } from "../../agent/chatModel";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
@@ -128,7 +131,7 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
   const instant = (day: string) => `${day}T12:00:00.000Z`;
   return memory
     .filter((field) => field.supersededOn === undefined)
-    .map(({ key, description, value, kind, occurredOn, recordedAt, origin, source }) => {
+    .map(({ key, description, value, kind, occurredOn, recordedAt, origin, source, profileDatum }) => {
       const history = memory
         .filter((past) => past.key === key && past.supersededOn !== undefined)
         .map((past) => ({
@@ -145,6 +148,7 @@ export function seededMemory(memory: EvalCase["memory"]): PersonalDataField[] {
         ...(occurredOn ? { occurredOn } : {}),
         ...(recordedAt ? { recordedAt: instant(recordedAt) } : {}),
         ...(origin ? { origin } : {}),
+        ...(profileDatum ? { profileDatum } : {}),
         ...(source ? {
           source: {
             status: "linked" as const,
@@ -243,6 +247,17 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
         await repository.update((current) => applyPersonalDataUpsert(
           current, patches, { operationId, update: undoUpdate(undo), now: nowMs, provenance },
         ));
+      },
+      loadProfileSources: async () => {
+        const current = await repository.read();
+        return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions };
+      },
+      saveProfileResolutions: async (
+        ids: readonly ProfileDatumId[],
+        status: ProfileResolution["status"],
+        operationId?: string,
+      ) => {
+        await repository.update((current) => applyProfileResolutions(current, ids, status, { operationId, now: nowMs }));
       },
       deletePersonalData: async (key: string, operationId?: string, undo?: PersonalDataUndoRecord) => {
         let outcome: ReturnType<typeof applyPersonalDataDeletion>["outcome"] = "missing";
@@ -372,9 +387,15 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   try {
     // Como en la app, salvo `index`, que fuerza el modo sin valores.
     const today = new Date(nowMs);
-    const profileContext = setup.profile === "none" ? null
+    const memoryContext = setup.profile === "none" ? null
       : setup.profile === "index" ? createCoachProfileContext(await loadPersonalData(), today, 0)
         : await loadCoachProfileContext(loadPersonalData, today);
+    const loadProfileSources: typeof memory.dependencies.loadProfileSources = async () => {
+      if (setup.profile === "unavailable") throw new PersonalDataUnavailableError();
+      return memory.dependencies.loadProfileSources();
+    };
+    const interviewContext = setup.profile === "none" ? null : await loadTrainingInterviewContext(loadProfileSources, today);
+    const profileContext = [memoryContext, interviewContext].filter(Boolean).join("\n\n") || null;
     const result = await withTransport(fetchImpl, () => requestProviderToolChat(
       provider,
       messagesFor(evalCase, setup),
@@ -427,10 +448,12 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
 
   const finished = events.find((event) => event.phase === "loop_finished");
   const finalMemory = transcriptMemory((await memory.repository.read()).fields);
+  const { data } = assessTraining(await memory.dependencies.loadProfileSources(), new Date(nowMs));
   return {
     toolCalls,
     initialMemory,
     finalMemory,
+    trainingData: Object.fromEntries(data.map(({ id, status }) => [id, status])),
     response,
     usage: {
       providerCalls: events.filter((event) => event.phase === "round").length,

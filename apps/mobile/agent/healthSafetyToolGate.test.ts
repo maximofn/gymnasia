@@ -19,11 +19,11 @@ describe("filtro sanitario de las tools", () => {
     expect(blockedByHealthSafety("save_personal_data", args, elevated)).toBeNull();
   });
 
-  it("guardar en la memoria es la única escritura permitida con riesgo elevado", () => {
+  it("con riesgo elevado solo se permite guardar en la memoria y apuntar una respuesta del perfil", () => {
     const allowed = AGENT_TOOL_DEFINITIONS
       .filter((tool) => tool.effect !== "read" && !blockedByHealthSafety(tool.name, {}, elevated))
       .map((tool) => tool.name);
-    expect(allowed).toEqual(["save_personal_data"]);
+    expect(allowed).toEqual(["save_personal_data", "answer_profile_question"]);
   });
 
   it("con riesgo alto o crítico tampoco deja guardar en la memoria", () => {

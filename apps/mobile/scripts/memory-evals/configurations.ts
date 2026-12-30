@@ -40,6 +40,7 @@ export const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
   "read_memory_source",
   "search_past_conversations",
   "save_personal_data",
+  "answer_profile_question",
   "delete_personal_data",
 ]);
 
@@ -69,6 +70,7 @@ const MEMORY_SECTIONS = [
   "## Proceso para guardar datos personales",
   "## Proceso para usar la memoria al responder",
   "## Proceso para recordar lo que ya hablasteis",
+  "## Proceso para preguntar antes de una rutina",
 ];
 
 /** Reglas sueltas que hablan de la memoria. */

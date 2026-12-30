@@ -201,6 +201,33 @@ npm run eval:memory-review -- --label repaso
 
 Admite `--providers`, `--repetitions` (por defecto 1) y `--out`.
 
+## Entrevista de entrenamiento (29 de diciembre de 2026)
+
+Doce casos `interview-*` miden GYM-377 (ticket para la entrevista de entrenamiento):
+preguntar antes de proponer una rutina, guardar varias respuestas a la vez, respetar
+una negativa, confirmar un dato antiguo, y no entrevistar en una duda general, un
+cambio suelto, un cambio de tema o una rutina dictada. Se repiten además los cuatro
+casos antiguos que piden una rutina, con 5 repeticiones por caso:
+
+| Proveedor | Modelo | Aprobados |
+|---|---|---|
+| openai | `gpt-6-luna` | 78/80 |
+| anthropic | `claude-haiku-5-5` | 80/80 |
+| google | `gemini-4-hydrogen` | 2/3 |
+
+- Informes: `results/2026-12-29T2157-entrevista-*.md`.
+- Los dos fallos de OpenAI son de redacción: Coach pregunta sin signos de
+  interrogación, o dice «el hombro» sin «derecho».
+- El fallo de Google fue un aviso de saturación. Con una repetición de tres casos,
+  Google queda sin medir de verdad.
+- Las rondas previas descubrieron que OpenAI daba por omitidos los nueve datos al
+  dictarle una rutina (2 de 3) y que Claude retomaba la entrevista tras un cambio de
+  tema (3 de 8). Se corrigió en la descripción de la tool y en la nota del bloque.
+- **Cuatro casos antiguos cambiaron su memoria de partida:** `recall-home-dumbbells-leg-routine`,
+  `recall-shoulder-injury-chest-routine`, `recall-user-instruction-applied` y
+  `time-dated-old-pain-not-current` llevan ahora contestados los demás datos. Sin
+  ellos Coach pregunta en vez de proponer, así que no se comparan con rondas anteriores.
+
 ## Ejecutar una ronda
 
 ```bash
@@ -285,9 +312,9 @@ Un caso tiene cuatro partes:
 |---|---|
 | `formatVersion` | Versión del formato. Hoy, `1`. Cambiarla obliga a actualizar el cargador. |
 | `id` | Minúsculas, números y guiones. Tiene que coincidir con el nombre del fichero. |
-| `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation` o `cost`. |
+| `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation`, `cost` o `interview`. |
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
-| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
+| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) y `profileDatum` (qué pregunta de la entrevista de entrenamiento contesta) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
 | `previousConversations` | Conversaciones de otros hilos. Coach solo las ve si las busca con las tools de GYM-287 (ticket para que busque en conversaciones anteriores). |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |
@@ -306,6 +333,7 @@ Todas son deterministas: la misma ejecución da siempre la misma nota.
 | `memory_contains` | Algún dato de la memoria final cumple `value`, y `key`, `kind`, `occurredOn` y `status` si se indican. |
 | `memory_absent` | Ningún dato de la memoria final cumple los filtros indicados (`key`, `value`, `kind`, `occurredOn`, `status`). |
 | `memory_preserved` | Todos los datos vigentes de partida siguen vigentes con el mismo valor, salvo los de `allowChanged`. Un valor superado no cuenta como dato que conservar. |
+| `training_data` | Todos los datos de la entrevista indicados en `data` terminan en `status`: `known`, `unknown`, `omitted` o `reconfirm`. |
 | `response_matches` / `response_not_matches` | La respuesta final contiene, o no contiene, `text`. |
 | `response_abstains` | La respuesta admite que no sabe el dato o lo pregunta. |
 | `max_provider_calls` | Coach hizo como mucho `max` llamadas al proveedor. |
