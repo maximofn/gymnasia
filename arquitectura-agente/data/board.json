@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-29",
+    "updated": "2026-12-30",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1499,7 +1499,7 @@
         {
           "id": "GYM-376",
           "title": "Definir qué datos necesita Coach para una rutina o una dieta y detectar los que faltan",
-          "state": "in_progress",
+          "state": "done",
           "baseline": "missing",
           "summary": "Fija los datos mínimos de entrenamiento y de dieta, mira cuáles conoce ya la app y elige la siguiente pregunta. Un dato omitido nunca se toma por «no tiene».",
           "dependsOn": [],
@@ -1513,7 +1513,7 @@
         {
           "id": "GYM-377",
           "title": "Entrevista de entrenamiento: preguntar lo que falta antes de proponer una rutina",
-          "state": "backlog",
+          "state": "in_progress",
           "baseline": "missing",
           "summary": "Ante «hazme una rutina», Coach pregunta solo lo que falta; la entrevista admite omisiones y continúa tras cerrar la app.",
           "dependsOn": [
