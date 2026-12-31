@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -1287,7 +1287,8 @@
             "GYM-377",
             "GYM-378",
             "GYM-379",
-            "GYM-380"
+            "GYM-380",
+            "GYM-381"
           ],
           "why": "Construye el perfil del usuario antes de crear una rutina o una dieta: primero los datos necesarios, después las entrevistas de entrenamiento y de dieta, el resumen confirmado y el artículo."
         }
@@ -1513,7 +1514,7 @@
         {
           "id": "GYM-377",
           "title": "Entrevista de entrenamiento: preguntar lo que falta antes de proponer una rutina",
-          "state": "in_progress",
+          "state": "done",
           "baseline": "missing",
           "summary": "Ante «hazme una rutina», Coach pregunta solo lo que falta; la entrevista admite omisiones y continúa tras cerrar la app.",
           "dependsOn": [
@@ -1566,6 +1567,20 @@
           "related": [
             "GYM-255",
             "GYM-25"
+          ]
+        },
+        {
+          "id": "GYM-381",
+          "title": "Pulir la entrevista de entrenamiento: no insistir, explicar la consecuencia y respetar el material",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Coach no vuelve a preguntar por una molestia que el usuario prefirió omitir, siempre dice qué cambia al no contestar y solo propone ejercicios con el material que hay.",
+          "dependsOn": [
+            "GYM-377"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-376"
           ]
         }
       ]
@@ -5611,14 +5626,15 @@
     {
       "id": "entrevista-inicial",
       "title": "Entrevista inicial",
-      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta.",
+      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta. GYM-381 (ticket para pulir la entrevista de entrenamiento) corrige tres fallos menores sin bloquear lo demás.",
       "tickets": [
         "GYM-255",
         "GYM-376",
         "GYM-377",
         "GYM-378",
         "GYM-379",
-        "GYM-380"
+        "GYM-380",
+        "GYM-381"
       ]
     },
     {
