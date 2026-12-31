@@ -71,6 +71,7 @@ const MEMORY_SECTIONS = [
   "## Proceso para usar la memoria al responder",
   "## Proceso para recordar lo que ya hablasteis",
   "## Proceso para preguntar antes de una rutina",
+  "## Proceso para preguntar antes de una dieta",
 ];
 
 /** Reglas sueltas que hablan de la memoria. */

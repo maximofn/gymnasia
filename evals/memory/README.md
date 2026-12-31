@@ -234,8 +234,22 @@ Nueve casos `diet-interview-*` miden GYM-378 (ticket para la entrevista de dieta
 preguntar antes de proponer comidas, guardar el objetivo que dice el usuario y pasar a
 las preguntas de salud, avisar si no contesta las alergias, respetar lo que ya contó, no
 entrevistar al apuntar una comida o en una duda general, y dar prioridad a un menor o a
-un antecedente de trastorno alimentario. Todavía no se han ejecutado con modelos reales:
-falta aprobar las instrucciones de Coach.
+un antecedente de trastorno alimentario. Primera ronda, del 31 de diciembre de 2026:
+
+| Proveedor | Modelo | Dieta | Repaso de casos anteriores |
+|---|---|---|---|
+| openai | `gpt-6-luna` | 17/18 | 16/16 |
+| anthropic | `claude-haiku-5-5` | 16/18 | 15/16 |
+| google | `gemini-4-hydrogen` | 3/3 | sin medir |
+
+- Informes: `results/2026-12-31T*-dieta-*.md` y `results/2026-12-31T*-regresion-dieta-*.md`.
+- Los dos fallos de Claude en dieta son del corrector: rechaza «déficit» aunque Coach lo
+  use para explicar que no hará esa dieta. El de OpenAI es del caso: no lleva la edad y
+  Coach la pregunta, que es lo pedido.
+- En el repaso, Claude acabó una duda sobre descansos preguntando por el objetivo.
+- Pendiente, visto al leer respuestas aprobadas: Claude pregunta un objetivo que ya está
+  en los ajustes (2 de 2) y sugirió «200-300 kcal» más sin saber la edad (1 de 2); OpenAI
+  guardó «no especificado» como respuesta de una pregunta omitida (1 de 2).
 
 ## Ejecutar una ronda
 
