@@ -452,4 +452,15 @@ Resultado con `gpt-6-luna`, el 31 de diciembre de 2026:
 `results/2026-12-31T1956-perfil-openai.md`, 104/105 (35 casos × 3), y
 `results/2026-12-31T1956-regresion-perfil-openai.md`, 48/52 (los demás, una vez).
 Los cuatro fallos de la regresión son intermitentes y no hablan de planes: repetidos
-cinco veces dan 2/5, 1/5, 3/5 y 3/5. **Claude y Google quedan pendientes.**
+cinco veces dan 2/5, 1/5, 3/5 y 3/5.
+
+Con `claude-haiku-5-5`, `results/2026-12-31T2031-perfil-anthropic.md` da 102/105. A
+veces proponía la rutina junto a la tarjeta después de guardar un cambio, o sin
+enseñarla si el usuario no quería más preguntas. Aclaradas esas dos frases, 11 casos
+× 5 dan 55/55 con Claude y 51/55 con OpenAI
+(`results/2026-12-31T2041-ajuste-*.md`). Ninguno de los cuatro fallos de OpenAI es un
+plan sin confirmar: tres veces pregunta algo antes, y una hace bien el menú sin usar
+las palabras que busca el corrector.
+
+**Google queda pendiente**: agotó su cupo diario gratuito (20 peticiones) con 1 caso
+correcto y 5 sin respuesta.
