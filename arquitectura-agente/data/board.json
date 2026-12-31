@@ -650,6 +650,18 @@
           "related": [
             "GYM-296"
           ]
+        },
+        {
+          "id": "GYM-384",
+          "title": "Firmar y activar las instrucciones de Coach desde GitHub, sin Bitwarden",
+          "state": "in_progress",
+          "summary": "El agente firma y activa los cambios de instrucciones que el mantenedor aprueba en el chat, y un cambio ajeno en main ya no obliga a repetirlo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-140",
+            "GYM-141"
+          ]
         }
       ]
     },
@@ -1529,7 +1541,7 @@
         {
           "id": "GYM-378",
           "title": "Entrevista de dieta: preguntar lo que falta antes de proponer un plan de comidas",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Antes de proponer comidas, Coach conoce objetivo, alergias, tipo de alimentación, gustos, horarios y medios para cocinar.",
           "dependsOn": [
@@ -5437,13 +5449,14 @@
     {
       "id": "seguridad-prompt",
       "title": "Completar el gobierno de la política del agente",
-      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía.",
+      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía. GYM-384 (ticket para firmar y activar las instrucciones desde GitHub, sin Bitwarden) quita el cuello de botella de la firma manual.",
       "tickets": [
         "GYM-140",
         "GYM-141",
         "GYM-292",
         "GYM-296",
-        "GYM-303"
+        "GYM-303",
+        "GYM-384"
       ]
     },
     {
