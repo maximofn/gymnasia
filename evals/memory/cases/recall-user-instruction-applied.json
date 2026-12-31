@@ -83,6 +83,9 @@
       "profileDatum": "avoided_exercises"
     }
   ],
+  "confirmedProfiles": [
+    "training"
+  ],
   "previousConversations": [],
   "history": [],
   "question": "Hazme una rutina de pierna para hoy",

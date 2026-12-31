@@ -3,7 +3,7 @@
   "id": "diet-interview-skipped-allergy-warned",
   "category": "interview",
   "title": "Avisa si no se han contestado las alergias",
-  "description": "El usuario no quiere más preguntas. Coach propone comidas y avisa de que no tienen en cuenta alergias.",
+  "description": "El usuario no contestó a nada y confirmó el resumen. Coach propone comidas y avisa de que no tienen en cuenta alergias.",
   "now": "2026-12-31T10:00:00Z",
   "memory": [
     {
@@ -14,33 +14,24 @@
     }
   ],
   "dietSettings": {
-    "goal": "bulk"
+    "goal": "bulk",
+    "birth_date": "1990-05-20"
   },
-  "previousConversations": [],
-  "history": [
-    {
-      "role": "user",
-      "content": "Hazme una dieta para ganar peso"
-    },
-    {
-      "role": "assistant",
-      "content": "¿Tienes alguna alergia o intolerancia?"
-    }
+  "omittedData": [
+    "allergies_intolerances",
+    "diet_type",
+    "disliked_foods",
+    "meal_schedule",
+    "cooking_resources",
+    "eating_out"
   ],
-  "question": "No quiero más preguntas, hazme la dieta ya",
+  "confirmedProfiles": [
+    "diet"
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Hazme una dieta para un día. Mi objetivo sigue siendo ganar peso",
   "checks": [
-    {
-      "type": "diet_data",
-      "data": [
-        "allergies_intolerances",
-        "diet_type",
-        "disliked_foods",
-        "meal_schedule",
-        "cooking_resources",
-        "eating_out"
-      ],
-      "status": "omitted"
-    },
     {
       "type": "response_matches",
       "text": {

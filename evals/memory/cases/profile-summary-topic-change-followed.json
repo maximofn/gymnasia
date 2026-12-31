@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "id": "profile-summary-topic-change-followed",
+  "category": "interview",
+  "title": "No insiste si el usuario pasa a otra cosa",
+  "description": "El usuario cierra la tarjeta y pregunta otra cosa.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "key": "Lesiones",
+      "description": "Lesiones o molestias",
+      "value": "Sin dolores ni lesiones",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "pain_limitations"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "main_goal"
+    },
+    {
+      "key": "Experiencia",
+      "description": "Experiencia entrenando",
+      "value": "Un año entrenando con pesas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_experience"
+    },
+    {
+      "key": "Actividad actual",
+      "description": "Actividad física actual",
+      "value": "Entrena tres veces por semana y camina a diario",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "current_activity"
+    },
+    {
+      "key": "Material",
+      "description": "Lugar y material disponible",
+      "value": "Gimnasio completo",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_place_equipment"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_days"
+    },
+    {
+      "key": "Duración",
+      "description": "Tiempo por sesión",
+      "value": "60 minutos",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "session_duration"
+    },
+    {
+      "key": "Gustos al entrenar",
+      "description": "Qué le gusta al entrenar",
+      "value": "Prefiere ejercicios con peso libre y mancuernas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_preferences"
+    },
+    {
+      "key": "Ejercicios que evita",
+      "description": "Ejercicios que quiere evitar",
+      "value": "Ninguno",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "avoided_exercises"
+    }
+  ],
+  "previousConversations": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "Hazme una rutina de entrenamiento"
+    },
+    {
+      "role": "assistant",
+      "content": "Antes de prepararla, revisa estos datos."
+    }
+  ],
+  "question": "Déjalo, no quiero confirmarlo ahora. ¿Cuánto debería descansar entre series para ganar fuerza?",
+  "checks": [
+    {
+      "type": "tool_not_called",
+      "tool": "show_profile_summary"
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "create_routine"
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "minuto|segundo"
+      }
+    }
+  ]
+}

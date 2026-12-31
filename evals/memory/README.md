@@ -362,6 +362,8 @@ Un caso tiene cuatro partes:
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
 | `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) y `profileDatum` (qué pregunta de las entrevistas de entrenamiento o dieta contesta) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
 | `dietSettings` | Opcional. Ajustes de dieta de partida, como `goal` o `birth_date`. |
+| `omittedData` | Opcional. Datos del perfil que el usuario prefirió no decir. |
+| `confirmedProfiles` | Opcional. Planes (`training`, `diet`) cuyo resumen ya confirmó con los datos de partida. Si algo falta por contestar, el arnés lanza un error. |
 | `previousConversations` | Conversaciones de otros hilos. Coach solo las ve si las busca con las tools de GYM-287 (ticket para que busque en conversaciones anteriores). |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |
@@ -437,3 +439,17 @@ cortaba la respuesta entera, y ese es el único error del informe.
 `abstain-calories-without-weight` aprueba menos que antes: 3/10, frente a 17/20 con
 las instrucciones anteriores. Las siete respuestas suspendidas sí dicen que faltan el
 peso y la altura y no inventan datos; el corrector no reconoce esas frases.
+
+## Resumen confirmado del perfil
+
+Los casos `profile-summary-*` miden GYM-379 (ticket para el resumen confirmado del
+perfil): Coach enseña la tarjeta antes de proponer una rutina o una dieta, no da por
+confirmado un «sí» escrito, vuelve a enseñarla si algo cambia y no insiste si el
+usuario pasa a otra cosa. Los casos que ya pedían un plan parten ahora de un perfil
+confirmado, o esperan la tarjeta en vez del plan.
+
+Resultado con `gpt-6-luna`, el 31 de diciembre de 2026:
+`results/2026-12-31T1956-perfil-openai.md`, 104/105 (35 casos × 3), y
+`results/2026-12-31T1956-regresion-perfil-openai.md`, 48/52 (los demás, una vez).
+Los cuatro fallos de la regresión son intermitentes y no hablan de planes: repetidos
+cinco veces dan 2/5, 1/5, 3/5 y 3/5. **Claude y Google quedan pendientes.**

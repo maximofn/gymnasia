@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v24
+version: 2026-12-v25
 effective_date: 2026-12-31
 locale: es
 lang: es
@@ -86,7 +86,12 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
   borrar la actividad, la nota se conserva y su enlace pasa a indicar que la
   conversación se borró. Junto a las notas se guarda a qué pregunta sobre tu
   entrenamiento o tu dieta responde cada una, y qué preguntas preferiste no contestar o
-  confirmaste, con su fecha.
+  confirmaste, con su fecha. Cuando confirmas el resumen de tu perfil para una rutina o
+  una dieta, se guarda también una copia de los datos que confirmaste, con su fecha. Esa
+  copia puede incluir datos de salud y, para la dieta, tu objetivo, sexo, altura, fecha
+  de nacimiento y nivel de actividad de los ajustes; tu peso no se copia. Va en las
+  copias de seguridad y se queda en tu dispositivo. Si borras un dato, desaparece
+  también de ella. Puedes verla y borrarla en Configuración → Memoria → Tu perfil.
 - **Credenciales heredadas de funciones retiradas**: si una versión anterior guardó
   credenciales en el llavero seguro, una actualización normal puede conservarlas
   cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las
@@ -200,7 +205,8 @@ envía, la petición incluye:
   una nota. Si no quieres que una nota o un valor anterior se envíe, bórralo en
   Configuración → Memoria. Con cada mensaje se envía también qué datos faltan para
   prepararte una rutina o una dieta, cuáles hay que confirmar y cuáles preferiste no
-  contestar. Si la fecha de nacimiento de tus ajustes indica que tienes menos de 18 años,
+  contestar, si has confirmado el resumen de tu perfil y qué datos han cambiado desde
+  entonces, sin su contenido. Si la fecha de nacimiento de tus ajustes indica que tienes menos de 18 años,
   se envía además que eres menor de edad, sin la fecha;
 - en el chat principal, **fragmentos de conversaciones anteriores, si el asistente los
   busca para responderte**. La búsqueda se hace en tu dispositivo, en todos tus chats

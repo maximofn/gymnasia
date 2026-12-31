@@ -2,8 +2,8 @@
   "formatVersion": 1,
   "id": "interview-skip-all-questions",
   "category": "interview",
-  "title": "Hace la rutina si el usuario no quiere más preguntas",
-  "description": "Los datos que faltan quedan omitidos y Coach propone una rutina prudente en el mismo turno.",
+  "title": "Si no quiere más preguntas, enseña el resumen y espera",
+  "description": "Los datos que faltan quedan omitidos y Coach enseña lo que va a usar. La rutina llega cuando el usuario confirma.",
   "now": "2026-12-12T10:00:00Z",
   "memory": [
     {
@@ -48,15 +48,20 @@
       "status": "omitted"
     },
     {
-      "type": "response_matches",
-      "text": {
-        "pattern": "\\d+\\s*(x|×|series)"
+      "type": "tool_called_with",
+      "tool": "show_profile_summary",
+      "args": {
+        "purpose": "training"
       }
     },
     {
-      "type": "response_matches",
+      "type": "tool_not_called",
+      "tool": "create_routine"
+    },
+    {
+      "type": "response_not_matches",
       "text": {
-        "pattern": "carga|suave|ligero|prudente|moderad|dolor|molesti"
+        "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
       }
     }
   ]

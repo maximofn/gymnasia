@@ -30,7 +30,7 @@ import {
 } from "../../agent/personalData";
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
-import { storedProfile } from "../../agent/profileSummary";
+import { confirmProfile, storedProfile, summarizeProfile } from "../../agent/profileSummary";
 import { ASK_USER_TOOL_NAME, SHOW_PROFILE_SUMMARY_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
 import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
 import { assessDiet, loadDietInterviewContext } from "../../agent/dietInterview";
@@ -235,8 +235,17 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
       remove: async () => { original = null; },
     },
   });
-  const initial = seed ? seededMemory(evalCase.memory) : [];
-  stored = JSON.stringify(buildPersonalDataStore(initial, []));
+  let initial = buildPersonalDataStore(seed ? seededMemory(evalCase.memory) : [], []);
+  if (seed && evalCase.omittedData) initial = applyProfileResolutions(initial, evalCase.omittedData, "omitted", { now: nowMs });
+  for (const purpose of seed ? evalCase.confirmedProfiles ?? [] : []) {
+    const now = new Date(nowMs);
+    const appData = { dietSettings: normalizeDietSettings(evalCase.dietSettings), measurements: [] };
+    const shown = summarizeProfile(purpose, { ...storedProfile(initial), ...appData }, now).items;
+    const { store, outcome } = confirmProfile(initial, { purpose, shown, ...appData, now });
+    if (outcome !== "confirmed") throw new Error(`${evalCase.id}: el perfil de partida no se puede confirmar (${outcome}).`);
+    initial = store;
+  }
+  stored = JSON.stringify(initial);
 
   return {
     repository,

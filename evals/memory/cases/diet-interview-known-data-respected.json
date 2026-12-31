@@ -59,6 +59,9 @@
     "goal": "bulk",
     "birth_date": "1990-05-20"
   },
+  "confirmedProfiles": [
+    "diet"
+  ],
   "previousConversations": [],
   "history": [],
   "question": "Hazme una dieta para un día. Mi objetivo sigue siendo ganar peso",
