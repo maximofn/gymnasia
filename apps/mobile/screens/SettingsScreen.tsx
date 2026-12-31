@@ -4,6 +4,7 @@ import { CIQUAL_IMAGE_ATTRIBUTION } from "../catalogs/imageUris";
 import { formatFoodNutrient, formatFoodServing, hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { normalizeCatalogName } from "../catalogs/matching";
 import { MemorySuggestionList } from "../components/MemorySuggestionList";
+import { ProfileSection } from "../components/ProfileSection";
 import { NoticeFrame } from "../components/NoticeFrame";
 import { Thumbnail } from "../components/Thumbnail";
 import { ItemRow } from "../components/ItemRow";
@@ -1572,6 +1573,14 @@ export const MemorySettingsPanel = memo(function MemorySettingsPanel({
         />
       </View>
       {model.damage || model.hasOriginal || model.recoveryError ? <MemoryRecovery model={model} actions={actions} /> : null}
+      {model.damage ? null : (
+        <ProfileSection
+          {...model.profile}
+          onConfirm={actions.confirmProfile}
+          onReview={actions.reviewProfile}
+          onForget={actions.forgetProfile}
+        />
+      )}
       {model.damage ? null : (
         <MemorySuggestionList
           {...model.suggestions}

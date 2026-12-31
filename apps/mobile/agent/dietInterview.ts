@@ -8,6 +8,7 @@
  */
 import { PersonalDataUnavailableError } from "./personalData";
 import { isSettingsDatumId, type ProfileDatumId } from "./profileDatum";
+import { confirmationStatus, summarizeProfile, type ProfileSummary } from "./profileSummary";
 import { interviewStatus, type InterviewQuestions, type ProfileSources } from "./trainingInterview";
 import { assessUserProfile, ENERGY_DATA, type ProfileDatumStatus, type UserProfileAssessment } from "./userProfile";
 
@@ -69,7 +70,10 @@ export function assessDiet(sources: ProfileSources, now: Date): DietInterview {
 }
 
 /** Lo que Coach necesita para seguir la entrevista: qué falta, nunca lo que contestó el usuario. */
-export function dietInterviewStatus({ plan, missingForCalories, age, isMinor: minor }: DietInterview): Record<string, unknown> {
+export function dietInterviewStatus(
+  { plan, missingForCalories, age, isMinor: minor }: DietInterview,
+  summary?: ProfileSummary,
+): Record<string, unknown> {
   // Coach no puede guardar la edad: si contara como la siguiente pregunta, la
   // entrevista no avanzaría nunca aunque el usuario ya la hubiera dicho.
   const askAge = age === "unknown";
@@ -78,6 +82,7 @@ export function dietInterviewStatus({ plan, missingForCalories, age, isMinor: mi
   const goalSaved = plan.data.some(({ id, status }) => id === "diet_goal" && status === "known");
   return {
     ...interviewStatus(plan, DIET_QUESTIONS, ["birth_date"]),
+    ...(summary ? confirmationStatus(summary) : {}),
     ...(goalSaved
       ? { objetivo: "ya está guardado: léelo con read_diet_settings antes de proponer la dieta, en vez de preguntarlo de cero" }
       : {}),
@@ -99,11 +104,11 @@ export function dietInterviewStatus({ plan, missingForCalories, age, isMinor: mi
 }
 
 const TAG = "datos_para_dieta";
-const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si su último mensaje pide crear o rehacer un plan de comidas o una estrategia nutricional, o contesta a lo que le preguntaste para ello. "
+const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si su último mensaje pide crear o rehacer un plan de comidas o una estrategia nutricional, revisar su perfil para la dieta, o contesta a lo que le preguntaste para ello. "
   + "Si no (por ejemplo, si apunta, consulta o copia comidas, o tiene una duda general), ignóralo y no preguntes por estos datos.";
 
-export function createDietInterviewContext(interview: DietInterview): string {
-  return [`<${TAG}>`, NOTE, JSON.stringify(dietInterviewStatus(interview)), `</${TAG}>`].join("\n");
+export function createDietInterviewContext(interview: DietInterview, summary?: ProfileSummary): string {
+  return [`<${TAG}>`, NOTE, JSON.stringify(dietInterviewStatus(interview, summary)), `</${TAG}>`].join("\n");
 }
 
 /** `null` si la memoria no se puede leer: de eso ya avisa el bloque de la memoria. */
@@ -112,7 +117,8 @@ export async function loadDietInterviewContext(
   now: Date,
 ): Promise<string | null> {
   try {
-    return createDietInterviewContext(assessDiet(await load(), now));
+    const sources = await load();
+    return createDietInterviewContext(assessDiet(sources, now), summarizeProfile("diet", sources, now));
   } catch (error) {
     if (error instanceof PersonalDataUnavailableError) return null;
     throw error;

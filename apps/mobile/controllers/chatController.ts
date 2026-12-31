@@ -9,6 +9,7 @@ import {
   type AiResponseReportContext,
 } from "../agent/feedbackIssues";
 import type { MemorySuggestionChatState } from "./memorySuggestionChat";
+import type { ProfileSummariesState } from "./profileSummaryController";
 import type { ScreenController } from "./types";
 
 export { createMemorySuggestionChat, suggestionCardStatus } from "./memorySuggestionChat";
@@ -25,6 +26,8 @@ export type ChatScreenModel = {
   inputBottomPadding: number;
   /** Preguntas de la app sobre la memoria: qué se puede deshacer y qué falló. */
   suggestions: MemorySuggestionChatState;
+  /** Los datos que enseña la tarjeta del perfil. */
+  profile: ProfileSummariesState;
 };
 
 export type ChatScreenActions = {
@@ -69,6 +72,7 @@ export function useChatController(
     showByokExplanation: input.showByokExplanation,
     inputBottomPadding: input.inputBottomPadding,
     suggestions: input.suggestions,
+    profile: input.profile,
   }), [
     input.error,
     input.expandedThinking,
@@ -77,6 +81,7 @@ export function useChatController(
     input.inputBottomPadding,
     input.isSending,
     input.messages,
+    input.profile,
     input.showByokExplanation,
     input.suggestions,
     input.thinkingLabel,

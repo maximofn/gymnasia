@@ -12,7 +12,18 @@
  *   más reciente en la misma conversación.
  */
 
+import { PROFILE_PURPOSES, type ProfilePurpose } from "./profileDatum";
+
 export const ASK_USER_TOOL_NAME = "ask_user";
+export const SHOW_PROFILE_SUMMARY_TOOL_NAME = "show_profile_summary";
+
+/** Botones de la tarjeta del perfil. El primero lo aplica la app; el segundo abre el cuadro de texto. */
+const PROFILE_SUMMARY_OPTIONS = ["Confirmar", "Corregir"];
+export const PROFILE_CONFIRM_OPTION_INDEX = 0;
+const PROFILE_SUMMARY_PROMPT: Record<ProfilePurpose, string> = {
+  training: "Voy a usar estos datos para tu rutina. ¿Son correctos?",
+  diet: "Voy a usar estos datos para tu dieta. ¿Son correctos?",
+};
 
 export const QUESTION_MIN_OPTIONS = 2;
 export const QUESTION_MAX_OPTIONS = 4;
@@ -43,6 +54,11 @@ export type ChatQuestion = {
   allow_free_text: boolean;
   /** Quién lanzó la pregunta (por ejemplo, una propuesta de consolidación). */
   origin?: string;
+  /**
+   * La tarjeta enseña el resumen del perfil para este plan. Los valores no se
+   * guardan aquí: se leen al pintarla, para no dejar copias en la conversación.
+   */
+  profile_summary?: ProfilePurpose;
   status: ChatQuestionStatus;
   answer?: ChatQuestionAnswer;
   /** Solo en las preguntas de la app sobre la memoria. */
@@ -150,6 +166,21 @@ export function askUserToolOutput(id: string, input: AskUserInput): string {
   });
 }
 
+/** Salida de `show_profile_summary`. Coach no ve ni escribe el contenido de la tarjeta. */
+export function profileSummaryToolOutput(id: string, purpose: ProfilePurpose): string {
+  return JSON.stringify({
+    status: "shown",
+    pregunta_id: id,
+    perfil: purpose,
+    pregunta: PROFILE_SUMMARY_PROMPT[purpose],
+    opciones: PROFILE_SUMMARY_OPTIONS,
+    texto_libre: true,
+    nota:
+      "El usuario ya ve sus datos en una tarjeta con «Confirmar» y «Corregir». No los repitas en el texto ni propongas el plan todavía: " +
+      "su respuesta llegará como su siguiente mensaje. Solo la tarjeta confirma; que lo diga por escrito no basta.",
+  });
+}
+
 export function chatQuestionFromToolOutput(output: string): ChatQuestion | null {
   try {
     const parsed = JSON.parse(output) as Record<string, unknown>;
@@ -160,6 +191,7 @@ export function chatQuestionFromToolOutput(output: string): ChatQuestion | null 
       options: parsed.opciones,
       allow_free_text: parsed.texto_libre,
       origin: parsed.origen,
+      profile_summary: parsed.perfil,
       status: "open",
     }) ?? null;
   } catch {
@@ -219,6 +251,9 @@ export function normalizeChatQuestion(raw: unknown): ChatQuestion | undefined {
     options: validation.value.options,
     allow_free_text: validation.value.allow_free_text,
     ...(validation.value.origin ? { origin: validation.value.origin } : {}),
+    ...(PROFILE_PURPOSES.includes(record.profile_summary as ProfilePurpose)
+      ? { profile_summary: record.profile_summary as ProfilePurpose }
+      : {}),
     // Una pregunta «contestada» sin respuesta legible vuelve a estar abierta.
     status: status === "answered" && !answer ? "open" : status,
     ...(answer ? { answer } : {}),

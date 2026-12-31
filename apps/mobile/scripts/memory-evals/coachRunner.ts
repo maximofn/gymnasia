@@ -30,7 +30,8 @@ import {
 } from "../../agent/personalData";
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
-import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
+import { storedProfile } from "../../agent/profileSummary";
+import { ASK_USER_TOOL_NAME, SHOW_PROFILE_SUMMARY_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
 import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
 import { assessDiet, loadDietInterviewContext } from "../../agent/dietInterview";
 import { assessTraining, loadTrainingInterviewContext, type ProfileSources } from "../../agent/trainingInterview";
@@ -253,7 +254,7 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
       },
       loadStoredProfile: async () => {
         const current = await repository.read();
-        return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions };
+        return storedProfile(current);
       },
       saveProfileResolutions: async (
         ids: readonly ProfileDatumId[],
@@ -440,7 +441,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
             sourceMessageText: evalCase.question,
             now: () => nowMs,
           });
-          if (name === ASK_USER_TOOL_NAME && !outcomeOfTool.isError) {
+          if ((name === ASK_USER_TOOL_NAME || name === SHOW_PROFILE_SUMMARY_TOOL_NAME) && !outcomeOfTool.isError) {
             question = chatQuestionFromToolOutput(outcomeOfTool.output);
           }
           toolCalls.push({
