@@ -747,6 +747,15 @@ async function runAgentChatE2E(
         main_goal: { status: "confirmed", at },
         ...Object.fromEntries(trainingData.slice(1).map((id) => [id, { status: "omitted", at }])),
       },
+      // Y confirmado: sin eso la app no deja guardar una rutina de Coach.
+      confirmedProfiles: {
+        training: {
+          schemaVersion: 1, version: 1, confirmedAt: at,
+          data: trainingData.map((id) => id === "main_goal"
+            ? { id, status: "known", values: ["Ganar masa muscular"] }
+            : { id, status: "omitted" }),
+        },
+      },
       fields: [
       { key: "Objetivo", description: "Objetivo principal", value: "Ganar masa muscular" },
       {
@@ -2998,16 +3007,73 @@ async function runTrainingInterviewE2E(page, baseUrl) {
   const rest = await turn(type("Hazla ya, sin más preguntas"), [
     ["answer_profile_question", { data: TRAINING_DATA.slice(1), status: "omitted", user_quote: "sin más preguntas" }],
     ["create_routine", routine],
-  ], "Rutina creada con prudencia.");
+    ["show_profile_summary", { purpose: "training" }],
+  ], "Revisa estos datos.");
   assert.equal(rest.status.siguiente, "pain_limitations", "la respuesta anterior no se pierde");
-  assert.equal(JSON.parse(rest.outputs.at(-1)).status, "created");
+  assert.equal(JSON.parse(rest.outputs.at(-2)).error, "profile_not_confirmed");
+  assert(!rest.outputs.at(-1).includes("Ganar fuerza"), "la tarjeta no pasa valores a Coach");
+  assert.equal(await routines(), 0, "sin confirmar no se guarda la rutina");
+
+  logStep("Resumen del perfil: enseña lo que se sabe y lo omitido, y se corrige sin repetir la entrevista");
+  const cardData = (id) => page.locator(`[data-testid$="-question-profile-${id}"]`);
+  await cardData("main_goal").filter({ hasText: "Ganar fuerza" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await cardData("pain_limitations").filter({ hasText: "prefieres no decirlo" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  if (process.env.PROFILE_E2E_SCREENSHOTS) await page.screenshot({ path: `${process.env.PROFILE_E2E_SCREENSHOTS}/chat.png` });
+  const fixed = await turn(async () => {
+    await page.locator('[data-testid$="-question-option-1"]').last().click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid$="-question-free-text-input"]').fill("Puedo entrenar 3 días");
+    await page.locator('[data-testid$="-question-free-text-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  }, [
+    ["save_personal_data", { personal_data: JSON.stringify([{ key: "Días", description: "Días", value: "3 días", kind: "stable", profile_datum: "training_days" }]) }],
+    ["show_profile_summary", { purpose: "training" }],
+  ], "Corregido, míralo otra vez.");
+  assert.match(fixed.status.resumen, /sin confirmar/u);
+  await cardData("training_days").filter({ hasText: "3 días" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+
+  logStep("Resumen del perfil: al confirmar se crea la rutina");
+  const confirmed = await turn(
+    () => page.locator('[data-testid$="-question-option-0"]').last().click({ timeout: STEP_TIMEOUT_MS }),
+    [["create_routine", routine]],
+    "Rutina creada con prudencia.",
+  );
+  assert.equal(confirmed.status.resumen, "confirmado", "Coach ya lo recibe confirmado");
+  assert.equal(JSON.parse(confirmed.outputs.at(-1)).status, "created");
+  const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
+  assert(!JSON.stringify(JSON.parse(stored).messagesByThread).includes('"values"'), "la conversación no guarda copias de los datos");
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? "{}").templates?.length === 1, STORE_KEY, { timeout: STEP_TIMEOUT_MS });
 
   logStep("Entrevista: otra rutina no repite las preguntas");
   const second = await turn(type("Hazme otra"), [["create_routine", routine]], "Otra rutina lista.");
   assert.equal(second.status.estado, "listo");
-  assert.equal(second.status.omitidos.length, TRAINING_DATA.length - 1);
+  assert.equal(second.status.omitidos.length, TRAINING_DATA.length - 2);
   assert.equal(JSON.parse(second.outputs.at(-1)).status, "created");
+
+  logStep("Resumen del perfil: sigue en Ajustes → Memoria tras recargar, y borrarlo vuelve a preguntar");
+  const openMemory = async () => {
+    await page.getByTestId("nav-tab-settings").click({ timeout: STEP_TIMEOUT_MS });
+    await page.getByTestId("settings-tab-memory").click({ timeout: STEP_TIMEOUT_MS });
+  };
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await page.getByTestId("profile-training-state").filter({ hasText: "Confirmado el" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("profile-diet-state").filter({ hasText: "Faltan respuestas" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("profile-training-toggle").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("profile-training-data-training_days").filter({ hasText: "3 días" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  if (process.env.PROFILE_E2E_SCREENSHOTS) {
+    await page.getByTestId("profile-section").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.PROFILE_E2E_SCREENSHOTS}/ajustes.png` });
+  }
+  await page.getByTestId("profile-training-review").click({ timeout: STEP_TIMEOUT_MS });
+  await page.waitForFunction(() => document.querySelector('[data-testid="chat-input"]')?.value === "Quiero revisar mi perfil para la rutina", null, { timeout: STEP_TIMEOUT_MS });
+  await openMemory();
+  await page.getByTestId("profile-training-forget").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("profile-training-forget-confirm").click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("profile-training-notice").filter({ hasText: "Perfil borrado" }).waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  const again = await turn(type("Hazme una rutina nueva"), [["create_routine", routine]], "Vuelvo a preguntarte.");
+  assert.equal(again.status.siguiente, "main_goal");
+  assert.equal(JSON.parse(again.outputs.at(-1)).error, "training_data_missing");
+  assert.equal(await routines(), 2, "las rutinas anteriores se conservan");
 }
 
 // GYM-378 (ticket para la entrevista de dieta): el objetivo va a los ajustes, lo

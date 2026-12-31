@@ -14,6 +14,7 @@ import {
   type PersonalDataField,
 } from "./personalData";
 import { createPersonalDataRepository } from "./personalDataRepository";
+import { confirmProfile, storedProfile, summarizeProfile } from "./profileSummary";
 import { sanitizeProfileResolutions, type ProfileDatumId } from "./profileDatum";
 import { createAnthropicStreamParser, createGoogleStreamParser, createOpenAIStreamParser } from "./providerStreamParsers";
 import { runAnthropicToolLoop, runGoogleToolLoop, runOpenAIToolLoop } from "./providerToolLoop";
@@ -47,7 +48,7 @@ function harness(initial: string | null = null) {
   let repository = open();
   const loadProfileSources = async () => {
     const current = await repository.read();
-    return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions, dietSettings: null, measurements: null };
+    return { ...storedProfile(current), dietSettings: null, measurements: null };
   };
   const execute = createDetailedAgentToolExecutor({
     loadPersonalData: async () => (await loadProfileSources()).memory,
@@ -78,6 +79,12 @@ function harness(initial: string | null = null) {
     ),
     status: async () => assessTraining(await loadProfileSources(), new Date(now)),
     context: () => loadTrainingInterviewContext(loadProfileSources, new Date(now)),
+    /** El usuario pulsa «Confirmar» en la tarjeta. */
+    confirm: async () => {
+      const sources = await loadProfileSources();
+      const shown = summarizeProfile("training", sources, new Date(now)).items;
+      await repository.update((current) => confirmProfile(current, { ...sources, purpose: "training", shown, now: new Date(now) }).store);
+    },
     repository: () => repository,
     restart: () => { repository = open(); },
     advance: (days: number) => { now += days * DAY; },
@@ -112,6 +119,8 @@ describe("entrevista de entrenamiento: recorrido", () => {
     expect(omitted.output).toContain("no des por hecho que no le duele nada");
     h.restart();
     expect((await h.status()).readiness).toBe("ready_with_omissions");
+    expect(JSON.parse((await h.run("create_routine", ROUTINE)).output).error).toBe("profile_not_confirmed");
+    await h.confirm();
     expect((await h.run("create_routine", ROUTINE)).status).toBe("committed");
     expect(h.store.templates).toHaveLength(1);
     // La segunda rutina no repite la entrevista.
@@ -302,6 +311,9 @@ describe("mismo resultado con los tres proveedores", () => {
     expect(h.store.templates).toEqual([]);
     await h.save("main_goal", "Fuerza");
     await h.answer(TRAINING_DATUM_IDS.filter((id) => id !== "main_goal"), "omitted", "sin más preguntas");
+    expect(await turn()).toContain("profile_not_confirmed");
+    expect(h.store.templates).toEqual([]);
+    await h.confirm();
     expect(await turn()).toContain("created");
     expect(h.store.templates).toHaveLength(1);
   });
@@ -337,6 +349,7 @@ describe("secuencias arbitrarias", () => {
         expect(++questions).toBeLessThanOrEqual(TRAINING_DATUM_IDS.length);
         await h.answer([next.id], "omitted", "Paso");
       }
+      await h.confirm();
       expect((await h.run("create_routine", ROUTINE)).status).toBe("committed");
     }), { numRuns: 60, seed: 377 });
   });

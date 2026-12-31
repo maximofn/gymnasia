@@ -7,9 +7,10 @@ import { createDefaultDietSettings, type DietSettings } from "../diet/model";
 import { classifyHealthSafetyText } from "./healthSafety";
 import { blockedByHealthSafety } from "./healthSafetyToolGate";
 import { assessDiet, dietInterviewStatus, loadDietInterviewContext } from "./dietInterview";
-import { applyPersonalDataUpsert, applyProfileResolutions, plainPersonalDataFields } from "./personalData";
+import { applyPersonalDataUpsert, applyProfileResolutions } from "./personalData";
 import { createPersonalDataRepository } from "./personalDataRepository";
 import type { ProfileDatumId } from "./profileDatum";
+import { storedProfile } from "./profileSummary";
 import { createAnthropicStreamParser, createGoogleStreamParser, createOpenAIStreamParser } from "./providerStreamParsers";
 import { runAnthropicToolLoop, runGoogleToolLoop, runOpenAIToolLoop } from "./providerToolLoop";
 import { createDetailedAgentToolExecutor, type ToolMeasurement, type ToolStore } from "./toolExecutor";
@@ -38,7 +39,7 @@ function harness(settings: Partial<DietSettings> = {}, initial: string | null = 
   const sources = async () => {
     const current = await repository.read();
     return {
-      memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions,
+      ...storedProfile(current),
       dietSettings: store.dietSettings as DietSettings, measurements: store.measurements,
     };
   };

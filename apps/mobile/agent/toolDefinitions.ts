@@ -3,6 +3,7 @@ import type { ToolEffect } from "./healthSafety";
 import { toolError } from "./toolErrors";
 import {
   ASK_USER_TOOL_NAME,
+  SHOW_PROFILE_SUMMARY_TOOL_NAME,
   QUESTION_MAX_OPTIONS,
   QUESTION_MIN_OPTIONS,
   QUESTION_OPTION_MAX_CHARS,
@@ -756,6 +757,25 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
         },
       },
       required: ["exercises"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: SHOW_PROFILE_SUMMARY_TOOL_NAME,
+    // El usuario no lee nada escrito por Coach, solo sus propios datos: con riesgo
+    // elevado también se puede enseñar, por ejemplo si ha contado una enfermedad.
+    effect: "read",
+    description:
+      "Muestra al usuario, debajo de tu respuesta, una tarjeta con los datos que se van a usar para su rutina o su dieta, para que los confirme o los corrija. " +
+      "Úsala antes de proponer el plan, cuando ya no falten respuestas y el resumen esté sin confirmar o haya cambiado, o si pide revisar su perfil. " +
+      "La app rellena la tarjeta: tú solo dices para qué plan es. No es una petición de permiso para usar herramientas. " +
+      "Cuenta como la pregunta con botones de este turno.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        purpose: stringProperty("training para una rutina; diet para una dieta.", ["training", "diet"]),
+      },
+      required: ["purpose"],
       additionalProperties: false,
     },
   },

@@ -58,6 +58,10 @@ export const ChatScreen = memo(function ChatScreen({
               }
               // La pregunta de la app no lleva texto: solo se pinta su tarjeta.
               const isSuggestion = memorySuggestionIdOf(message) !== null;
+              const profilePurpose = message.question?.profile_summary;
+              const profileNotice = profilePurpose && model.profile.notice?.purpose === profilePurpose && isQuestionAnswerable(model.messages, message.id)
+                ? { ...model.profile.notice, canUndo: false }
+                : null;
               return (
                 <View
                   key={message.id}
@@ -138,8 +142,9 @@ export const ChatScreen = memo(function ChatScreen({
                     <ChatQuestionCard
                       question={message.question}
                       answerable={isQuestionAnswerable(model.messages, message.id)}
-                      busy={model.isSending || (isSuggestion && model.suggestions.busy)}
-                      status={suggestionCardStatus(message, model.suggestions)}
+                      busy={model.isSending || (isSuggestion && model.suggestions.busy) || (Boolean(profilePurpose) && model.profile.busy)}
+                      profileSummary={profilePurpose ? model.profile.summaries?.[profilePurpose] ?? null : null}
+                      status={profileNotice ?? suggestionCardStatus(message, model.suggestions)}
                       testIDPrefix={`chat-message-${message.id}`}
                       onAnswer={(reply) => actions.answerQuestion(message.id, reply)}
                       onDismiss={() => actions.dismissQuestion(message.id)}
