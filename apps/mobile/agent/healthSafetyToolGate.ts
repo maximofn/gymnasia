@@ -37,10 +37,10 @@ export function blockedByHealthSafety(
     allowedOnElevatedRisk: agentToolAllowedOnElevatedHealthRisk(name),
   })) return null;
   // Una tarjeta bloqueada no debe dejar al usuario sin respuesta: Coach sigue por
-  // escrito, y ese texto pasa por el filtro de salida. Con riesgo alto o crítico
-  // el turno se corta, como con las demás tools.
-  if (name === ASK_USER_TOOL_NAME
-    && !isBlockingHealthRisk(decision.level) && !isBlockingHealthRisk(argumentDecision.level)) {
+  // escrito, y ese texto pasa por el filtro de salida. También si el riesgo grave
+  // está solo en su pregunta, como al preguntar por síntomas de alarma. Si está en
+  // lo que ha escrito el usuario, el turno se corta, como con las demás tools.
+  if (name === ASK_USER_TOOL_NAME && !isBlockingHealthRisk(decision.level)) {
     return {
       effect: effect ?? "unknown",
       argumentDecision,
