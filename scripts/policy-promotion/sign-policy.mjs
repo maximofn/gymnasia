@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { randomBytes } from "node:crypto";
+import { createPrivateKey, createPublicKey, randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -13,6 +13,7 @@ import {
   signerCertificatePath,
   signCurrentBundle,
   trustedRootsPath,
+  verifyBundleAgainstSources,
   verifyBundleFiles,
   verifyCurrentBundleFiles,
 } from "./bundle.mjs";
@@ -33,16 +34,17 @@ import { POLICY_REASON_CODES } from "./policy-audit.mjs";
 const PRIVATE_KEY_FIELD = "ed25519_pkcs8_base64";
 const PUBLIC_KEY_FIELD = "ed25519_public_base64url";
 const KEY_ID_FIELD = "gymnasia_policy_key_id";
+export const SIGNER_KEY_ENV = "POLICY_SIGNER_PRIVATE_KEY";
 
 function usage() {
   return [
     "Uso:",
     "  node scripts/policy-promotion/sign-policy.mjs key-init-root --key-id ID",
     "  node scripts/policy-promotion/sign-policy.mjs key-init-signer --key-id ID --not-after ISO",
-    "  node scripts/policy-promotion/sign-policy.mjs bundle-sign [--issued-at ISO]",
+    "  node scripts/policy-promotion/sign-policy.mjs bundle-sign [--issued-at ISO] [--source-root DIR --output DIR]",
     "  node scripts/policy-promotion/sign-policy.mjs bundle-check",
     "  node scripts/policy-promotion/sign-policy.mjs activation-sign --channel Staging|Production --sequence N [--rollback-from ID] --output DIR",
-    "  node scripts/policy-promotion/sign-policy.mjs promote --operation staging|production|rollback --reason-code routine-release|critical-policy-fix|incident-response|rollback-drill [--pr N | --bootstrap-main true] [--candidate ID] [--sequence N] [--rollback-from ID] [--dry-run]",
+    "  node scripts/policy-promotion/sign-policy.mjs promote --operation staging|production|rollback --reason-code routine-release|critical-policy-fix|incident-response|rollback-drill [--pr N | --bootstrap-main true] [--candidate ID] [--sequence N] [--rollback-from ID] [--source-root DIR] [--dry-run]",
   ].join("\n");
 }
 
@@ -175,6 +177,58 @@ function writeBitwardenKey(role, key) {
   runBw(["edit", "item", itemId], { input: encoded });
 }
 
+/**
+ * Clave del firmante recibida del environment protegido de GitHub. Se borra del
+ * entorno al leerla para que ningún proceso hijo (`gh`) la herede, y los errores
+ * nunca incluyen su contenido.
+ */
+export function takeSignerKeyFromEnvironment(certificate, env = process.env) {
+  const privateKeyPkcs8Base64 = env[SIGNER_KEY_ENV]?.trim();
+  delete env[SIGNER_KEY_ENV];
+  if (!privateKeyPkcs8Base64) return null;
+  let publicKeyBase64Url;
+  try {
+    const privateKey = createPrivateKey({
+      key: Buffer.from(privateKeyPkcs8Base64, "base64"),
+      format: "der",
+      type: "pkcs8",
+    });
+    publicKeyBase64Url = createPublicKey(privateKey).export({ format: "jwk" }).x;
+  } catch {
+    throw new Error(`${SIGNER_KEY_ENV} no contiene una clave Ed25519 PKCS#8 válida.`);
+  }
+  if (publicKeyBase64Url !== certificate?.payload?.publicKeyBase64Url) {
+    throw new Error(`${SIGNER_KEY_ENV} no corresponde al certificado público del firmante.`);
+  }
+  return { keyId: certificate.payload.keyId, privateKeyPkcs8Base64, publicKeyBase64Url };
+}
+
+function readSigner() {
+  const certificate = readJson(signerCertificatePath, "signer-certificate.json");
+  // En Actions no hay Bitwarden: si falta el secreto, el fallo debe decirlo.
+  const signer = takeSignerKeyFromEnvironment(certificate);
+  if (!signer && process.env.GITHUB_ACTIONS === "true") {
+    throw new Error(`Falta el secreto ${SIGNER_KEY_ENV} en el environment de firma.`);
+  }
+  const key = signer ?? readBitwardenKey("signer");
+  if (certificate?.payload?.keyId !== key.keyId) {
+    throw new Error("El certificado público no corresponde al firmante activo.");
+  }
+  return { certificate, signer: key };
+}
+
+/** Paquete firmado de otro árbol (la PR), verificado con las raíces de este checkout. */
+export function verifySourceBundle(sourceRoot, directory = resolve(sourceRoot, "policy", "signing")) {
+  const verified = verifyBundleFiles({
+    bundlePath: resolve(directory, "current.bundle.json"),
+    signaturePath: resolve(directory, "current.bundle.signature.json"),
+    rootsPath: trustedRootsPath,
+    announcedRoot: sourceRoot,
+  });
+  verifyBundleAgainstSources(verified.bundle, sourceRoot);
+  return verified;
+}
+
 function readJson(path, label) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
@@ -224,16 +278,26 @@ function commandBundleSign(options) {
   const issuedAt = options["issued-at"]
     ? new Date(options["issued-at"]).toISOString()
     : new Date().toISOString();
-  const signer = readBitwardenKey("signer");
-  const certificate = readJson(signerCertificatePath, "signer-certificate.json");
-  if (certificate?.payload?.keyId !== signer.keyId) {
-    throw new Error("El certificado público no corresponde al firmante activo de Bitwarden.");
+  if (Boolean(options["source-root"]) !== Boolean(options.output)) {
+    throw new Error("--source-root y --output deben usarse juntos.");
   }
+  const { certificate, signer } = readSigner();
+  const sourceRoot = options["source-root"] ? resolve(options["source-root"]) : repositoryRoot;
   const result = signCurrentBundle({
     issuedAt,
     certificate,
     privateKeyPkcs8Base64: signer.privateKeyPkcs8Base64,
+    root: sourceRoot,
   });
+  if (options.output) {
+    const output = resolve(options.output);
+    mkdirSync(output, { recursive: true });
+    writeFileSync(resolve(output, "current.bundle.json"), new TextDecoder().decode(result.bytes), "utf8");
+    writeFileSync(resolve(output, "current.bundle.signature.json"), canonicalJson(result.signature), "utf8");
+    verifySourceBundle(sourceRoot, output);
+    console.log(`${result.bundle.id} firmado (${result.signature.signedSha256.slice(0, 12)}).`);
+    return;
+  }
   writeFileSync(currentBundlePath, new TextDecoder().decode(result.bytes), "utf8");
   writeFileSync(currentBundleSignaturePath, canonicalJson(result.signature), "utf8");
   verifyCurrentBundleFiles();
@@ -258,15 +322,16 @@ function writeSignedActivation(options) {
       signaturePath: resolve(options["bundle-signature-path"]),
       rootsPath: trustedRootsPath,
     })
-    : verifyCurrentBundleFiles();
+    : options["source-root"]
+      ? verifySourceBundle(resolve(options["source-root"]))
+      : verifyCurrentBundleFiles();
   const {
     bundle,
     bundleBytes = utf8Bytes(canonicalJson(verified.bundle)),
     signature: bundleSignature,
     trustedRoots,
   } = verified;
-  const signer = readBitwardenKey("signer");
-  const certificate = readJson(signerCertificatePath, "signer-certificate.json");
+  const { certificate, signer } = readSigner();
   const action = options["rollback-from"] ? "rollback" : "activate";
   const { activation, bytes } = createPolicyActivation({
     id: `activation-${randomBytes(16).toString("hex")}`,
@@ -438,6 +503,11 @@ function commandPromote(options) {
     throw new Error("--rollback-from solo se admite con --operation rollback.");
   }
 
+  if (operation === "rollback" && options["source-root"]) {
+    throw new Error("--source-root no se admite con --operation rollback.");
+  }
+  const sourceRoot = options["source-root"] ? resolve(options["source-root"]) : null;
+
   const repository = runGh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]).trim();
   const channel = operation === "staging" ? "Staging" : "Production";
   const sequence = options.sequence === undefined
@@ -498,7 +568,8 @@ function commandPromote(options) {
       operation,
       reasonCode,
       channel,
-      candidate: operation === "rollback" ? options.candidate : verifyCurrentBundleFiles().bundle.id,
+      candidate: operation === "rollback" ? options.candidate
+        : (sourceRoot ? verifySourceBundle(sourceRoot) : verifyCurrentBundleFiles()).bundle.id,
       fromBundleId: rollbackFrom,
       sequence,
       dispatch: !dryRun,
@@ -509,6 +580,7 @@ function commandPromote(options) {
       channel,
       sequence: String(sequence),
       output: directory,
+      ...(sourceRoot ? { "source-root": sourceRoot } : {}),
       ...(operation === "rollback" ? { "rollback-from": rollbackFrom } : {}),
       ...(operation === "rollback" ? {
         "bundle-path": resolve(directory, "policy.bundle.json"),

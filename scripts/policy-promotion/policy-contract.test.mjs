@@ -6,6 +6,10 @@ const workflow = readFileSync(
   new URL("../../.github/workflows/promote-policy.yml", import.meta.url),
   "utf8",
 );
+const signWorkflow = readFileSync(
+  new URL("../../.github/workflows/sign-policy.yml", import.meta.url),
+  "utf8",
+);
 const buildWorkflow = readFileSync(
   new URL("../../.github/workflows/build-apk.yml", import.meta.url),
   "utf8",
@@ -49,7 +53,7 @@ test("producción reutiliza exactamente el bundle firmado de staging", () => {
   assert.ok((workflow.match(/schemaVersion: 3/g) || []).length >= 2);
 });
 
-test("activación y rollback están firmados fuera de GitHub", () => {
+test("la promoción recibe activación y rollback ya firmados, nunca la clave", () => {
   assert.match(workflow, /activation_base64/);
   assert.match(workflow, /activation_signature_base64/);
   assert.match(workflow, /verify-artifacts\.mjs/);
@@ -62,6 +66,35 @@ test("activación y rollback están firmados fuera de GitHub", () => {
   assert.match(workflow, /test "\$CANDIDATE" = "\$LATEST_STAGING_CANDIDATE"/);
   assert.doesNotMatch(workflow, /BITWARDEN_POLICY_(?:ROOT|SIGNER)_ITEM_ID/);
   assert.doesNotMatch(workflow, /ed25519_pkcs8_base64/);
+  assert.doesNotMatch(workflow, /POLICY_SIGNER_PRIVATE_KEY/);
+  assert.doesNotMatch(buildWorkflow, /POLICY_SIGNER_PRIVATE_KEY/);
+});
+
+test("la firma en Actions solo ejecuta código de main y no expone la clave", () => {
+  assert.match(signWorkflow, /^on:\n  workflow_dispatch:/m);
+  assert.doesNotMatch(signWorkflow, /pull_request_target|^  push:|^  schedule:/m);
+  assert.match(signWorkflow, /test "\$GITHUB_REF" = "refs\/heads\/main"/);
+  assert.match(signWorkflow, /fetch --no-tags --depth=1 origin "\$GITHUB_SHA"/);
+  assert.match(signWorkflow, /^    environment: Policy Signing$/m);
+  assert.match(signWorkflow, /^permissions: \{\}$/m);
+  assert.doesNotMatch(signWorkflow, /(?:contents|statuses|deployments|pull-requests): write/);
+  assert.match(signWorkflow, /gymnasia\/owner-authorization/);
+
+  // La PR es solo datos: sin instalar dependencias, sin ejecutar nada suyo y sin enlaces.
+  assert.doesNotMatch(signWorkflow, /\bnpm\b|\bnpx\b/);
+  assert.doesNotMatch(signWorkflow, /working-directory: \/tmp\/policy-source/);
+  assert.doesNotMatch(signWorkflow, /(?:node|bash|sh|cd) \/tmp\/policy-source/);
+  assert.ok(signWorkflow.indexOf("core.symlinks false")
+    < signWorkflow.indexOf("git -C /tmp/policy-source checkout"));
+
+  assert.equal((signWorkflow.match(/secrets\.POLICY_SIGNER_PRIVATE_KEY/g) || []).length, 1);
+  const steps = signWorkflow.split(/^      - name: /m);
+  assert.equal(steps.filter((step) => step.includes("POLICY_SIGNER_PRIVATE_KEY")).length, 1);
+  assert.doesNotMatch(signWorkflow, /\$\{?POLICY_SIGNER_PRIVATE_KEY|set -x/);
+  // Las entradas llegan por variables de entorno, nunca interpoladas en el shell.
+  for (const script of signWorkflow.split(/^        run: \|$/m).slice(1)) {
+    assert.doesNotMatch(script.split(/^      - name: /m)[0], /\$\{\{/);
+  }
 });
 
 test("toda operación exige motivo cerrado y termina en auditoría separada", () => {
