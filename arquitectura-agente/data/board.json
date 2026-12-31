@@ -1824,6 +1824,13 @@
           "why": "Usa esos puntos guardados para volver atrás en la conversación."
         },
         {
+          "title": "Borrar una conversación",
+          "tickets": [
+            "GYM-383"
+          ],
+          "why": "Independiente de los demás: da al usuario control sobre qué conversaciones se guardan."
+        },
+        {
           "title": "Comandos con barra",
           "tickets": [
             "GYM-222"
@@ -1914,6 +1921,16 @@
             "GYM-168",
             "GYM-251",
             "GYM-252"
+          ]
+        },
+        {
+          "id": "GYM-383",
+          "title": "Borrar una sola conversación de Coach",
+          "state": "backlog",
+          "summary": "Hoy solo se pueden borrar todas las conversaciones a la vez, junto con rutinas, dieta y medidas. Añadir una lista de conversaciones y poder borrar una sin perder nada más.",
+          "dependsOn": [],
+          "related": [
+            "GYM-253"
           ]
         },
         {
@@ -5535,13 +5552,14 @@
     {
       "id": "runtime",
       "title": "Runtime: documentar lo que ya funciona",
-      "why": "GYM-66 (ticket para documentar el estado del agente), GYM-67 (ticket para documentar retries) y GYM-68 (ticket para documentar streaming) fijan primero el runtime existente. GYM-69 (ticket para implementar checkpointing) añade después la base persistente que necesita GYM-253 (ticket para editar mensajes y rebobinar la conversación). GYM-87 (ticket para parar una generación) y GYM-222 (ticket para añadir comandos con barra) completan el control visible sobre ese runtime.",
+      "why": "GYM-66 (ticket para documentar el estado del agente), GYM-67 (ticket para documentar retries) y GYM-68 (ticket para documentar streaming) fijan primero el runtime existente. GYM-69 (ticket para implementar checkpointing) añade después la base persistente que necesita GYM-253 (ticket para editar mensajes y rebobinar la conversación). GYM-87 (ticket para parar una generación) y GYM-222 (ticket para añadir comandos con barra) completan el control visible sobre ese runtime. GYM-383 (ticket para borrar una sola conversación de Coach) es independiente y puede adelantarse.",
       "tickets": [
         "GYM-66",
         "GYM-67",
         "GYM-68",
         "GYM-69",
         "GYM-253",
+        "GYM-383",
         "GYM-87",
         "GYM-304",
         "GYM-305",
