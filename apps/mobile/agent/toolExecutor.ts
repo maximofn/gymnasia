@@ -85,6 +85,7 @@ import {
   type PeriodReadError,
 } from "./periodReads";
 import { buildDietSettingsReading } from "./dietSettingsRead";
+import { DIET_GOAL_LABELS, normalizeDietSettings, type DietGoal } from "../diet/model";
 import { readMemorySource, searchConversations, type StoredConversations } from "./conversationSearch";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
@@ -226,7 +227,9 @@ export type ToolExecutionContext = {
 };
 
 import type { ProfileDatumId, ProfileResolution } from "./profileDatum";
-import { assessTraining, trainingInterviewStatus, type ProfileSources } from "./trainingInterview";
+import { assessDiet, dietInterviewStatus } from "./dietInterview";
+import { assessUserProfile, type ProfileDatumStatus } from "./userProfile";
+import { assessTraining, trainingInterviewStatus, TRAINING_DATUM_IDS, type ProfileSources } from "./trainingInterview";
 import { askUserToolOutput, validateAskUserInput } from "./chatQuestions";
 import {
   describeOutcomeForModel,
@@ -544,7 +547,8 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   // solo por no haberlo mandado.
   const saved = "Datos personales guardados correctamente. Los demás datos se conservan."
     + (discarded > 0 ? ` Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.` : "");
-  return fields.some((field) => field.profileDatum) ? saved + await trainingProgressNote(_context, dependencies) : saved;
+  const answered = fields.flatMap((field) => field.profileDatum ?? []);
+  return answered.length > 0 ? saved + await interviewProgressNote(answered, _context, dependencies) : saved;
 };
 
 function currentDate(context: ToolExecutionContext): Date {
@@ -552,12 +556,19 @@ function currentDate(context: ToolExecutionContext): Date {
 }
 
 /** Lo que queda por preguntar tras guardar: el bloque del mensaje ya no está al día. */
-async function trainingProgressNote(context: ToolExecutionContext, dependencies: ToolExecutorDependencies): Promise<string> {
+async function interviewProgressNote(
+  answered: readonly ProfileDatumId[],
+  context: ToolExecutionContext,
+  dependencies: ToolExecutorDependencies,
+): Promise<string> {
   try {
     const sources = await dependencies.loadProfileSources?.();
-    return sources
-      ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, currentDate(context))))}`
-      : "";
+    if (!sources) return "";
+    const now = currentDate(context);
+    const forTraining = answered.some((id) => TRAINING_DATUM_IDS.includes(id));
+    const forDiet = answered.some((id) => !TRAINING_DATUM_IDS.includes(id));
+    return (forTraining ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, now)))}` : "")
+      + (forDiet ? ` Datos para dieta, ahora: ${JSON.stringify(dietInterviewStatus(assessDiet(sources, now)))}` : "");
   } catch {
     // El dato ya está guardado: no poder contar lo que queda no es un fallo.
     return "";
@@ -575,6 +586,14 @@ function recentUserMessages(context: ToolExecutionContext): string[] {
   ];
 }
 
+/** Cómo está cada dato que puede hacer falta para una rutina o una dieta. */
+function profileStatuses(sources: ProfileSources, now: Date): Map<ProfileDatumId, ProfileDatumStatus> {
+  const needs = ["energy_targets", "health_screening"] as const;
+  return new Map((["training", "diet"] as const).flatMap((purpose) => (
+    assessUserProfile({ ...sources, purpose, needs, now }).data.map(({ id, status }) => [id, status] as const)
+  )));
+}
+
 const answerProfileQuestion: ToolHandler = async (args, context, dependencies) => {
   if (!dependencies.loadProfileSources || !dependencies.saveProfileResolutions) {
     return toolFailure("storage_unavailable", "No se pudo apuntar la respuesta. No se ha cambiado nada.", "choose_alternative");
@@ -587,16 +606,16 @@ const answerProfileQuestion: ToolHandler = async (args, context, dependencies) =
       "correct_arguments");
   }
   try {
-    const assessment = assessTraining(await dependencies.loadProfileSources(), currentDate(context));
+    const statuses = profileStatuses(await dependencies.loadProfileSources(), currentDate(context));
     if (status === "confirmed") {
-      const unknown = requested.filter((id) => assessment.missing.includes(id) || assessment.omitted.includes(id));
+      const unknown = requested.filter((id) => ["unknown", "omitted"].includes(statuses.get(id) ?? ""));
       if (unknown.length > 0) {
         return toolFailure("nothing_to_confirm",
-          `No se ha apuntado nada: no hay ningún valor guardado de ${unknown.join(", ")}. Guárdalo con save_personal_data y su profile_datum.`,
+          `No se ha apuntado nada: no hay ningún valor guardado de ${unknown.join(", ")}. Guárdalo con save_personal_data y su profile_datum, o con la herramienta que corresponda si no es un dato de la memoria.`,
           "correct_arguments");
       }
     }
-    const pending = requested.filter((id) => assessment.missing.includes(id) || assessment.reconfirm.includes(id));
+    const pending = requested.filter((id) => ["unknown", "reconfirm"].includes(statuses.get(id) ?? ""));
     if (pending.length > 0) {
       await dependencies.saveProfileResolutions(pending, status, context.operationId);
       context.markEffectCommitted?.();
@@ -605,7 +624,7 @@ const answerProfileQuestion: ToolHandler = async (args, context, dependencies) =
     if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
     throw new ToolOperationIndeterminateError();
   }
-  return `Respuesta apuntada.${await trainingProgressNote(context, dependencies)}`;
+  return `Respuesta apuntada.${await interviewProgressNote(requested, context, dependencies)}`;
 };
 
 /** Impide guardar una rutina de Coach si falta algo por preguntar. `null` si puede seguir. */
@@ -885,6 +904,39 @@ const readDietPeriod: ToolHandler = async (args, context) => {
     includeFoods,
     today: localDateKey(new Date((context.now ?? Date.now)())),
   }));
+};
+
+const setDietGoal: ToolHandler = async (args, context, dependencies) => {
+  const goal = args.goal as DietGoal;
+  if (!isUserAnswer(args.user_quote, recentUserMessages(context))) {
+    return toolFailure("invalid_user_quote",
+      "No se ha cambiado el objetivo: user_quote no aparece en lo que ha escrito el usuario. Copia sus palabras literales. Si no lo ha dicho, pregúntaselo.",
+      "correct_arguments");
+  }
+  if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se cambió el objetivo.", "stop_turn");
+  let hasTargets = false;
+  await commitToolStore(context, (previous) => {
+    if (context.operationId && hasToolOperationReceipt(previous.toolOperationReceipts, context.operationId, "set_diet_goal")) return previous;
+    const settings = normalizeDietSettings(previous.dietSettings);
+    hasTargets = settings.goal !== goal
+      && [settings.daily_calories, ...Object.values(settings.manual_macro_calories)].some((value) => value !== "");
+    return {
+      ...previous,
+      dietSettings: { ...settings, goal },
+      toolOperationReceipts: appendToolOperationReceipt(previous.toolOperationReceipts, context.operationId, "set_diet_goal"),
+    };
+  });
+  context.markEffectCommitted?.();
+  if (goal === "maintain") {
+    // Es también el valor de fábrica: sin apuntar que lo ha elegido, se volvería
+    // a preguntar. Si no se puede apuntar, solo pasa eso.
+    await dependencies.saveProfileResolutions?.(["diet_goal"], "confirmed", context.operationId).catch(() => {});
+  }
+  return `Objetivo de dieta guardado: ${DIET_GOAL_LABELS[goal]}.`
+    + (hasTargets
+      ? " Las calorías y los macros configurados no han cambiado y pueden no encajar con este objetivo: dile que los revise en Ajustes → Dieta."
+      : "")
+    + await interviewProgressNote(["diet_goal"], context, dependencies);
 };
 
 const readDietSettings: ToolHandler = async (_args, context, dependencies) => {
@@ -2418,6 +2470,8 @@ function sliceLabel(slice: ToolUndoSlice): string {
       const routine = (slice.after ?? slice.before) as { name?: string } | null;
       return `la rutina «${routine?.name ?? "sin nombre"}»`;
     }
+    case "diet_goal":
+      return "el objetivo de dieta";
     case "personal_data":
       return "la memoria personal";
   }
@@ -2620,6 +2674,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   read_measurements_period: readMeasurementsPeriod,
   read_diet_period: readDietPeriod,
   read_diet_settings: readDietSettings,
+  set_diet_goal: setDietGoal,
   read_workout_history: readWorkoutHistory,
   search_foods: searchFoods,
   add_meal_food: addMealFood,

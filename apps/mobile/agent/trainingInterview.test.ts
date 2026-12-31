@@ -47,7 +47,7 @@ function harness(initial: string | null = null) {
   let repository = open();
   const loadProfileSources = async () => {
     const current = await repository.read();
-    return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions };
+    return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions, dietSettings: null, measurements: null };
   };
   const execute = createDetailedAgentToolExecutor({
     loadPersonalData: async () => (await loadProfileSources()).memory,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2026.12.11",
+  "version": "2026.12.13",
   "critical": false,
   "minClientProtocol": 2,
   "requiredTools": [

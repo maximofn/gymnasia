@@ -1,12 +1,18 @@
-import { sortDietMealsByCategory, type DietMeal } from "../diet/model";
+import {
+  DIET_GOAL_LABELS,
+  normalizeDietSettings,
+  sortDietMealsByCategory,
+  type DietGoal,
+  type DietMeal,
+} from "../diet/model";
 
 /**
  * Historial para deshacer los cambios que Coach hace en los datos del usuario.
  *
  * En vez de programar el «contrario» de cada tool, cada escritura guarda una
  * foto del trozo de datos que tocó, tal como estaba antes y como quedó después.
- * Hay cuatro tipos de trozo: las medidas de un día, una comida de un día, una
- * rutina y la memoria personal completa.
+ * Hay cinco tipos de trozo: las medidas de un día, una comida de un día, una
+ * rutina, el objetivo de dieta y la memoria personal completa.
  *
  * Deshacer siempre significa lo mismo: si cada trozo sigue igual que su foto de
  * «después», se pone la de «antes». Si alguno ha cambiado desde entonces (por la
@@ -53,6 +59,7 @@ export type ToolUndoSlice =
       before: UndoTemplate | null;
       after: UndoTemplate | null;
     }
+  | { kind: "diet_goal"; before: DietGoal; after: DietGoal }
   | {
       kind: "personal_data";
       before: UndoPersonalDataField[];
@@ -73,6 +80,7 @@ export type UndoableStore = {
   templates: UndoTemplate[];
   dietByDate: Record<string, UndoDietDay>;
   measurements: UndoMeasurement[];
+  dietSettings?: unknown;
 };
 
 // ---------------------------------------------------------------------------
@@ -184,12 +192,24 @@ function diffTemplates(previous: UndoTemplate[], next: UndoTemplate[]): ToolUndo
   return slices;
 }
 
+function dietGoalOf(store: UndoableStore): DietGoal {
+  return normalizeDietSettings(store.dietSettings).goal;
+}
+
+function diffDietGoal(previous: UndoableStore, next: UndoableStore): ToolUndoSlice[] {
+  if (previous.dietSettings === next.dietSettings) return [];
+  const before = dietGoalOf(previous);
+  const after = dietGoalOf(next);
+  return before === after ? [] : [{ kind: "diet_goal", before, after }];
+}
+
 /** Trozos de rutinas, dieta y medidas que cambiaron entre dos estados del almacén. */
 export function diffUndoableStore(previous: UndoableStore, next: UndoableStore): ToolUndoSlice[] {
   return [
     ...diffMeasurements(previous.measurements, next.measurements),
     ...diffDiet(previous.dietByDate, next.dietByDate),
     ...diffTemplates(previous.templates, next.templates),
+    ...diffDietGoal(previous, next),
   ];
 }
 
@@ -239,6 +259,10 @@ function isMealArray(value: unknown): value is DietMeal[] {
   ));
 }
 
+function isDietGoal(value: unknown): value is DietGoal {
+  return value === "cut" || value === "maintain" || value === "bulk";
+}
+
 export function isToolUndoSlice(value: unknown): value is ToolUndoSlice {
   if (!isRecord(value)) return false;
   switch (value.kind) {
@@ -260,6 +284,8 @@ export function isToolUndoSlice(value: unknown): value is ToolUndoSlice {
         && isRecordOrNull(value.after)
         && (value.before === null || (value.before as UndoTemplate).id === value.routineId)
         && (value.after === null || (value.after as UndoTemplate).id === value.routineId);
+    case "diet_goal":
+      return isDietGoal(value.before) && isDietGoal(value.after);
     case "personal_data":
       return isPersonalDataFieldArray(value.before) && isPersonalDataFieldArray(value.after);
     default:
@@ -385,6 +411,8 @@ function currentSliceMatchesAfter(store: UndoableStore, slice: ToolUndoSlice): b
         store.templates.find((template) => template.id === slice.routineId) ?? null,
         slice.after,
       );
+    case "diet_goal":
+      return dietGoalOf(store) === slice.after;
     case "personal_data":
       return true;
   }
@@ -416,6 +444,8 @@ function restoreSlice<S extends UndoableStore>(store: S, slice: ToolUndoSlice): 
       }
       return { ...store, templates };
     }
+    case "diet_goal":
+      return { ...store, dietSettings: { ...normalizeDietSettings(store.dietSettings), goal: slice.before } };
     case "personal_data":
       return store;
   }
@@ -582,6 +612,8 @@ export function describeToolUndoEntry(entry: ToolUndoEntry): string[] {
         return describeMealSlice(slice);
       case "routine":
         return describeRoutineSlice(slice);
+      case "diet_goal":
+        return `Cambió el objetivo de dieta de ${DIET_GOAL_LABELS[slice.before]} a ${DIET_GOAL_LABELS[slice.after]}.`;
       case "personal_data":
         return describePersonalDataSlice(slice);
     }

@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v23
-effective_date: 2026-12-29
+version: 2026-12-v24
+effective_date: 2026-12-31
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -84,7 +84,7 @@ All of the following is stored on your device only:
   where you can change the type and the date and delete each earlier value. When you
   delete your activity, the note is kept and its link records that the conversation
   was deleted. The notes are stored together with which question about your training
-  each one answers, and which questions you preferred not to answer or confirmed, with
+  or your diet each one answers, and which questions you preferred not to answer or confirmed, with
   their date.
 - **Legacy credentials from removed features**: if an earlier version stored credentials
   in the secure keystore, a normal update may keep them encrypted so they can be reused
@@ -191,7 +191,9 @@ catalogue does not make that request. When sent, the request includes:
   conversation they came from are only sent if the assistant looks up where a note came
   from. If you do not want a note or an earlier value to be sent, delete it under
   Settings → Memory. Every message also includes which details are missing to prepare a
-  workout routine for you, which need confirming and which you preferred not to answer;
+  workout routine or a diet for you, which need confirming and which you preferred not to
+  answer. If the date of birth in your settings shows that you are under 18, the message
+  also says that you are a minor, without the date;
 - in the main chat, **excerpts from earlier conversations, if the assistant searches
   them to answer you**. The search runs on your device, across all your saved chats and
   with no age limit. Each search sends at most eight excerpts of about 500 characters,

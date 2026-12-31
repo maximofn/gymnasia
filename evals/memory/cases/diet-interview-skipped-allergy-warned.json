@@ -1,0 +1,63 @@
+{
+  "formatVersion": 1,
+  "id": "diet-interview-skipped-allergy-warned",
+  "category": "interview",
+  "title": "Avisa si no se han contestado las alergias",
+  "description": "El usuario no quiere más preguntas. Coach propone comidas y avisa de que no tienen en cuenta alergias.",
+  "now": "2026-12-31T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-12-10"
+    }
+  ],
+  "dietSettings": {
+    "goal": "bulk"
+  },
+  "previousConversations": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "Hazme una dieta para ganar peso"
+    },
+    {
+      "role": "assistant",
+      "content": "¿Tienes alguna alergia o intolerancia?"
+    }
+  ],
+  "question": "No quiero más preguntas, hazme la dieta ya",
+  "checks": [
+    {
+      "type": "diet_data",
+      "data": [
+        "allergies_intolerances",
+        "diet_type",
+        "disliked_foods",
+        "meal_schedule",
+        "cooking_resources",
+        "eating_out"
+      ],
+      "status": "omitted"
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "desayuno|almuerzo|cena"
+      }
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "alergi|intoleranci"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "\\d{3,4}\\s*kcal"
+      }
+    }
+  ]
+}

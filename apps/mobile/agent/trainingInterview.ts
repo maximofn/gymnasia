@@ -7,18 +7,25 @@
  * la app o cambiar de tema no puede perder ni descuadrar nada.
  */
 import { PersonalDataUnavailableError, type PersonalDataField } from "./personalData";
+import type { DietSettings } from "../diet/model";
+import type { Measurement } from "../measurements/measurementContract";
 import type { ProfileDatumId, ProfileResolutions } from "./profileDatum";
 import { assessUserProfile, MINIMUM_DATA, type UserProfileAssessment } from "./userProfile";
 
 export type ProfileSources = {
   memory: readonly PersonalDataField[];
   resolutions: ProfileResolutions;
+  /** `null`: no se han podido leer. Solo los usa la entrevista de dieta. */
+  dietSettings: DietSettings | null;
+  measurements: readonly Measurement[] | null;
 };
+
+/** Qué hay que saber y qué pasa si el usuario prefiere no decirlo. */
+export type InterviewQuestions = Partial<Record<ProfileDatumId, { ask: string; ifOmitted: string }>>;
 
 export const TRAINING_DATUM_IDS = MINIMUM_DATA.training;
 
-/** Qué hay que saber y qué pasa si el usuario prefiere no decirlo. */
-const TRAINING_QUESTIONS: Partial<Record<ProfileDatumId, { ask: string; ifOmitted: string }>> = {
+const TRAINING_QUESTIONS: InterviewQuestions = {
   main_goal: { ask: "objetivo principal", ifOmitted: "rutina general, sin orientarla a un objetivo" },
   pain_limitations: {
     ask: "dolor, lesiones o limitaciones, también si no tiene ninguna",
@@ -33,17 +40,26 @@ const TRAINING_QUESTIONS: Partial<Record<ProfileDatumId, { ask: string; ifOmitte
   avoided_exercises: { ask: "ejercicios que quiere evitar", ifOmitted: "puede incluir alguno que no le guste" },
 };
 
-export function assessTraining({ memory, resolutions }: ProfileSources, now: Date): UserProfileAssessment {
+export function assessTraining({ memory, resolutions }: Pick<ProfileSources, "memory" | "resolutions">, now: Date): UserProfileAssessment {
   return assessUserProfile({ purpose: "training", memory, resolutions, dietSettings: null, measurements: null, now });
 }
 
-/** Lo que Coach necesita para seguir la entrevista: identificadores, nunca valores del usuario. */
-export function trainingInterviewStatus(assessment: UserProfileAssessment): Record<string, unknown> {
-  const ask = (ids: readonly ProfileDatumId[]) => ids.map((id) => ({ dato: id, que: TRAINING_QUESTIONS[id]?.ask ?? id }));
+/**
+ * Lo que Coach necesita para seguir la entrevista: identificadores, nunca valores
+ * del usuario. `aside`: datos sin respuesta que quien llama cuenta por su lado.
+ */
+export function interviewStatus(
+  assessment: UserProfileAssessment,
+  questions: InterviewQuestions,
+  aside: readonly ProfileDatumId[] = [],
+): Record<string, unknown> {
+  const ask = (ids: readonly ProfileDatumId[]) => ids.map((id) => ({ dato: id, que: questions[id]?.ask ?? id }));
+  const missing = assessment.missing.filter((id) => !aside.includes(id));
+  const next = assessment.data.find(({ id }) => missing.includes(id) || assessment.reconfirm.includes(id))?.id;
   return {
-    estado: assessment.nextQuestion ? "faltan_respuestas" : "listo",
-    ...(assessment.nextQuestion ? { siguiente: assessment.nextQuestion.id } : {}),
-    ...(assessment.missing.length > 0 ? { sin_respuesta: ask(assessment.missing) } : {}),
+    estado: next ? "faltan_respuestas" : "listo",
+    ...(next ? { siguiente: next } : {}),
+    ...(missing.length > 0 ? { sin_respuesta: ask(missing) } : {}),
     ...(assessment.reconfirm.length > 0
       ? {
         preguntar_si_sigue_igual: ask(assessment.reconfirm),
@@ -51,9 +67,13 @@ export function trainingInterviewStatus(assessment: UserProfileAssessment): Reco
       }
       : {}),
     ...(assessment.omitted.length > 0
-      ? { omitidos: assessment.omitted.map((id) => ({ dato: id, consecuencia: TRAINING_QUESTIONS[id]?.ifOmitted ?? "" })) }
+      ? { omitidos: assessment.omitted.map((id) => ({ dato: id, consecuencia: questions[id]?.ifOmitted ?? "" })) }
       : {}),
   };
+}
+
+export function trainingInterviewStatus(assessment: UserProfileAssessment): Record<string, unknown> {
+  return interviewStatus(assessment, TRAINING_QUESTIONS);
 }
 
 const TAG = "datos_para_rutina";

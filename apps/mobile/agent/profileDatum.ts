@@ -35,6 +35,25 @@ export const PROFILE_DATUM_IDS = [
 ] as const;
 export type ProfileDatumId = (typeof PROFILE_DATUM_IDS)[number];
 
+/**
+ * Datos que viven en los ajustes de dieta o en las mediciones. Un recuerdo que
+ * hable de ellos se ignora: cada dato tiene una sola fuente.
+ */
+const APP_DATUM_IDS = ["diet_goal", "birth_date", "sex", "height", "weight", "activity_level"] as const;
+export type AppDatumId = (typeof APP_DATUM_IDS)[number];
+export type MemoryDatumId = Exclude<ProfileDatumId, AppDatumId>;
+
+export function isAppDatumId(id: ProfileDatumId): id is AppDatumId {
+  return (APP_DATUM_IDS as readonly ProfileDatumId[]).includes(id);
+}
+
+export const MEMORY_DATUM_IDS = PROFILE_DATUM_IDS.filter((id): id is MemoryDatumId => !isAppDatumId(id));
+
+/** Los que solo puede cambiar el usuario, en Ajustes → Dieta: Coach no tiene tool para ellos. */
+export function isSettingsDatumId(id: ProfileDatumId): boolean {
+  return id === "birth_date" || id === "sex" || id === "activity_level";
+}
+
 export function isProfileDatumId(value: unknown): value is ProfileDatumId {
   return PROFILE_DATUM_IDS.includes(value as ProfileDatumId);
 }

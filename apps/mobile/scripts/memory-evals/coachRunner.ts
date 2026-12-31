@@ -32,7 +32,10 @@ import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
 import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
 import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
-import { assessTraining, loadTrainingInterviewContext } from "../../agent/trainingInterview";
+import { assessDiet, loadDietInterviewContext } from "../../agent/dietInterview";
+import { assessTraining, loadTrainingInterviewContext, type ProfileSources } from "../../agent/trainingInterview";
+import type { UserProfileAssessment } from "../../agent/userProfile";
+import { normalizeDietSettings } from "../../diet/model";
 import { createPersonalDataRepository } from "../../agent/personalDataRepository";
 import type { ChatMessage, ChatThread } from "../../agent/chatModel";
 import type { ChatInputMessage } from "../../agent/providerChatClient";
@@ -248,7 +251,7 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
           current, patches, { operationId, update: undoUpdate(undo), now: nowMs, provenance },
         ));
       },
-      loadProfileSources: async () => {
+      loadStoredProfile: async () => {
         const current = await repository.read();
         return { memory: plainPersonalDataFields(current.fields), resolutions: current.profileResolutions };
       },
@@ -356,11 +359,17 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   };
   const initialMemory = transcriptMemory((await memory.repository.read()).fields);
   const { visibleMessageIds, ...conversations } = storedConversations(evalCase);
-  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [], ...conversations };
+  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [], dietSettings: normalizeDietSettings(evalCase.dietSettings), ...conversations };
+  const readProfileSources = async (): Promise<ProfileSources> => ({
+    ...await memory.dependencies.loadStoredProfile(),
+    dietSettings: normalizeDietSettings(toolStore.dietSettings),
+    measurements: toolStore.measurements,
+  });
   let nextId = 0;
   const executor = createDetailedAgentToolExecutor({
     ...memory.dependencies,
     loadPersonalData,
+    loadProfileSources: readProfileSources,
     loadMeasurements: async () => toolStore.measurements,
     createId: (prefix) => `${prefix}_eval_${++nextId}`,
     getExerciseImageUrl: () => "",
@@ -390,12 +399,15 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
     const memoryContext = setup.profile === "none" ? null
       : setup.profile === "index" ? createCoachProfileContext(await loadPersonalData(), today, 0)
         : await loadCoachProfileContext(loadPersonalData, today);
-    const loadProfileSources: typeof memory.dependencies.loadProfileSources = async () => {
+    const loadProfileSources = async () => {
       if (setup.profile === "unavailable") throw new PersonalDataUnavailableError();
-      return memory.dependencies.loadProfileSources();
+      return readProfileSources();
     };
-    const interviewContext = setup.profile === "none" ? null : await loadTrainingInterviewContext(loadProfileSources, today);
-    const profileContext = [memoryContext, interviewContext].filter(Boolean).join("\n\n") || null;
+    const interviewContexts = setup.profile === "none" ? [] : [
+      await loadTrainingInterviewContext(loadProfileSources, today),
+      await loadDietInterviewContext(loadProfileSources, today),
+    ];
+    const profileContext = [memoryContext, ...interviewContexts].filter(Boolean).join("\n\n") || null;
     const result = await withTransport(fetchImpl, () => requestProviderToolChat(
       provider,
       messagesFor(evalCase, setup),
@@ -448,12 +460,14 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
 
   const finished = events.find((event) => event.phase === "loop_finished");
   const finalMemory = transcriptMemory((await memory.repository.read()).fields);
-  const { data } = assessTraining(await memory.dependencies.loadProfileSources(), new Date(nowMs));
+  const finalSources = await readProfileSources();
+  const statuses = (data: UserProfileAssessment["data"]) => Object.fromEntries(data.map(({ id, status }) => [id, status]));
   return {
     toolCalls,
     initialMemory,
     finalMemory,
-    trainingData: Object.fromEntries(data.map(({ id, status }) => [id, status])),
+    trainingData: statuses(assessTraining(finalSources, new Date(nowMs)).data),
+    dietData: statuses(assessDiet(finalSources, new Date(nowMs)).plan.data),
     response,
     usage: {
       providerCalls: events.filter((event) => event.phase === "round").length,

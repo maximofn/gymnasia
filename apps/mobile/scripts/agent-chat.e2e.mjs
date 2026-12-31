@@ -1958,7 +1958,7 @@ function withoutDateLabel(text) {
 
 /** Lo que escribió el usuario, sin lo que falta para una rutina, que añade la app. */
 function withoutInterviewBlock(text) {
-  return text.replace(/\s*<datos_para_rutina>[\s\S]*<\/datos_para_rutina>$/u, "");
+  return text.replace(/\s*<datos_para_rutina>[\s\S]*<\/datos_para_dieta>$/u, "");
 }
 
 function previousDateKey(dateKey) {
@@ -3010,6 +3010,85 @@ async function runTrainingInterviewE2E(page, baseUrl) {
   assert.equal(JSON.parse(second.outputs.at(-1)).status, "created");
 }
 
+// GYM-378 (ticket para la entrevista de dieta): el objetivo va a los ajustes, lo
+// demás a la memoria, y otra dieta no repite las preguntas.
+async function runDietInterviewE2E(page, baseUrl) {
+  const bodies = [];
+  let calls = [];
+  let answer = "";
+  await page.addInitScript(({ storeKey, store }) => {
+    if (window.sessionStorage.getItem("diet-interview-seeded") === "1") return;
+    window.localStorage.clear();
+    window.localStorage.setItem(storeKey, JSON.stringify(store));
+    window.sessionStorage.setItem("diet-interview-seeded", "1");
+  }, { storeKey: STORE_KEY, store: createSeedStore("openai") });
+  await page.route("**/dev-store", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+  for (const host of ["https://raw.githubusercontent.com/**", "https://api.github.com/**"]) {
+    await page.route(host, (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  }
+  await page.route("**/v1/responses*", async (route) => {
+    bodies.push(route.request().postDataJSON());
+    const id = bodies.length;
+    const call = calls.shift();
+    const output = call
+      ? [{ type: "function_call", id: `fc_diet_${id}`, call_id: `call_diet_${id}`, name: call[0], arguments: JSON.stringify(call[1]), status: "completed" }]
+      : [{ type: "message", id: `msg_diet_${id}`, role: "assistant", content: [{ type: "output_text", text: answer }] }];
+    await route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+      body: openAIStatelessSSE(`diet_int_${id}`, output, call ? "" : answer),
+    });
+  });
+  const turn = async (text, script, reply) => {
+    calls = script;
+    answer = reply;
+    const first = bodies.length;
+    await page.getByTestId("chat-input").fill(text);
+    await page.getByTestId("chat-send").click({ timeout: STEP_TIMEOUT_MS });
+    await page.locator('[data-testid^="chat-message-assistant-"]').filter({ hasText: reply })
+      .last().waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+    const lastUser = bodies[first].input.filter((item) => item.role === "user").at(-1).content;
+    const block = /<datos_para_dieta>[^{]*(\{.*\})\s*<\/datos_para_dieta>/su.exec(lastUser);
+    assert(block, "cada mensaje debe llevar lo que falta para una dieta");
+    return {
+      status: JSON.parse(block[1]),
+      sent: lastUser,
+      outputs: bodies.at(-1).input.filter((item) => item.type === "function_call_output").map((item) => item.output),
+    };
+  };
+  const answered = (datum, value) => ({ key: `Dieta ${datum}`, description: "Respuesta", value, kind: "stable", profile_datum: datum });
+  const openChat = () => page.getByTestId("nav-tab-chat").click({ timeout: STEP_TIMEOUT_MS });
+
+  logStep("Entrevista de dieta: el objetivo que dice el usuario queda en los ajustes");
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  const start = await turn("Hazme una dieta para ganar peso", [
+    ["set_diet_goal", { goal: "bulk", user_quote: "ganar peso" }],
+  ], "¿Tienes alguna alergia?");
+  assert.equal(start.status.siguiente, "diet_goal");
+  assert(start.outputs.at(-1).includes('"siguiente":"allergies_intolerances"'));
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? "{}").dietSettings?.goal === "bulk", STORE_KEY, { timeout: STEP_TIMEOUT_MS });
+
+  logStep("Entrevista de dieta: guarda alergia y alimentación y continúa tras recargar");
+  await turn("Alergia a los frutos secos y soy vegetariana", [
+    ["save_personal_data", { personal_data: JSON.stringify([answered("allergies_intolerances", "Frutos secos"), answered("diet_type", "Vegetariana")]) }],
+  ], "Apuntado, sin frutos secos.");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT_MS });
+  await openChat();
+  const rest = await turn("Hazla ya, sin más preguntas", [
+    ["answer_profile_question", { data: ["disliked_foods", "meal_schedule", "cooking_resources", "eating_out"], status: "omitted", user_quote: "sin más preguntas" }],
+  ], "Comida: lentejas con arroz. Cena: tortilla con ensalada.");
+  assert.equal(rest.status.siguiente, "disliked_foods", "las respuestas anteriores no se pierden");
+  assert(rest.outputs.at(-1).includes('"estado":"listo"'));
+
+  logStep("Entrevista de dieta: otra dieta no repite las preguntas y lleva la alergia");
+  const second = await turn("Hazme otra dieta", [], "Comida: garbanzos con verduras.");
+  assert.equal(second.status.estado, "listo");
+  assert.equal(second.status.omitidos.length, 4);
+  assert.match(second.sent, /Frutos secos/u);
+  assert.match(second.sent, /Vegetariana/u);
+}
+
 async function main() {
   const server = await ensureWebServer();
   let browser = null;
@@ -3043,7 +3122,7 @@ async function main() {
       }
     }
     await runToolOperationRecoveryE2E(browser, server.baseUrl);
-    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E], ["ask-user", runAskUserE2E], ["training-interview", runTrainingInterviewE2E]]) {
+    for (const [name, run] of [["period-reads", runPeriodReadsE2E], ["workout-detail", runWorkoutDetailE2E], ["diet-settings", runDietSettingsE2E], ["personal-memory", runPersonalMemoryE2E], ["conversation-search", runConversationSearchE2E], ["ask-user", runAskUserE2E], ["training-interview", runTrainingInterviewE2E], ["diet-interview", runDietInterviewE2E]]) {
       const context = await openTestContext(browser, { viewport: { width: 390, height: 844 } });
       const page = await context.newPage();
       page.on("pageerror", (error) => console.error(`[agent-e2e][${name}][page] ${error.message}`));

@@ -1,8 +1,8 @@
 import {
   createDefaultDietSettings,
+  DIET_GOAL_LABELS,
   parseNonNegativeNumberInput,
   roundNutritionValue,
-  type DietGoal,
   type DietSettings,
 } from "../diet/model";
 import { evaluateDietPlan, type NutritionMacroKey } from "../diet/nutritionContract";
@@ -34,12 +34,6 @@ type DietMacroReading = {
   gramos: number | null;
   calorias_kcal: number | null;
   gramos_por_kg?: number;
-};
-
-const GOAL_LABELS: Record<DietGoal, string> = {
-  cut: "definición",
-  maintain: "mantenimiento",
-  bulk: "volumen",
 };
 
 const MACROS: Array<{ key: NutritionMacroKey; label: string }> = [
@@ -126,7 +120,7 @@ export function buildDietSettingsReading(
   }
   return {
     configurado: true,
-    objetivo: GOAL_LABELS[settings.goal],
+    objetivo: DIET_GOAL_LABELS[settings.goal],
     calorias_diarias_kcal: plan.dailyCaloriesTarget,
     reparto_macros: byWeight ? "por_peso_corporal" : "calorias_por_macro",
     macros_diarios: macros,

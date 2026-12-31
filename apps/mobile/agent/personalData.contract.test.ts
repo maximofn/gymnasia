@@ -37,7 +37,8 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(body).toContain("loadCoachProfileContext(loadPersonalData, new Date())");
     // GYM-377: lo que falta por preguntar viaja por el mismo camino.
     expect(body.match(/loadProfileSources/g)).toHaveLength(1);
-    expect(body).toContain("loadTrainingInterviewContext(loadProfileSources, new Date())");
+    expect(body).toContain("loadTrainingInterviewContext(() => profileSources, new Date())");
+    expect(body).toContain("loadDietInterviewContext(() => profileSources, new Date())");
     expect(body).not.toContain("personalDataFields");
     expect(body).toContain("{ role: \"system\" as const, content: systemPromptSelection.content },\n        ...history,\n      ];");
     // Se declara y se pasa al envío; no se guarda en ningún mensaje.
