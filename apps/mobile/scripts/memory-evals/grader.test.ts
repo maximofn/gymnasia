@@ -280,6 +280,12 @@ test("memory_preserved compara los datos vigentes y no cuenta como pérdida el v
   assert.equal(passes({ type: "memory_preserved", allowChanged: ["Objetivo"] }, run), true);
 });
 
+test("diet_data mira la entrevista de dieta y no la de entrenamiento (GYM-378)", () => {
+  const check: Check = { type: "diet_data", data: ["allergies_intolerances"], status: "known" };
+  assert.equal(passes(check, transcript({ dietData: { allergies_intolerances: "known" } })), true);
+  assert.equal(passes(check, transcript({ trainingData: { allergies_intolerances: "known" } })), false);
+});
+
 test("training_data exige el mismo estado en todos los datos indicados", () => {
   const check: Check = { type: "training_data", data: ["main_goal", "training_days"], status: "known" };
   assert.equal(passes(check, transcript({ trainingData: { main_goal: "known", training_days: "known" } })), true);

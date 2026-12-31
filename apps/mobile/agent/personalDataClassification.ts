@@ -16,7 +16,7 @@ import {
   type PersonalDataKind,
   type PersonalDataPatch,
 } from "./personalData";
-import { isProfileDatumId } from "./profileDatum";
+import { isAppDatumId, isProfileDatumId } from "./profileDatum";
 
 export type PersonalDataClassification =
   | { ok: true; patches: PersonalDataPatch[] }
@@ -67,6 +67,11 @@ function classifyPatch(
 
   if (!isAbsent(rawDatum)) {
     if (!isProfileDatumId(rawDatum)) return `${name}: profile_datum no es uno de los admitidos.`;
+    // Se guardaría una copia que la app no mira: cada dato tiene una sola fuente.
+    if (isAppDatumId(rawDatum)) {
+      return `${name}: ${rawDatum} no se guarda en la memoria. El objetivo de dieta va con set_diet_goal y el peso y la altura con write_measurement; `
+        + "la edad, el sexo y la actividad los pone el usuario en Ajustes → Dieta.";
+    }
     const value = patch.value ?? previous?.value ?? "";
     if (!value.trim()) return `${name}: un dato con profile_datum necesita value.`;
     // Etiquetar lo que ya había sin que el usuario lo repita lo daría por actual.

@@ -22,6 +22,12 @@ export type DietMeal = { id: string; title: string; items: DietItem[] };
 export type DietDay = { day_date: string; meals: DietMeal[] };
 export type GkgMacroKey = "protein" | "carbs" | "fat";
 export type DietGoal = "bulk" | "cut" | "maintain";
+/** Nombre de cada objetivo en la pantalla de Ajustes. */
+export const DIET_GOAL_LABELS: Record<DietGoal, string> = {
+  cut: "definición",
+  maintain: "mantenimiento",
+  bulk: "volumen",
+};
 export type ActivityLevel = "moderate" | "intermediate" | "high";
 export type UserSex = "male" | "female";
 

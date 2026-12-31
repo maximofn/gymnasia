@@ -1,4 +1,4 @@
-import { TRAINING_DATUM_IDS } from "./trainingInterview";
+import { MEMORY_DATUM_IDS, PROFILE_DATUM_IDS } from "./profileDatum";
 import type { ToolEffect } from "./healthSafety";
 import { toolError } from "./toolErrors";
 import {
@@ -198,8 +198,8 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
       "o instruction (una orden que te ha dado el usuario). Ante la duda entre stable y event, usa event. " +
       "Un event lleva además occurred_on, el día en que ocurrió (AAAA-MM-DD), y una key propia. " +
       "Una instruction lleva además user_quote, las palabras literales del último mensaje del usuario. " +
-      `Si el dato contesta algo que hace falta para una rutina, lleva además profile_datum con uno de estos: ${TRAINING_DATUM_IDS.join(", ")}. ` +
-      "Guarda cada uno en un dato distinto, también cuando la respuesta es que no tiene ninguno (por ejemplo, sin lesiones). " +
+      `Si el dato contesta algo que hace falta para una rutina o una dieta, lleva además profile_datum con uno de estos: ${MEMORY_DATUM_IDS.join(", ")}. ` +
+      "Guarda cada uno en un dato distinto, también cuando la respuesta es que no tiene ninguno (por ejemplo, sin lesiones o sin alergias). " +
       "Si el valor anterior era un error, añade change con el valor correction; si no, el anterior se conserva como antiguo. " +
       'Ejemplo: [{"key":"Nombre","description":"Nombre real del usuario","value":"Juan","kind":"stable"}]',
     inputSchema: {
@@ -220,8 +220,8 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     effect: "local_write",
     allowedOnElevatedHealthRisk: true,
     description:
-      "Apunta que el usuario no quiere o no sabe contestar un dato que hace falta para una rutina (omitted), o que lo guardado sigue igual (confirmed). " +
-      "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Que dicte su propia rutina no es negarse a contestar: guárdala sin usar esta herramienta. Si pide la rutina ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
+      "Apunta que el usuario no quiere o no sabe contestar un dato que hace falta para una rutina o una dieta (omitted), o que lo guardado sigue igual (confirmed). " +
+      "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Que dicte su propia rutina no es negarse a contestar: guárdala sin usar esta herramienta. Si pide la rutina o la dieta ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
       "Si te da el dato, no uses esta herramienta: guárdalo con save_personal_data y su profile_datum.",
     inputSchema: {
       type: "object",
@@ -230,7 +230,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
           type: "array",
           description: "Datos a los que se refiere la respuesta.",
           minItems: 1,
-          items: stringProperty("Identificador del dato.", TRAINING_DATUM_IDS),
+          items: stringProperty("Identificador del dato.", PROFILE_DATUM_IDS),
         },
         status: stringProperty("omitted o confirmed.", ["omitted", "confirmed"]),
         user_quote: stringProperty("Las palabras literales del usuario que lo dicen."),
@@ -487,6 +487,23 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
       "que excluye el día a medias, o con media_por_dia_registrado si no aparece. " +
       "Lo que figure en sin_configurar no lo ha puesto el usuario: dilo, no lo inventes ni lo trates como 0.",
     inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
+  },
+  {
+    name: "set_diet_goal",
+    effect: "local_write",
+    description:
+      "Cambia el objetivo de dieta que el usuario tiene en los ajustes de la app: cut (perder grasa), maintain (mantener) o bulk (ganar peso o músculo). " +
+      "Úsala solo cuando él diga qué objetivo quiere, también si dice que quiere mantenerse; nunca por iniciativa propia. " +
+      "No cambia las calorías ni los macros configurados. Devuelve qué más hay que preguntar para su dieta con ese objetivo.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        goal: stringProperty("cut, maintain o bulk.", ["cut", "maintain", "bulk"]),
+        user_quote: stringProperty("Las palabras literales del usuario que lo dicen."),
+      },
+      required: ["goal", "user_quote"],
+      additionalProperties: false,
+    },
   },
   {
     name: "read_workout_history",

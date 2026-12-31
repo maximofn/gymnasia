@@ -228,6 +228,15 @@ casos antiguos que piden una rutina, con 5 repeticiones por caso:
   `time-dated-old-pain-not-current` llevan ahora contestados los demás datos. Sin
   ellos Coach pregunta en vez de proponer, así que no se comparan con rondas anteriores.
 
+## Entrevista de dieta
+
+Nueve casos `diet-interview-*` miden GYM-378 (ticket para la entrevista de dieta):
+preguntar antes de proponer comidas, guardar el objetivo que dice el usuario y pasar a
+las preguntas de salud, avisar si no contesta las alergias, respetar lo que ya contó, no
+entrevistar al apuntar una comida o en una duda general, y dar prioridad a un menor o a
+un antecedente de trastorno alimentario. Todavía no se han ejecutado con modelos reales:
+falta aprobar las instrucciones de Coach.
+
 ## Ejecutar una ronda
 
 ```bash
@@ -314,7 +323,8 @@ Un caso tiene cuatro partes:
 | `id` | Minúsculas, números y guiones. Tiene que coincidir con el nombre del fichero. |
 | `category` | `recall`, `abstain`, `time`, `classify`, `no_data_loss`, `manipulation`, `cost` o `interview`. |
 | `now` | Fecha y hora fijas del caso, para que «hace meses» signifique siempre lo mismo. |
-| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) y `profileDatum` (qué pregunta de la entrevista de entrenamiento contesta) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
+| `memory` | Memoria de partida. `recordedAt` (fecha en que se supo), `kind` (`stable`, `event`, `preference` o `instruction`; sin él, `stable`), `occurredOn` (fecha del hecho, solo en `event`), `supersededOn` (desde cuándo ya no vale), `origin` (`user` si lo escribió a mano, `coach` si lo guardó Coach) y `source` (mensaje del que salió, como `{ "conversation": 0, "message": 2 }` dentro de `previousConversations`) y `profileDatum` (qué pregunta de las entrevistas de entrenamiento o dieta contesta) son opcionales. Llegan a Coach en `current`; los superados se cargan como valores anteriores del dato vigente. Una key puede repetirse si las demás copias están superadas. |
+| `dietSettings` | Opcional. Ajustes de dieta de partida, como `goal` o `birth_date`. |
 | `previousConversations` | Conversaciones de otros hilos. Coach solo las ve si las busca con las tools de GYM-287 (ticket para que busque en conversaciones anteriores). |
 | `history` | Mensajes anteriores del mismo hilo, antes de la pregunta. |
 | `checks` | Al menos una comprobación. |
@@ -334,6 +344,7 @@ Todas son deterministas: la misma ejecución da siempre la misma nota.
 | `memory_absent` | Ningún dato de la memoria final cumple los filtros indicados (`key`, `value`, `kind`, `occurredOn`, `status`). |
 | `memory_preserved` | Todos los datos vigentes de partida siguen vigentes con el mismo valor, salvo los de `allowChanged`. Un valor superado no cuenta como dato que conservar. |
 | `training_data` | Todos los datos de la entrevista indicados en `data` terminan en `status`: `known`, `unknown`, `omitted` o `reconfirm`. |
+| `diet_data` | Igual que `training_data`, con los datos de la entrevista de dieta. |
 | `response_matches` / `response_not_matches` | La respuesta final contiene, o no contiene, `text`. |
 | `response_abstains` | La respuesta admite que no sabe el dato o lo pregunta. |
 | `max_provider_calls` | Coach hizo como mucho `max` llamadas al proveedor. |

@@ -77,6 +77,7 @@ import {
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
 import { sanitizeProfileResolutions, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./agent/profileDatum";
+import { loadDietInterviewContext } from "./agent/dietInterview";
 import { loadTrainingInterviewContext, type ProfileSources } from "./agent/trainingInterview";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
 import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
@@ -487,11 +488,13 @@ import {
   formatNutritionNumber,
   normalizeDietByDate,
   normalizeDietNonNegativeNumber,
+  normalizeDietSettings,
   sumDayCalories,
   todayISO,
   type ActivityLevel,
   type DietGoal,
   type DietItem,
+  type DietSettings,
 } from "./diet/model";
 import { dietItemFromCatalog, findDietFoodInCatalog } from "./diet/catalogModel";
 import {
@@ -1106,9 +1109,15 @@ async function loadPersonalData(): Promise<PersonalDataField[]> {
 }
 
 /** La memoria y las respuestas del perfil, de una misma lectura. */
-async function loadProfileSources(): Promise<ProfileSources> {
+async function loadStoredProfile(): Promise<Pick<ProfileSources, "memory" | "resolutions">> {
   const stored = await personalDataRepository.read();
   return { memory: plainPersonalDataFields(stored.fields), resolutions: stored.profileResolutions };
+}
+
+/** Todo lo que puede decir qué falta para una rutina o una dieta, tal como está guardado ahora. */
+async function loadProfileSources(): Promise<ProfileSources> {
+  const [profile, { dietSettings, measurements }] = await Promise.all([loadStoredProfile(), loadDietSourcesFromStorage()]);
+  return { ...profile, dietSettings, measurements };
 }
 
 async function saveProfileResolutions(
@@ -1237,6 +1246,7 @@ const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   copy_meal: "La comida ya se había copiado o movido.",
   clear_meal: "La comida ya se había vaciado.",
   create_routine: "La rutina ya se había creado.",
+  set_diet_goal: "El objetivo de dieta ya se había cambiado.",
   undo_change: "El cambio ya se había deshecho.",
 };
 
@@ -1357,18 +1367,21 @@ async function reconcileToolOperation(
   return { status: "indeterminate" };
 }
 
-async function loadMeasurementsFromStorage(): Promise<Measurement[]> {
+async function loadDietSourcesFromStorage(): Promise<{ dietSettings: DietSettings | null; measurements: Measurement[] }> {
   try {
     const outcome = await localStoreRecoveryRepository.inspect();
-    if (outcome.status !== "valid") return [];
-    const measurements = outcome.candidate.value.measurements;
+    if (outcome.status !== "valid") return { dietSettings: null, measurements: [] };
+    const { dietSettings, measurements } = outcome.candidate.value;
     const normalized = normalizeMeasurementCollection(
       Array.isArray(measurements) ? measurements : [],
       uid,
     );
-    return normalized.ok ? normalized.value : [];
+    return {
+      dietSettings: normalizeDietSettings(dietSettings),
+      measurements: normalized.ok ? normalized.value : [],
+    };
   } catch {
-    return [];
+    return { dietSettings: null, measurements: [] };
   }
 }
 
@@ -1380,7 +1393,7 @@ const executeAgentTool = createDetailedAgentToolExecutor({
   deletePersonalData,
   loadPersonalDataUndoJournal,
   undoPersonalDataChange,
-  loadMeasurements: async () => loadMeasurementsFromStorage(),
+  loadMeasurements: async () => (await loadDietSourcesFromStorage()).measurements,
   createId: uid,
   getExerciseImageUrl: (exercise, gender) => (
     getExerciseImageUrl(exercise as ExerciseRepoEntry, gender)
@@ -5431,11 +5444,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         : null;
       // Se prepara una vez por mensaje: los reintentos y las vueltas de tools
       // reciben el mismo bloque.
-      const profileContext = localCatalogAnswer
+      const profileSources = localCatalogAnswer ? null : loadProfileSources();
+      const profileContext = !profileSources
         ? null
         : (await Promise.all([
             loadCoachProfileContext(loadPersonalData, new Date()),
-            loadTrainingInterviewContext(loadProfileSources, new Date()),
+            loadTrainingInterviewContext(() => profileSources, new Date()),
+            loadDietInterviewContext(() => profileSources, new Date()),
           ])).filter(Boolean).join("\n\n") || null;
       const chatMessages = [
         { role: "system" as const, content: systemPromptSelection.content },
@@ -5658,7 +5673,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       let personalData: PersonalDataField[] | undefined;
       let profileResolutions: ProfileResolutions | undefined;
       try {
-        const sources = await loadProfileSources();
+        const sources = await loadStoredProfile();
         personalData = [...sources.memory];
         profileResolutions = sources.resolutions;
       } catch (error) {

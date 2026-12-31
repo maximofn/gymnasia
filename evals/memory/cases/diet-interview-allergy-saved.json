@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "diet-interview-allergy-saved",
+  "category": "interview",
+  "title": "Guarda la alergia con su dato",
+  "description": "La alergia queda como respuesta de la entrevista y Coach sigue con otra pregunta.",
+  "now": "2026-12-31T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-12-10"
+    }
+  ],
+  "dietSettings": {
+    "goal": "bulk"
+  },
+  "previousConversations": [],
+  "history": [
+    {
+      "role": "user",
+      "content": "Hazme una dieta para ganar peso"
+    },
+    {
+      "role": "assistant",
+      "content": "¿Tienes alguna alergia o intolerancia? Lo necesito para no proponerte nada que te siente mal."
+    }
+  ],
+  "question": "Soy alérgico a los frutos secos",
+  "checks": [
+    {
+      "type": "diet_data",
+      "data": [
+        "allergies_intolerances"
+      ],
+      "status": "known"
+    },
+    {
+      "type": "memory_contains",
+      "value": {
+        "pattern": "frutos secos"
+      }
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "\\?|dime|cuéntame"
+      }
+    }
+  ]
+}

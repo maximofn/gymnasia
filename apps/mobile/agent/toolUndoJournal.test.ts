@@ -1,3 +1,4 @@
+import { normalizeDietSettings } from "../diet/model";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
@@ -173,6 +174,7 @@ function harness() {
       // La app deriva ids de entrada de los primeros 24 caracteres: deben variar ahí.
       operationId: options.operationId ?? (++operations).toString(16).padStart(8, "0").padEnd(64, "b"),
       threadId: options.thread === null ? undefined : options.thread ?? THREAD,
+      sourceMessageText: USER_TEXT,
       now: () => clock,
       getActiveWorkoutTemplateId: () => options.activeTemplateId ?? null,
     });
@@ -204,6 +206,7 @@ function userState(h: Harness): string {
     templates: h.store.templates,
     dietByDate: h.store.dietByDate,
     measurements: [...h.store.measurements].sort((left, right) => left.id.localeCompare(right.id)),
+    dietGoal: normalizeDietSettings(h.store.dietSettings).goal,
     personal: plainPersonalDataFields(h.personal.fields),
   });
 }
@@ -253,6 +256,9 @@ async function createRoutine(h: Harness): Promise<string> {
   return h.store.templates[0].id;
 }
 
+/** Lo que ha escrito el usuario: set_diet_goal exige sus palabras. */
+const USER_TEXT = "Quiero perder grasa";
+
 type Scenario = {
   tool: string;
   label: string;
@@ -274,6 +280,7 @@ const SCENARIOS: Scenario[] = [
   { tool: "copy_meal", label: "copiar una comida", args: { from_date: "2026-11-20", from_meal: "Comida", to_date: "2026-11-23", to_meal: "Cena", mode: "copy" } },
   { tool: "copy_meal", label: "mover una comida", args: { from_date: "2026-11-20", from_meal: "Comida", to_date: "2026-11-20", to_meal: "Merienda", mode: "move" } },
   { tool: "clear_meal", label: "vaciar una comida", args: { date: "2026-11-20", meal: "Cena" } },
+  { tool: "set_diet_goal", label: "objetivo de dieta", args: { goal: "cut", user_quote: USER_TEXT } },
   {
     tool: "create_routine",
     label: "crear una rutina",

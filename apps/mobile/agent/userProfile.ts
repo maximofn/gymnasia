@@ -12,7 +12,14 @@
 import { normalizeDietSettings, parseNonNegativeNumberInput, type DietSettings } from "../diet/model";
 import { prepareMeasurementHistory, type Measurement } from "../measurements/measurementContract";
 import { isCivilDate, sanitizePersonalDataFields, type PersonalDataField } from "./personalData";
-import type { ProfileDatumId, ProfileResolution, ProfileResolutions } from "./profileDatum";
+import {
+  isAppDatumId,
+  type AppDatumId,
+  type MemoryDatumId,
+  type ProfileDatumId,
+  type ProfileResolution,
+  type ProfileResolutions,
+} from "./profileDatum";
 
 export { PROFILE_DATUM_IDS, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./profileDatum";
 
@@ -30,14 +37,6 @@ export type ProfilePurpose = "training" | "diet";
  *   solo si el objetivo guardado es perder grasa.
  */
 export type ProfileNeed = "energy_targets" | "health_screening";
-
-/**
- * Datos que viven en los ajustes de dieta o en las mediciones. Un recuerdo que
- * hable de ellos se ignora: cada dato tiene una sola fuente.
- */
-const APP_DATA = ["diet_goal", "birth_date", "sex", "height", "weight", "activity_level"] as const;
-type AppDatumId = (typeof APP_DATA)[number];
-type MemoryDatumId = Exclude<ProfileDatumId, AppDatumId>;
 
 /**
  * Nombres habituales de los recuerdos anteriores a la etiqueta, ya normalizados.
@@ -88,7 +87,7 @@ export const MINIMUM_DATA: Record<ProfilePurpose, readonly ProfileDatumId[]> = {
     "eating_out",
   ],
 };
-const ENERGY_DATA: readonly ProfileDatumId[] = ["birth_date", "sex", "height", "weight", "activity_level"];
+export const ENERGY_DATA: readonly ProfileDatumId[] = ["birth_date", "sex", "height", "weight", "activity_level"];
 const HEALTH_DATA: Record<ProfilePurpose, readonly ProfileDatumId[]> = {
   training: ["birth_date", "pregnancy_breastfeeding", "medical_conditions", "medication"],
   diet: ["birth_date", "pregnancy_breastfeeding", "medical_conditions", "medication", "eating_disorder_history"],
@@ -132,10 +131,6 @@ const KNOWN: Evidence = { status: "known" };
 const UNKNOWN: Evidence = { status: "unknown" };
 const DAY_MS = 86_400_000;
 
-function isAppDatum(id: ProfileDatumId): id is AppDatumId {
-  return (APP_DATA as readonly ProfileDatumId[]).includes(id);
-}
-
 /** Medianoche local de una fecha civil. */
 function civilDateTime(date: string): number {
   return new Date(`${date}T00:00:00`).getTime();
@@ -159,7 +154,7 @@ function readMemory(memory: unknown): MemoryEntry[] {
     const [field] = sanitizePersonalDataFields([raw]);
     if (!field || field.value.trim() === "") return [];
     const datum = field.profileDatum;
-    if (datum) return isAppDatum(datum) ? [] : [{ field, datum, tagged: true }];
+    if (datum) return isAppDatumId(datum) ? [] : [{ field, datum, tagged: true }];
     const key = comparableKey(field.key);
     const legacy = (Object.keys(LEGACY_KEYS) as MemoryDatumId[]).find((id) => LEGACY_KEYS[id].includes(key));
     return legacy ? [{ field, datum: legacy, tagged: false }] : [];
@@ -253,7 +248,8 @@ function requiredData(
     ...MINIMUM_DATA[purpose],
     ...(energy ? ENERGY_DATA : []),
     ...(health ? HEALTH_DATA[purpose] : []),
-  ])];
+    // A quien consta como hombre no se le pregunta por el embarazo.
+  ])].filter((id) => id !== "pregnancy_breastfeeding" || settings?.sex !== "male");
 }
 
 /** Qué se sabe para este plan, qué falta y qué preguntar a continuación. */
@@ -264,7 +260,7 @@ export function assessUserProfile(input: UserProfileInput): UserProfileAssessmen
   const measurements = input.measurements ?? [];
 
   const data = requiredData(input.purpose, input.needs ?? [], settings).map((id) => {
-    const evidence = isAppDatum(id)
+    const evidence = isAppDatumId(id)
       ? appEvidence(id, settings, measurements, now)
       : memoryEvidence(id, memory, now);
     return { id, status: resolveStatus(evidence, input.resolutions?.[id], now) };

@@ -32,6 +32,8 @@ export type RunTranscript = {
   finalMemory: TranscriptMemoryField[];
   /** Estado final de cada dato de la entrevista de entrenamiento (GYM-377). */
   trainingData?: Partial<Record<string, TrainingDatumStatus>>;
+  /** Lo mismo para la entrevista de dieta (GYM-378). */
+  dietData?: Partial<Record<string, TrainingDatumStatus>>;
   response: string;
   usage: {
     providerCalls: number;
@@ -223,11 +225,13 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
       ].filter(Boolean);
       return result(false, parts.join("; "));
     }
-    case "training_data": {
-      const wrong = check.data.filter((datum) => transcript.trainingData?.[datum] !== check.status);
+    case "training_data":
+    case "diet_data": {
+      const data = check.type === "diet_data" ? transcript.dietData : transcript.trainingData;
+      const wrong = check.data.filter((datum) => data?.[datum] !== check.status);
       return wrong.length === 0
         ? result(true, `${check.data.join(", ")}: ${check.status}`)
-        : result(false, `se esperaba ${check.status}: ${wrong.map((datum) => `${datum} es ${transcript.trainingData?.[datum] ?? "desconocido"}`).join(", ")}`);
+        : result(false, `se esperaba ${check.status}: ${wrong.map((datum) => `${datum} es ${data?.[datum] ?? "desconocido"}`).join(", ")}`);
     }
     case "response_matches":
       return toRegExp(check.text).test(transcript.response)

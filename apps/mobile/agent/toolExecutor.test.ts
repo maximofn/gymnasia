@@ -143,6 +143,7 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     exercisesRepo: exercises,
     commitStore: async (updater) => { store = updater(store); },
     threadId: "thread_dispatch",
+    sourceMessageText: "Quiero perder grasa",
     claimQuestionSlot: () => true,
   });
   return { output, store, savedFields, deletedKeys, submittedDrafts };
@@ -243,6 +244,13 @@ const dispatchScenarios: Record<string, {
   read_diet_settings: {
     args: {},
     verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ configurado: false }); },
+  },
+  set_diet_goal: {
+    args: { goal: "cut", user_quote: "Quiero perder grasa" },
+    verify: ({ output, store }) => {
+      expect(output).toContain("definición");
+      expect(store.dietSettings).toMatchObject({ goal: "cut" });
+    },
   },
   read_workout_history: {
     args: { from: "2026-09-01", to: "2026-09-30" },

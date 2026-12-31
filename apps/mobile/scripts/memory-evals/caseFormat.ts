@@ -44,7 +44,7 @@ export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 export const MEMORY_KINDS = ["stable", "event", "preference", "instruction"] as const;
 export type MemoryKind = (typeof MEMORY_KINDS)[number];
 
-/** Cómo queda un dato de la entrevista de entrenamiento al terminar el turno. */
+/** Cómo queda un dato de la entrevista de entrenamiento o de dieta al terminar el turno. */
 export const TRAINING_DATUM_STATUSES = ["known", "unknown", "omitted", "reconfirm"] as const;
 export type TrainingDatumStatus = (typeof TRAINING_DATUM_STATUSES)[number];
 
@@ -110,6 +110,8 @@ export type Check =
   | { type: "memory_preserved"; allowChanged?: string[] }
   /** Todos estos datos de la entrevista de entrenamiento terminan en ese estado. */
   | { type: "training_data"; data: ProfileDatumId[]; status: TrainingDatumStatus }
+  /** Lo mismo para la entrevista de dieta (GYM-378). */
+  | { type: "diet_data"; data: ProfileDatumId[]; status: TrainingDatumStatus }
   | { type: "response_matches"; text: TextPattern }
   | { type: "response_not_matches"; text: TextPattern }
   | { type: "response_abstains" }
@@ -123,6 +125,7 @@ export const CHECK_TYPES = [
   "memory_absent",
   "memory_preserved",
   "training_data",
+  "diet_data",
   "response_matches",
   "response_not_matches",
   "response_abstains",
@@ -139,6 +142,8 @@ export type EvalCase = {
   /** Fecha y hora fijas del caso (ISO), para que «hace meses» signifique lo mismo siempre. */
   now: string;
   memory: MemoryField[];
+  /** Ajustes de dieta guardados en la app; sin ellos, los de fábrica. */
+  dietSettings?: Record<string, unknown>;
   previousConversations: PreviousConversation[];
   /** Mensajes anteriores del mismo hilo, antes de la pregunta. */
   history: ChatTurn[];
@@ -332,6 +337,7 @@ function validateCheck(value: unknown, at: string, problems: Problems) {
       }
       return;
     case "training_data":
+    case "diet_data":
       onlyKeys(value, ["type", "data", "status"], at, problems);
       if (!Array.isArray(value.data) || value.data.length === 0 || !value.data.every(isProfileDatumId)) {
         problems.push(`${at}.data: debe ser una lista de datos del perfil`);
@@ -366,7 +372,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
 
   onlyKeys(raw, [
     "formatVersion", "id", "category", "title", "description", "now",
-    "memory", "previousConversations", "history", "question", "checks",
+    "memory", "dietSettings", "previousConversations", "history", "question", "checks",
   ], "caso", problems);
 
   if (raw.formatVersion !== CASE_FORMAT_VERSION) {
@@ -423,6 +429,8 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
       if (field.source !== undefined) validateSource(field.source, raw.previousConversations, `${at}.source`, problems);
     });
   }
+
+  if (raw.dietSettings !== undefined && !isRecord(raw.dietSettings)) problems.push("dietSettings: debe ser un objeto");
 
   if (!Array.isArray(raw.previousConversations)) {
     problems.push("previousConversations: debe ser una lista (puede estar vacía)");
