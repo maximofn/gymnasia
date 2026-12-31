@@ -99,11 +99,11 @@ la jerarquía raíz/firmante, la rotación y el anti-rollback se implementan en 
    npm run sync:chat-prompt
    ```
 
-3. Incrementa `policy/signing/bundle.config.json`, firma el bundle con la clave firmante
-   desbloqueada en Bitwarden y revisa sus metadatos públicos:
+3. Incrementa `policy/signing/bundle.config.json`, sube el cambio a la PR y firma el
+   bundle como indica «Firmar desde GitHub» en `policy-environments.md`. Después
+   revisa sus metadatos públicos:
 
    ```bash
-   npm run policy:bundle:sign
    npm run policy:bundle:check
    ```
 

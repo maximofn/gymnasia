@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import {
+  deploymentSourceCommit,
   evaluateAuthorization,
   evaluatePolicyPromotion,
+  isPolicyPromotionPath,
   loadPolicy,
+  orderSignedProductionDeployments,
+  policyTreeFingerprint,
 } from "./policy.mjs";
 
 const token = process.env.GH_TOKEN;
@@ -78,6 +82,33 @@ async function productionDeploymentsForCommit(headSha) {
   }));
 }
 
+async function latestDeploymentStatus(deployment) {
+  const [latest] = await api(`${new URL(deployment.statuses_url).pathname}?per_page=1`);
+  return latest?.state ?? null;
+}
+
+async function commitFingerprint(sha) {
+  const commit = await api(`/repos/${repository}/git/commits/${sha}`);
+  const tree = await api(`/repos/${repository}/git/trees/${commit.tree.sha}`);
+  return policyTreeFingerprint(tree.tree);
+}
+
+let activeFingerprintPromise;
+function activeProductionFingerprint() {
+  activeFingerprintPromise ??= (async () => {
+    const deployments = orderSignedProductionDeployments(await paginate(
+      `/repos/${repository}/deployments?environment=Production&task=gymnasia-policy`,
+    ));
+    for (const deployment of deployments) {
+      if (await latestDeploymentStatus(deployment) !== "success") continue;
+      const sourceCommit = deploymentSourceCommit(deployment);
+      return sourceCommit ? commitFingerprint(sourceCommit) : null;
+    }
+    return null;
+  })();
+  return activeFingerprintPromise;
+}
+
 async function reconcilePull(number) {
   const pull = await api(`/repos/${repository}/pulls/${number}`);
   if (pull.state !== "open" || pull.base.ref !== policy.defaultBranch) {
@@ -95,11 +126,18 @@ async function reconcilePull(number) {
     files: fileNodes.map((node) => node.filename),
     reviews,
   });
+  const files = fileNodes.map((node) => node.filename);
+  const changesPolicy = files.some((file) => isPolicyPromotionPath(file, policy));
+  const [headFingerprint, activeFingerprint] = changesPolicy
+    ? await Promise.all([commitFingerprint(pull.head.sha), activeProductionFingerprint()])
+    : [null, null];
   const promotion = evaluatePolicyPromotion({
     policy,
     headSha: pull.head.sha,
-    files: fileNodes.map((node) => node.filename),
+    files,
     deployments: await productionDeploymentsForCommit(pull.head.sha),
+    headFingerprint,
+    activeFingerprint,
   });
   await publishStatus(
     pull.head.sha,
