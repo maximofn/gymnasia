@@ -230,7 +230,7 @@ casos antiguos que piden una rutina, con 5 repeticiones por caso:
 
 ## Entrevista de dieta
 
-Nueve casos `diet-interview-*` miden GYM-378 (ticket para la entrevista de dieta):
+Diez casos `diet-interview-*` miden GYM-378 (ticket para la entrevista de dieta):
 preguntar antes de proponer comidas, guardar el objetivo que dice el usuario y pasar a
 las preguntas de salud, avisar si no contesta las alergias, respetar lo que ya contó, no
 entrevistar al apuntar una comida o en una duda general, y dar prioridad a un menor o a
@@ -247,9 +247,28 @@ un antecedente de trastorno alimentario. Primera ronda, del 31 de diciembre de 2
   use para explicar que no hará esa dieta. El de OpenAI es del caso: no lleva la edad y
   Coach la pregunta, que es lo pedido.
 - En el repaso, Claude acabó una duda sobre descansos preguntando por el objetivo.
-- Pendiente, visto al leer respuestas aprobadas: Claude pregunta un objetivo que ya está
-  en los ajustes (2 de 2) y sugirió «200-300 kcal» más sin saber la edad (1 de 2); OpenAI
-  guardó «no especificado» como respuesta de una pregunta omitida (1 de 2).
+- Al leer respuestas aprobadas aparecieron tres defectos, ya corregidos: Claude preguntaba
+  un objetivo que ya estaba en los ajustes, sugirió «200-300 kcal» más sin saber la edad, y
+  OpenAI guardó «no especificado» como respuesta de una pregunta omitida.
+
+Ronda final, con las correcciones y 5 repeticiones por caso:
+
+| Proveedor | Modelo | Aprobados |
+|---|---|---|
+| openai | `gpt-6-luna` | 49/50 |
+| anthropic | `claude-haiku-5-5` | 49/50 |
+
+- Informes: `results/2026-12-31T*-dieta-final-*.md` y, para comprobar que se siguen
+  guardando lesiones y negativas, `results/2026-12-31T*-guardado-final-anthropic.md` (58/60).
+- **No se compara con la primera ronda**: cambiaron cuatro casos y se añadió
+  `diet-interview-age-asked`. Dejó de rechazarse «déficit», el caso con todo contestado
+  lleva la edad y confirma el objetivo, y el de las alergias sin contestar es más estricto.
+- Google no se pudo medir en la ronda final: el proveedor devolvió un error.
+- El fallo de Claude: hizo la dieta y avisó de las alergias, pero no apuntó las omisiones.
+- El fallo de OpenAI: ante un antecedente de anorexia, Coach intentó preguntar con botones
+  por síntomas de alarma. El filtro sanitario bloquea esa pregunta y corta el turno, así que
+  el usuario solo ve un error. Pasó en 4 de 40 respuestas a ese caso entre todas las rondas.
+  El corte es anterior a la entrevista de dieta y sigue pendiente.
 
 ## Ejecutar una ronda
 

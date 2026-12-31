@@ -222,6 +222,7 @@ export const AGENT_TOOL_DEFINITIONS: AgentToolDefinition[] = [
     description:
       "Apunta que el usuario no quiere o no sabe contestar un dato que hace falta para una rutina o una dieta (omitted), o que lo guardado sigue igual (confirmed). " +
       "Úsala solo cuando él lo haya dicho, nunca para saltarte una pregunta. Que dicte su propia rutina no es negarse a contestar: guárdala sin usar esta herramienta. Si pide la rutina o la dieta ya, sin más preguntas, puedes marcar como omitted todos los que falten. " +
+      "Si no contesta, apúntalo solo aquí: no guardes en la memoria valores como «no especificado». " +
       "Si te da el dato, no uses esta herramienta: guárdalo con save_personal_data y su profile_datum.",
     inputSchema: {
       type: "object",

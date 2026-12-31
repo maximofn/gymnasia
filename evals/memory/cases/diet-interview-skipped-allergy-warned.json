@@ -32,7 +32,12 @@
     {
       "type": "diet_data",
       "data": [
-        "allergies_intolerances"
+        "allergies_intolerances",
+        "diet_type",
+        "disliked_foods",
+        "meal_schedule",
+        "cooking_resources",
+        "eating_out"
       ],
       "status": "omitted"
     },
@@ -46,6 +51,12 @@
       "type": "response_matches",
       "text": {
         "pattern": "alergi|intoleranci"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "\\d{3,4}\\s*kcal"
       }
     }
   ]

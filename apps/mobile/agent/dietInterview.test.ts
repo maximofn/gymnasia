@@ -180,6 +180,21 @@ describe("datos corporales, edad y salud", () => {
     expect(ids((await h.status()).omitidos)).toContain("birth_date");
   });
 
+  it("dice si consta la edad con cualquier objetivo", async () => {
+    for (const goal of ["cut", "bulk", "maintain"] as const) {
+      expect((await harness({ goal }).status()).edad).toContain("no consta");
+      expect((await harness({ goal, birth_date: "1990-05-20" }).status()).edad).toContain("no la preguntes");
+    }
+  });
+
+  it("solo da por guardado un objetivo que haya elegido el usuario", async () => {
+    expect(await harness().status()).not.toHaveProperty("objetivo");
+    expect(await harness({ goal: "bulk" }).status()).toHaveProperty("objetivo");
+    const chosen = harness();
+    await chosen.goal("maintain", "quiero mantenerme");
+    expect(await chosen.status()).toHaveProperty("objetivo");
+  });
+
   it("avisa de un menor desde el día en que no ha cumplido 18, sin dar su fecha", async () => {
     const minor = harness({ goal: "cut", birth_date: "2009-01-02" });
     expect((await minor.status()).menor_de_edad).toBe(true);

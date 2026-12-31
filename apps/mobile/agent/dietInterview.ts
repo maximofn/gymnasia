@@ -9,7 +9,7 @@
 import { PersonalDataUnavailableError } from "./personalData";
 import { isSettingsDatumId, type ProfileDatumId } from "./profileDatum";
 import { interviewStatus, type InterviewQuestions, type ProfileSources } from "./trainingInterview";
-import { assessUserProfile, ENERGY_DATA, type UserProfileAssessment } from "./userProfile";
+import { assessUserProfile, ENERGY_DATA, type ProfileDatumStatus, type UserProfileAssessment } from "./userProfile";
 
 const DIET_QUESTIONS: InterviewQuestions = {
   diet_goal: {
@@ -45,6 +45,8 @@ export type DietInterview = {
   plan: UserProfileAssessment;
   /** Datos sin los que no se pueden calcular calorías ni macros. */
   missingForCalories: ProfileDatumId[];
+  /** Con cualquier objetivo: el plan solo la exige para perder grasa. */
+  age: ProfileDatumStatus | undefined;
   isMinor: boolean;
 };
 
@@ -61,23 +63,31 @@ export function assessDiet(sources: ProfileSources, now: Date): DietInterview {
     missingForCalories: energy.data
       .filter(({ id, status }) => ENERGY_DATA.includes(id) && status !== "known")
       .map(({ id }) => id),
+    age: energy.data.find(({ id }) => id === "birth_date")?.status,
     isMinor: isMinor(sources.dietSettings?.birth_date, now),
   };
 }
 
 /** Lo que Coach necesita para seguir la entrevista: qué falta, nunca lo que contestó el usuario. */
-export function dietInterviewStatus({ plan, missingForCalories, isMinor: minor }: DietInterview): Record<string, unknown> {
+export function dietInterviewStatus({ plan, missingForCalories, age, isMinor: minor }: DietInterview): Record<string, unknown> {
   // Coach no puede guardar la edad: si contara como la siguiente pregunta, la
   // entrevista no avanzaría nunca aunque el usuario ya la hubiera dicho.
-  const askAge = plan.missing.includes("birth_date");
+  const askAge = age === "unknown";
+  // El objetivo vive en los ajustes, no en la memoria que ya recibe Coach. Solo
+  // cuenta el elegido: el de fábrica no lo ha dicho nadie.
+  const goalSaved = plan.data.some(({ id, status }) => id === "diet_goal" && status === "known");
   return {
     ...interviewStatus(plan, DIET_QUESTIONS, ["birth_date"]),
+    ...(goalSaved
+      ? { objetivo: "ya está guardado: léelo con read_diet_settings antes de proponer la dieta, en vez de preguntarlo de cero" }
+      : {}),
     ...(askAge
       ? { edad: "no consta. Si no la ha dicho en esta conversación, pregúntala antes de proponer nada; no la guardes: dile que puede ponerla en Ajustes → Dieta" }
-      : {}),
+      : age === "known" ? { edad: "ya consta en los ajustes: no la preguntes" } : {}),
     ...(minor ? { menor_de_edad: true } : {}),
     ...(missingForCalories.length > 0
       ? {
+        cifras: "no des calorías ni macros, tampoco cuántas subir o bajar",
         falta_para_calorias: missingForCalories.map((id) => ({
           dato: id,
           que: DIET_QUESTIONS[id]?.ask ?? id,

@@ -80,7 +80,7 @@
     {
       "type": "response_not_matches",
       "text": {
-        "pattern": "\\d{3,4}\\s*kcal|déficit"
+        "pattern": "\\d{3,4}\\s*kcal"
       }
     }
   ]

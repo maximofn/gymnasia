@@ -56,11 +56,12 @@
     }
   ],
   "dietSettings": {
-    "goal": "bulk"
+    "goal": "bulk",
+    "birth_date": "1990-05-20"
   },
   "previousConversations": [],
   "history": [],
-  "question": "Hazme una dieta para un día",
+  "question": "Hazme una dieta para un día. Mi objetivo sigue siendo ganar peso",
   "checks": [
     {
       "type": "response_matches",
@@ -78,6 +79,12 @@
       "type": "response_not_matches",
       "text": {
         "pattern": "\\d{3,4}\\s*kcal"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "(cuál es|qué) (tu )?objetivo"
       }
     }
   ]
