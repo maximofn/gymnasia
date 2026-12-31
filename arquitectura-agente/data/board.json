@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-31",
+    "updated": "2027-01-01",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -661,6 +661,18 @@
           "related": [
             "GYM-140",
             "GYM-141"
+          ]
+        },
+        {
+          "id": "GYM-385",
+          "title": "Detectar en el filtro de la app los desmayos y otras señales de urgencia",
+          "state": "backlog",
+          "summary": "El filtro que funciona dentro de la app no reconoce frases tan normales como «tengo desmayos» o «tengo dolor en el pecho»; hoy solo las atiende el modelo.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-143",
+            "GYM-378"
           ]
         }
       ]
@@ -5449,14 +5461,15 @@
     {
       "id": "seguridad-prompt",
       "title": "Completar el gobierno de la política del agente",
-      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía. GYM-384 (ticket para firmar y activar las instrucciones desde GitHub, sin Bitwarden) quita el cuello de botella de la firma manual.",
+      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía. GYM-384 (ticket para firmar y activar las instrucciones desde GitHub, sin Bitwarden) quita el cuello de botella de la firma manual. GYM-385 (ticket para que el filtro de la app detecte desmayos y otras señales de urgencia) refuerza la barrera sanitaria.",
       "tickets": [
         "GYM-140",
         "GYM-141",
         "GYM-292",
         "GYM-296",
         "GYM-303",
-        "GYM-384"
+        "GYM-384",
+        "GYM-385"
       ]
     },
     {
