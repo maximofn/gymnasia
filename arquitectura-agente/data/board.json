@@ -4683,6 +4683,16 @@
           "summary": "Unas 155 alertas de seguridad de las herramientas de Expo y React Native que Dependabot no puede arreglar solo; forzar versiones corregidas sin cambiar de SDK.",
           "dependsOn": [],
           "related": []
+        },
+        {
+          "id": "GYM-382",
+          "title": "Pedir confirmación antes de eliminar una rutina",
+          "state": "backlog",
+          "summary": "Ahora «Eliminar rutina» la borra al primer toque y sin poder deshacerlo; debe preguntar antes, también en la web.",
+          "dependsOn": [],
+          "related": [
+            "GYM-273"
+          ]
         }
       ]
     },
