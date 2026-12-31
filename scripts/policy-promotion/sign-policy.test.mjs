@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
+import { repositoryRoot } from "./bundle.mjs";
+import { generateEd25519KeyPair } from "./signing.mjs";
 import {
   orderPolicyDeploymentsBySequence,
   populateBitwardenKeyFields,
+  SIGNER_KEY_ENV,
+  takeSignerKeyFromEnvironment,
   validatePolicyReasonCode,
   validateRollbackPlan,
+  verifySourceBundle,
 } from "./sign-policy.mjs";
 
 const KEY = {
@@ -87,4 +95,49 @@ test("la previsualización de rollback exige historia correcta y origen activo e
     stagingCandidates: [candidate],
     productionCandidates: [],
   }), /Staging y Production/);
+});
+
+function certificateFor(key) {
+  return { payload: { keyId: key.keyId, publicKeyBase64Url: key.publicKeyBase64Url } };
+}
+
+test("la clave del entorno se usa una vez y no la heredan los procesos hijos", () => {
+  const key = generateEd25519KeyPair("gymnasia-policy-signer-test");
+  const env = { [SIGNER_KEY_ENV]: `${key.privateKeyPkcs8Base64}\n` };
+  assert.deepEqual(takeSignerKeyFromEnvironment(certificateFor(key), env), key);
+  assert.equal(SIGNER_KEY_ENV in env, false);
+  assert.equal(takeSignerKeyFromEnvironment(certificateFor(key), env), null);
+});
+
+test("una clave ajena o ilegible se rechaza sin mostrarla", () => {
+  const key = generateEd25519KeyPair("gymnasia-policy-signer-test");
+  const other = generateEd25519KeyPair("gymnasia-policy-signer-other");
+  for (const [value, message] of [
+    [other.privateKeyPkcs8Base64, /no corresponde al certificado/],
+    ["material-ilegible", /no contiene una clave Ed25519/],
+  ]) {
+    const env = { [SIGNER_KEY_ENV]: value };
+    assert.throws(() => takeSignerKeyFromEnvironment(certificateFor(key), env), (error) => {
+      assert.match(error.message, message);
+      assert.equal(error.message.includes(value), false);
+      return true;
+    });
+    assert.equal(SIGNER_KEY_ENV in env, false);
+  }
+});
+
+test("el paquete de otro árbol se verifica contra las fuentes de ese árbol", () => {
+  const root = mkdtempSync(join(tmpdir(), "gymnasia-policy-source-"));
+  try {
+    for (const path of ["prompts", "policy", "apps/mobile/agent/toolDefinitions.ts"]) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      cpSync(join(repositoryRoot, path), join(root, path), { recursive: true });
+    }
+    assert.match(verifySourceBundle(root).bundle.id, /^policy-v/);
+    const prompt = join(root, "prompts", "AGENTS.md");
+    writeFileSync(prompt, `${readFileSync(prompt, "utf8")}\nInstrucción sin firmar.\n`);
+    assert.throws(() => verifySourceBundle(root), /no corresponde a sus fuentes/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

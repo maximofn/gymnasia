@@ -1,0 +1,113 @@
+name: Sign policy
+
+# Firma con la clave del firmante sin que nadie la lea ni la copie. Solo ejecuta
+# código de main: los ficheros de la PR se leen como datos, nunca se ejecutan.
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "What to sign"
+        required: true
+        type: choice
+        options: [sign-bundle, staging, production, rollback]
+      reason_code:
+        description: "Coded operational reason"
+        required: true
+        type: choice
+        options: [routine-release, critical-policy-fix, incident-response, rollback-drill]
+      pr_number:
+        description: "Open PR number (every operation except rollback)"
+        required: false
+        type: string
+      candidate:
+        description: "Historical signed bundle id (rollback only)"
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: sign-policy
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: Policy Signing
+    permissions:
+      actions: write
+      contents: read
+      deployments: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - name: Check out trusted signer from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          git init /tmp/policy-trusted
+          git -C /tmp/policy-trusted remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C /tmp/policy-trusted -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -C /tmp/policy-trusted checkout --detach FETCH_HEAD
+      - name: Fetch authorized pull request as data
+        if: inputs.operation != 'rollback'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "pr_number is required"; exit 1; }
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" > /tmp/pr.json
+          test "$(jq -r .state /tmp/pr.json)" = open
+          test "$(jq -r .base.ref /tmp/pr.json)" = main
+          test "$(jq -r .head.repo.full_name /tmp/pr.json)" = "$GITHUB_REPOSITORY"
+          SOURCE_COMMIT="$(jq -r .head.sha /tmp/pr.json)"
+          [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${SOURCE_COMMIT}/status" > /tmp/status.json
+          jq -e '.statuses | any(.context == "gymnasia/owner-authorization" and .state == "success")' /tmp/status.json
+          git init /tmp/policy-source
+          # Un enlace simbólico podría hacer que se firmase un fichero del runner.
+          git -C /tmp/policy-source config core.symlinks false
+          git -C /tmp/policy-source remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C /tmp/policy-source -c protocol.version=2 fetch --no-tags --depth=1 origin "$SOURCE_COMMIT"
+          git -C /tmp/policy-source checkout --detach FETCH_HEAD
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Sign with the protected key
+        working-directory: /tmp/policy-trusted
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
+          POLICY_SIGNER_PRIVATE_KEY: ${{ secrets.POLICY_SIGNER_PRIVATE_KEY }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          REASON_CODE: ${{ inputs.reason_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          SIGNER=scripts/policy-promotion/sign-policy.mjs
+          case "$OPERATION" in
+            sign-bundle)
+              node "$SIGNER" bundle-sign --source-root /tmp/policy-source --output /tmp/policy-signed ;;
+            staging)
+              node "$SIGNER" promote --operation staging --pr "$PR_NUMBER" --reason-code "$REASON_CODE" --source-root /tmp/policy-source ;;
+            production)
+              node "$SIGNER" promote --operation production --reason-code "$REASON_CODE" --source-root /tmp/policy-source ;;
+            rollback)
+              node "$SIGNER" promote --operation rollback --candidate "$CANDIDATE" --reason-code "$REASON_CODE" ;;
+            *) exit 1 ;;
+          esac
+      - name: Upload signed bundle
+        if: inputs.operation == 'sign-bundle'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-policy-bundle
+          path: /tmp/policy-signed
+          if-no-files-found: error
+          retention-days: 7

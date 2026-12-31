@@ -108,7 +108,54 @@ export function isPolicyPromotionPath(value, policy = loadPolicy()) {
     : normalized === entry.path);
 }
 
-export function evaluatePolicyPromotion({ policy, headSha, files, deployments }) {
+function deploymentPayload(deployment) {
+  if (typeof deployment?.payload !== "string") return deployment?.payload;
+  try {
+    return JSON.parse(deployment.payload);
+  } catch {
+    return undefined;
+  }
+}
+
+function isSignedProductionDeployment(deployment) {
+  return deployment?.task === "gymnasia-policy"
+    && deployment?.environment === "Production"
+    && deploymentPayload(deployment)?.schemaVersion === 3;
+}
+
+/** Deployments firmados de Production, del más reciente al más antiguo por secuencia. */
+export function orderSignedProductionDeployments(deployments) {
+  const sequence = (deployment) => deploymentPayload(deployment)?.activation?.sequence ?? 0;
+  return deployments
+    .filter(isSignedProductionDeployment)
+    .sort((left, right) => sequence(right) - sequence(left));
+}
+
+export function deploymentSourceCommit(deployment) {
+  const sourceCommit = deploymentPayload(deployment)?.sourceCommit;
+  return /^[a-f0-9]{40}$/.test(sourceCommit ?? "") ? sourceCommit : null;
+}
+
+/** Objetos Git de los árboles que determinan la política; null si falta alguno. */
+export function policyTreeFingerprint(treeEntries) {
+  const shas = ["policy", "prompts"].map((path) =>
+    treeEntries.find((entry) => entry?.path === path && entry?.type === "tree")?.sha);
+  return shas.every((sha) => /^[a-f0-9]{40}$/.test(sha ?? "")) ? shas.join(":") : null;
+}
+
+/**
+ * `activeFingerprint` es la huella del commit activado ahora mismo en Production.
+ * Si la PR conserva exactamente esos árboles, la activación sigue valiendo aunque
+ * el commit haya cambiado, por ejemplo al incorporar `main`.
+ */
+export function evaluatePolicyPromotion({
+  policy,
+  headSha,
+  files,
+  deployments,
+  headFingerprint = null,
+  activeFingerprint = null,
+}) {
   const policyFiles = files.filter((file) => isPolicyPromotionPath(file, policy));
   if (policyFiles.length === 0) {
     return {
@@ -117,21 +164,17 @@ export function evaluatePolicyPromotion({ policy, headSha, files, deployments })
       policyFiles,
     };
   }
-  const promoted = deployments.some((deployment) => {
-    let payload = deployment?.payload;
-    if (typeof payload === "string") {
-      try {
-        payload = JSON.parse(payload);
-      } catch {
-        return false;
-      }
-    }
-    return deployment?.task === "gymnasia-policy"
-      && deployment?.environment === "Production"
-      && deployment?.latestStatus === "success"
-      && payload?.schemaVersion === 3
-      && payload?.sourceCommit === headSha;
-  });
+  const promoted = deployments.some((deployment) =>
+    isSignedProductionDeployment(deployment)
+      && deployment.latestStatus === "success"
+      && deploymentPayload(deployment).sourceCommit === headSha);
+  if (!promoted && headFingerprint !== null && headFingerprint === activeFingerprint) {
+    return {
+      state: "success",
+      description: "Policy content identical to active Production",
+      policyFiles,
+    };
+  }
   return {
     state: promoted ? "success" : "pending",
     description: promoted

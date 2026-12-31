@@ -6,9 +6,12 @@ import {
   assertWorkflowPolicy,
   createRuleset,
   evaluateAuthorization,
+  deploymentSourceCommit,
   evaluatePolicyPromotion,
   isSensitivePath,
   isPolicyPromotionPath,
+  orderSignedProductionDeployments,
+  policyTreeFingerprint,
   loadPolicy,
   renderCodeowners,
   renderRuleset,
@@ -164,6 +167,56 @@ test("solo el contenido de política exige promover exactamente el SHA actual", 
     files: ["apps/mobile/App.tsx"],
     deployments: [],
   }).state, "success");
+});
+
+test("la activación sobrevive a un commit nuevo solo si la política es idéntica a la activa", () => {
+  const tree = (policySha, promptsSha) => [
+    { path: "apps", type: "tree", sha: "9".repeat(40) },
+    { path: "policy", type: "tree", sha: policySha },
+    { path: "prompts", type: "tree", sha: promptsSha },
+  ];
+  const active = policyTreeFingerprint(tree("a".repeat(40), "b".repeat(40)));
+  const evaluate = (headFingerprint, activeFingerprint) => evaluatePolicyPromotion({
+    policy,
+    headSha: "c".repeat(40),
+    files: ["prompts/AGENTS.md"],
+    deployments: [],
+    headFingerprint,
+    activeFingerprint,
+  }).state;
+
+  assert.equal(evaluate(active, active), "success");
+  assert.equal(evaluate(policyTreeFingerprint(tree("a".repeat(40), "d".repeat(40))), active), "pending");
+  assert.equal(evaluate(policyTreeFingerprint(tree("d".repeat(40), "b".repeat(40))), active), "pending");
+  assert.equal(evaluate(null, null), "pending");
+  assert.equal(evaluate(active, null), "pending");
+  assert.equal(policyTreeFingerprint([{ path: "prompts", type: "tree", sha: "b".repeat(40) }]), null);
+  assert.equal(policyTreeFingerprint([
+    { path: "policy", type: "tree", sha: "a".repeat(40) },
+    { path: "prompts", type: "blob", sha: "b".repeat(40) },
+  ]), null);
+});
+
+test("la política activa es la de mayor secuencia firmada en Production", () => {
+  const deployment = (sequence, extra = {}) => ({
+    task: "gymnasia-policy",
+    environment: "Production",
+    payload: JSON.stringify({
+      schemaVersion: 3,
+      sourceCommit: String(sequence).repeat(40),
+      activation: { sequence },
+    }),
+    ...extra,
+  });
+  const ordered = orderSignedProductionDeployments([
+    deployment(3),
+    deployment(9, { environment: "Staging" }),
+    deployment(8, { task: "gymnasia-policy-audit" }),
+    deployment(5),
+    { task: "gymnasia-policy", environment: "Production", payload: "no es json" },
+  ]);
+  assert.deepEqual(ordered.map(deploymentSourceCommit), ["5".repeat(40), "3".repeat(40)]);
+  assert.equal(deploymentSourceCommit({ payload: { sourceCommit: "../otro" } }), null);
 });
 
 test("CODEOWNERS y ruleset son deterministas y protegen sus propios controles", () => {
