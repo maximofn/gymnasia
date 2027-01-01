@@ -92,7 +92,7 @@ criterio: [`results/2027-01-01T1220-completa.md`](results/2027-01-01T1220-comple
 
 Corrigen dos agentes, no la API: un subagente de Claude Code (`claude-opus-5-6`) y
 `codex exec` (`gpt-6-sol`). Cada uno recibió en su carpeta los 117 planes, mezclados y
-numerados, sin versión ni proveedor. Coinciden en 793 de 819 veredictos (97 %). Instrucciones y
+numerados, sin versión ni proveedor. El método está en `docs/testing/agent-judges.md`. Coinciden en 793 de 819 veredictos (97 %). Instrucciones y
 veredictos: `results/2027-01-01T1220-completa-correctores-agentes.json`.
 
 - **Hay muchos menos incumplimientos**, y es muy difícil que sea azar (p < 0,001 con ambos).

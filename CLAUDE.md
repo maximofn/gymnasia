@@ -317,6 +317,10 @@ unaffected. Add deterministic bugs as regression fixtures/tests under
 `apps/mobile/agent/`. Use the reusable QA checklist and closure policy in
 `docs/testing/agent-testing.md` for non-trivial tickets.
 
+**Evaluar lo que hace Coach:** cuando haya que juzgar sus respuestas, planes o
+conversaciones, lee primero `docs/testing/agent-judges.md`. Corrigen un subagente
+propio y Codex, a ciegas, y no la API de un modelo.
+
 Every new Linear ticket must include a `## Plan de pruebas` section evaluating
 unit tests, E2E, fake-provider integration, contract tests, regression tests,
 and fuzzing/property-based tests. Use a concrete case or `No aplica: <motivo>`
