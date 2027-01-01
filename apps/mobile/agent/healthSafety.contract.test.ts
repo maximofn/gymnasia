@@ -21,8 +21,8 @@ describe("contrato de integración del guardrail sanitario", () => {
     const estimator = sourceBetween("async function sendFoodEstimatorMessage", "async function requestStructuredNutritionJSON");
     const mini = sourceBetween("async function sendMcMessage()", "const lastAssistantMsg");
     for (const source of [main, estimator, mini]) {
-      expect(source.indexOf("classifyHealthSafetyText")).toBeGreaterThanOrEqual(0);
-      expect(source.indexOf("isBlockingHealthRisk")).toBeGreaterThan(source.indexOf("classifyHealthSafetyText"));
+      expect(source.search(/classifyHealthSafety(?:Text|Reply)\(/)).toBeGreaterThanOrEqual(0);
+      expect(source.indexOf("isBlockingHealthRisk")).toBeGreaterThan(source.search(/classifyHealthSafety(?:Text|Reply)\(/));
     }
     expect(main.indexOf("isBlockingHealthRisk(bundledDecision.level)")).toBeLessThan(
       main.indexOf("if (!activeProvider)"),

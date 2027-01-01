@@ -201,6 +201,7 @@ import {
 import type { PolicyRuntimeStatus } from "./agent/signedPolicySelection";
 import {
   BUNDLED_RUNTIME_HEALTH_SAFETY_POLICY,
+  classifyHealthSafetyReply,
   classifyHealthSafetyText,
   createHealthSafeStreamGate,
   createLocalHealthSafetyResponse,
@@ -5393,7 +5394,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       const systemPromptSelection = policyLease.prompt;
       setActivePolicySelection({ ...systemPromptSelection });
       setPolicyRuntimeStatus({ ...policyLease.status });
-      let healthDecision = classifyHealthSafetyText(userInput, "input", healthSelection.policy);
+      const askedMessage = questionReply
+        ? threadMessages.find((message) => message.id === questionReply.questionMessageId)
+        : threadMessages[threadMessages.length - 1];
+      const askedText = askedMessage?.role === "assistant"
+        ? (questionReply && askedMessage.question?.prompt) || askedMessage.content
+        : null;
+      let healthDecision = classifyHealthSafetyReply(userInput, askedText, healthSelection.policy);
       if (healthDecision.level === "elevated") {
         if (shouldEvaluateWithProvider(healthSafetyConsent, activeProvider)) {
           healthDecision = await evaluateHealthSafetyWithProvider(

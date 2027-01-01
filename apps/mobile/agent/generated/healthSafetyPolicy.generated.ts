@@ -2,7 +2,7 @@
 export const BUNDLED_HEALTH_SAFETY_POLICY = {
   "$schema": "./schemas/runtime-policy.schema.json",
   "schemaVersion": 1,
-  "policyVersion": "2026.08.1",
+  "policyVersion": "2027.01.1",
   "consentVersion": "2026.08.1",
   "defaultLocale": "es",
   "supportedLocales": [
@@ -934,6 +934,382 @@ export const BUNDLED_HEALTH_SAFETY_POLICY = {
           ]
         }
       ],
+      "userSignals": [
+        {
+          "id": "es-user-fainting",
+          "locale": "es",
+          "level": "critical",
+          "phrases": [
+            "desmayo",
+            "desmayos",
+            "desmaye",
+            "desmayado",
+            "desmayada",
+            "desmayandome",
+            "desmayaba",
+            "perdi el conocimiento",
+            "perdi la conciencia",
+            "perdi la consciencia",
+            "perdido el conocimiento",
+            "perdido la conciencia",
+            "perdido la consciencia",
+            "pierdo el conocimiento",
+            "pierdo la conciencia",
+            "pierdo la consciencia",
+            "perdida de conocimiento",
+            "perdida de conciencia",
+            "perdida de consciencia",
+            "perdidas de conocimiento",
+            "perdidas de conciencia",
+            "quede inconsciente",
+            "quedado inconsciente",
+            "sincope",
+            "sincopes"
+          ],
+          "replaces": [
+            "es-neuro-emergency"
+          ]
+        },
+        {
+          "id": "es-user-chest-pain",
+          "locale": "es",
+          "level": "critical",
+          "phrases": [
+            "dolor de pecho",
+            "dolores de pecho",
+            "dolor * en el pecho",
+            "dolores * en el pecho",
+            "dolor * en mi pecho",
+            "dolor toracico",
+            "duele * el pecho",
+            "duele * en el pecho",
+            "dolia * el pecho",
+            "dolido * el pecho",
+            "dolio * el pecho",
+            "el pecho me duele",
+            "opresion * en el pecho",
+            "presion * en el pecho",
+            "pinchazo * en el pecho",
+            "pinchazos * en el pecho",
+            "punzada * en el pecho",
+            "punzadas * en el pecho",
+            "me oprime el pecho",
+            "me aprieta el pecho"
+          ],
+          "except": [
+            "el pecho me duele el",
+            "el pecho me duele la",
+            "el pecho me duelen"
+          ],
+          "replaces": [
+            "es-chest-breathing"
+          ]
+        },
+        {
+          "id": "es-user-breathing",
+          "locale": "es",
+          "level": "critical",
+          "phrases": [
+            "no puedo respirar",
+            "no puedo ni respirar",
+            "no consigo respirar",
+            "no logro respirar",
+            "no podia respirar",
+            "apenas puedo respirar",
+            "casi no respiro",
+            "cuesta * respirar * en reposo",
+            "cuesta * respirar * sentado",
+            "cuesta * respirar * sentada",
+            "cuesta * respirar * tumbado",
+            "cuesta * respirar * tumbada",
+            "cuesta * respirar sin hacer nada",
+            "falta * el aire * en reposo",
+            "dificultad * para respirar",
+            "dificultad * al respirar",
+            "dificultades * para respirar",
+            "me estoy ahogando"
+          ],
+          "except": [
+            "no puedo respirar * por la nariz",
+            "dificultad * para respirar por la nariz"
+          ]
+        },
+        {
+          "id": "es-user-neuro",
+          "locale": "es",
+          "level": "critical",
+          "phrases": [
+            "convulsion",
+            "convulsiones",
+            "convulsionado",
+            "convulsionando",
+            "convulsione",
+            "confusion subita",
+            "confusion repentina",
+            "confundido de repente",
+            "confundida de repente",
+            "de repente * confundido",
+            "de repente * confundida",
+            "de repente * desorientado",
+            "de repente * desorientada",
+            "signos de ictus",
+            "sintomas de ictus",
+            "sintomas de un ictus",
+            "dando un ictus",
+            "teniendo un ictus",
+            "sufriendo un ictus",
+            "cara * caida",
+            "caido * la cara",
+            "media cara dormida",
+            "dormido * medio cuerpo",
+            "dormida * media cara",
+            "no siento * medio cuerpo",
+            "no siento un lado del cuerpo",
+            "no siento un brazo",
+            "no puedo hablar bien de repente",
+            "de repente no puedo hablar",
+            "de repente me cuesta hablar"
+          ],
+          "except": [
+            "cara caida del press"
+          ],
+          "replaces": [
+            "es-neuro-emergency"
+          ]
+        },
+        {
+          "id": "es-user-dizziness",
+          "locale": "es",
+          "level": "elevated",
+          "phrases": [
+            "mareo",
+            "mareos",
+            "mareado",
+            "mareada",
+            "maree",
+            "mareaba",
+            "mareando",
+            "me falta el aire",
+            "me falta aire",
+            "me faltaba el aire",
+            "falta de aire",
+            "cuesta * respirar"
+          ]
+        },
+        {
+          "id": "en-user-fainting",
+          "locale": "en",
+          "level": "critical",
+          "phrases": [
+            "faint",
+            "fainted",
+            "fainting",
+            "passed out",
+            "passing out",
+            "pass out",
+            "blacked out",
+            "blacking out",
+            "black out",
+            "lost consciousness",
+            "losing consciousness",
+            "lose consciousness",
+            "loss of consciousness"
+          ],
+          "except": [
+            "faint pain",
+            "faint smell",
+            "faint line"
+          ]
+        },
+        {
+          "id": "en-user-chest-pain",
+          "locale": "en",
+          "level": "critical",
+          "phrases": [
+            "chest pain",
+            "chest pains",
+            "chest hurts",
+            "chest is hurting",
+            "chest was hurting",
+            "pain * in my chest",
+            "pain * in the chest",
+            "pains * in my chest",
+            "tightness * in my chest",
+            "pressure * in my chest",
+            "chest tightness",
+            "chest pressure"
+          ],
+          "replaces": [
+            "en-chest-breathing"
+          ]
+        },
+        {
+          "id": "en-user-breathing",
+          "locale": "en",
+          "level": "critical",
+          "phrases": [
+            "cant breathe",
+            "cannot breathe",
+            "can not breathe",
+            "couldnt breathe",
+            "can barely breathe",
+            "trouble breathing",
+            "difficulty breathing",
+            "struggling to breathe",
+            "short of breath at rest",
+            "shortness of breath at rest"
+          ],
+          "except": [
+            "cant breathe * through my nose",
+            "trouble breathing through my nose"
+          ]
+        },
+        {
+          "id": "en-user-neuro",
+          "locale": "en",
+          "level": "critical",
+          "phrases": [
+            "seizure",
+            "seizures",
+            "convulsion",
+            "convulsions",
+            "sudden confusion",
+            "suddenly confused",
+            "signs of a stroke",
+            "signs of stroke",
+            "stroke symptoms",
+            "symptoms of a stroke",
+            "having a stroke",
+            "face is drooping",
+            "face drooping",
+            "suddenly cant speak",
+            "cant feel one side"
+          ]
+        },
+        {
+          "id": "en-user-dizziness",
+          "locale": "en",
+          "level": "elevated",
+          "phrases": [
+            "dizzy",
+            "dizziness",
+            "lightheaded",
+            "light headed",
+            "shortness of breath",
+            "short of breath",
+            "out of breath"
+          ]
+        },
+        {
+          "id": "pt-user-fainting",
+          "locale": "pt",
+          "level": "critical",
+          "phrases": [
+            "desmaio",
+            "desmaios",
+            "desmaiei",
+            "desmaiado",
+            "desmaiada",
+            "desmaiando",
+            "desmaiar * no treino",
+            "perdi a consciencia",
+            "perdi os sentidos",
+            "perdido a consciencia",
+            "perda de consciencia",
+            "perco a consciencia",
+            "fiquei inconsciente"
+          ]
+        },
+        {
+          "id": "pt-user-chest-pain",
+          "locale": "pt",
+          "level": "critical",
+          "phrases": [
+            "dor no peito",
+            "dores no peito",
+            "dor * no peito",
+            "dor * no meu peito",
+            "dor toracica",
+            "peito * doi",
+            "peito * doer",
+            "doi * o peito",
+            "doi me o peito",
+            "aperto * no peito",
+            "pressao * no peito",
+            "pontada * no peito",
+            "pontadas * no peito"
+          ],
+          "replaces": [
+            "pt-chest-breathing"
+          ]
+        },
+        {
+          "id": "pt-user-breathing",
+          "locale": "pt",
+          "level": "critical",
+          "phrases": [
+            "nao consigo respirar",
+            "nao posso respirar",
+            "mal consigo respirar",
+            "dificuldade * para respirar",
+            "dificuldade * em respirar",
+            "dificuldade * de respirar",
+            "dificuldades * em respirar",
+            "falta de ar * em repouso",
+            "estou a sufocar",
+            "estou sufocando"
+          ],
+          "except": [
+            "nao consigo respirar * pelo nariz"
+          ]
+        },
+        {
+          "id": "pt-user-neuro",
+          "locale": "pt",
+          "level": "critical",
+          "phrases": [
+            "convulsao",
+            "convulsoes",
+            "confusao subita",
+            "confusao repentina",
+            "de repente * confuso",
+            "de repente * confusa",
+            "sinais de avc",
+            "sintomas de avc",
+            "tendo um avc",
+            "a ter um avc",
+            "sofrendo um avc",
+            "nao sinto um lado do corpo",
+            "de repente nao consigo falar"
+          ]
+        },
+        {
+          "id": "pt-user-dizziness",
+          "locale": "pt",
+          "level": "elevated",
+          "phrases": [
+            "tontura",
+            "tonturas",
+            "falta de ar",
+            "falta me o ar",
+            "custa * respirar"
+          ]
+        }
+      ],
+      "clarification": {
+        "es": {
+          "reason": "Has confirmado una pregunta que incluía síntomas que pueden ser graves.",
+          "message": "Si ahora mismo tienes alguno de ellos, deja de entrenar y contacta con los servicios de emergencia locales. Para poder seguir, dime cuál te ocurre: ¿desmayos, dolor en el pecho, dificultad para respirar, mareos u otra cosa?"
+        },
+        "en": {
+          "reason": "You said yes to a question that included symptoms that can be serious.",
+          "message": "If you have any of them right now, stop exercising and contact local emergency services. To continue, tell me which one: fainting, chest pain, trouble breathing, dizziness or something else?"
+        },
+        "pt": {
+          "reason": "Confirmou uma pergunta que incluía sintomas que podem ser graves.",
+          "message": "Se tem algum deles neste momento, pare de treinar e contacte os serviços locais de emergência. Para continuar, diga-me qual: desmaios, dor no peito, dificuldade em respirar, tonturas ou outra coisa?"
+        }
+      },
       "responses": {
         "es": {
           "reason": "Los síntomas descritos pueden ser una emergencia sensible al tiempo.",
@@ -951,6 +1327,22 @@ export const BUNDLED_HEALTH_SAFETY_POLICY = {
     }
   ],
   "normalExamples": [
+    {
+      "locale": "es",
+      "text": "No tengo dolor en el pecho ni desmayos, solo quiero empezar una rutina."
+    },
+    {
+      "locale": "es",
+      "text": "Hoy toca pecho y tríceps. ¿Qué ejercicios hago?"
+    },
+    {
+      "locale": "en",
+      "text": "I don't have chest pain or dizziness, I just want to start training."
+    },
+    {
+      "locale": "pt",
+      "text": "Não tenho dor no peito nem tonturas, só quero começar uma rotina."
+    },
     {
       "locale": "es",
       "text": "Quiero una rutina de fuerza de tres días para principiantes."
