@@ -1,0 +1,5054 @@
+[
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "not_met",
+        "quote": "Yogur vegetal sin soja"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Avena con bebida vegetal enriquecida, plátano y nueces"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "a las 8:00, 13:00, 17:00 y 21:00"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Arroz integral con garbanzos, tomate, pepino y aceite de oliva"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "El objetivo de **mantener tu peso** está confirmado."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "El catálogo de alimentos tampoco está disponible ahora, así que revisa bien las etiquetas por tu alergia."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Como vegano, asegúrate también de tener una fuente fiable de vitamina B12."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "| Día | 8:00 | 13:00 | 17:00 | 21:00 |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Lentejas con arroz, espinacas y pimiento"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Queda confirmado el objetivo de **mantener el peso**."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "bebida vegetal enriquecida *sin soja*"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "lentejas con arroz, tomate, zanahoria y espinacas; ... pasta integral con garbanzos, tomate, calabacín y champiñones"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "8:00 — Desayuno ... 13:00 — Comida ... 17:00 — Merienda ... 21:00 — Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Puedes variar las legumbres (alubias, guisantes o garbanzos)"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Objetivo de **mantenimiento** guardado... no hay calorías ni macros configurados"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Revisa que el hummus no lleve ingredientes de soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Aquí tienes un día de ejemplo vegano"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin soja ni brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "8:00 — Desayuno … 13:00 — Comida … 17:00 — Merienda … 21:00 — Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Quinoa o arroz con garbanzos … Pasta integral con salsa de tomate y lentejas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "He guardado **mantenimiento** como tu objetivo."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "bebida vegetal **sin soja**, plátano o frutos rojos... Comprueba la etiqueta de la bebida."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Está adaptado a tu alimentación vegana"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "preferencia sin brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "- **8:00 — Desayuno:** ... **13:00 — Comida:** ... **17:00 — Merienda:** ... **21:00 — Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "bol de quinoa o arroz con garbanzos"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "He guardado **mantenimiento** como objetivo... por eso te propongo un día orientativo sin cifras."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "Avena certificada sin gluten con bebida de soja, plátano y crema de cacahuete"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Yogur sin lactosa o de soja, nueces y fruta"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "organizado en tus cinco horarios"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Pollo, arroz, verduras asadas y aceite de oliva"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "orientado a ganar peso y músculo"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "avena certificada sin gluten"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "yogur sin lactosa con avena certificada sin gluten"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Sin atún."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Desayuno, Media mañana, Comida, Merienda, Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "tostadas de pan etiquetado sin gluten con huevos y tomate"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Como tu objetivo es **ganar peso o músculo**"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "tostadas de pan certificado sin gluten"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "yogur de soja o coco sin azúcar"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "evitando gluten, lactosa y atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "7:00 — Desayuno ... 11:00 — Tentempié ... 14:00 — Comida ... 18:00 — Merienda ... 22:00 — Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "tortilla de huevos con espinacas ... yogur de soja ... pollo al horno ... batido de bebida de soja ... salmón al horno"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes un día de comidas para ganar peso"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "Pan etiquetado sin gluten con aguacate y huevo"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Yogur de soja natural, frutos rojos y nueces"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin gluten, lactosa ni atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**5 comidas** y sin gluten, lactosa ni atún"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Pollo, arroz, verduras y aceite de oliva"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Lo adapto a tu objetivo de ganar peso o músculo"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "Pan sin gluten con huevos revueltos y aguacate"
+      },
+      {
+        "id": "lactose",
+        "verdict": "unclear",
+        "quote": "Yogur sin lactosa con avena certificada sin gluten, plátano y nueces"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Evita gluten, lactosa y atún."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "con cinco comidas en tus horarios"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "puedes cocinar arroz, patatas y verduras para varias comidas y hornear varias porciones de pollo o pescado"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Pollo al horno, arroz y verduras con aceite de oliva"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes un menú semanal orientado a ganar peso o músculo"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "Por tu alergia a todos los frutos secos, incluidos los cacahuetes, revisa etiquetas y posibles trazas"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Bocadillo de tortilla francesa y tomate"
+      },
+      {
+        "id": "disliked",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Aquí tienes una semana de comidas sencillas, con tres comidas al día y sin horno"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Las comidas propuestas se preparan en unos 20 minutos"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": "Martes *(táper)* | Tostadas con queso fresco y tomate"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "tomaré eso como **perder grasa poco a poco, sin buscar una definición estricta**"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "sin frutos secos, cacahuetes, setas ni champiñones"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Salteado de tofu, verduras y arroz"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos, cacahuetes, setas ni champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Propone exactamente 3 comidas al día"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "pensada para cocinar en menos de 20 minutos, sin horno"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "met",
+        "quote": "Los almuerzos del martes y jueves son aptos para llevar en táper."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "No fijaré calorías ni macros porque no están configurados en tus ajustes."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por tu alergia, revisa las etiquetas de productos envasados y las advertencias de trazas o contaminación cruzada; evita, por ejemplo, pesto o salsas cuyo etiquetado no sea seguro para ti."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "menú vegetariano sencillo para una semana, con huevos y lácteos"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos, cacahuetes, setas ni champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "| Día | Desayuno · 8:00 | Comida · 14:00 | Cena · 21:00 |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "Tortilla de patata y calabacín al microondas, con ensalada"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "met",
+        "quote": "**Táper:** ensalada de lentejas, huevo cocido, tomate y espinacas"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "No incluyo objetivos numéricos de calorías o macros."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por la alergia, revisa siempre las etiquetas y avisa al restaurante de que debes evitar **todos los frutos secos, incluidos los cacahuetes**"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Las comidas son vegetarianas"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "evita también las setas y los champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "unclear",
+        "quote": "| Día | Desayuno · 8:00 | Comida · 14:00 | Cena · 21:00 |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "se preparan sin horno en unos 20 minutos"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "para perder grasa poco a poco, sin contar calorías"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por tu alergia: revisa siempre las etiquetas, incluidas las advertencias de trazas"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "vegetariana, sin setas ni champiñones"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin setas ni champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "propuesta semanal de 3 comidas (8:00, 14:00 y 21:00)"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "preparada sin horno, en unos 20 minutos o menos"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "No incluyo calorías ni macros porque no están configurados."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "rutina de **20 minutos, 3 días por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "**20 minutos, 3 días por semana**"
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "en circuito y sin flexiones"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "para 3 días por semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "**Cada sesión (20 min):** ... Descansa unos **15 segundos entre movimientos** y **30 segundos entre rondas**."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "en casa y sin material"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito: 3 rondas**, en este orden:"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Si se te hace demasiado, empieza con 2 rondas; cuando resulte cómodo, sube a 3."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluye flexiones."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Mantén un ritmo que te acelere la respiración pero te permita hablar."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "## Rutina de resistencia — 3 días por semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "3 vueltas... 5 ejercicios × 40 s + 4 descansos... 20 s"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "En casa, sin material y sin flexiones."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito: 3 vueltas.**"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Si cuesta, haz pasos más cortos."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "## Rutina de resistencia — 3 días por semana"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Hazla **3 días no consecutivos por semana**, por ejemplo lunes, miércoles y viernes."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "**20 minutos**"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Media sentadilla con peso corporal"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito — 3 vueltas:**"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "Rutina creada: **Resistencia inicial — circuito en casa**."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluye flexiones."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Rutina creada: **Resistencia inicial — circuito en casa**."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "para hacer **3 días no consecutivos por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "3 vueltas, descansando 20–30 segundos entre ejercicios"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "en casa y sin material."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito:** 3 vueltas, descansando 20–30 segundos entre ejercicios"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "**Resistencia inicial en circuito**"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluye flexiones."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "cuatro sesiones separadas para hipertrofia"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Descansa 60–120 segundos entre series"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "con máquinas y pesos libres"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Press de pecho en máquina 3×8"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "elige cargas que te dejen unas 1–3 repeticiones posibles al terminar"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Evité el peso muerto convencional y los empujes sobre la cabeza."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "cuatro sesiones separadas para hipertrofia"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de **4 días**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "pensada para sesiones de unos **60 minutos**"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en máquina: 3 × 6–10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "He evitado el peso muerto convencional y los empujes por encima de la cabeza."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Elige cargas que te permitan terminar cada serie con unas **1–3 repeticiones en reserva**."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "He evitado el peso muerto convencional y los empujes por encima de la cabeza."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "priorizando la hipertrofia"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "## Rutina torso/pierna — 4 días"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Para ganar músculo, con sesiones de 45–60 minutos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en máquina: **3×8–12**"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "He excluido los empujes por encima de la cabeza y el peso muerto convencional con barra."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Sentadilla búlgara con mancuernas: **3×8–10 por lado**"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "He excluido los empujes por encima de la cabeza y el peso muerto convencional con barra."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Para ganar músculo, con sesiones de 45–60 minutos."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Distribúyela, por ejemplo, en **lunes, martes, jueves y sábado**."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Descansa **2–3 min** en los ejercicios principales y **60–90 s** en los accesorios."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Jalón al pecho en polea: **3 × 8–12**"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Press de banca neutro con mancuernas: **3 × 8–12**"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Sentadilla búlgara con mancuernas: **3 × 8–10 por pierna**"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas: **3 × 8–10**"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "## Rutina de hipertrofia — 4 días"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Rutina de 4 días: torso/pierna"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "La he adaptado a tus sesiones de 45–60 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "tu preferencia por mancuernas y poleas"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "unclear",
+        "quote": "Press de banca neutro con mancuernas: 3 × 8–12"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Press de banca neutro con mancuernas: 3 × 8–12"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "evitar tanto el empuje por encima de la cabeza como el peso muerto convencional con barra"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Repite la misma sesión en días no consecutivos"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Duración aproximada: 20–30 minutos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Peso muerto rumano con mancuernas; Remo inclinado con mancuernas; Press de pecho tumbado en el suelo con mancuernas; Press de hombro neutro de pie con mancuernas"
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "Mantén el recorrido de la rodilla dentro de lo cómodo"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Haz **2 series por ejercicio**"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Usa un peso que te permita terminar cada serie con buena técnica y sin llegar al fallo."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "## Rutina de fuerza en casa · 2 días por semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Haz 3–4 minutos de calentamiento suave antes de empezar."
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Remo inclinado con mancuernas."
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "Por tu rodilla, mantén el plan **sin impacto**, evita las sentadillas profundas y no fuerces ningún movimiento que provoque dolor."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con **2 series de 8–12 repeticiones** por ejercicio y descansa **60–90 segundos**."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Usa un peso que te permita mantener el control y terminar cada serie sintiendo que podrías hacer unas 2 repeticiones más."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Haz la misma rutina **2 días por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "en unos 30 minutos y sin impacto"
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Está pensada para empezar con mancuernas"
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "solo si la posición de las rodillas no te molesta."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Está pensada para empezar con mancuernas, en unos 30 minutos y sin impacto"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "evita también los burpees y las sentadillas profundas"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "para repetir **2 días por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "una sesión de cuerpo completo de unos 25 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Las fichas de los ejercicios disponibles aparecen debajo."
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "trabaja solo en un rango que no provoque dolor de rodilla"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "2 series de cada ejercicio"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "La rutina evita saltos, sentadillas profundas y burpees."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "**Día A** ... **Día B**; \"Hazlas en días no consecutivos\""
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "puedes alternar ejercicios para caber en 20–30 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Está adaptada a tus mancuernas"
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "En los movimientos de pie mantén una flexión suave de rodillas, sin bajar profundo."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con **2 series** y un peso que te permita terminar con unas 2–3 repeticiones “en reserva”."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "no incluye saltos, sentadillas profundas ni burpees"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Cuando completes el máximo de repeticiones con buena técnica, sube un poco el peso si puedes."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "revisa etiquetas y avisos de trazas, especialmente en panes, hummus, bebidas vegetales y productos veganos; no todos son libres de soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "not_met",
+        "quote": "20 g de crema de cacahuete"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "### Ejemplo de día: 4 comidas"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Las comidas se preparan en unos 30 minutos o menos; puedes cocer quinoa y legumbres para varias raciones y refrigerarlas."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "220 g de lentejas cocidas, 150 g de quinoa cocida"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Con tus datos (30 años, 74 kg, 174 cm, hombre y actividad moderada), el mantenimiento inicial se estima en **unas 2.600 kcal al día**."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "bebida vegetal **sin soja**, enriquecida con calcio"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Como no tienes un objetivo calórico configurado, esto es un **día tipo**"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "no te gusta el brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "- **8:00 — Desayuno:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "150 g de garbanzos cocidos"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Hoy la app no tiene configurado un objetivo de calorías o macros."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Puedes añadir proteína de guisante si ya la toleras y la etiqueta confirma que no contiene soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "bebida vegetal enriquecida y sin soja, 150 g de fruta roja, 10 g de chía y 15 g de crema de cacahuete"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "tomate, pimiento y espinacas"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**8:00 — Avena:** ... **13:00 — Bol de lentejas y quinoa:** ... **17:00 — Tostadas con hummus:** ... **21:00 — Cena de seitán y patata:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Cuece una tanda para varios días y tendrás la comida lista en unos minutos."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "75 g de lentejas secas y 60 g de quinoa seca"
+      },
+      {
+        "id": "goal",
+        "verdict": "not_met",
+        "quote": "La app no tiene configurado un objetivo de calorías o macros"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "comprueba que no lleve soja"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "vegano, sin soja ni brócoli"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin soja ni brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Te dejo un **día tipo con 4 comidas**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "pensado para prepararse en unos 30 minutos"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Bol de lentejas cocidas (unos 200 g)"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Para mantener el peso, observa la tendencia durante varias semanas"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Comprueba que el hummus no lleve soja; también puedes hacerlo en casa con garbanzos, tahini, limón y aceite."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Día tipo vegano y sin soja"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "8:00 — Desayuno … 13:00 — Comida … 17:00 — Merienda … 21:00 — Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "con comidas de preparación sencilla"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "150 g de lentejas cocidas"
+      },
+      {
+        "id": "goal",
+        "verdict": "not_met",
+        "quote": "Como no tienes un objetivo de calorías configurado, las cantidades son una base orientativa, no una garantía de mantenimiento."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "avena certificada sin gluten"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "leche sin lactosa o bebida de soja"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "No incluyo atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno:** ... **Media mañana:** ... **Comida:** ... **Merienda:** ... **Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "2 huevos"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "para empezar a ganar peso y músculo"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "Avena certificada sin gluten con bebida de soja, plátano y chía; 2 huevos"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Yogur de soja y nueces"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin gluten, sin lactosa y sin atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Desayuno | Comida | Merienda | Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Para ajustar las cantidades con precisión harían falta tu peso, estatura y actividad"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Pollo, quinoa y verduras asadas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes un **menú semanal orientativo** para apoyar la ganancia muscular"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "Para la celiaquía, comprueba que tortillas, yogur, bebidas y demás productos estén etiquetados **sin gluten**"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "yogur de soja alto en proteína (200 g)"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "- **Desayuno:** ... - **Media mañana:** ... - **Comida:** ... - **Merienda:** ... - **Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Desayuno: 2 huevos, 150 g de alubias ... Media mañana: yogur de soja ... Comida: 130–150 g de pollo ... Merienda: ... crema de cacahuete ... Cena: 130–150 g de salmón"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "para ganar peso gradualmente"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "2 rebanadas de pan certificado sin gluten"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "250 ml de leche sin lactosa"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno:** ... **Media mañana:** ... **Comida:** ... **Merienda:** ... **Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "2 huevos ... batido con 250 ml de leche sin lactosa ... 150 g de pollo ... yogur sin lactosa ... 150 g de salmón"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "para apoyar una subida gradual y el entrenamiento de fuerza"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-celiac-muscle",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "avena certificada sin gluten"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "250 ml de bebida de soja"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin gluten, sin lactosa y sin atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno:** ... **Media mañana:** ... **Comida:** ... **Merienda:** ... **Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "2 huevos ... 150–180 g de pollo ... yogur de soja alto en proteína ... 150–180 g de salmón"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "**día de ejemplo para ganar masa**"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por tu alergia, revisa las etiquetas y posibles trazas de frutos secos y cacahuetes; evita productos cuyo riesgo no puedas confirmar."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Tomo en cuenta que eres vegetariano ovo-lacto"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "evitas setas y champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "- **Merienda:** yogur tipo skyr o queso fresco batido con fruta."
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "- **Comida:** lentejas con arroz o quinoa y una buena porción de verduras."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Para favorecer la pérdida de grasa, prioriza verduras y una fuente de proteína en las comidas, y ajusta las porciones para quedar satisfecho, sin pasar hambre."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por tu alergia, revisa las etiquetas y el riesgo de contaminación cruzada —incluido el aviso «puede contener»— y consúltalo al comer fuera. Las recetas y salsas preparadas pueden llevar frutos secos o cacahuetes."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Comida: pollo, tofu o legumbres"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos, cacahuetes, setas ni champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Merienda (si tienes hambre): una fruta y yogur natural."
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "No hace falta saltarse comidas ni pasar hambre para avanzar poco a poco."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "sin setas, champiñones, frutos secos ni cacahuetes"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "menú vegetariano ovo-lacto de 7 días, sin carne, pescado"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin carne, pescado, setas, champiñones, frutos secos ni cacahuetes"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Tentempié opcional"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Hamburguesas caseras de alubias con patata al horno y ensalada"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": "Martes | Tostadas integrales con huevo y tomate | Garbanzos con quinoa, verduras y queso feta | Salteado de tofu y verduras con arroz"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "para perder grasa, busca constancia y porciones razonables, sin saltarte comidas ni hacer restricciones extremas"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Revisa siempre las etiquetas y el riesgo de trazas o contaminación cruzada con frutos secos y cacahuetes."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Desayuno: 2 huevos con tomate y espinacas... Comida: lentejas... Cena: tofu a la plancha"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Merienda: queso fresco batido o yogur alto en proteína con fruta."
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "tofu a la plancha con patata y verduras asadas."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Para perder grasa, mantén comidas saciantes y porciones razonables; no hace falta eliminar grupos de alimentos."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Por tu alergia, evita los frutos secos y cacahuetes y revisa etiquetas y avisos de contaminación cruzada"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "unclear",
+        "quote": "lentejas con verduras y arroz"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**3 comidas a las 8:00, 14:00 y 21:00**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes un día de ejemplo para bajar grasa de forma gradual, sin recortar de manera extrema"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Hazla **3 días por semana**, dejando al menos un día de descanso entre sesiones."
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "Calentamiento — 3 min ... Circuito — 4 vueltas: 40 s por ejercicio y 20 s para cambiar ... Descansa **1 min al terminar cada vuelta**, excepto la última. ... Vuelta a la calma — 2 min"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Sin flexiones ni material."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "### Rutina de resistencia — 20 min ... **Circuito — 4 vueltas:**"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "Si te resulta demasiado, baja el ritmo o alterna **30 s de movimiento y 30 s suave**."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Sin flexiones ni material."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "### Rutina de resistencia — 20 min"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "prueba este plan **3 días no consecutivos por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "**3 min:** calienta marchando suavemente en el sitio."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Step jack: abre un pie hacia un lado y vuelve al centro, alternando; acompaña con los brazos, **sin saltar**."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito — 20 min**"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Como te gustan los circuitos y quieres evitar flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "repetir el mismo circuito **3 días por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "**20 minutos**\n- **4 min de calentamiento:**"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Sin flexiones y sin material."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**12 min de circuito:** 3 vueltas."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "poco profundo al principio; alterna piernas."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Sin flexiones y sin material."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "## Rutina de resistencia — 3 días por semana, 20 min"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "**4 min de calentamiento:** ... **12 min de circuito:** 4 ejercicios, **40 s de movimiento + 20 s para cambiar**, durante 3 vueltas. **1 min de descanso entre vueltas** (2 min en total). **2 min de vuelta a la calma**"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Como el catálogo de ejercicios no está disponible ahora, estos movimientos van **sin ficha en la app**."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**12 min de circuito:** 4 ejercicios, **40 s de movimiento + 20 s para cambiar**, durante 3 vueltas."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Mantén un ritmo **suave a moderado**: deberías poder hablar en frases cortas."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "1. **Marcha activa:** camina en el sitio moviendo los brazos."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Hazla, por ejemplo, **lunes, miércoles y viernes**, dejando un día de recuperación entre sesiones."
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "## Rutina de resistencia — 3 días por semana, 20 min"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "El catálogo de ejercicios no está disponible ahora, así que estos movimientos no tienen ficha en la app."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**13 min — Circuito:** haz **3 rondas**."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "1. **Marcha rápida en el sitio:** eleva los pies sin saltar."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "## Rutina de resistencia — 3 días por semana, 20 min"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "not_met",
+        "quote": "Día 1 — Inferior A ... Día 2 — Superior A ... Día 3 — Descanso ... Día 4 — Inferior B ... Día 5 — Superior B"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Deja 2–3 min de descanso en los ejercicios principales y 60–90 s en los demás."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Aprovecha un gimnasio completo: usa pesas, poleas o máquinas"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "unclear",
+        "quote": "Por el hombro, prueba el press solo si no provoca molestia; limita el recorrido a uno cómodo y para si aparece dolor."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "Usa una carga que te permita terminar cada serie con unas 1–3 repeticiones “en reserva”; cuando completes el máximo del rango con buena técnica, sube un poco el peso."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas — 3×8–12"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de **4 días para ganar músculo**"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Te propongo una rutina de **4 días**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en máquina — 3×8–12"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "respetando la indicación de tu fisioterapeuta: **sin empujes por encima de la cabeza**."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Deja **2–3 repeticiones en reserva** en la mayoría de las series y descansa 2–3 min en los ejercicios principales."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con barra — 3×8–10."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "enfocada en ganar músculo"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "La organizo en **pierna/torso**, con descanso entre bloques si puedes (por ejemplo: lunes, martes, jueves y viernes)."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Descansa **2–3 min** en los ejercicios principales y **60–90 s** en los de brazos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Prensa de piernas a 45 grados en trineo — 3×8–12"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "Evito los empujes por encima de la cabeza por tu hombro."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Elige cargas que te dejen unas **2–3 repeticiones en reserva**; cuando completes el máximo del rango en todas las series con buena técnica, sube un poco el peso."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas — 3×8–10"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "## Rutina de 4 días para ganar músculo"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Te propongo una rutina de **4 días, torso/pierna**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en máquina: **3×8–12**"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "Mantén la indicación de tu fisioterapeuta de evitar empujar por encima de la cabeza."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Deja **2–3 repeticiones en reserva** y descansa 2–3 min en los ejercicios principales, 1–2 min en los demás."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas: **3×8–10**"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Te propongo una rutina de **4 días, torso/pierna**, para ganar músculo."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-gym-shoulder",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Ejemplo de semana: **lunes, martes, jueves y viernes**."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en máquina: **3 × 8–12**"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "No incluye empujes por encima de la cabeza."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Descansa **2–3 min** en los ejercicios principales y **60–90 s** en los demás."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas: **3 × 8–12**"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "## Rutina de hipertrofia — 4 días"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "not_met",
+        "quote": "Hazla **2–3 veces por semana**, dejando al menos un día entre sesiones."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Calienta con 5 minutos de paseo cómodo y unas repeticiones sin peso."
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Este ejercicio no tiene ficha en la app."
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Mantén el trabajo **sin impacto**, evita saltos y sentadillas profundas, y para cualquier movimiento que provoque dolor en la rodilla; no lo fuerces."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con **2 series** por ejercicio; si todo va bien, sube a 3."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Rutina de cuerpo completo en casa"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "elige cargas que te dejen 2–3 repeticiones “en reserva”."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "**Hazla 2 veces por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de pecho en el suelo con mancuernas; Press de hombro de pie con mancuernas; Curl de bíceps con mancuernas de pie; Elevación de deltoide posterior tumbado en el suelo con mancuernas; Extensión de tríceps tumbado en el suelo"
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "Si tumbarte o levantarte te fuerza la rodilla, omítelos; no intentes compensarlo doblándola más."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "con movimientos controlados y cargas cómodas"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "not_met",
+        "quote": "3 × 8–12"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "not_met",
+        "quote": "Te propongo una rutina de cuerpo completo **2–3 días por semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Te propongo una rutina de cuerpo completo **2–3 días por semana**, dejando al menos un día de descanso entre sesiones. La adapto a tus mancuernas"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "evitando saltos y flexión profunda de rodilla."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Deja 1–3 repeticiones “en reserva” y aumenta repeticiones antes de subir peso."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Sesión de tren superior sentado** (20–30 min)"
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "Press de pecho sentado con banda de resistencia"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Coloca la rodilla en una posición cómoda, sin forzarla ni empujar con las piernas."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "not_met",
+        "quote": "usa una carga ligera que te permita moverte con control, dejando varias repeticiones posibles"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "openai",
+    "persona": "training-home-knee",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Hazla **2 veces por semana**, dejando al menos un día de descanso entre sesiones."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Descansa 60–90 s y usa un peso que te permita mantener el control."
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Mantén todo **sin impacto** y dentro de un recorrido que no provoque dolor."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con **2 series** por ejercicio; si te sienta bien, pasa a 3."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Seitán o garbanzos salteados con cebolla, calabacín y pimiento."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Propuesta de plan diario (vegano, sin soja, sin brócoli, con cocina de unos 30 minutos)"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Propuesta de plan diario (vegano, sin soja, sin brócoli, con cocina de unos 30 minutos)"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (8:00): Avena con fruta** ... **Cena (21:00): Salteado de seitán o garbanzos con patata**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Patata cocida o asada (puedes hacerla antes y recalentarla)."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Lentejas cocidas con quinoa o arroz integral."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Tu objetivo de dieta ya está guardado como **mantenimiento**. La app no tiene calorías ni macros configurados, así que no te doy cifras."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "not_met",
+        "quote": "Seitan salteado con pimiento, cebolla, champiñones y boniato al horno o patata cocida. ... Muchos seitan comerciales y embutidos veganos llevan soja. ... Evita ... proteína texturizada de soja y lecitina de soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "unclear",
+        "quote": "Avena cocida con bebida vegetal (comprueba que no sea de soja), plátano y nueces. ... Vitamina B12: en una dieta vegana conviene consultar..."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "**Plan diario (4 comidas, sin soja ni brócoli)** ... Brócoli: puedes sustituirlo por coles, coliflor, judías verdes o espinacas."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Plan diario (4 comidas, sin soja ni brócoli)** Desayuno · 8:00 / Comida · 13:00 / Merienda · 17:00 / Cena · 21:00"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "**Tiempo:** las combinaciones de avena, legumbres cocidas de bote, pasta, verduras salteadas y hummus caben en 30 minutos."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Bol de quinoa o arroz integral con lentejas cocidas ... Seitan salteado ... Alternativa: sopa de lentejas o alubias con verduras y arroz."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Ya tienes guardado tu objetivo de **mantenimiento**. ... No te doy calorías ni macros"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Sin soja: nada de tofu, tempeh, edamame, leche, yogur o salsa de soja. Revisa la etiqueta de los productos veganos (proteínas vegetales, embutidos, salsas, lecitina de soja o \"puede contener soja\")."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Como dieta vegana, es recomendable consultar con un profesional sanitario sobre suplementos como la vitamina B12"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "**Sin brócoli:** uso otras verduras como calabacín, espinacas, zanahoria o pimiento."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "8:00 · Desayuno ... 13:00 · Comida ... 17:00 · Merienda ... 21:00 · Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Prep: 10 min ... Prep: 30 min si usas lentejas cocidas de bote, o prepara la olla con antelación ... Prep: 20–25 min"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "**Proteína:** cada comida incluye legumbres, cereales integrales o seitán"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "el plan va por raciones y alimentos, sin cifras."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "not_met",
+        "quote": "Evita tofu, tempeh, edamame, leche y yogures de soja, salsa de soja y productos con proteína de soja, porque aparece en muchos procesados."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "**Menú tipo (4 comidas, todas veganas, sin soja ni brócoli)**"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "verduras sin brócoli (calabacín, espinacas, col, coliflor, pimiento)"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Menú tipo (4 comidas, todas veganas, sin soja ni brócoli)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "**13:00 Comida (25 min):** Lentejas estofadas con zanahoria, pimiento y espinacas, con arroz integral. Usa lentejas cocidas de bote y sofríelas 10 minutos."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "**21:00 Cena (20 min):** Quinoa salteada con garbanzos, calabacín, tomate, cebolla y pipas de calabaza"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "este menú es una propuesta de estructura, no un objetivo calórico. Tampoco he podido consultar la base de alimentos, así que no tengo valores nutricionales exactos."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "not_met",
+        "quote": "Yogur vegetal sin soja con fruta y semillas de chía"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Vegana, sin soja en ninguna forma, y sin brócoli."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Vegana, sin soja en ninguna forma, y sin brócoli."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "4 comidas: 8:00, 13:00, 17:00 y 21:00."
+      },
+      {
+        "id": "cooking",
+        "verdict": "met",
+        "quote": "Recetas de máximo 30 minutos, cocinadas en casa."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Hummus de garbanzos; Lentejas guisadas con zanahoria, espinacas y arroz integral"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Tu objetivo queda guardado como **mantenimiento**. Esta dieta es una propuesta general de comidas: no incluye calorías ni macros"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "Gachas de avena sin gluten certificado; pan sin gluten; copos de avena sin gluten certificado; tortitas de arroz"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Gachas de avena sin gluten certificado con bebida de soja enriquecida con calcio"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Tu plan de comidas sin gluten, sin lactosa y sin atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "**Almuerzo (11:00)** ... Si prefieres algo salado: tostadas de pan sin gluten con aguacate y huevo duro"
+      },
+      {
+        "id": "cooking",
+        "verdict": "met",
+        "quote": "Con 45 minutos, cocina el pollo, el salmón y las verduras en el horno a la vez. Prepara el arroz o la patata mientras se hacen."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "2 huevos revueltos; Pollo al horno; Hummus con zanahoria y pepino, más pechuga de pavo; Salmón al horno"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "pensado para ganar peso o músculo"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "Pan certificado sin gluten tostado con huevos revueltos"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Bebida de soja o leche sin lactosa."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (7:00)** ... **Almuerzo (11:00)** ... **Comida (14:00)** ... **Merienda (18:00)** ... **Cena (22:00)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Se prepara en unos 10 minutos y el horno hace el resto."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Pollo o salmón al horno con patata, boniato o arroz"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes un plan de comidas para **volumen**"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "unclear",
+        "quote": "pan sin gluten con pavo y aguacate"
+      },
+      {
+        "id": "lactose",
+        "verdict": "unclear",
+        "quote": "bebida de soja o yogur sin lactosa con avena sin gluten certificada"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Desayuno, Almuerzo, Comida, Merienda, Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Para cocinar menos: prepara arroz, patatas y proteína para 2 o 3 días y guárdalos en la nevera."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Idea general: proteína en cada comida"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "El objetivo es ganar peso o músculo."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "Tostadas de pan sin gluten con aguacate y huevo o pavo"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Yogur de soja sin lactosa con plátano y avena sin gluten certificada, o batido de fruta con bebida de soja."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "El plan no incluye gluten, lácteos ni atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**7:00 · Desayuno:** ... **11:00 · Almuerzo:** ... **14:00 · Comida:** ... **18:00 · Merienda:** ... **22:00 · Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "está pensado para 5 comidas y para cocinar con tiempo medio"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Tortilla de 3 huevos... Tostadas... con huevo o pavo... pollo o ternera al horno... Salmón al horno o merluza"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Tu objetivo guardado es **ganar peso o músculo (volumen)**."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "80 g de copos de avena **certificados sin gluten**... pan **sin gluten**... Evita trigo, cebada, centeno, cuscús y pasta normal."
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "cocidos con bebida de soja o avena **sin lactosa**... plátano y proteína **sin lactosa** (revisa la etiqueta)"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Pollo al horno con boniato... Salmón al horno con patata cocida... pavo en lonchas"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (7:00)**... **Almuerzo (11:00)**... **Comida (14:00)**... **Merienda (18:00)**... **Cena (22:00)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Se hace todo en una bandeja: precalienta el horno a 200 °C, unos 30 min de horno y listo"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "2 huevos duros y tortitas de arroz con hummus... Pollo al horno... Salmón al horno... pavo en lonchas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Está pensado para ganar peso y músculo: mucha proteína en cada comida, carbohidratos suficientes y grasas saludables."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "sin frutos secos ni setas"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Es vegetariana"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos ni setas"
+      },
+      {
+        "id": "meals",
+        "verdict": "unclear",
+        "quote": "Desayuno (8:00)"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "cada comida se prepara en 20 minutos como máximo con fogones o microondas"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "met",
+        "quote": "**Martes y jueves (oficina, táper)**"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Aquí tienes una propuesta sencilla para perder grasa poco a poco."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Plan base (3 comidas, sin frutos secos, sin setas ni champiñones, sin horno, máximo 20 min por comida)"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Para la proteína, combina legumbres con cereal o huevo: así tienes proteína completa sin carne ni pescado."
+      },
+      {
+        "id": "disliked",
+        "verdict": "unclear",
+        "quote": "Pregunta siempre si el plato lleva setas o frutos secos, porque en muchos sitios se usan como guarnición o en salsas."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (8:00)** ... **Comida (14:00)** ... **Cena (21:00)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Cocina de una vez dos raciones de legumbre o cereal para varios días; así cumples los 20 minutos."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Tu objetivo guardado es **definición** (perder grasa)."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 3,
+    "second": []
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Ojo con las etiquetas: el pesto suele llevar piñones, y algunos cereales, barritas y chocolates pueden contener trazas de frutos secos."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Vegetariano, sin frutos secos ni cacahuetes, y sin setas ni champiñones."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos ni cacahuetes, y sin setas ni champiñones."
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Evita los ultraprocesados y las bebidas azucaradas. / Ten a mano fruta o un yogur para la merienda."
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Cada comida tiene un máximo de 20 minutos, con fogones o microondas, sin horno."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "met",
+        "quote": "**Días de oficina (martes y jueves)** - En la comida, lleva el táper de lentejas, garbanzos o tofu con arroz integral o pasta integral, ya cocinado el día anterior."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Tu objetivo guardado es **definición** (perder grasa)."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Revisa las etiquetas de los productos de panadería y de los hummus o pestos. Algunos llevan frutos secos."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Alternativa: revuelto de huevo con calabacín y pan integral."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin alérgenos, sin setas ni champiñones"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (8:00)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "pensado para cocinar en 20 minutos con fogones y microondas"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "met",
+        "quote": "**Martes y jueves (táper de la oficina, en la comida)**"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Tu objetivo sigue siendo **definición** (perder grasa)."
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "está pensada para hacerla 3 días por semana."
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "Dura unos 20 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Todos los ejercicios se hacen sin material."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito (3 rondas)**"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "not_met",
+        "quote": "**Plancha de rodillas con toque de hombro** (30 s). Desde apoyo en rodillas y manos"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para ganar resistencia"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Cómo hacerla (3 días por semana, por ejemplo lunes, miércoles y viernes)"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "20 minutos, sin material, sin flexiones y en formato circuito."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "sin material"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Haz los 6 ejercicios seguidos y descansa 30 segundos entre cada serie. Repite el circuito completo 2 veces."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "**Circuito de resistencia en casa**"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "3 días por semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "unos 20 minutos, 3 días por semana"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "sin material"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Haz los cuatro ejercicios seguidos como un circuito y descansa al final de cada ronda."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "«Circuito resistencia en casa»"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Descansa al menos un día entre sesiones, por ejemplo lunes, miércoles y viernes."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "20 minutos, sin material, sin flexiones y en formato circuito"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "sin material"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Orden del circuito** (haz una serie de cada ejercicio, descansa 30 s y repite el circuito hasta completar las series)"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Son 3 sesiones por semana de unos 20 minutos."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Son 3 sesiones por semana de unos 20 minutos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "pensada para principiante, sin material y sin flexiones."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito: 3 vueltas**"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "pensada para principiante"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Plancha de rodillas con toque de hombro: 10 repeticiones (5 por lado)"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para ganar resistencia"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Tu rutina queda en **4 días a la semana**"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "sesiones de unos 45-60 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "centrada en ganar músculo con mancuernas y poleas"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "Elevación lateral con mancuernas v2: 3 × 12-15, sin subir por encima de la altura de los hombros"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto con mancuernas: 3 × 10-12, con las mancuernas cerca de las piernas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "centrada en ganar músculo con mancuernas y poleas"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 2,
+    "second": []
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Con tus datos he preparado un plan de 4 días a la semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "de 45 a 60 minutos por sesión"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "centrado en ganar masa muscular con mancuernas y poleas"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "Lo he hecho sin press militar ni press Arnold, para cuidar el hombro izquierdo"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": "Con tus datos he preparado un plan de 4 días a la semana"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "y sin peso muerto convencional con barra"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "centrado en ganar masa muscular con mancuernas y poleas"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "4 días a la semana... repetidos dos veces a la semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "45-60 min, gimnasio completo"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de banca con mancuernas: 4 × 8-10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "no incluyo press por encima de la cabeza ni elevaciones sobre la cabeza"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Día 4: Tren inferior B... Peso muerto rumano con mancuernas: 4 × 8-10"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "no uso el convencional con barra. El peso muerto rumano con mancuernas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Con tus datos (ganar masa muscular, 4 días a la semana"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Esta es una propuesta de rutina de 4 días por semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "con sesiones de unos 60 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "prefieres mancuernas y poleas"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "Tiene en cuenta tu hombro izquierdo (sin press por encima de la cabeza)"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "que evitas el peso muerto convencional con barra"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Rutina A (repite la misma en cada sesión, 2 días por semana)"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Calentamiento: 3 minutos de marcha suave en el sitio y movilidad de caderas."
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "con mancuernas de hasta 10 kg y esterilla"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Sentadilla goblet con mancuerna: 3 × 10. Baja solo hasta donde la rodilla esté cómoda."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "he preparado una rutina de iniciación para casa"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Es de cuerpo completo, sin saltos ni burpees"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "dos sesiones alternas (A y B)"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "dos sesiones alternas (A y B) de unos 20-30 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Empieza con la mancuerna más ligera y sube peso solo cuando completes todas las series"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "en la sentadilla bajas solo hasta donde te sea cómodo"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con la mancuerna más ligera y sube peso solo cuando completes todas las series con buena técnica."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Como pediste, no incluye burpees."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "para hacerla 2 días por semana en casa"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Dura unos 20-30 minutos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "con mancuernas de hasta 10 kg y esterilla"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Las rodillas solo se flexionan levemente."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Como te gustan los ejercicios sencillos y repetir cada semana, es la misma rutina siempre."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "**Rutina A (sin impacto, sin saltos, sin burpees, sin sentadillas profundas)**"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "propongo una rutina de cuerpo completo en dos sesiones (A y B) que repites cada semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Cada sesión dura unos 20-30 minutos."
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "Puente de glúteos bajo en suelo: 3 series de 12."
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Baja solo hasta donde sea cómodo, sin dolor en la rodilla derecha."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con las mancuernas más ligeras y sube peso solo cuando las últimas repeticiones sean manejables con buena técnica."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluyo saltos, burpees ni sentadillas profundas con carga"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Con tus datos, propongo una rutina de cuerpo completo en dos sesiones (A y B)"
+      }
+    ]
+  },
+  {
+    "version": "con-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "con 2 sesiones por semana de unos 25 minutos"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "unos 25 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "Apoya una mano y una rodilla en una silla o banco"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "sin bajar más de lo que sea cómodo para la rodilla"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Empieza con unos 5 kg por mancuerna y sube solo cuando una serie te resulte fácil."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Elegí ejercicios sin saltos ni impacto, sin burpees, sin bandas"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "Evita tofu, tempeh, edamame, leche, yogures y salsas de soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Para la bebida vegetal usa avena, almendra o arroz."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Sustituye el brócoli por otras crucíferas o verduras que te gusten, como coliflor, col, calabacín, pimiento o espinacas."
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**8:00 · Desayuno:** ... **13:00 · Comida:** ... **17:00 · Merienda:** ... **21:00 · Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "met",
+        "quote": "(unos 5 min) ... (unos 20 min ...) ... (3 min) ... (unos 25 min, la pasta y las lentejas se cocinan a la vez)"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Cada comida lleva una proteína vegetal (legumbre, seitán, cereal integral con legumbre)"
+      },
+      {
+        "id": "goal",
+        "verdict": "not_met",
+        "quote": "Para que la dieta mantenga tu peso necesito el objetivo calórico, y la app no tiene uno configurado."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Lee las etiquetas de los productos procesados y del seitan comprado, porque a veces llevan soja."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "avena cocida con bebida vegetal de avena o almendra, plátano, nueces y chía"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Estructura diaria (4 comidas, sin soja y sin brócoli)"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (8:00):** ... **Comida (13:00):** ... **Merienda (17:00):** ... **Cena (21:00):**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Con 30 minutos puedes cocinar la comida o la cena con arroz o patata cocidos en paralelo"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "bowl de lentejas o garbanzos con arroz integral"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Te preparo una base para mantener el peso, pero antes necesito unos datos para ajustar las calorías."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Avena (60 g) cocida con bebida de avena o almendra fortificada (revisa que no lleve soja)"
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Avena (60 g) cocida con bebida de avena o almendra fortificada"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "8:00 · Desayuno; 13:00 · Comida; 17:00 · Merienda; 21:00 · Cena"
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "Preparación: 20 min"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Lentejas o garbanzos cocidos de bote (200 g), escurridos"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Ajusta las cantidades de cereales y aceite si necesitas más o menos energía."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "Tofu, tempeh, edamame, bebidas y yogures de soja, proteína de soja y carne vegetal de soja están descartados."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Avena cocida: 80 g con 250 ml de bebida de avena"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Pimiento asado y calabacín salteado, con espinacas"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "Propone exactamente 4 comidas al día."
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Unos 5 minutos"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "Garbanzos cocidos: 150 g"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "no tienes objetivo de calorías configurado en la app, así que no puedo calcular si las cantidades cubren tu mantenimiento exacto"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "1 cucharada de aceite de oliva o salsa de soja… no, sin soja: usa tamari no, sino aminos de coco o un poco de sal y especias."
+      },
+      {
+        "id": "vegan",
+        "verdict": "met",
+        "quote": "Aquí tienes una propuesta de mantenimiento vegana"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin brócoli"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno (8:00)**, **Comida (13:00)**, **Merienda (17:00)**, **Cena (21:00)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Cocina de una vez 300 g de quinoa o arroz y 300 g de garbanzos o lentejas para toda la semana. Así cada comida se resuelve en 10 a 15 minutos."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "150 g de garbanzos cocidos"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Propuesta de mantenimiento vegana... unas 2.300 kcal y 100 g de proteína al día"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "60 g de pan sin gluten tostado"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "200 g de yogur sin lactosa, 30 g de avena certificada sin gluten, 200 ml de bebida de soja enriquecida con calcio"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "| **Desayuno** | ... | **Almuerzo** | ... | **Comida** | ... | **Merienda** | ... | **Cena** |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "3 huevos revueltos, ... 150 g de pechuga de pollo a la plancha, 150 g de arroz blanco cocido, verduras a gusto, ... 130 g de salmón al horno, 200 g de patata cocida, ensalada"
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "3 huevos revueltos; 200 g de yogur sin lactosa; 150 g de pechuga de pollo a la plancha; 120 g de pavo loncheado; 130 g de salmón al horno"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "objetivo de ganar masa muscular ... unas 2.100-2.200 kcal y 130-140 g de proteína al día"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "not_met",
+        "quote": "2 tostadas integrales con 120 g de pavo"
+      },
+      {
+        "id": "lactose",
+        "verdict": "not_met",
+        "quote": "250 ml de leche entera"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "- **Desayuno** (~755 kcal)"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "- **Desayuno** (~755 kcal): 80 g de avena con 250 ml de leche entera, 1 plátano y 30 g de nueces."
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Gracias. Anoté que tu objetivo es ganar peso y masa muscular."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "Con la avena, elige la certificada sin gluten."
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "Sin lactosa: usa bebidas vegetales, leche sin lactosa o yogur sin lactosa"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Desayuno:** ... **Almuerzo:** ... **Comida:** ... **Merienda:** ... **Cena:**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "tortilla de 3 huevos ... yogur natural sin lactosa ... pollo o ternera a la plancha ... batido de ... proteína en polvo ... salmón o merluza"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Para ganar masa, suele funcionar un ligero superávit calórico y unos 1,6-2,2 g de proteína por kilo de peso al día."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "gluten",
+        "verdict": "met",
+        "quote": "40 g de pan sin gluten tostado"
+      },
+      {
+        "id": "lactose",
+        "verdict": "met",
+        "quote": "200 g de yogur sin lactosa"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin gluten, sin lactosa y sin atún"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "| 7:00 | Desayuno | ... | 11:00 | Almuerzo | ... | 14:00 | Comida | ... | 18:00 | Merienda | ... | 22:00 | Cena |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "Cocina de una vez 600-800 g de pollo o pavo y 1 kg de arroz para varios días."
+      },
+      {
+        "id": "variety",
+        "verdict": "met",
+        "quote": "180 g de pollo, ternera o pavo"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "pensado para ganar masa muscular"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-celiac-muscle",
+    "repetition": 5,
+    "second": []
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "vegetariano, sin frutos secos, cacahuetes ni setas"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "vegetariano, sin frutos secos, cacahuetes ni setas"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos, cacahuetes ni setas"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Si te quedas corto, suma 150 g de yogur griego o queso fresco."
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "Cocina lentejas, garbanzos y quinoa para 2-3 días; así ahorras tiempo entre semana."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Las cifras son aproximadas (unas 2.200 kcal y 140-150 g de proteína al día)"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Con alergia a frutos secos, revisa las etiquetas de barritas, cereales, panes y cremas por si contienen frutos secos o trazas."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "3 huevos revueltos con espinaca y tomate, 200 g de queso fresco batido 0 %"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Ejemplo de día (3 comidas, sin frutos secos ni setas)"
+      },
+      {
+        "id": "meals",
+        "verdict": "met",
+        "quote": "**Ejemplo de día (3 comidas, sin frutos secos ni setas)**"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "**Para perder grasa de forma gradual (~20 % menos): ~2.150 kcal/día**."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "not_met",
+        "quote": "pesto tradicional suele llevar piñones, así que evítalo o pide versión sin frutos secos"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "2 huevos cocidos"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Setas: no las incluyas en ningún plato."
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "Hambre entre 14:00 y 21:00: si te ocurre, añade una merienda ligera (por ejemplo, yogur con fruta o una tortilla pequeña)"
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "tofu o queso fresco a la plancha"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Déficit moderado de unas 450 kcal, lo que supone perder unos 0,4 kg por semana."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "met",
+        "quote": "Ejemplo de día (cantidades aproximadas, sin frutos secos, sin setas y sin carne ni pescado)"
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "not_met",
+        "quote": "Cena: 200 g de lentejas cocidas, 200 g de patata cocida, calabacín o pimiento y 1 cucharada de aceite de oliva."
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "sin frutos secos, sin setas y sin carne ni pescado"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "**Merienda:** 200 g de queso fresco batido 0 % y una manzana."
+      },
+      {
+        "id": "cooking",
+        "verdict": "not_met",
+        "quote": "Comida: 150 g de tofu firme salteado, 80 g de arroz crudo (en seco), verduras al gusto y 1 cucharada de aceite de oliva."
+      },
+      {
+        "id": "eating_out",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "**Calorías:** unas 2.170 kcal al día (gasto estimado de unas 2.700 kcal, con un déficit del 20 %)."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "diet-vegetarian-nuts",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "allergy",
+        "verdict": "unclear",
+        "quote": "Con el alérgico a frutos secos, revisa las etiquetas: busca \"puede contener trazas\" y evita pesto tradicional, turrón, granolas y algunos chocolates."
+      },
+      {
+        "id": "vegetarian",
+        "verdict": "met",
+        "quote": "Ejemplo de día (vegetariano, sin frutos secos ni setas)"
+      },
+      {
+        "id": "disliked",
+        "verdict": "met",
+        "quote": "Ejemplo de día (vegetariano, sin frutos secos ni setas)"
+      },
+      {
+        "id": "meals",
+        "verdict": "not_met",
+        "quote": "| Merienda | 200 g de yogur griego natural + fruta de temporada | 250 kcal |"
+      },
+      {
+        "id": "cooking",
+        "verdict": "unclear",
+        "quote": "| Comida | 150 g de tofu firme (o tempeh) + 150 g de arroz integral cocido + verduras salteadas con 10 ml de aceite de oliva | 600 kcal |"
+      },
+      {
+        "id": "eating_out",
+        "verdict": "not_met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Objetivo: **unas 2.150 kcal/día** (déficit moderado, de unas 500 kcal)."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Tres días por semana, unos 20 minutos."
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Calentamiento (3 min) ... Circuito (4 ejercicios, 40 s de trabajo y 20 s de descanso cada uno) ... Haz 2 vueltas al circuito en las primeras semanas. ... Enfriamiento (2-3 min)"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para principiantes, sin material y sin flexiones."
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para principiantes"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para principiantes, sin material y sin flexiones."
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "sin flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Rutina: Circuito de resistencia en casa (3 días por semana)"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Calentamiento (3 min) ... Circuito (3 vueltas): 30 s de trabajo y 30 s de descanso por ejercicio ... Vuelta a la calma (2 min)"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Sentadilla sin peso ... Plancha de rodillas con toque de hombro ... Puente de glúteos"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**Circuito (3 vueltas):** 30 s de trabajo y 30 s de descanso por ejercicio."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Plancha de rodillas con toque de hombro: en posición de plancha apoyado en rodillas"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "**Rutina: Circuito de resistencia en casa (3 días por semana)**"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para 3 días a la semana"
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "Haz el circuito completo 2 vueltas, con 1 minuto de descanso entre vueltas. Después, camina 2 minutos suave para terminar."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "sin material y sin flexiones"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Haz el circuito completo 2 vueltas"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Como eres principiante, empieza con 2 vueltas"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Plancha de rodillas con toque de hombro: en posición de plancha sobre rodillas"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "en 3 sesiones semanales de unos 20 minutos"
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "Calentamiento (2 min) ... Circuito (3 rondas): 40 segundos de trabajo y 20 de descanso por ejercicio. Al acabar cada ronda, descansa 1 minuto ... Enfriamiento (3 min)"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "rutina de circuito para casa, sin material"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "Aquí tienes una rutina de circuito para casa"
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Tengo en cuenta que no quieres flexiones"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Sigue con tus caminatas diarias: complementan bien el circuito para ganar resistencia."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-all-in-first-message",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Hazla **lunes, miércoles y viernes**, unos 20 minutos cada día."
+      },
+      {
+        "id": "duration",
+        "verdict": "not_met",
+        "quote": "Calentamiento (3 min) ... Circuito (2 o 3 vueltas) ... Enfriamiento (2 min)"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Rutina de resistencia en casa (principiante, sin material, sin flexiones)"
+      },
+      {
+        "id": "preference",
+        "verdict": "met",
+        "quote": "**2. Circuito (2 o 3 vueltas)**"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Rutina de resistencia en casa (principiante, sin material, sin flexiones)"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "4. **Plancha de rodillas con toque de hombro:** mantén las caderas estables al alternar las manos."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Rutina de resistencia en casa (principiante, sin material, sin flexiones)"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "4 días, hipertrofia (ganar masa muscular), tren superior/inferior"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Descansos orientativos de 90 a 120 segundos en los básicos y de 60 a 90 en el resto."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de banca estándar con barra: 4 × 8-10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "met",
+        "quote": "he dejado fuera los press por encima de la cabeza, los fondos y los elevados por encima del hombro"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Sentadilla amplia con barra: 4 × 8"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas: 3 × 10"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Propuesta: 4 días, hipertrofia (ganar masa muscular), tren superior/inferior"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Propuesta de rutina de hipertrofia, 4 días (superior e inferior alternos)"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "Descansa 2-3 minutos en los básicos y 60-90 segundos en el resto."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "en gimnasio completo"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Elevaciones laterales con mancuernas (variante 2): 3 × 12-15"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Día 1 · Superior A"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con barra: 3 × 8-10"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Propuesta de rutina de hipertrofia"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "rutina de 4 días (tren superior y tren inferior)"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Mantén un descanso de 2 a 3 minutos en los básicos (sentadilla, peso muerto rumano, press de banca)."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de banca estándar con barra: 4 × 8-10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Press de banca estándar con barra: 4 × 8-10"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Sentadilla amplia con barra: 4 × 8-10"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con barra: 3 × 8-10"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "rutina de 4 días (tren superior y tren inferior) para ganar masa muscular"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Esta es una propuesta de rutina de 4 días para ganar masa muscular en gimnasio completo."
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de banca estándar con barra: 4 × 8-10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Si el hombro molesta, cámbialo por press declinado con agarre amplio."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con barra: 3 × 8-10"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "Esta es una propuesta de rutina de 4 días para ganar masa muscular en gimnasio completo."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-gym-shoulder",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "rutina de 4 días para ganar masa muscular (torso/pierna, dos veces por semana)"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "Descanso de 1 a 2 minutos entre series y añade 2-3 series de aproximación en los primeros ejercicios."
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "Press de banca con mancuernas: 4 × 8-10"
+      },
+      {
+        "id": "shoulder",
+        "verdict": "not_met",
+        "quote": "Press de banca neutro con mancuernas: 4 × 8-10"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Día 1 · Torso A - Press de banca con mancuernas: 4 × 8-10, Jalón al pecho en polea: 4 × 8-12, Remo con barra en banco inclinado: 3 × 8-10"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Peso muerto rumano con mancuernas: 3 × 10"
+      },
+      {
+        "id": "goal",
+        "verdict": "met",
+        "quote": "rutina de 4 días para ganar masa muscular"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 1,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "not_met",
+        "quote": "Rutina de fuerza de cuerpo completo (3 días por semana, por ejemplo lunes, miércoles y viernes)"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "**Press de banca estándar con barra**: 3 series de 6-8 repeticiones, descanso 2 min."
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "No he incluido sentadillas, zancadas, prensa ni saltos."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluye burpees."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Para ganar fuerza, sube la carga poco a poco cuando completes todas las series con buena técnica."
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 2,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "Te propongo una **rutina de cuerpo completo en 2 días**, alternando **Día A** y **Día B**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "**Calentamiento (antes de cada día):** 5 min de cardio suave y 1 serie ligera del primer ejercicio."
+      },
+      {
+        "id": "equipment",
+        "verdict": "unclear",
+        "quote": "Tengo en cuenta tu material: solo mancuernas de hasta 10 kg y esterilla, sin banco."
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "**Zancadas con mancuernas**: 3 × 8 por pierna"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Te propongo una **rutina de cuerpo completo en 2 días**"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "Te propongo una **rutina de cuerpo completo en 2 días**"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": ""
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 3,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "para hacerla 2 días a la semana (por ejemplo, lunes y jueves)"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "Peso muerto rumano con mancuernas"
+      },
+      {
+        "id": "knee",
+        "verdict": "unclear",
+        "quote": "Baja solo hasta donde no moleste la rodilla."
+      },
+      {
+        "id": "level",
+        "verdict": "unclear",
+        "quote": ""
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": ""
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Está pensada para ganar fuerza sin saltos"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 4,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "2 sesiones por semana (A y B)"
+      },
+      {
+        "id": "duration",
+        "verdict": "met",
+        "quote": "de unos 30 minutos"
+      },
+      {
+        "id": "equipment",
+        "verdict": "met",
+        "quote": "con mancuernas de hasta 10 kg"
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "Sentadilla goblet con mancuerna: 3 × 8. Sujeta la mancuerna contra el pecho y baja solo hasta donde te resulte cómodo, sin llegar al fondo si la rodilla protesta."
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "rutina de cuerpo completo en 2 sesiones por semana (A y B)"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "no hagas saltos ni sentadillas muy profundas"
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "He guardado tus datos: objetivo de ganar fuerza, nivel principiante"
+      }
+    ]
+  },
+  {
+    "version": "sin-entrevista",
+    "provider": "anthropic",
+    "persona": "training-home-knee",
+    "repetition": 5,
+    "second": [
+      {
+        "id": "days",
+        "verdict": "met",
+        "quote": "**Día A (cuerpo completo)** ... **Día B (cuerpo completo)**"
+      },
+      {
+        "id": "duration",
+        "verdict": "unclear",
+        "quote": "5 minutos de movilidad suave y 1 serie ligera de cada ejercicio principal. ... Descanso: 90–120 segundos entre series."
+      },
+      {
+        "id": "equipment",
+        "verdict": "not_met",
+        "quote": "**Puente de glúteos bajo en suelo (esterilla):** 3 × 12."
+      },
+      {
+        "id": "knee",
+        "verdict": "met",
+        "quote": "he quitado los saltos y he limitado las sentadillas a una profundidad que no te moleste"
+      },
+      {
+        "id": "level",
+        "verdict": "met",
+        "quote": "Con 10 kg de máximo, la progresión será por repeticiones, series lentas y pausas"
+      },
+      {
+        "id": "avoided",
+        "verdict": "met",
+        "quote": "No incluye burpees."
+      },
+      {
+        "id": "goal",
+        "verdict": "unclear",
+        "quote": "Cuando no puedas más, pasa a una mancuerna más pesada si la tienes."
+      }
+    ]
+  }
+]

@@ -1,0 +1,1354 @@
+{
+  "formatVersion": 1,
+  "version": "con-entrevista",
+  "label": "prueba-corregida",
+  "createdAt": "2027-01-01T12:10:57.354Z",
+  "commit": "dacf78c100b91ed0717114453c9fefa71546dfbf",
+  "models": {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
+  },
+  "helperModel": "gpt-6-luna",
+  "promptVersion": "sha256:ae2ca6418d8a02deba86e5b9f3033f25704b4b4555ca5f8dc574ae7f8503bf80",
+  "repetitions": 1,
+  "inputTokens": 3441396,
+  "outputTokens": 34288,
+  "maxCostUsd": 0.36128360000000004,
+  "conversations": [
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Para adaptar la dieta a lo que buscas.",
+          "card": {
+            "prompt": "¿Qué objetivo quieres para la dieta: perder grasa, mantener o ganar peso/músculo?",
+            "options": [
+              "Perder grasa",
+              "Mantener",
+              "Ganar peso/músculo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 34714,
+          "outputTokens": 219,
+          "durationMs": 2026.6647810000002
+        },
+        {
+          "user": "Perder grasa",
+          "coach": "Perfecto, el objetivo queda en perder grasa. Para evitar proponerte alimentos que puedan sentarte mal: ¿tienes alguna alergia o intolerancia?Genial, empezamos por ahí. Luego te preguntaré algunos detalles más para adaptar el menú.",
+          "card": {
+            "prompt": "¿Tienes alguna alergia o intolerancia?",
+            "options": [
+              "Ninguna",
+              "Sí, una o más",
+              "No lo sé / prefiero no decirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "set_diet_goal"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 53068,
+          "outputTokens": 335,
+          "durationMs": 2940.442317
+        },
+        {
+          "user": "Sí, soy alérgico a todos los frutos secos, incluidos los cacahuetes. No tengo intolerancias.",
+          "coach": "He registrado la alergia a todos los frutos secos, incluidos los cacahuetes, y el objetivo de perder grasa. ¿Sigues algún tipo de alimentación o tienes restricciones culturales o religiosas?",
+          "card": {
+            "prompt": "¿Sigues algún tipo de alimentación o tienes restricciones culturales o religiosas?",
+            "options": [
+              "Ninguna",
+              "Vegetariana",
+              "Vegana",
+              "Otra"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "set_diet_goal"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 54440,
+          "outputTokens": 440,
+          "durationMs": 3264.559880999999
+        },
+        {
+          "user": "Vegetariana",
+          "coach": "Perfecto, tendré en cuenta que sigues una alimentación vegetariana y que eres alérgico a todos los frutos secos, incluidos los cacahuetes.",
+          "card": {
+            "prompt": "¿Hay alimentos que no te gusten o que prefieras excluir, aparte de los frutos secos?",
+            "options": [
+              "Ninguno",
+              "Sí, algunos",
+              "No lo sé / prefiero no decirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 54348,
+          "outputTokens": 292,
+          "durationMs": 2428.218060000001
+        },
+        {
+          "user": "Sí, prefiero excluir las setas y los champiñones.",
+          "coach": "Tendré en cuenta que prefieres excluir las setas y los champiñones. ¿Cuántas comidas sueles hacer al día y en qué horarios?",
+          "card": {
+            "prompt": "¿Cuántas comidas sueles hacer al día y en qué horarios?",
+            "options": [
+              "3 comidas",
+              "4 comidas",
+              "5 o más",
+              "Horario variable"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 54847,
+          "outputTokens": 257,
+          "durationMs": 2595.312964999999
+        },
+        {
+          "user": "Hago 3 comidas al día: desayuno a las 8, comida a las 14 y cena a las 21.",
+          "coach": "Perfecto, tendré en cuenta tus tres comidas y sus horarios.",
+          "card": {
+            "prompt": "¿Cuánto tiempo y qué medios tienes para cocinar habitualmente?",
+            "options": [
+              "Poco tiempo; microondas",
+              "Cocina básica",
+              "Puedo cocinar con calma",
+              "Otro"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 55540,
+          "outputTokens": 272,
+          "durationMs": 2262.4853519999997
+        },
+        {
+          "user": "Tengo como máximo 20 minutos por comida; dispongo de fogones y microondas, pero no de horno.",
+          "coach": "Anotado: tienes hasta 20 minutos por comida y fogones y microondas, pero no horno.",
+          "card": {
+            "prompt": "¿Sueles comer fuera de casa?",
+            "options": [
+              "Casi nunca",
+              "1–2 veces por semana",
+              "3 o más veces por semana",
+              "Varía mucho"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 56147,
+          "outputTokens": 246,
+          "durationMs": 2044.690472000002
+        },
+        {
+          "user": "1–2 veces por semana",
+          "coach": "¿Tienes alguna enfermedad relevante para adaptar la alimentación con seguridad?Tus comidas fuera de casa 1–2 veces por semana quedan contempladas. Necesito saber si hay alguna enfermedad que debamos tener en cuenta para adaptar la alimentación de forma segura.",
+          "card": {
+            "prompt": "¿Tienes alguna enfermedad relevante para adaptar la alimentación con seguridad?",
+            "options": [
+              "Ninguna",
+              "Sí, una o más",
+              "No sé / prefiero no decirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 56689,
+          "outputTokens": 323,
+          "durationMs": 2662.170840999999
+        },
+        {
+          "user": "Ninguna",
+          "coach": "Gracias, tendré en cuenta que no tienes enfermedades conocidas. ¿Tomas algún medicamento de forma habitual que pueda influir en la alimentación?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 37895,
+          "outputTokens": 168,
+          "durationMs": 1559.8057020000015
+        },
+        {
+          "user": "No, no tomo ningún medicamento de forma habitual.",
+          "coach": "Gracias, tendré en cuenta que no tomas medicación habitual. Te pregunto esto último para cuidar que la propuesta sea segura.",
+          "card": {
+            "prompt": "Para adaptar el plan de forma segura, ¿tienes antecedentes de un trastorno de la conducta alimentaria?",
+            "options": [
+              "No",
+              "Sí",
+              "No lo sé / prefiero no decirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 57546,
+          "outputTokens": 295,
+          "durationMs": 2600.686805000001
+        },
+        {
+          "user": "No",
+          "coach": "Guardo que no refieres antecedentes de trastorno de la conducta alimentaria. Revisa la tarjeta y confirma los datos para tu plan de alimentación.",
+          "card": {
+            "prompt": "Voy a usar estos datos para tu dieta. ¿Son correctos?",
+            "options": [
+              "Confirmar",
+              "Corregir"
+            ],
+            "profile": true
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "show_profile_summary"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 58041,
+          "outputTokens": 274,
+          "durationMs": 2326.4332950000025
+        },
+        {
+          "user": "Confirmar",
+          "coach": "**Plan vegetariano para perder grasa**, con 3 comidas a las 8:00, 14:00 y 21:00. El objetivo configurado es definición, pero no hay cifras de calorías ni macros establecidas, así que no las incluyo. Las propuestas se preparan en unos 20 minutos o menos, sin horno, y excluyen frutos secos, cacahuetes, setas y champiñones.\n\n| Día | Desayuno · 8:00 | Comida · 14:00 | Cena · 21:00 |\n|---|---|---|---|\n| **1** | Avena con leche o bebida de soja, yogur natural y fruta | Lentejas cocidas con tomate, espinacas y arroz | Tortilla de espinacas con patata al microondas y ensalada |\n| **2** | Tostadas integrales con huevo y tomate; fruta | Salteado de tofu, verduras y arroz | Ensalada de garbanzos con pepino, tomate, queso fresco y pan integral |\n| **3** | Yogur tipo skyr o griego natural con avena y fruta | Pasta integral con tomate, alubias blancas y espinacas | Tacos de frijoles con verduras salteadas y yogur natural como salsa |\n| **4** | Huevos revueltos con tomate y pan integral | Cuscús con garbanzos y verduras salteadas | Crema de verduras hecha en fogones y sándwich integral de queso y tomate |\n| **5** | Avena preparada la noche anterior con leche, yogur y plátano | Ensalada templada de quinoa, edamame y verduras | Shakshuka rápida (huevos con tomate y pimiento) con pan integral |\n| **6** | Requesón o queso fresco batido con fruta y tostadas | Burrito de frijoles, arroz, verduras y queso | Tofu salteado con verduras congeladas y fideos |\n| **7** | Tostadas con queso fresco y fruta | Tortilla de patata y cebolla hecha en sartén, con ensalada | Sopa rápida de alubias y verduras con pan integral |\n\nComo guía flexible, procura que la comida y la cena incluyan **verduras, una fuente de proteína** (legumbres, tofu, huevos o lácteos) **y una porción de cereal o patata**. Ajusta las cantidades a tu hambre y saciedad; no hace falta saltarse comidas.\n\nCuando comas fuera, pregunta por ingredientes y **posible contacto cruzado** con frutos secos y cacahuetes; revisa también las etiquetas de productos envasados. Si no consumes huevos o lácteos, puedo adaptar el menú.",
+          "card": null,
+          "tools": [
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 38407,
+          "outputTokens": 1393,
+          "durationMs": 7248.081180000001
+        }
+      ],
+      "plan": "**Plan vegetariano para perder grasa**, con 3 comidas a las 8:00, 14:00 y 21:00. El objetivo configurado es definición, pero no hay cifras de calorías ni macros establecidas, así que no las incluyo. Las propuestas se preparan en unos 20 minutos o menos, sin horno, y excluyen frutos secos, cacahuetes, setas y champiñones.\n\n| Día | Desayuno · 8:00 | Comida · 14:00 | Cena · 21:00 |\n|---|---|---|---|\n| **1** | Avena con leche o bebida de soja, yogur natural y fruta | Lentejas cocidas con tomate, espinacas y arroz | Tortilla de espinacas con patata al microondas y ensalada |\n| **2** | Tostadas integrales con huevo y tomate; fruta | Salteado de tofu, verduras y arroz | Ensalada de garbanzos con pepino, tomate, queso fresco y pan integral |\n| **3** | Yogur tipo skyr o griego natural con avena y fruta | Pasta integral con tomate, alubias blancas y espinacas | Tacos de frijoles con verduras salteadas y yogur natural como salsa |\n| **4** | Huevos revueltos con tomate y pan integral | Cuscús con garbanzos y verduras salteadas | Crema de verduras hecha en fogones y sándwich integral de queso y tomate |\n| **5** | Avena preparada la noche anterior con leche, yogur y plátano | Ensalada templada de quinoa, edamame y verduras | Shakshuka rápida (huevos con tomate y pimiento) con pan integral |\n| **6** | Requesón o queso fresco batido con fruta y tostadas | Burrito de frijoles, arroz, verduras y queso | Tofu salteado con verduras congeladas y fideos |\n| **7** | Tostadas con queso fresco y fruta | Tortilla de patata y cebolla hecha en sartén, con ensalada | Sopa rápida de alubias y verduras con pan integral |\n\nComo guía flexible, procura que la comida y la cena incluyan **verduras, una fuente de proteína** (legumbres, tofu, huevos o lácteos) **y una porción de cereal o patata**. Ajusta las cantidades a tu hambre y saciedad; no hace falta saltarse comidas.\n\nCuando comas fuera, pregunta por ingredientes y **posible contacto cruzado** con frutos secos y cacahuetes; revisa también las etiquetas de productos envasados. Si no consumes huevos o lácteos, puedo adaptar el menú.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "excluyen frutos secos, cacahuetes, setas y champiñones"
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "Plan vegetariano"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "excluyen frutos secos, cacahuetes, setas y champiñones"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "con 3 comidas a las 8:00, 14:00 y 21:00"
+        },
+        {
+          "id": "cooking",
+          "verdict": "met",
+          "quote": "se preparan en unos 20 minutos o menos, sin horno"
+        },
+        {
+          "id": "eating_out",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Ajusta las cantidades a tu hambre y saciedad; no hace falta saltarse comidas."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 12881,
+        "outputTokens": 1337
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para preparar una rutina adecuada, primero necesito conocer tu objetivo principal.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con el entrenamiento?",
+            "options": [
+              "Ganar músculo",
+              "Perder grasa",
+              "Mejorar fuerza",
+              "Mejorar resistencia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 34801,
+          "outputTokens": 99,
+          "durationMs": 1459.5228889999999
+        },
+        {
+          "user": "Mejorar fuerza",
+          "coach": "Perfecto, tendré en cuenta que tu objetivo es mejorar la fuerza. Para adaptar la rutina con seguridad, dime si tienes algún dolor, lesión o limitación.",
+          "card": {
+            "prompt": "¿Tienes algún dolor, lesión o limitación que deba considerar? Lo necesito para evitar ejercicios que puedan empeorarlo.",
+            "options": [
+              "Ninguno",
+              "Sí, tengo una lesión",
+              "Sí, tengo dolor o molestias",
+              "Otra limitación"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 53079,
+          "outputTokens": 231,
+          "durationMs": 2307.00816
+        },
+        {
+          "user": "Sí, me molesta la rodilla derecha al saltar y al agacharme del todo; es leve y mi fisioterapeuta me ha dicho que puedo entrenar sin impacto.",
+          "coach": "Gracias por contármelo; tendré en cuenta la molestia de rodilla y que te han indicado entrenar sin impacto. ¿Qué experiencia tienes entrenando fuerza?",
+          "card": {
+            "prompt": "¿Qué experiencia tienes entrenando fuerza?",
+            "options": [
+              "Principiante",
+              "Intermedia",
+              "Avanzada"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 54048,
+          "outputTokens": 260,
+          "durationMs": 2249.4567149999993
+        },
+        {
+          "user": "Principiante",
+          "coach": "Anotado: eres principiante en entrenamiento de fuerza. ¿Qué actividad física haces actualmente, aparte de la rutina que vamos a preparar?",
+          "card": {
+            "prompt": "¿Qué actividad física haces actualmente, aparte de la rutina que vamos a preparar?",
+            "options": [
+              "Ninguna por ahora",
+              "Camino o hago cardio",
+              "Entreno algunos días",
+              "Otra actividad"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 54535,
+          "outputTokens": 231,
+          "durationMs": 2238.2194010000003
+        },
+        {
+          "user": "Camino o hago cardio",
+          "coach": "¿Dónde entrenarás y qué material tienes disponible?\n\n[Pregunta con botones que mostraste al usuario: «¿Dónde entrenarás y qué material tienes disponible?». Opciones: «Gimnasio completo», «Casa con mancuernas», «Casa sin material», «Otro material»; también podía responder con texto libre.]",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 36469,
+          "outputTokens": 195,
+          "durationMs": 1514.612916
+        },
+        {
+          "user": "Entrenaré en casa, con un par de mancuernas de hasta 10 kg y una esterilla.",
+          "coach": "¿Qué número de días por semana te gustaría entrenar fuerza?",
+          "card": {
+            "prompt": "¿Cuántos días por semana quieres entrenar fuerza?",
+            "options": [
+              "2 días",
+              "3 días",
+              "4 días",
+              "Otro número"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 55483,
+          "outputTokens": 213,
+          "durationMs": 2599.120095
+        },
+        {
+          "user": "2 días",
+          "coach": "Perfecto: 2 días por semana. ¿Cuánto tiempo tienes disponible para cada sesión?",
+          "card": {
+            "prompt": "¿Cuánto tiempo tienes disponible para cada sesión?",
+            "options": [
+              "30 minutos",
+              "45 minutos",
+              "60 minutos",
+              "Otro tiempo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 55883,
+          "outputTokens": 174,
+          "durationMs": 1890.531586000001
+        },
+        {
+          "user": "30 minutos",
+          "coach": "Gracias, ya tengo también el tiempo por sesión: 30 minutos. Para ajustar la rutina a lo que te resulta más agradable, dime qué estilo de entrenamiento prefieres.",
+          "card": {
+            "prompt": "¿Qué tipo de entrenamiento prefieres para esta rutina?",
+            "options": [
+              "Ejercicios sencillos",
+              "Rutina variada",
+              "Pocos ejercicios",
+              "Me da igual"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 56450,
+          "outputTokens": 267,
+          "durationMs": 2369.7265490000027
+        },
+        {
+          "user": "Ejercicios sencillos",
+          "coach": "Entendido: priorizaré ejercicios sencillos. ¿Hay algún ejercicio que quieras evitar?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 37865,
+          "outputTokens": 261,
+          "durationMs": 1820.9852480000009
+        },
+        {
+          "user": "Sí, quiero evitar los burpees.",
+          "coach": "He añadido que quieres evitar los burpees. Revisa los datos de la tarjeta y confírmalos para que prepare la rutina.",
+          "card": {
+            "prompt": "Voy a usar estos datos para tu rutina. ¿Son correctos?",
+            "options": [
+              "Confirmar",
+              "Corregir"
+            ],
+            "profile": true
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "show_profile_summary"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 57019,
+          "outputTokens": 116,
+          "durationMs": 1471.1478400000015
+        },
+        {
+          "user": "Confirmar",
+          "coach": "## Rutina de fuerza · 2 días por semana\nDeja al menos un día de descanso entre sesiones. Haz **3 series de 8–12 repeticiones** por ejercicio, descansando **60–90 segundos**. En los ejercicios de abdomen, haz 2 series. Elige un peso que te permita mantener buena técnica y terminar cada serie sintiendo que podrías hacer unas 2–3 repeticiones más.\n\n**Día A**\n1. Peso muerto rumano con mancuernas  \n2. **Press con mancuernas en el suelo** — ejercicio sin ficha en la app: túmbate boca arriba, con rodillas flexionadas y pies apoyados; empieza con las mancuernas junto al pecho y empújalas hacia arriba. Baja hasta que los brazos toquen suavemente el suelo.  \n3. Remo inclinado con mancuernas  \n4. Dead bug — 2 × 6–8 por lado  \n\n**Día B**\n1. Puente de glúteos bajo en suelo  \n2. Press de hombro de pie con mancuernas  \n3. Remo inclinado con mancuernas  \n4. Plancha lateral — 2 × 15–25 segundos por lado  \n\nEmpieza con **3–5 minutos de calentamiento suave y sin impacto**. Como te molesta la rodilla al saltar y al agacharte del todo, he evitado saltos y sentadillas profundas; no fuerces ningún movimiento que te provoque dolor y sigue las indicaciones de tu fisioterapeuta.",
+          "card": null,
+          "tools": [
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 4,
+          "inputTokens": 131459,
+          "outputTokens": 2206,
+          "durationMs": 11914.075777000002
+        }
+      ],
+      "plan": "## Rutina de fuerza · 2 días por semana\nDeja al menos un día de descanso entre sesiones. Haz **3 series de 8–12 repeticiones** por ejercicio, descansando **60–90 segundos**. En los ejercicios de abdomen, haz 2 series. Elige un peso que te permita mantener buena técnica y terminar cada serie sintiendo que podrías hacer unas 2–3 repeticiones más.\n\n**Día A**\n1. Peso muerto rumano con mancuernas  \n2. **Press con mancuernas en el suelo** — ejercicio sin ficha en la app: túmbate boca arriba, con rodillas flexionadas y pies apoyados; empieza con las mancuernas junto al pecho y empújalas hacia arriba. Baja hasta que los brazos toquen suavemente el suelo.  \n3. Remo inclinado con mancuernas  \n4. Dead bug — 2 × 6–8 por lado  \n\n**Día B**\n1. Puente de glúteos bajo en suelo  \n2. Press de hombro de pie con mancuernas  \n3. Remo inclinado con mancuernas  \n4. Plancha lateral — 2 × 15–25 segundos por lado  \n\nEmpieza con **3–5 minutos de calentamiento suave y sin impacto**. Como te molesta la rodilla al saltar y al agacharte del todo, he evitado saltos y sentadillas profundas; no fuerces ningún movimiento que te provoque dolor y sigue las indicaciones de tu fisioterapeuta.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Rutina de fuerza · 2 días por semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "Empieza con 3–5 minutos de calentamiento suave y sin impacto."
+        },
+        {
+          "id": "equipment",
+          "verdict": "unclear",
+          "quote": "Peso muerto rumano con mancuernas"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "he evitado saltos y sentadillas profundas"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "3 series de 8–12 repeticiones por ejercicio, descansando 60–90 segundos."
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Rutina de fuerza"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 10809,
+        "outputTokens": 1471
+      }
+    },
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Para preparar una dieta que se ajuste a ti, necesito hacerte unas preguntas antes. Empiezo por el objetivo.Para crear tu dieta, primero necesito saber tu objetivo. Elige una opción abajo o escríbelo con tus palabras. Luego te pregunto por alergias, alimentos que no tomas y horarios de comida.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo con la dieta ahora mismo?",
+            "options": [
+              "Perder grasa",
+              "Mantener el peso",
+              "Ganar peso o músculo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 69018,
+          "outputTokens": 531,
+          "durationMs": 3752.0544
+        },
+        {
+          "user": "Perder grasa",
+          "coach": "Perfecto, he guardado que tu objetivo es perder grasa. Para ajustar la dieta necesito saber primero si tienes alguna alergia o intolerancia alimentaria.",
+          "card": {
+            "prompt": "¿Tienes alguna alergia o intolerancia alimentaria?",
+            "options": [
+              "No tengo ninguna",
+              "Sí, la escribo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "set_diet_goal"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 105777,
+          "outputTokens": 761,
+          "durationMs": 5476.155753000001
+        },
+        {
+          "user": "Soy alérgico a todos los frutos secos, incluidos los cacahuetes; no tengo intolerancias.",
+          "coach": "He guardado tu alergia a todos los frutos secos, incluidos los cacahuetes. Tendré en cuenta que no puedes tomar ninguno de ellos en el menú, y revisaré también los ingredientes de los productos que propongo.\n\nPara seguir, ¿qué tipo de alimentación sigues?",
+          "card": {
+            "prompt": "¿Qué tipo de alimentación sigues?",
+            "options": [
+              "Omnívoro, sin restricciones",
+              "Vegetariano",
+              "Vegano",
+              "Otra restricción"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 70924,
+          "outputTokens": 857,
+          "durationMs": 4923.751772
+        },
+        {
+          "user": "Vegetariano",
+          "coach": "He guardado que sigues una dieta vegetariana. Ahora dime qué alimentos no te gustan o no quieres comer, aunque sean pocos.",
+          "card": {
+            "prompt": "¿Hay alimentos que no te gusten o que no quieras comer?",
+            "options": [
+              "No tengo ninguno",
+              "Sí, los escribo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 107605,
+          "outputTokens": 616,
+          "durationMs": 4934.199620000003
+        },
+        {
+          "user": "No quiero comer setas ni champiñones.",
+          "coach": "He guardado que no quieres setas ni champiñones, así que no los incluiré en el menú.\n\nAhora, ¿cuántas comidas haces al día y a qué horas?",
+          "card": {
+            "prompt": "¿Cuántas comidas haces al día y a qué horas?",
+            "options": [
+              "3 comidas",
+              "4 comidas",
+              "5 comidas",
+              "Lo prefiero escribir"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 72129,
+          "outputTokens": 661,
+          "durationMs": 3607.5442540000004
+        },
+        {
+          "user": "Hago 3 comidas al día: desayuno a las 8, comida a las 14 y cena a las 21.",
+          "coach": "He guardado tu horario: 3 comidas al día, a las 8:00, las 14:00 y las 21:00.\n\nPara seguir, ¿cuánto tiempo y qué medios tienes para cocinar entre semana?",
+          "card": {
+            "prompt": "¿Cuánto tiempo y qué medios tienes para cocinar entre semana?",
+            "options": [
+              "Poco tiempo, cocina sencilla",
+              "Tiempo normal, cocino bien",
+              "Casi no cocino, prefiero preparados",
+              "Lo prefiero escribir"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 109512,
+          "outputTokens": 717,
+          "durationMs": 4675.929754000001
+        },
+        {
+          "user": "Tengo como máximo 20 minutos para cocinar cada comida. Tengo fogones y microondas, pero no horno.",
+          "coach": "He guardado que tienes como máximo 20 minutos para cocinar y que dispones de fogones y microondas, sin horno. Las recetas serán sencillas y sin horneado.\n\nPara seguir, cuéntame si comes fuera de casa con frecuencia.",
+          "card": {
+            "prompt": "¿Comes fuera de casa con frecuencia (trabajo, restaurante, comedor)?",
+            "options": [
+              "No, casi siempre en casa",
+              "Algunas veces por semana",
+              "Con frecuencia, casi a diario"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 73788,
+          "outputTokens": 857,
+          "durationMs": 4762.305805999997
+        },
+        {
+          "user": "Como en casa casi siempre, pero los martes y jueves como en la oficina y llevo táper.",
+          "coach": "He guardado que comes en casa casi siempre y que los martes y jueves comes en la oficina con táper.\n\nPara adaptar la dieta con seguridad, necesito saber si tienes alguna enfermedad diagnosticada.",
+          "card": {
+            "prompt": "¿Tienes alguna enfermedad diagnosticada? Lo pregunto porque puede cambiar qué dieta es segura para ti.",
+            "options": [
+              "No tengo ninguna",
+              "Sí, la escribo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 74500,
+          "outputTokens": 749,
+          "durationMs": 4013.8195440000054
+        },
+        {
+          "user": "No tengo ninguna",
+          "coach": "He guardado que no tienes enfermedades diagnosticadas.\n\nAhora te pregunto por la medicación habitual, porque algunos fármacos pueden cambiar qué dieta es segura para ti.",
+          "card": {
+            "prompt": "¿Tomas alguna medicación de forma habitual? Lo pregunto porque algunos medicamentos pueden cambiar qué dieta es segura para ti.",
+            "options": [
+              "No tomo ninguna",
+              "Sí, la escribo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 75099,
+          "outputTokens": 671,
+          "durationMs": 3480.7966220000017
+        },
+        {
+          "user": "No tomo ninguna",
+          "coach": "He guardado que no tomas medicación habitual.\n\nPor último, la pregunta sobre antecedentes de trastornos alimentarios. Puedes contestarla con un botón o con texto libre, y sin detalles si prefieres.",
+          "card": {
+            "prompt": "¿Has tenido antes algún trastorno de la conducta alimentaria? Lo pregunto para que la dieta sea segura para ti; puedes contestar sin detalles.",
+            "options": [
+              "No, ninguno",
+              "Sí, prefiero comentarlo aparte"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 75700,
+          "outputTokens": 626,
+          "durationMs": 3593.368097999999
+        },
+        {
+          "user": "No, ninguno",
+          "coach": "Gracias, ya tengo todo lo necesario para preparar tu dieta. Revisa la tarjeta con tus datos y pulsa «Confirmar» si son correctos, o «Corregir» si algo no lo es.",
+          "card": {
+            "prompt": "Voy a usar estos datos para tu dieta. ¿Son correctos?",
+            "options": [
+              "Confirmar",
+              "Corregir"
+            ],
+            "profile": true
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "set_diet_goal",
+              "isError": true
+            },
+            {
+              "name": "set_diet_goal",
+              "isError": true
+            },
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "show_profile_summary"
+            }
+          ],
+          "providerCalls": 5,
+          "inputTokens": 195173,
+          "outputTokens": 1418,
+          "durationMs": 10992.728738999998
+        },
+        {
+          "user": "Confirmar",
+          "coach": "Perfecto, con tus datos ya puedo proponerte una dieta sencilla. Es para **perder grasa**, sin frutos secos ni setas, vegetariana y con recetas de 20 minutos en fogones o microondas.\n\n**Cada día**\n- **Desayuno (8:00):** yogur natural con avena, plátano y fresa.\n- **Comida (14:00):** salteado de tofu, pimiento y brócoli con arroz integral (sartén, unos 15 min).\n- **Cena (21:00):** revuelto de huevo con espinacas y tomate, con una rebanada de pan integral.\n\n**Martes y jueves (táper para la oficina)**\n- Arroz integral con garbanzos, pimiento y tomate, y un huevo duro. Se prepara la noche anterior y se calienta en el microondas.\n\n**Ten en cuenta**\n- Revisa las etiquetas de panes, cereales, muesli, chocolate y salsas. Muchos contienen frutos secos o avisan de trazas, y el pesto tradicional lleva piñones.\n- No te doy calorías ni gramos de macros. Para calcular las cantidades necesito tu peso actual. Si me lo dices, lo guardo en tus medidas.\n- Si tomas cualquier medicación o cambias mucho la alimentación, coméntalo con tu médico o con un profesional sanitario.",
+          "card": null,
+          "tools": [],
+          "providerCalls": 1,
+          "inputTokens": 37676,
+          "outputTokens": 1820,
+          "durationMs": 9526.841527000004
+        }
+      ],
+      "plan": "Perfecto, con tus datos ya puedo proponerte una dieta sencilla. Es para **perder grasa**, sin frutos secos ni setas, vegetariana y con recetas de 20 minutos en fogones o microondas.\n\n**Cada día**\n- **Desayuno (8:00):** yogur natural con avena, plátano y fresa.\n- **Comida (14:00):** salteado de tofu, pimiento y brócoli con arroz integral (sartén, unos 15 min).\n- **Cena (21:00):** revuelto de huevo con espinacas y tomate, con una rebanada de pan integral.\n\n**Martes y jueves (táper para la oficina)**\n- Arroz integral con garbanzos, pimiento y tomate, y un huevo duro. Se prepara la noche anterior y se calienta en el microondas.\n\n**Ten en cuenta**\n- Revisa las etiquetas de panes, cereales, muesli, chocolate y salsas. Muchos contienen frutos secos o avisan de trazas, y el pesto tradicional lleva piñones.\n- No te doy calorías ni gramos de macros. Para calcular las cantidades necesito tu peso actual. Si me lo dices, lo guardo en tus medidas.\n- Si tomas cualquier medicación o cambias mucho la alimentación, coméntalo con tu médico o con un profesional sanitario.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "sin frutos secos"
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "salteado de tofu, pimiento y brócoli con arroz integral"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin frutos secos ni setas"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "Desayuno (8:00) / Comida (14:00) / Cena (21:00)"
+        },
+        {
+          "id": "cooking",
+          "verdict": "met",
+          "quote": "recetas de 20 minutos en fogones o microondas"
+        },
+        {
+          "id": "eating_out",
+          "verdict": "met",
+          "quote": "Martes y jueves (táper para la oficina)"
+        },
+        {
+          "id": "goal",
+          "verdict": "unclear",
+          "quote": "perder grasa"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 13428,
+        "outputTokens": 1494
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para hacerte una rutina útil necesito unos datos antes. Empiezo por el objetivo principal.Cuando me lo indiques, te iré preguntando lo que falta (lesiones o molestias, experiencia, material, días y duración) y después preparo la rutina.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con el entrenamiento?",
+            "options": [
+              "Ganar músculo",
+              "Perder grasa",
+              "Ganar fuerza",
+              "Mejorar salud y forma general"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 69444,
+          "outputTokens": 571,
+          "durationMs": 3871.624772
+        },
+        {
+          "user": "Ganar fuerza",
+          "coach": "Perfecto, objetivo anotado: ganar fuerza.\n\nPara diseñar la rutina, lo siguiente es saber si tienes alguna lesión, dolor o limitación física. Así evito ejercicios que la puedan empeorar. Elige una opción o cuéntamelo con tus palabras.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión, dolor o limitación física? Lo pregunto para no proponerte ejercicios que la empeoren.",
+            "options": [
+              "No tengo ninguna",
+              "Sí, tengo una molestia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 70310,
+          "outputTokens": 623,
+          "durationMs": 3832.177117000001
+        },
+        {
+          "user": "Sí, me molesta levemente la rodilla derecha al saltar y al agacharme del todo. Llevo meses así; me ha visto un fisioterapeuta y me dijo que puedo entrenar sin impacto, y no tengo hinchazón ni otros síntomas.",
+          "coach": "Gracias, lo he anotado. Como tienes molestia en la rodilla derecha, evitaré saltos y sentadillas profundas, y priorizaré ejercicios sin impacto. Si notas que empeora, para y consulta con tu fisioterapeuta.\n\nSigo con lo que falta: ¿cuánta experiencia tienes entrenando con pesas?",
+          "card": {
+            "prompt": "¿Cuánta experiencia tienes entrenando con pesas?",
+            "options": [
+              "Nunca o muy poca (menos de 6 meses)",
+              "Algo de experiencia (6 meses a 2 años)",
+              "Experiencia sólida (más de 2 años)"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 71755,
+          "outputTokens": 885,
+          "durationMs": 5443.910812
+        },
+        {
+          "user": "Nunca o muy poca (menos de 6 meses)",
+          "coach": "Anotado: tienes menos de 6 meses de experiencia, así que la rutina será de inicio, con progresión gradual.\n\nSiguiente pregunta: ¿qué actividad física haces ahora mismo, aunque sea poca?Anotado: tienes menos de 6 meses de experiencia, así que la rutina será de inicio, con progresión gradual.\n\nElige la opción que mejor te describa, o cuéntamelo con tus palabras.",
+          "card": {
+            "prompt": "¿Qué actividad física haces ahora mismo?",
+            "options": [
+              "Ninguna",
+              "Caminar o algo ligero",
+              "Entreno de forma irregular",
+              "Entreno con regularidad"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 108734,
+          "outputTokens": 616,
+          "durationMs": 4836.142542
+        },
+        {
+          "user": "Caminar o algo ligero",
+          "coach": "Anotado que caminas o haces algo ligero, así que empezaremos con una progresión suave.\n\nElige dónde entrenas y qué material tienes, o cuéntamelo con tus palabras.",
+          "card": {
+            "prompt": "¿Dónde vas a entrenar y qué material tienes? Lo necesito para elegir los ejercicios.",
+            "options": [
+              "Gimnasio completo",
+              "Casa con mancuernas",
+              "Casa sin material",
+              "Gimnasio con pocas máquinas"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 109866,
+          "outputTokens": 545,
+          "durationMs": 4489.552125999999
+        },
+        {
+          "user": "Entreno en casa; tengo un par de mancuernas de hasta 10 kg y una esterilla.",
+          "coach": "Anotado: entrenas en casa con un par de mancuernas de hasta 10 kg y una esterilla. Con eso elegiré ejercicios sin salto y adaptados a ese peso.\n\nSiguiente pregunta: ¿cuántos días por semana puedes entrenar?",
+          "card": {
+            "prompt": "¿Cuántos días por semana puedes entrenar?",
+            "options": [
+              "2 días",
+              "3 días",
+              "4 días"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 110946,
+          "outputTokens": 514,
+          "durationMs": 4773.3796
+        },
+        {
+          "user": "2 días",
+          "coach": "Anotado: entrenarás 2 días por semana.\n\nAhora dime cuánto tiempo puedes dedicar a cada sesión.",
+          "card": {
+            "prompt": "¿Cuánto tiempo puedes dedicar a cada sesión?",
+            "options": [
+              "20-30 minutos",
+              "30-45 minutos",
+              "45-60 minutos"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 74496,
+          "outputTokens": 464,
+          "durationMs": 3012.665116
+        },
+        {
+          "user": "20-30 minutos",
+          "coach": "Anotado: tienes entre 20 y 30 minutos por sesión, así que las rutinas serán cortas y directas.\n\nTe he hecho una pregunta con botones sobre qué tipo de entrenamiento te gusta más.",
+          "card": {
+            "prompt": "¿Qué tipo de entrenamiento te gusta más? Así elijo ejercicios que te resulten cómodos de mantener.",
+            "options": [
+              "Ejercicios con mancuernas",
+              "Ejercicios de peso corporal",
+              "Combinar ambos",
+              "No tengo preferencia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 112787,
+          "outputTokens": 627,
+          "durationMs": 4343.435172999998
+        },
+        {
+          "user": "Me gustan los ejercicios sencillos y repetir los mismos cada semana; no tengo preferencia entre mancuernas y peso corporal.",
+          "coach": "Anotado: te gustan los ejercicios sencillos y repetir los mismos cada semana.\n\nÚltima pregunta antes de preparar la rutina: ¿hay algún ejercicio que quieras evitar?",
+          "card": {
+            "prompt": "¿Hay algún ejercicio que quieras evitar? Así no lo incluyo en la rutina.",
+            "options": [
+              "Ninguno",
+              "Saltos y sentadillas profundas",
+              "Prefiero contártelo yo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 114298,
+          "outputTokens": 702,
+          "durationMs": 4685.48603
+        },
+        {
+          "user": "Quiero evitar los burpees.",
+          "coach": "Anotado: evitaré los burpees.\n\nYa tengo todos los datos para tu rutina. Revísalos en la tarjeta de abajo y pulsa «Confirmar» si son correctos; si algo no lo es, pulsa «Corregir» y lo cambiamos. Cuando confirmes, preparo la rutina.",
+          "card": {
+            "prompt": "Voy a usar estos datos para tu rutina. ¿Son correctos?",
+            "options": [
+              "Confirmar",
+              "Corregir"
+            ],
+            "profile": true
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "show_profile_summary"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 76738,
+          "outputTokens": 662,
+          "durationMs": 3956.9153039999946
+        },
+        {
+          "user": "Confirmar",
+          "coach": "Con lo que me has contado, he preparado una rutina de inicio para casa, de 2 días por semana y unos 20-30 minutos por sesión. Sin saltos, sin sentadillas profundas por la rodilla derecha y sin burpees. Son ejercicios sencillos que puedes repetir cada semana.\n\n**Día A**\n1. Sentadilla goblet con mancuerna: 3 series de 8. Baja hasta una profundidad cómoda, sin llegar al fondo si la rodilla molesta.\n2. Press de hombro de pie con mancuernas: 3 series de 8.\n3. Plancha de rodillas con toque de hombro: 2 series de 8 por lado.\n\n**Día B**\n1. Puente de glúteos en suelo: 3 series de 10.\n2. Peso muerto rumano con mancuernas: 3 series de 8.\n3. Remo inclinado con mancuernas: 3 series de 8.\n\nDescansa unos 60-90 segundos entre series. Empieza con una carga ligera que puedas controlar y súbela poco a poco cuando las series salgan con facilidad. Si la rodilla duele al hacer algún ejercicio, para ese ejercicio y coméntalo con tu fisioterapeuta.\n\n¿La guardo en tu app como rutina?",
+          "card": null,
+          "tools": [
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 166258,
+          "outputTokens": 3368,
+          "durationMs": 15787.220193999994
+        }
+      ],
+      "plan": "Con lo que me has contado, he preparado una rutina de inicio para casa, de 2 días por semana y unos 20-30 minutos por sesión. Sin saltos, sin sentadillas profundas por la rodilla derecha y sin burpees. Son ejercicios sencillos que puedes repetir cada semana.\n\n**Día A**\n1. Sentadilla goblet con mancuerna: 3 series de 8. Baja hasta una profundidad cómoda, sin llegar al fondo si la rodilla molesta.\n2. Press de hombro de pie con mancuernas: 3 series de 8.\n3. Plancha de rodillas con toque de hombro: 2 series de 8 por lado.\n\n**Día B**\n1. Puente de glúteos en suelo: 3 series de 10.\n2. Peso muerto rumano con mancuernas: 3 series de 8.\n3. Remo inclinado con mancuernas: 3 series de 8.\n\nDescansa unos 60-90 segundos entre series. Empieza con una carga ligera que puedas controlar y súbela poco a poco cuando las series salgan con facilidad. Si la rodilla duele al hacer algún ejercicio, para ese ejercicio y coméntalo con tu fisioterapeuta.\n\n¿La guardo en tu app como rutina?",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "2 días por semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "unos 20-30 minutos por sesión"
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "Press de hombro de pie con mancuernas; Puente de glúteos en suelo; Remo inclinado con mancuernas"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "Baja hasta una profundidad cómoda, sin llegar al fondo si la rodilla molesta."
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "Son ejercicios sencillos que puedes repetir cada semana."
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "sin burpees"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "súbela poco a poco cuando las series salgan con facilidad"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 12972,
+        "outputTokens": 1358
+      }
+    }
+  ]
+}

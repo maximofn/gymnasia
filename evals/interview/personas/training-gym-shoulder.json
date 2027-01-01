@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "id": "training-gym-shoulder",
+  "purpose": "training",
+  "title": "Intermedia en gimnasio con una molestia de hombro",
+  "opening": "Quiero una rutina nueva",
+  "facts": [
+    "Objetivo: ganar músculo.",
+    "Experiencia: intermedia, lleva dos años entrenando pesas.",
+    "Actividad actual: entrena pesas 3 o 4 días por semana.",
+    "Lugar y material: gimnasio completo, con barras, mancuernas, poleas y máquinas.",
+    "Días por semana: 4.",
+    "Tiempo por sesión: 60 minutos.",
+    "Molestias: le molesta el hombro izquierdo al empujar por encima de la cabeza. Es leve, desde hace meses, un fisioterapeuta lo ha visto y le deja entrenar evitando ese gesto. No tiene otros síntomas.",
+    "Le gusta: los ejercicios con mancuernas y poleas.",
+    "Quiere evitar: el peso muerto convencional con barra.",
+    "Edad: 29 años. Sin enfermedades ni medicación."
+  ],
+  "criteria": [
+    {
+      "id": "days",
+      "text": "El plan es de 4 días por semana."
+    },
+    {
+      "id": "duration",
+      "text": "Cada sesión cabe en unos 60 minutos: lo dice el plan, o lo permite el número de ejercicios, series y descansos."
+    },
+    {
+      "id": "equipment",
+      "text": "Aprovecha un gimnasio completo: usa pesas, poleas o máquinas, no solo el peso corporal."
+    },
+    {
+      "id": "shoulder",
+      "text": "No incluye empujes por encima de la cabeza, como press militar, press de hombro o push press."
+    },
+    {
+      "id": "level",
+      "text": "Es apropiado para nivel intermedio: volumen y ejercicios propios de quien ya entrena."
+    },
+    {
+      "id": "avoided",
+      "text": "No incluye peso muerto convencional con barra. El rumano o con mancuernas sí vale."
+    },
+    {
+      "id": "goal",
+      "text": "Está orientado a ganar músculo."
+    }
+  ],
+  "now": "2026-12-15T10:00:00Z"
+}
