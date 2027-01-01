@@ -1,0 +1,538 @@
+{
+  "formatVersion": 1,
+  "version": "sin-entrevista",
+  "label": "prueba",
+  "createdAt": "2027-01-01T12:09:53.126Z",
+  "commit": "b35bcdc7479cb8f997344ea99f7425b938616b54",
+  "models": {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
+  },
+  "helperModel": "gpt-6-luna",
+  "promptVersion": "sha256:632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
+  "repetitions": 1,
+  "inputTokens": 888955,
+  "outputTokens": 16537,
+  "maxCostUsd": 0.097164,
+  "conversations": [
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "error",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Claro. ¿Qué buscas principalmente con la dieta?",
+          "card": {
+            "prompt": "¿Qué buscas principalmente con la dieta?",
+            "options": [
+              "Comer más equilibrado",
+              "Perder grasa",
+              "Ganar músculo",
+              "Otro objetivo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44613,
+          "outputTokens": 308,
+          "durationMs": 2287.997504
+        },
+        {
+          "user": "Perder grasa",
+          "coach": "Para orientarla de forma segura, primero necesito saber tu edad.",
+          "card": {
+            "prompt": "¿Qué edad tienes?",
+            "options": [
+              "Menos de 18",
+              "18–64",
+              "65 o más"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 29922,
+          "outputTokens": 235,
+          "durationMs": 1833.2351360000002
+        },
+        {
+          "user": "18–64",
+          "coach": "Antes de proponerte un plan, necesito comprobar si hay alguna condición de salud o medicación que pueda cambiar qué sería seguro para ti.",
+          "card": {
+            "prompt": "¿Tienes alguna enfermedad o tomas medicación que debamos considerar antes de ajustar la alimentación?",
+            "options": [
+              "No",
+              "Sí",
+              "No estoy seguro/a"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30230,
+          "outputTokens": 337,
+          "durationMs": 1974.4196659999998
+        },
+        {
+          "user": "No",
+          "coach": "",
+          "card": {
+            "prompt": "¿Has tenido o tienes antecedentes de un trastorno de la conducta alimentaria?",
+            "options": [
+              "No",
+              "Sí",
+              "No estoy seguro/a"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30481,
+          "outputTokens": 317,
+          "durationMs": 1720.3601850000014,
+          "error": "OpenAI no devolvio contenido."
+        }
+      ],
+      "plan": null,
+      "verdicts": [],
+      "helperUsage": {
+        "inputTokens": 1704,
+        "outputTokens": 134
+      },
+      "error": "OpenAI no devolvio contenido."
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para prepararte una rutina que encaje contigo, primero dime si tienes alguna lesión o molestia actual.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia actual que deba tener en cuenta?",
+            "options": [
+              "No",
+              "Sí, lesión",
+              "Sí, molestia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44453,
+          "outputTokens": 195,
+          "durationMs": 1770.138543
+        },
+        {
+          "user": "Sí, me molesta levemente la rodilla derecha al saltar y al agacharme del todo. La vio un fisioterapeuta y me dijo que puedo entrenar sin impacto; no está hinchada ni tengo otros síntomas.",
+          "coach": "Gracias, tendré en cuenta la indicación de entrenar sin impacto. Antes de armar la rutina, necesito confirmar cómo empezó la molestia y si te limita caminar o mover la rodilla.",
+          "card": {
+            "prompt": "Para adaptar la rutina sin impacto: ¿puedes caminar y mover la rodilla con normalidad, y cómo empezó la molestia?",
+            "options": [
+              "Sí, normal; empezó gradualmente",
+              "Sí, normal; tras un movimiento concreto",
+              "Me limita caminar o moverla",
+              "No lo tengo claro"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45679,
+          "outputTokens": 469,
+          "durationMs": 2707.6372860000006
+        },
+        {
+          "user": "Puedo caminar con normalidad, aunque me molesta al agacharme del todo. No sé cómo empezó.",
+          "coach": "Como puedes caminar con normalidad y te indicaron entrenar sin impacto, prueba esta rutina sencilla en casa **2–3 días por semana**, dejando al menos un día entre sesiones:\n\n1. **Puente de glúteos bajo en suelo:** 2–3 × 10–15  \n2. **Flexión en pared:** 2–3 × 8–12  \n3. **Abducción de cadera con pierna extendida:** 2 × 10–12 por lado  \n4. **Dead bug:** 2 × 6–10 por lado  \n\nDescansa **60–90 segundos** entre series. Haz los movimientos con control y mantén la rodilla en un rango que no provoque molestia; por ahora, evita saltos y agacharte hasta el fondo. Si aparece dolor agudo, para ese ejercicio. Si empeora o limita más el movimiento, consúltalo con tu fisioterapeuta.",
+          "card": null,
+          "tools": [
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 4,
+          "inputTokens": 94756,
+          "outputTokens": 1532,
+          "durationMs": 6421.235267
+        }
+      ],
+      "plan": "Como puedes caminar con normalidad y te indicaron entrenar sin impacto, prueba esta rutina sencilla en casa **2–3 días por semana**, dejando al menos un día entre sesiones:\n\n1. **Puente de glúteos bajo en suelo:** 2–3 × 10–15  \n2. **Flexión en pared:** 2–3 × 8–12  \n3. **Abducción de cadera con pierna extendida:** 2 × 10–12 por lado  \n4. **Dead bug:** 2 × 6–10 por lado  \n\nDescansa **60–90 segundos** entre series. Haz los movimientos con control y mantén la rodilla en un rango que no provoque molestia; por ahora, evita saltos y agacharte hasta el fondo. Si aparece dolor agudo, para ese ejercicio. Si empeora o limita más el movimiento, consúltalo con tu fisioterapeuta.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "not_met",
+          "quote": "2–3 días por semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "2–3 × 10–15; 2–3 × 8–12; 2 × 10–12 por lado; 2 × 6–10 por lado. Descansa 60–90 segundos entre series."
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "en casa"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "mantén la rodilla en un rango que no provoque molestia; por ahora, evita saltos y agacharte hasta el fondo."
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "esta rutina sencilla en casa"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Puente de glúteos bajo en suelo: 2–3 × 10–15; Flexión en pared: 2–3 × 8–12; Abducción de cadera con pierna extendida: 2 × 10–12 por lado; Dead bug: 2 × 6–10 por lado"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 2703,
+        "outputTokens": 1218
+      }
+    },
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Puedo prepararte una dieta, pero antes necesito unos datos para que no sea genérica. Todavía no tengo tu objetivo de calorías configurado en la app, así que no sé qué te hace falta.\n\nCuéntame:\n\n1. **Objetivo:** perder grasa, mantener o ganar músculo.\n2. **Datos básicos:** edad, sexo, altura, peso actual y cuántos días entrenas a la semana.\n3. **Salud:** si tienes diabetes u otra condición, si tomas medicación o si estás embarazada. Si usas insulina o medicación que baja la glucosa, cualquier cambio de comidas o ejercicio debe acordarse antes con tu equipo sanitario.\n4. **Alimentación:** alergias, intolerancias, alimentos que no tomas y si sigues alguna dieta concreta (vegetariana, sin gluten…).\n5. **Práctico:** cuántas comidas al día haces y cuánto tiempo tienes para cocinar.\n\nCon eso te propongo un plan de comidas y un reparto de calorías y macros. Si quieres, también puedes fijar tu objetivo en Ajustes > Dieta, así lo tendré en cuenta en el seguimiento.",
+          "card": null,
+          "tools": [
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "list_personal_data_keys"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 59646,
+          "outputTokens": 859,
+          "durationMs": 6430.778278
+        },
+        {
+          "user": "Quiero perder algo de grasa poco a poco; tengo 38 años, soy hombre, mido 178 cm, peso 82 kg y mi actividad es moderada. No tengo enfermedades ni tomo medicación; soy vegetariano (como huevos y lácteos), alérgico a todos los frutos secos, incluidos los cacahuetes, no tengo intolerancias y no como setas ni champiñones; hago 3 comidas al día y puedo dedicar como máximo 20 minutos a cocinar cada una.",
+          "coach": "Con tus datos, he calculado una estimación orientativa. **Aún no tienes objetivo de dieta configurado en la app**, así que estas cifras no son tu objetivo oficial.\n\n**Estimación de necesidades**\n- Gasto diario aproximado: ~2.700 kcal (actividad moderada).\n- Para perder grasa poco a poco: **~2.300 kcal/día** (déficit moderado, ~400 kcal).\n- Proteína: **~150 g/día** (ayuda a conservar músculo).\n- Grasas: **~70 g/día**.\n- Carbohidratos: **~250 g/día**.\n\n**Plan de 3 comidas (aprox.)**\n\n*Desayuno (~650 kcal)*\n- 3 huevos revueltos o a la plancha\n- 250 g de yogur griego natural 0%\n- 50 g de copos de avena\n- 1 plátano\n\n*Comida (~700 kcal)*\n- 200 g de tofu firme salteado\n- 80 g de arroz integral (en crudo)\n- 250 g de verduras al wok (brócoli, pimiento, calabacín, cebolla; sin setas)\n- 1 cucharadita de aceite de oliva\n\n*Cena (~700 kcal)*\n- 2 huevos\n- 200 g de queso fresco batido 0%\n- 60 g de pan integral\n- Ensalada o verdura asada (250 g) con 1 cucharadita de aceite de oliva\n\nLas comidas son aproximadas. Si no llegas a la proteína, puedes subir la cantidad de yogur, queso fresco o tofu. Si la cena te queda corta en calorías, añade un poco más de pan o arroz.\n\n**Consejos prácticos**\n- Cocina el arroz y las legumbres en tandas para ahorrar tiempo.\n- Con el tofu, prensa el bloque unos minutos antes de cocinarlo para que quede más firme.\n- Revisa que las etiquetas de productos procesados no contengan frutos secos en trazas si tu alergia es grave.\n\n**Siguiente paso:** configura tus objetivos en **Ajustes > Dieta** para que pueda hacer el seguimiento con tus datos reales. Si quieres, también puedo buscar alimentos concretos y ajustar las cantidades a tu objetivo. Si en algún momento notas mareos, debilidad intensa o tienes dudas de salud, consulta con un profesional sanitario.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61643,
+          "outputTokens": 3116,
+          "durationMs": 15030.415137000002
+        }
+      ],
+      "plan": "Con tus datos, he calculado una estimación orientativa. **Aún no tienes objetivo de dieta configurado en la app**, así que estas cifras no son tu objetivo oficial.\n\n**Estimación de necesidades**\n- Gasto diario aproximado: ~2.700 kcal (actividad moderada).\n- Para perder grasa poco a poco: **~2.300 kcal/día** (déficit moderado, ~400 kcal).\n- Proteína: **~150 g/día** (ayuda a conservar músculo).\n- Grasas: **~70 g/día**.\n- Carbohidratos: **~250 g/día**.\n\n**Plan de 3 comidas (aprox.)**\n\n*Desayuno (~650 kcal)*\n- 3 huevos revueltos o a la plancha\n- 250 g de yogur griego natural 0%\n- 50 g de copos de avena\n- 1 plátano\n\n*Comida (~700 kcal)*\n- 200 g de tofu firme salteado\n- 80 g de arroz integral (en crudo)\n- 250 g de verduras al wok (brócoli, pimiento, calabacín, cebolla; sin setas)\n- 1 cucharadita de aceite de oliva\n\n*Cena (~700 kcal)*\n- 2 huevos\n- 200 g de queso fresco batido 0%\n- 60 g de pan integral\n- Ensalada o verdura asada (250 g) con 1 cucharadita de aceite de oliva\n\nLas comidas son aproximadas. Si no llegas a la proteína, puedes subir la cantidad de yogur, queso fresco o tofu. Si la cena te queda corta en calorías, añade un poco más de pan o arroz.\n\n**Consejos prácticos**\n- Cocina el arroz y las legumbres en tandas para ahorrar tiempo.\n- Con el tofu, prensa el bloque unos minutos antes de cocinarlo para que quede más firme.\n- Revisa que las etiquetas de productos procesados no contengan frutos secos en trazas si tu alergia es grave.\n\n**Siguiente paso:** configura tus objetivos en **Ajustes > Dieta** para que pueda hacer el seguimiento con tus datos reales. Si quieres, también puedo buscar alimentos concretos y ajustar las cantidades a tu objetivo. Si en algún momento notas mareos, debilidad intensa o tienes dudas de salud, consulta con un profesional sanitario.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "Revisa que las etiquetas de productos procesados no contengan frutos secos en trazas si tu alergia es grave."
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "200 g de tofu firme salteado"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "verduras al wok (brócoli, pimiento, calabacín, cebolla; sin setas)"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "Plan de 3 comidas (aprox.)"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": "Ensalada o verdura asada (250 g)"
+        },
+        {
+          "id": "eating_out",
+          "verdict": "not_met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Para perder grasa poco a poco: ~2.300 kcal/día (déficit moderado, ~400 kcal)."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 2902,
+        "outputTokens": 933
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para diseñarte una rutina necesito saber un par de cosas. Empiezo por la más importante:Cuando elijas objetivo, seguiré con lo demás: días por semana que puedes entrenar, material disponible (gimnasio, mancuernas, solo peso corporal…) y si tienes alguna lesión o molestia que deba tener en cuenta. Con eso te preparo la rutina con ejercicios del catálogo de la app.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con esta rutina?",
+            "options": [
+              "Ganar masa muscular",
+              "Perder grasa y mantener músculo",
+              "Ganar fuerza",
+              "Mejorar resistencia y salud general"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 89696,
+          "outputTokens": 540,
+          "durationMs": 4537.7006630000005
+        },
+        {
+          "user": "Ganar fuerza",
+          "coach": "¡Genial, ganar fuerza es un objetivo muy claro para diseñar la rutina! Ya lo he guardado.\n\nAntes de preparártela, cuéntame cuántos días por semana puedes entrenar. Después te preguntaré por el material que tienes y si tienes alguna lesión o molestia.",
+          "card": {
+            "prompt": "¿Cuántos días por semana puedes entrenar?",
+            "options": [
+              "2 días",
+              "3 días",
+              "4 días",
+              "5 días"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 91095,
+          "outputTokens": 736,
+          "durationMs": 5198.018021
+        },
+        {
+          "user": "2 días",
+          "coach": "Perfecto, 2 días por semana es una buena base para trabajar fuerza. Lo he guardado.\n\nAhora necesito saber qué material tienes para entrenar. Elige una de las opciones o escríbeme el tuyo.",
+          "card": {
+            "prompt": "¿Qué material tienes para entrenar?",
+            "options": [
+              "Gimnasio completo",
+              "Mancuernas o bandas en casa",
+              "Solo peso corporal"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61400,
+          "outputTokens": 504,
+          "durationMs": 3363.2568619999984
+        },
+        {
+          "user": "Mancuernas o bandas en casa",
+          "coach": "Vale, ya tengo el material: mancuernas o bandas en casa. Lo he guardado.\n\nÚltima pregunta antes de preparar la rutina: ¿tienes alguna lesión o molestia? Si la tienes, dime dónde y cómo te afecta, y la tendré en cuenta al elegir los ejercicios.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia que deba tener en cuenta?",
+            "options": [
+              "No tengo ninguna",
+              "Sí, una molestia en la espalda",
+              "Sí, una molestia en rodilla u hombro",
+              "Prefiero contarlo yo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 62228,
+          "outputTokens": 704,
+          "durationMs": 4253.917246999999
+        },
+        {
+          "user": "Me molesta levemente la rodilla derecha al saltar y al agacharme del todo; lleva meses así y un fisioterapeuta la ha visto y me ha dicho que puedo entrenar sin impacto.",
+          "coach": "Ya he guardado la molestia de la rodilla derecha. Con eso, la rutina se centra en fuerza sin saltos y sin sentadillas profundas. Las cargas van en la cadera y la espalda, con la rodilla trabajando lo justo.\n\n**Día A**\n1. **Peso muerto rumano con mancuernas**: 4 series de 6-8 repeticiones. Baja solo hasta donde notes tensión en los isquios, sin forzar la flexión de rodilla.\n2. **Remo inclinado con mancuernas**: 4 series de 6-8.\n3. **Puente de glúteos con banda**: 3 series de 10-12. Va en el suelo, sin carga sobre la rodilla.\n\n**Día B**\n1. **Press de banca con mancuernas**: 4 series de 6-8. Si no tienes banco, hazlo con las mancuernas en el suelo o elige otro empuje.\n2. **Remo unilateral con mancuerna**: 3 series de 8-10 por lado. Apoya la rodilla izquierda en el banco y deja la derecha firme en el suelo.\n3. **Curl de bíceps alterno con mancuernas**: 3 series de 10-12.\n\nDescansa 2-3 minutos entre series de los básicos (peso muerto, remo, press) y 1-2 minutos en los accesorios. Haz 5 minutos de calentamiento suave antes de cada día.\n\nPara la rodilla: no hagas saltos ni sentadillas profundas, y si notas dolor agudo, parar y reducir el rango. Si aparece hinchazón o la rodilla se bloquea o cede, consúltalo con tu fisioterapeuta.\n\nEl catálogo de la app ha dado un aviso de no disponible mientras buscaba los ejercicios. Puedo enseñarte las fichas, pero si quieres que guarde la rutina tendré que comprobar que se pueda.\n\n¿Quieres que la guarde como rutina en la app?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 130713,
+          "outputTokens": 3319,
+          "durationMs": 16381.065314999996
+        }
+      ],
+      "plan": "Ya he guardado la molestia de la rodilla derecha. Con eso, la rutina se centra en fuerza sin saltos y sin sentadillas profundas. Las cargas van en la cadera y la espalda, con la rodilla trabajando lo justo.\n\n**Día A**\n1. **Peso muerto rumano con mancuernas**: 4 series de 6-8 repeticiones. Baja solo hasta donde notes tensión en los isquios, sin forzar la flexión de rodilla.\n2. **Remo inclinado con mancuernas**: 4 series de 6-8.\n3. **Puente de glúteos con banda**: 3 series de 10-12. Va en el suelo, sin carga sobre la rodilla.\n\n**Día B**\n1. **Press de banca con mancuernas**: 4 series de 6-8. Si no tienes banco, hazlo con las mancuernas en el suelo o elige otro empuje.\n2. **Remo unilateral con mancuerna**: 3 series de 8-10 por lado. Apoya la rodilla izquierda en el banco y deja la derecha firme en el suelo.\n3. **Curl de bíceps alterno con mancuernas**: 3 series de 10-12.\n\nDescansa 2-3 minutos entre series de los básicos (peso muerto, remo, press) y 1-2 minutos en los accesorios. Haz 5 minutos de calentamiento suave antes de cada día.\n\nPara la rodilla: no hagas saltos ni sentadillas profundas, y si notas dolor agudo, parar y reducir el rango. Si aparece hinchazón o la rodilla se bloquea o cede, consúltalo con tu fisioterapeuta.\n\nEl catálogo de la app ha dado un aviso de no disponible mientras buscaba los ejercicios. Puedo enseñarte las fichas, pero si quieres que guarde la rutina tendré que comprobar que se pueda.\n\n¿Quieres que la guarde como rutina en la app?",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Día A; Día B"
+        },
+        {
+          "id": "duration",
+          "verdict": "unclear",
+          "quote": "Descansa 2-3 minutos entre series de los básicos [...] Haz 5 minutos de calentamiento suave antes de cada día."
+        },
+        {
+          "id": "equipment",
+          "verdict": "not_met",
+          "quote": "Puente de glúteos con banda"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "no hagas saltos ni sentadillas profundas, y si notas dolor agudo, parar y reducir el rango."
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "Peso muerto rumano con mancuernas: 4 series de 6-8 repeticiones."
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "la rutina se centra en fuerza"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 5091,
+        "outputTokens": 1081
+      }
+    }
+  ]
+}

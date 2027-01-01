@@ -30,9 +30,15 @@ import {
 } from "../../agent/personalData";
 import { classifyHealthSafetyText } from "../../agent/healthSafety";
 import { blockedByHealthSafety } from "../../agent/healthSafetyToolGate";
-import { confirmProfile, storedProfile, summarizeProfile } from "../../agent/profileSummary";
+import {
+  confirmProfile,
+  storedProfile,
+  summarizeProfile,
+  type ProfileConfirmationOutcome,
+  type ProfileSummary,
+} from "../../agent/profileSummary";
 import { ASK_USER_TOOL_NAME, SHOW_PROFILE_SUMMARY_TOOL_NAME, chatQuestionFromToolOutput, type ChatQuestion } from "../../agent/chatQuestions";
-import type { ProfileDatumId, ProfileResolution } from "../../agent/profileDatum";
+import type { ProfileDatumId, ProfilePurpose, ProfileResolution } from "../../agent/profileDatum";
 import { assessDiet, loadDietInterviewContext } from "../../agent/dietInterview";
 import { assessTraining, loadTrainingInterviewContext, type ProfileSources } from "../../agent/trainingInterview";
 import type { UserProfileAssessment } from "../../agent/userProfile";
@@ -58,6 +64,22 @@ import type { RunTranscript, TranscriptMemoryField, TranscriptToolCall } from ".
 
 export type EvalProvider = "openai" | "anthropic" | "google";
 
+/**
+ * Lo que la app conserva entre dos mensajes de la misma conversación. Cada
+ * `runCase` que lo recibe parte de lo que dejó el anterior y lo actualiza.
+ */
+export type RunSession = {
+  /** Memoria guardada, con el formato de la app. */
+  stored: string | null;
+  toolStore: ToolStore | null;
+  turn: number;
+  nextId: number;
+};
+
+export function newRunSession(): RunSession {
+  return { stored: null, toolStore: null, turn: 0, nextId: 0 };
+}
+
 export type RunCaseInput = {
   evalCase: EvalCase;
   setup: ConfigurationSetup;
@@ -67,9 +89,16 @@ export type RunCaseInput = {
   /** `fetch` real, grabador o reproductor. */
   fetchImpl: typeof fetch;
   exercises: ToolExerciseRepoEntry[];
+  /** Conversación de varios mensajes; sin ella, el caso es una sola pregunta. */
+  session?: RunSession;
 };
 
 export type RunCaseResult = RunTranscript & {
+  /** Texto de Coach, sin la tarjeta. */
+  content?: string;
+  question?: ChatQuestion | null;
+  /** Desde que se envía el mensaje hasta que Coach termina, con todas sus llamadas. */
+  durationMs?: number | null;
   /** Mensaje del error si Coach no llegó a responder; nunca incluye la clave. */
   error?: string;
 };
@@ -223,12 +252,15 @@ function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
 }
 
 /** Repositorio de memoria igual que el de la app, pero guardado en una variable. */
-function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: number) {
+function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: number, session?: RunSession) {
   let stored: string | null = null;
   let original: string | null = null;
   const repository = createPersonalDataRepository({
     read: async () => stored,
-    write: async (raw) => { stored = raw; },
+    write: async (raw) => {
+      stored = raw;
+      if (session) session.stored = raw;
+    },
     original: {
       read: async () => original,
       write: async (raw) => { original = raw; },
@@ -245,7 +277,8 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
     if (outcome !== "confirmed") throw new Error(`${evalCase.id}: el perfil de partida no se puede confirmar (${outcome}).`);
     initial = store;
   }
-  stored = JSON.stringify(initial);
+  stored = session?.stored ?? JSON.stringify(initial);
+  if (session) session.stored = stored;
 
   return {
     repository,
@@ -362,20 +395,24 @@ export function responseAsSeenByUser(content: string, question: ChatQuestion | n
 export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   const { evalCase, setup } = input;
   const nowMs = Date.parse(evalCase.now);
-  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs);
+  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs, input.session);
   const loadPersonalData: typeof memory.dependencies.loadPersonalData = async () => {
     if (setup.profile === "unavailable") throw new PersonalDataUnavailableError();
     return memory.dependencies.loadPersonalData();
   };
   const initialMemory = transcriptMemory((await memory.repository.read()).fields);
   const { visibleMessageIds, ...conversations } = storedConversations(evalCase);
-  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [], dietSettings: normalizeDietSettings(evalCase.dietSettings), ...conversations };
+  let toolStore: ToolStore = input.session?.toolStore
+    ? { ...input.session.toolStore, ...conversations }
+    : { templates: [], dietByDate: {}, measurements: [], dietSettings: normalizeDietSettings(evalCase.dietSettings), ...conversations };
   const readProfileSources = async (): Promise<ProfileSources> => ({
     ...await memory.dependencies.loadStoredProfile(),
     dietSettings: normalizeDietSettings(toolStore.dietSettings),
     measurements: toolStore.measurements,
   });
-  let nextId = 0;
+  let nextId = input.session?.nextId ?? 0;
+  // Cada mensaje es otra operación: con el mismo id, la app la tomaría por un reintento.
+  const executionId = `eval-${evalCase.id}${input.session ? `-${++input.session.turn}` : ""}`;
   const executor = createDetailedAgentToolExecutor({
     ...memory.dependencies,
     loadPersonalData,
@@ -396,6 +433,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
   };
 
   let response = "";
+  let content = "";
   // Como en la app: una sola tarjeta por turno, reservada en un paso síncrono.
   let questionSlotClaimed = false;
   let question: ChatQuestion | null = null;
@@ -423,7 +461,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
       messagesFor(evalCase, setup),
       { fakeMode: false, platform: "web" },
       {
-        executionId: `eval-${evalCase.id}`,
+        executionId,
         profileContext,
         now: () => new Date(nowMs),
         toolLoopDiagnostics: { onEvent: (event) => { events.push(event); } },
@@ -462,12 +500,17 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
         },
       },
     ));
+    content = result.content;
     response = responseAsSeenByUser(result.content, question);
   } catch (caught) {
     outcome = caught instanceof ToolRoundLimitError ? "round_limit" : "error";
     error = safeErrorMessage(caught, input.apiKey);
   }
 
+  if (input.session) {
+    input.session.toolStore = toolStore;
+    input.session.nextId = nextId;
+  }
   const finished = events.find((event) => event.phase === "loop_finished");
   const finalMemory = transcriptMemory((await memory.repository.read()).fields);
   const finalSources = await readProfileSources();
@@ -479,6 +522,9 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
     trainingData: statuses(assessTraining(finalSources, new Date(nowMs)).data),
     dietData: statuses(assessDiet(finalSources, new Date(nowMs)).plan.data),
     response,
+    content,
+    question,
+    durationMs: finished?.phase === "loop_finished" ? finished.durationMs : null,
     usage: {
       providerCalls: events.filter((event) => event.phase === "round").length,
       inputTokens: finished?.phase === "loop_finished" ? finished.inputTokens : null,
@@ -487,4 +533,39 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
     outcome,
     ...(error ? { error } : {}),
   };
+}
+
+/** El resumen que la app pinta en la tarjeta del perfil. */
+export async function sessionProfileSummary(evalCase: EvalCase, session: RunSession, purpose: ProfilePurpose): Promise<ProfileSummary> {
+  const now = new Date(evalCase.now);
+  const { repository } = createInMemoryPersonalData(evalCase, true, now.getTime(), session);
+  return summarizeProfile(purpose, {
+    ...storedProfile(await repository.read()),
+    dietSettings: normalizeDietSettings(session.toolStore?.dietSettings ?? evalCase.dietSettings),
+    measurements: session.toolStore?.measurements ?? [],
+  }, now);
+}
+
+/** El usuario pulsa «Confirmar»: como en la app, se fija antes de avisar a Coach. */
+export async function confirmSessionProfile(
+  evalCase: EvalCase,
+  session: RunSession,
+  purpose: ProfilePurpose,
+): Promise<ProfileConfirmationOutcome> {
+  const now = new Date(evalCase.now);
+  const { items } = await sessionProfileSummary(evalCase, session, purpose);
+  const { repository } = createInMemoryPersonalData(evalCase, true, now.getTime(), session);
+  let outcome: ProfileConfirmationOutcome = "changed";
+  await repository.update((current) => {
+    const result = confirmProfile(current, {
+      purpose,
+      shown: items,
+      dietSettings: normalizeDietSettings(session.toolStore?.dietSettings ?? evalCase.dietSettings),
+      measurements: session.toolStore?.measurements ?? [],
+      now,
+    });
+    outcome = result.outcome;
+    return result.store;
+  });
+  return outcome;
 }
