@@ -1312,7 +1312,8 @@
             "GYM-378",
             "GYM-379",
             "GYM-380",
-            "GYM-381"
+            "GYM-381",
+            "GYM-386"
           ],
           "why": "Construye el perfil del usuario antes de crear una rutina o una dieta: primero los datos necesarios, después las entrevistas de entrenamiento y de dieta, el resumen confirmado y el artículo."
         }
@@ -1605,6 +1606,20 @@
           "related": [
             "GYM-255",
             "GYM-376"
+          ]
+        },
+        {
+          "id": "GYM-386",
+          "title": "Coach dice que ha guardado el nivel de actividad, pero la tarjeta de la dieta no cambia",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Si corriges tu nivel de actividad desde el chat, Coach puede decir que lo ha guardado aunque la dieta siga sin usarlo, y repetir la misma tarjeta una y otra vez.",
+          "dependsOn": [
+            "GYM-379"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-378"
           ]
         }
       ]
@@ -5680,7 +5695,7 @@
     {
       "id": "entrevista-inicial",
       "title": "Entrevista inicial",
-      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta. GYM-381 (ticket para pulir la entrevista de entrenamiento) corrige tres fallos menores sin bloquear lo demás.",
+      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta. GYM-381 (ticket para pulir la entrevista de entrenamiento) corrige tres fallos menores sin bloquear lo demás. GYM-386 (ticket para que Coach no diga que ha guardado el nivel de actividad sin hacerlo) corrige un fallo de la tarjeta de la dieta.",
       "tickets": [
         "GYM-255",
         "GYM-376",
@@ -5688,7 +5703,8 @@
         "GYM-378",
         "GYM-379",
         "GYM-380",
-        "GYM-381"
+        "GYM-381",
+        "GYM-386"
       ]
     },
     {
