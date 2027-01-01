@@ -1584,7 +1584,7 @@
         {
           "id": "GYM-380",
           "title": "Artículo: por qué un agente debe conocer al usuario antes de planificar",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Artículo en español, inglés y portugués con ejemplos de entrenamiento y dieta, y medidas con y sin entrevista.",
           "dependsOn": [
