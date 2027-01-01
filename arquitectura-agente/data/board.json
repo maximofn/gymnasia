@@ -666,7 +666,7 @@
         {
           "id": "GYM-385",
           "title": "Detectar en el filtro de la app los desmayos y otras señales de urgencia",
-          "state": "backlog",
+          "state": "done",
           "summary": "El filtro que funciona dentro de la app no reconoce frases tan normales como «tengo desmayos» o «tengo dolor en el pecho»; hoy solo las atiende el modelo.",
           "baseline": "partial",
           "dependsOn": [],
