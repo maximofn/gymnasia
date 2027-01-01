@@ -1569,7 +1569,7 @@
         {
           "id": "GYM-379",
           "title": "Resumen confirmado del perfil: revisarlo, corregirlo y fijarlo para cada plan",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "El usuario ve y corrige los datos que se van a usar, y el plan se hace con esa versión confirmada.",
           "dependsOn": [
