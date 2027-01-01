@@ -26,7 +26,7 @@ describe("almacén versionado de memoria personal", () => {
     const fields = [{ key: "Objetivo", description: "", value: "Fuerza" }];
     expect(parsePersonalDataStore(JSON.stringify(fields))).toEqual({
       schemaVersion: 5,
-      profileResolutions: {},
+      profileResolutions: {}, confirmedProfiles: {},
       revision: 1,
       fields: [{ ...fields[0], id: "field_1", revision: 1 }],
       toolOperationReceipts: [],
@@ -657,7 +657,7 @@ describe("fecha de fin de un hecho puntual (GYM-299)", () => {
       schemaVersion: 3, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [],
     });
     expect(parsePersonalDataStore(raw)).toEqual({
-      schemaVersion: 5, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {},
+      schemaVersion: 5, revision: 1, fields: [stored], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {}, confirmedProfiles: {},
     });
   });
 

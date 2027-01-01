@@ -22,6 +22,7 @@ import {
   type PersonalDataMutationOutcome,
   type PersonalDataStore,
 } from "./personalData";
+import { dropForgottenMemory } from "./profileSummary";
 import { ToolOperationIndeterminateError } from "./toolOperationLedger";
 
 export type PersonalDataStorage = {
@@ -156,7 +157,8 @@ export function createPersonalDataRepository(storage: PersonalDataStorage): Pers
       }
       const next = change(current);
       if (next === current) return;
-      await writeVerified(next);
+      // Lo que se borra de la memoria tampoco queda en el perfil confirmado.
+      await writeVerified(dropForgottenMemory(next));
       written = true;
     });
     if (written) notify();

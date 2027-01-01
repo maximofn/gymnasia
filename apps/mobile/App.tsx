@@ -12,6 +12,8 @@ import {
   dismissChatQuestion,
   hasPendingQuestion as threadHasPendingQuestion,
   isQuestionAnswerable,
+  PROFILE_CONFIRM_OPTION_INDEX,
+  SHOW_PROFILE_SUMMARY_TOOL_NAME,
   memorySuggestionIdOf,
   questionReplyText,
   withQuestionContext,
@@ -76,9 +78,26 @@ import {
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
-import { sanitizeProfileResolutions, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./agent/profileDatum";
+import {
+  sanitizeConfirmedProfiles,
+  sanitizeProfileResolutions,
+  type ConfirmedDatum,
+  type ConfirmedProfiles,
+  type ProfileDatumId,
+  type ProfilePurpose,
+  type ProfileResolution,
+  type ProfileResolutions,
+} from "./agent/profileDatum";
+import {
+  confirmProfile,
+  dropForgottenAppData,
+  forgetProfile,
+  storedProfile,
+  type ProfileConfirmationOutcome,
+  type ProfileSources,
+} from "./agent/profileSummary";
 import { loadDietInterviewContext } from "./agent/dietInterview";
-import { loadTrainingInterviewContext, type ProfileSources } from "./agent/trainingInterview";
+import { loadTrainingInterviewContext } from "./agent/trainingInterview";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
 import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
 import {
@@ -388,6 +407,7 @@ import {
   useAiReportController,
   useChatController,
 } from "./controllers/chatController";
+import { createProfileSummaries, REVIEW_PROFILE_MESSAGE } from "./controllers/profileSummaryController";
 import { useDietRuntime } from "./controllers/dietController";
 import { useHomeController } from "./controllers/homeController";
 import { useMeasurementsRuntime } from "./controllers/measurementsController";
@@ -1108,16 +1128,32 @@ async function loadPersonalData(): Promise<PersonalDataField[]> {
   return plainPersonalDataFields((await personalDataRepository.read()).fields);
 }
 
-/** La memoria y las respuestas del perfil, de una misma lectura. */
-async function loadStoredProfile(): Promise<Pick<ProfileSources, "memory" | "resolutions">> {
-  const stored = await personalDataRepository.read();
-  return { memory: plainPersonalDataFields(stored.fields), resolutions: stored.profileResolutions };
+/** La memoria, las respuestas del perfil y lo confirmado, de una misma lectura. */
+async function loadStoredProfile(): Promise<Pick<ProfileSources, "memory" | "resolutions" | "confirmed">> {
+  return storedProfile(await personalDataRepository.read());
+}
+
+/** Fija lo que el usuario tiene delante, si sigue siendo lo que hay guardado. */
+async function confirmStoredProfile(
+  purpose: ProfilePurpose,
+  shown: readonly ConfirmedDatum[],
+  sources: Pick<ProfileSources, "dietSettings" | "measurements">,
+): Promise<ProfileConfirmationOutcome> {
+  let outcome: ProfileConfirmationOutcome = "changed";
+  await personalDataRepository.update((current) => {
+    const result = confirmProfile(current, { purpose, shown, ...sources, now: new Date() });
+    outcome = result.outcome;
+    return result.store;
+  });
+  return outcome;
 }
 
 /** Todo lo que puede decir qué falta para una rutina o una dieta, tal como está guardado ahora. */
 async function loadProfileSources(): Promise<ProfileSources> {
-  const [profile, { dietSettings, measurements }] = await Promise.all([loadStoredProfile(), loadDietSourcesFromStorage()]);
-  return { ...profile, dietSettings, measurements };
+  const { dietSettings, measurements } = await loadDietSourcesFromStorage();
+  // Lo que se quitó de los ajustes o de las mediciones tampoco queda en lo confirmado.
+  await personalDataRepository.update((current) => dropForgottenAppData(current, { dietSettings, measurements }));
+  return { ...await loadStoredProfile(), dietSettings, measurements };
 }
 
 async function saveProfileResolutions(
@@ -1141,7 +1177,7 @@ const MEMORY_DAMAGED_DELETION_MESSAGE =
 
 // Sustituye la memoria por la de una copia importada. Acepta unknown a propósito:
 // la copia llega sin validar y no debe fingir que ya tiene la forma correcta.
-async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {
+async function replacePersonalData(fields: unknown, profileResolutions: unknown, confirmedProfiles: unknown): Promise<void> {
   await personalDataRepository.replace((current) => ({
     ...buildPersonalDataStore(
       fields,
@@ -1151,6 +1187,7 @@ async function replacePersonalData(fields: unknown, profileResolutions: unknown)
       { current, update: { mode: "clear" } },
     ),
     profileResolutions: sanitizeProfileResolutions(profileResolutions),
+    confirmedProfiles: sanitizeConfirmedProfiles(confirmedProfiles),
   }));
 }
 
@@ -1676,6 +1713,8 @@ type BackupData = {
   personalData?: PersonalDataField[];
   /** Preguntas del perfil omitidas o confirmadas. Falta en copias anteriores. */
   profileResolutions?: ProfileResolutions;
+  /** Perfil que el usuario confirmó para cada plan. Falta en copias anteriores. */
+  confirmedProfiles?: ConfirmedProfiles;
 };
 type BackupExportData = BackupData & { userPrefs: UserPreferences };
 
@@ -1731,6 +1770,7 @@ function buildBackupData(data: BackupExportData): BackupExportData {
     personalFoods: data.personalFoods,
     personalData: data.personalData,
     profileResolutions: data.profileResolutions,
+    confirmedProfiles: data.confirmedProfiles,
   };
 }
 
@@ -2014,7 +2054,7 @@ async function callProviderChatAPIWithTools(
       const cards = exerciseCardsFromToolOutput(outcome.output);
       if (cards.length > 0) options?.onExerciseCards?.(cards);
     }
-    if (name === ASK_USER_TOOL_NAME && !outcome.isError) {
+    if ((name === ASK_USER_TOOL_NAME || name === SHOW_PROFILE_SUMMARY_TOOL_NAME) && !outcome.isError) {
       const question = chatQuestionFromToolOutput(outcome.output);
       if (question) options?.onQuestion?.(question);
     }
@@ -2501,6 +2541,24 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const suggestionChatState = useSyncExternalStore(
     suggestionChat.subscribe, suggestionChat.getState, suggestionChat.getState,
   );
+  const [profileSummaries] = useState(() => createProfileSummaries({
+    // Lo que se ve sale del estado en memoria: el disco puede ir un instante por detrás.
+    load: async () => {
+      const { dietSettings, measurements } = storeRef.current;
+      return { ...await loadStoredProfile(), dietSettings, measurements };
+    },
+    confirm: (purpose, shown) => {
+      const { dietSettings, measurements } = storeRef.current;
+      return confirmStoredProfile(purpose, shown, { dietSettings, measurements });
+    },
+    forget: (purpose) => personalDataRepository.update((current) => forgetProfile(current, purpose)),
+  }));
+  const profileSummariesState = useSyncExternalStore(
+    profileSummaries.subscribe, profileSummaries.getState, profileSummaries.getState,
+  );
+  // La respuesta a la tarjeta del perfil se envía tras guardar, con el estado de ese momento.
+  const sendMessageRef = useRef(sendMessage);
+  sendMessageRef.current = sendMessage;
   const chatController = useChatController({
     error,
     hasConfiguredProvider: IS_FAKE_PROVIDER_MODE || store.keys.some((key) => key.api_key.trim()),
@@ -2512,6 +2570,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     showByokExplanation: showByokExplain,
     inputBottomPadding: Platform.OS === "android" ? 24 : 16,
     suggestions: suggestionChatState,
+    profile: profileSummariesState,
     undoSuggestion: (messageId) => { void suggestionChat.undo(messageId); },
     changeInput: setChatInput,
     send: () => { void sendMessage(); },
@@ -2938,6 +2997,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       ? activeThreadId
       : null
   );
+  const showsProfile = chatReady && (tab === "chat" || (tab === "settings" && settingsTab === "memory"));
+  useEffect(() => {
+    if (!showsProfile) return;
+    void profileSummaries.refresh();
+    const stop = personalDataRepository.subscribe(() => { void profileSummaries.refresh(); });
+    return () => {
+      stop();
+      profileSummaries.clearNotice();
+    };
+  }, [profileSummaries, showsProfile, store.dietSettings, store.measurements]);
   useEffect(() => {
     if (!chatReady) return;
     void suggestionChat.sync();
@@ -3216,6 +3285,14 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     active: isHydrated && localStoreRecovery === null && tab === "settings" && settingsTab === "memory",
     storage: MEMORY_EDITOR_STORAGE,
     suggestions: memorySuggestionSource,
+    profile: profileSummariesState,
+    confirmProfile: (purpose) => { void profileSummaries.confirm(purpose); },
+    forgetProfile: (purpose) => { void profileSummaries.forget(purpose); },
+    reviewProfile: (purpose) => {
+      setTab("chat");
+      // Lo que el usuario estuviera escribiendo no se pisa.
+      setChatInput((draft) => (draft.trim() ? draft : REVIEW_PROFILE_MESSAGE[purpose]));
+    },
     memoryReviewEnabled: userPrefs.memoryReviewEnabled,
     setMemoryReviewEnabled: (enabled) => {
       if (!enabled) memoryReviewSchedulerRef.current?.invalidate();
@@ -5239,8 +5316,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       void suggestionChat.answerOption(messageId, reply.optionIndex);
       return;
     }
+    if (question.profile_summary && reply.kind === "option" && reply.optionIndex === PROFILE_CONFIRM_OPTION_INDEX) {
+      // Primero se fija y después se avisa a Coach: así nunca lee «Confirmar» sin que lo esté.
+      void profileSummaries.confirm(question.profile_summary).then((confirmed) => {
+        if (confirmed) void sendMessageRef.current({ text, questionMessageId: messageId, reply });
+      });
+      return;
+    }
     void sendMessage({ text, questionMessageId: messageId, reply });
   }
+
 
   function dismissQuestion(messageId: string) {
     if (!activeThreadId) return;
@@ -5672,15 +5757,17 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     try {
       let personalData: PersonalDataField[] | undefined;
       let profileResolutions: ProfileResolutions | undefined;
+      let confirmedProfiles: ConfirmedProfiles | undefined;
       try {
         const sources = await loadStoredProfile();
         personalData = [...sources.memory];
         profileResolutions = sources.resolutions;
+        confirmedProfiles = sources.confirmed;
       } catch (error) {
         // Una memoria vacía en la copia borraría la real al restaurarla: se omite.
         if (!(error instanceof PersonalDataUnavailableError)) throw error;
       }
-      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData, profileResolutions });
+      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData, profileResolutions, confirmedProfiles });
       const candidates: BackupMediaCandidate[] = [];
       const migratedUris = new Map<string, string>();
       for (const measurement of store.measurements) {
@@ -6068,7 +6155,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           })
         : []);
       if (data.personalData !== undefined) {
-        await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions);
+        await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions, data.confirmedProfiles);
       }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();

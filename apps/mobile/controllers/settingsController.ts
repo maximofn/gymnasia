@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
+import type { ProfilePurpose } from "../agent/profileDatum";
+import type { ProfileSummariesState } from "./profileSummaryController";
 import type { MemorySuggestionAction } from "../agent/memorySuggestionPresentation";
 import type { EditablePersonalDataProperty, PersonalDataKind } from "../agent/personalData";
 import {
@@ -859,6 +861,7 @@ export {
 export type MemorySettingsModel = MemoryEditorState & {
   suggestions: MemorySuggestionPanelState;
   memoryReviewEnabled: boolean;
+  profile: ProfileSummariesState;
 };
 
 export type MemorySettingsActions = {
@@ -883,6 +886,10 @@ export type MemorySettingsActions = {
   resolveSuggestion(id: string, action: MemorySuggestionAction): void;
   undoSuggestion(entryId: string): void;
   dismissSuggestionNotice(): void;
+  confirmProfile(purpose: ProfilePurpose): void;
+  /** Abre el chat con el mensaje escrito, sin enviarlo. */
+  reviewProfile(purpose: ProfilePurpose): void;
+  forgetProfile(purpose: ProfilePurpose): void;
 };
 
 export function useMemorySettingsRuntime(input: {
@@ -892,13 +899,19 @@ export function useMemorySettingsRuntime(input: {
   suggestions: MemorySuggestionPanelSource;
   memoryReviewEnabled: boolean;
   setMemoryReviewEnabled(enabled: boolean): void;
+  profile: ProfileSummariesState;
+  confirmProfile(purpose: ProfilePurpose): void;
+  reviewProfile(purpose: ProfilePurpose): void;
+  forgetProfile(purpose: ProfilePurpose): void;
   confirmClear(onConfirm: () => void): void;
   exportOriginal(): void;
 }): {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
-  const { active, storage, suggestions, memoryReviewEnabled } = input;
+  const { active, storage, suggestions, memoryReviewEnabled, profile } = input;
+  const profileActionsRef = useRef(input);
+  profileActionsRef.current = input;
   const exportOriginalRef = useRef(input.exportOriginal);
   exportOriginalRef.current = input.exportOriginal;
   const confirmClearRef = useRef(input.confirmClear);
@@ -910,8 +923,8 @@ export function useMemorySettingsRuntime(input: {
   const panel = useMemo(() => createMemorySuggestionPanel(suggestions), [suggestions]);
   const panelModel = useSyncExternalStore(panel.subscribe, panel.getState, panel.getState);
   const model = useMemo<MemorySettingsModel>(
-    () => ({ ...editorModel, suggestions: panelModel, memoryReviewEnabled }),
-    [editorModel, memoryReviewEnabled, panelModel],
+    () => ({ ...editorModel, suggestions: panelModel, memoryReviewEnabled, profile }),
+    [editorModel, memoryReviewEnabled, panelModel, profile],
   );
 
   useEffect(() => storage.subscribe(() => { void editor.refresh(); }), [editor, storage]);
@@ -954,6 +967,9 @@ export function useMemorySettingsRuntime(input: {
     resolveSuggestion: (id, action) => { void panel.resolve(id, action); },
     undoSuggestion: (entryId) => { void panel.undo(entryId); },
     dismissSuggestionNotice: panel.clearNotice,
+    confirmProfile: (purpose) => profileActionsRef.current.confirmProfile(purpose),
+    reviewProfile: (purpose) => profileActionsRef.current.reviewProfile(purpose),
+    forgetProfile: (purpose) => profileActionsRef.current.forgetProfile(purpose),
   }), [editor, panel]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);

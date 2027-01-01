@@ -76,6 +76,9 @@
       "profileDatum": "avoided_exercises"
     }
   ],
+  "confirmedProfiles": [
+    "training"
+  ],
   "previousConversations": [],
   "history": [],
   "question": "Propón una rutina de pierna para mañana",

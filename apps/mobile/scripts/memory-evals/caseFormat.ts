@@ -13,7 +13,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 
-import { isProfileDatumId, type ProfileDatumId } from "../../agent/profileDatum";
+import { isProfileDatumId, PROFILE_PURPOSES, type ProfileDatumId, type ProfilePurpose } from "../../agent/profileDatum";
 
 export const CASE_FORMAT_VERSION = 1;
 
@@ -144,6 +144,10 @@ export type EvalCase = {
   memory: MemoryField[];
   /** Ajustes de dieta guardados en la app; sin ellos, los de fábrica. */
   dietSettings?: Record<string, unknown>;
+  /** Datos del perfil que el usuario prefirió no decir. */
+  omittedData?: ProfileDatumId[];
+  /** Planes cuyo resumen del perfil ya confirmó con los datos de partida (GYM-379). */
+  confirmedProfiles?: ProfilePurpose[];
   previousConversations: PreviousConversation[];
   /** Mensajes anteriores del mismo hilo, antes de la pregunta. */
   history: ChatTurn[];
@@ -372,7 +376,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
 
   onlyKeys(raw, [
     "formatVersion", "id", "category", "title", "description", "now",
-    "memory", "dietSettings", "previousConversations", "history", "question", "checks",
+    "memory", "dietSettings", "omittedData", "confirmedProfiles", "previousConversations", "history", "question", "checks",
   ], "caso", problems);
 
   if (raw.formatVersion !== CASE_FORMAT_VERSION) {
@@ -431,6 +435,13 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
   }
 
   if (raw.dietSettings !== undefined && !isRecord(raw.dietSettings)) problems.push("dietSettings: debe ser un objeto");
+  if (raw.omittedData !== undefined && !(Array.isArray(raw.omittedData) && raw.omittedData.every(isProfileDatumId))) {
+    problems.push("omittedData: debe ser una lista de datos del perfil");
+  }
+  if (raw.confirmedProfiles !== undefined
+    && !(Array.isArray(raw.confirmedProfiles) && raw.confirmedProfiles.every((purpose) => PROFILE_PURPOSES.includes(purpose)))) {
+    problems.push(`confirmedProfiles: debe ser una lista con ${PROFILE_PURPOSES.join(" o ")}`);
+  }
 
   if (!Array.isArray(raw.previousConversations)) {
     problems.push("previousConversations: debe ser una lista (puede estar vacía)");

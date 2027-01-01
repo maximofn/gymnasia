@@ -17,18 +17,17 @@ import {
   type AppDatumId,
   type MemoryDatumId,
   type ProfileDatumId,
+  type ProfilePurpose,
   type ProfileResolution,
   type ProfileResolutions,
 } from "./profileDatum";
 
-export { PROFILE_DATUM_IDS, type ProfileDatumId, type ProfileResolution, type ProfileResolutions } from "./profileDatum";
+export { PROFILE_DATUM_IDS, type ProfileDatumId, type ProfilePurpose, type ProfileResolution, type ProfileResolutions } from "./profileDatum";
 
 export const USER_PROFILE_SCHEMA_VERSION = 1;
 
 /** Días durante los que un peso sirve para calcular calorías sin reconfirmarlo. */
 export const WEIGHT_FRESH_DAYS = 30;
-
-export type ProfilePurpose = "training" | "diet";
 
 /**
  * Datos que solo se piden si el plan concreto los necesita:
@@ -159,6 +158,42 @@ function readMemory(memory: unknown): MemoryEntry[] {
     const legacy = (Object.keys(LEGACY_KEYS) as MemoryDatumId[]).find((id) => LEGACY_KEYS[id].includes(key));
     return legacy ? [{ field, datum: legacy, tagged: false }] : [];
   });
+}
+
+/** El dato del perfil del que habla un recuerdo, o `null`. */
+export function profileDatumOf(field: PersonalDataField): ProfileDatumId | null {
+  return readMemory([field])[0]?.datum ?? null;
+}
+
+/**
+ * El valor actual de un dato, tal como está guardado: varios si hay varios
+ * recuerdos sobre lo mismo y ninguno si no se conoce.
+ */
+export function profileDatumValues(
+  id: ProfileDatumId,
+  { memory, dietSettings, measurements }: Pick<UserProfileInput, "memory" | "dietSettings" | "measurements">,
+): string[] {
+  if (!isAppDatumId(id)) {
+    return readMemory(memory)
+      .filter((entry) => entry.datum === id && entry.field.endedOn === undefined)
+      .map((entry) => entry.field.value);
+  }
+  const settings = dietSettings ? normalizeDietSettings(dietSettings) : null;
+  const history = measurements ?? [];
+  const value = {
+    diet_goal: () => settings?.goal,
+    birth_date: () => settings?.birth_date,
+    sex: () => settings?.sex,
+    activity_level: () => settings?.activity_level,
+    height: () => {
+      const saved = parseNonNegativeNumberInput(settings?.height_cm ?? "");
+      return isPositiveNumber(saved)
+        ? saved
+        : [...history].sort((a, b) => b.measured_at.localeCompare(a.measured_at)).find((item) => isPositiveNumber(item.height_cm))?.height_cm;
+    },
+    weight: () => prepareMeasurementHistory(history).latestWeightMeasurement?.weight_kg,
+  }[id]();
+  return value === undefined || value === null || value === "" ? [] : [String(value)];
 }
 
 function memoryEvidence(id: MemoryDatumId, memory: readonly MemoryEntry[], now: number): Evidence {

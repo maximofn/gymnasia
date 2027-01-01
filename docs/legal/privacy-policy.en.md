@@ -1,5 +1,5 @@
 ---
-version: 2026-12-v24
+version: 2026-12-v25
 effective_date: 2026-12-31
 locale: en
 lang: en
@@ -85,7 +85,12 @@ All of the following is stored on your device only:
   delete your activity, the note is kept and its link records that the conversation
   was deleted. The notes are stored together with which question about your training
   or your diet each one answers, and which questions you preferred not to answer or confirmed, with
-  their date.
+  their date. When you confirm your profile summary for a workout routine or a diet, a
+  copy of the details you confirmed is also saved, with its date. That copy may include
+  health data and, for a diet, the goal, sex, height, date of birth and activity level
+  from your settings; your weight is not copied. It is included in backups and stays on
+  your device. If you delete a detail, it also disappears from the copy. You can see and
+  delete it under Settings → Memory → Your profile.
 - **Legacy credentials from removed features**: if an earlier version stored credentials
   in the secure keystore, a normal update may keep them encrypted so they can be reused
   if the feature returns. The current version neither reads nor transmits them. “Delete
@@ -192,7 +197,8 @@ catalogue does not make that request. When sent, the request includes:
   from. If you do not want a note or an earlier value to be sent, delete it under
   Settings → Memory. Every message also includes which details are missing to prepare a
   workout routine or a diet for you, which need confirming and which you preferred not to
-  answer. If the date of birth in your settings shows that you are under 18, the message
+  answer, whether you have confirmed your profile summary and which details have changed
+  since then, without their content. If the date of birth in your settings shows that you are under 18, the message
   also says that you are a minor, without the date;
 - in the main chat, **excerpts from earlier conversations, if the assistant searches
   them to answer you**. The search runs on your device, across all your saved chats and

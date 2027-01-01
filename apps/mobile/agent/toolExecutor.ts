@@ -226,11 +226,12 @@ export type ToolExecutionContext = {
   markEffectIndeterminate?: () => void;
 };
 
-import type { ProfileDatumId, ProfileResolution } from "./profileDatum";
+import type { ProfileDatumId, ProfilePurpose, ProfileResolution } from "./profileDatum";
+import { summarizeProfile } from "./profileSummary";
 import { assessDiet, dietInterviewStatus } from "./dietInterview";
 import { assessUserProfile, type ProfileDatumStatus } from "./userProfile";
 import { assessTraining, trainingInterviewStatus, TRAINING_DATUM_IDS, type ProfileSources } from "./trainingInterview";
-import { askUserToolOutput, validateAskUserInput } from "./chatQuestions";
+import { askUserToolOutput, profileSummaryToolOutput, validateAskUserInput } from "./chatQuestions";
 import {
   describeOutcomeForModel,
   sanitizeFeedbackDraft,
@@ -567,8 +568,8 @@ async function interviewProgressNote(
     const now = currentDate(context);
     const forTraining = answered.some((id) => TRAINING_DATUM_IDS.includes(id));
     const forDiet = answered.some((id) => !TRAINING_DATUM_IDS.includes(id));
-    return (forTraining ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, now)))}` : "")
-      + (forDiet ? ` Datos para dieta, ahora: ${JSON.stringify(dietInterviewStatus(assessDiet(sources, now)))}` : "");
+    return (forTraining ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, now), summarizeProfile("training", sources, now)))}` : "")
+      + (forDiet ? ` Datos para dieta, ahora: ${JSON.stringify(dietInterviewStatus(assessDiet(sources, now), summarizeProfile("diet", sources, now)))}` : "");
   } catch {
     // El dato ya está guardado: no poder contar lo que queda no es un fallo.
     return "";
@@ -627,8 +628,8 @@ const answerProfileQuestion: ToolHandler = async (args, context, dependencies) =
   return `Respuesta apuntada.${await interviewProgressNote(requested, context, dependencies)}`;
 };
 
-/** Impide guardar una rutina de Coach si falta algo por preguntar. `null` si puede seguir. */
-async function missingTrainingData(
+/** Impide guardar una rutina de Coach si falta algo por preguntar o por confirmar. `null` si puede seguir. */
+async function unreadyTrainingProfile(
   context: ToolExecutionContext,
   dependencies: ToolExecutorDependencies,
 ): Promise<ToolResult | null> {
@@ -642,8 +643,18 @@ async function missingTrainingData(
     if (error instanceof PersonalDataUnavailableError) return null;
     throw error;
   }
-  const assessment = assessTraining(sources, currentDate(context));
-  if (!assessment.nextQuestion) return null;
+  const now = currentDate(context);
+  const assessment = assessTraining(sources, now);
+  const summary = summarizeProfile("training", sources, now);
+  if (summary.state === "confirmed") return null;
+  if (!assessment.nextQuestion) {
+    return toolFailure("profile_not_confirmed",
+      summary.state === "changed"
+        ? "No se creó la rutina: algún dato ha cambiado desde que el usuario confirmó su perfil. Ofrécele rehacer la propuesta y enséñale los datos con show_profile_summary."
+        : "No se creó la rutina: el usuario todavía no ha confirmado los datos que se van a usar. Enséñaselos con show_profile_summary y espera su respuesta.",
+      "choose_alternative",
+      { status: "profile_not_confirmed", written: false, datos_para_rutina: trainingInterviewStatus(assessment, summary) });
+  }
   return toolFailure("training_data_missing",
     "No se creó la rutina: antes hay que saber algunos datos del usuario. Si ya te los ha dado, guárdalos con save_personal_data y su profile_datum. "
       + "Si no, pregúntale solo el siguiente y espera su respuesta. Si no quiere contestar, apúntalo con answer_profile_question.",
@@ -1783,9 +1794,32 @@ const showExercises: ToolHandler = async (args, context, dependencies) => {
   });
 };
 
-const askUser: ToolHandler = async (args, context, dependencies) => {
-  const validation = validateAskUserInput(args);
-  if (!validation.ok) return toolFailure("invalid_question", validation.message, "correct_arguments");
+const showProfileSummary: ToolHandler = async (args, context, dependencies) => {
+  const purpose = args.purpose as ProfilePurpose;
+  if (!dependencies.loadProfileSources) {
+    return toolFailure("storage_unavailable", "No se pudieron leer los datos del usuario.", "choose_alternative");
+  }
+  let sources: ProfileSources;
+  try {
+    sources = await dependencies.loadProfileSources();
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+  const now = currentDate(context);
+  if (summarizeProfile(purpose, sources, now).state === "incomplete") {
+    return toolFailure("profile_incomplete",
+      "No se ha enseñado el resumen: antes faltan respuestas. Pregunta la siguiente.",
+      "choose_alternative",
+      purpose === "training"
+        ? { datos_para_rutina: trainingInterviewStatus(assessTraining(sources, now)) }
+        : { datos_para_dieta: dietInterviewStatus(assessDiet(sources, now)) });
+  }
+  return questionSlotFailure(context) ?? profileSummaryToolOutput(dependencies.createId("question"), purpose);
+};
+
+/** Reserva la única tarjeta del turno. `null` si se ha podido. */
+function questionSlotFailure(context: ToolExecutionContext): ToolResult | null {
   if (!context.claimQuestionSlot) {
     return toolFailure("question_unavailable", "Ahora no se pueden mostrar preguntas con botones. Pregunta en el texto de tu respuesta.", "choose_alternative");
   }
@@ -1796,7 +1830,13 @@ const askUser: ToolHandler = async (args, context, dependencies) => {
       "choose_alternative",
     );
   }
-  return askUserToolOutput(dependencies.createId("question"), validation.value);
+  return null;
+}
+
+const askUser: ToolHandler = async (args, context, dependencies) => {
+  const validation = validateAskUserInput(args);
+  if (!validation.ok) return toolFailure("invalid_question", validation.message, "correct_arguments");
+  return questionSlotFailure(context) ?? askUserToolOutput(dependencies.createId("question"), validation.value);
 };
 
 const readRoutines: ToolHandler = async (_args, context) => {
@@ -1865,7 +1905,7 @@ async function exerciseRepositoryFor(
 }
 
 const createRoutine: ToolHandler = async (args, context, dependencies) => {
-  const missing = args.dictated_by_user === true ? null : await missingTrainingData(context, dependencies);
+  const missing = args.dictated_by_user === true ? null : await unreadyTrainingProfile(context, dependencies);
   if (missing) return missing;
   const repository = await exerciseRepositoryFor(args.data, context);
   const preparation = prepareRoutineCreation(
@@ -2685,6 +2725,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   clear_meal: clearMeal,
   search_exercises: searchExercises,
   show_exercises: showExercises,
+  show_profile_summary: showProfileSummary,
   ask_user: askUser,
   read_routines: readRoutines,
   create_routine: createRoutine,

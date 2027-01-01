@@ -3,13 +3,16 @@ import { Feather } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 
 import {
+  PROFILE_CONFIRM_OPTION_INDEX,
   QUESTION_FREE_TEXT_MAX_CHARS,
   type ChatQuestion,
   type QuestionReply,
 } from "../agent/chatQuestions";
+import type { ProfileSummary } from "../agent/profileSummary";
 import { mobileTheme } from "../theme";
 import { Button } from "./Button";
 import { ChoiceChip } from "./ChoiceChip";
+import { ProfileSummaryList } from "./ProfileSummaryList";
 import { TextField } from "./TextField";
 
 /** Tamaño mínimo de toque recomendado por las guías de accesibilidad. */
@@ -27,6 +30,7 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
   busy,
   testIDPrefix,
   status = null,
+  profileSummary = null,
   onAnswer,
   onDismiss,
   onUndo,
@@ -38,6 +42,8 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
   busy: boolean;
   testIDPrefix: string;
   status?: { tone: "info" | "error"; text: string; canUndo: boolean } | null;
+  /** Datos actuales, solo en la tarjeta del perfil. `null`: no se han podido leer. */
+  profileSummary?: ProfileSummary | null;
   onAnswer(reply: QuestionReply): void;
   onDismiss(): void;
   onUndo?(): void;
@@ -89,6 +95,9 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
   const answeredFreeText = question.status === "answered" && question.answer?.option_index === null
     ? question.answer.text
     : null;
+  const isProfile = question.profile_summary !== undefined;
+  const showsProfile = isProfile && question.status === "open" && answerable;
+  const canConfirm = profileSummary !== null && profileSummary.state !== "incomplete";
   const trimmedFreeText = freeText.trim();
   const canSendFreeText = enabled && trimmedFreeText.length > 0;
 
@@ -128,20 +137,30 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
         ) : null}
       </View>
 
+      {showsProfile && profileSummary ? <ProfileSummaryList summary={profileSummary} testID={`${testID}-profile`} /> : null}
+      {showsProfile && !canConfirm ? (
+        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, lineHeight: 18 }}>
+          {profileSummary ? "Quedan preguntas por contestar antes de confirmar." : "No se pueden leer tus datos ahora mismo."}
+        </Text>
+      ) : null}
+
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup">
         {question.options.map((option, index) => {
           const selected = answeredIndex === index;
+          const confirms = isProfile && index === PROFILE_CONFIRM_OPTION_INDEX;
+          const optionEnabled = enabled && (!confirms || canConfirm);
           return (
             <ChoiceChip
               key={option}
               testID={`${testID}-option-${index}`}
               label={option}
               selected={selected}
-              disabled={!enabled}
+              disabled={!optionEnabled}
               accessibilityLabel={selected ? `${option}, respuesta elegida` : option}
-              accessibilityState={{ selected, disabled: !enabled }}
-              onPress={() => onAnswer({ kind: "option", optionIndex: index })}
-              style={{ minHeight: MIN_TOUCH, justifyContent: "center", opacity: !enabled && !selected ? 0.55 : 1 }}
+              accessibilityState={{ selected, disabled: !optionEnabled }}
+              // «Corregir» no dice nada por sí solo: abre el cuadro para escribir qué cambia.
+              onPress={() => (isProfile && !confirms ? setFreeTextOpen(true) : onAnswer({ kind: "option", optionIndex: index }))}
+              style={{ minHeight: MIN_TOUCH, justifyContent: "center", opacity: !optionEnabled && !selected ? 0.55 : 1 }}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 {selected ? <Feather name="check" size={14} color={mobileTheme.color.brandPrimary} /> : null}
@@ -152,7 +171,7 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
             </ChoiceChip>
           );
         })}
-        {question.allow_free_text && enabled && !freeTextOpen ? (
+        {question.allow_free_text && enabled && !freeTextOpen && !isProfile ? (
           <ChoiceChip
             testID={`${testID}-free-text-toggle`}
             label="Otra respuesta"
@@ -175,7 +194,7 @@ export const ChatQuestionCard = memo(function ChatQuestionCard({
             testID={`${testID}-free-text-input`}
             value={freeText}
             onChangeText={setFreeText}
-            placeholder="Escribe tu respuesta"
+            placeholder={isProfile ? "¿Qué hay que cambiar?" : "Escribe tu respuesta"}
             accessibilityLabel={`Tu respuesta a: ${question.prompt}`}
             placeholderTextColor={mobileTheme.color.textSecondary}
             maxLength={QUESTION_FREE_TEXT_MAX_CHARS}

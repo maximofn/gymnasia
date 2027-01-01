@@ -169,6 +169,13 @@ const dispatchScenarios: Record<string, {
       expect(JSON.parse(output)).toMatchObject({ error: "storage_unavailable", recoverable: true });
     },
   },
+  show_profile_summary: {
+    args: { purpose: "training" },
+    // El recorrido real está en profileSummary.test.ts.
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "storage_unavailable", recoverable: true });
+    },
+  },
   delete_personal_data: {
     args: { key: "Objetivo" },
     verify: ({ output, deletedKeys }) => {

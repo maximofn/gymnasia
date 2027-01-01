@@ -61,14 +61,15 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(appSource).toContain("return personalDataRepository.exclusive(");
     expect(appSource).toContain("buildPersonalDataStore(");
     expect(appSource).toContain(
-      'await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions);',
+      'await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions, data.confirmedProfiles);',
     );
     // Solo la importación, ya confirmada, puede sustituir una memoria dañada.
     expect(appSource.match(/personalDataRepository\.replace\(/g)).toHaveLength(1);
     // La importación vacía además el historial de deshacer de la memoria.
-    const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {");
+    const replace = componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown, confirmedProfiles: unknown): Promise<void> {");
     expect(replace).toContain('update: { mode: "clear" }');
     expect(replace).toContain("sanitizeProfileResolutions(profileResolutions)");
+    expect(replace).toContain("sanitizeConfirmedProfiles(confirmedProfiles)");
     expect(appSource).not.toContain("Array.isArray(data.personalData)");
   });
 
@@ -91,7 +92,7 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
 
   it("solo la importación sustituye la memoria entera; Coach guarda y borra dato a dato", () => {
     expect(appSource.match(/buildPersonalDataStore\(/g)).toHaveLength(1);
-    expect(componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown): Promise<void> {"))
+    expect(componentFunctionBody(appSource, "async function replacePersonalData(fields: unknown, profileResolutions: unknown, confirmedProfiles: unknown): Promise<void> {"))
       .toContain("buildPersonalDataStore(");
     expect(appSource).toContain("applyPersonalDataUpsert(");
     expect(appSource).toContain("applyPersonalDataDeletion(");
@@ -115,6 +116,7 @@ describe("GYM-139 (ticket para aislar la memoria del system prompt)", () => {
     expect(body).toContain("store: backupStore as LocalStore");
     expect(body).toContain("personalData: data.personalData");
     expect(body).toContain("profileResolutions: data.profileResolutions");
+    expect(body).toContain("confirmedProfiles: data.confirmedProfiles");
     expect(appSource).toContain(
       "toolOperationReceipts: storeRef.current.toolOperationReceipts",
     );

@@ -36,7 +36,9 @@ import {
 } from "./toolUndoJournal";
 import {
   isProfileDatumId,
+  sanitizeConfirmedProfiles,
   sanitizeProfileResolutions,
+  type ConfirmedProfiles,
   type ProfileDatumId,
   type ProfileResolution,
   type ProfileResolutions,
@@ -146,6 +148,8 @@ export type PersonalDataStore = {
   toolUndoJournal: ToolUndoEntry[];
   /** Preguntas del perfil que el usuario omitió o confirmó. */
   profileResolutions: ProfileResolutions;
+  /** Lo que el usuario confirmó para cada tipo de plan (GYM-379). */
+  confirmedProfiles: ConfirmedProfiles;
 };
 
 function coerceText(value: unknown): string | null {
@@ -408,7 +412,7 @@ function identifyStoredFields(
 }
 
 function emptyPersonalDataStore(): PersonalDataStore {
-  return { schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {} };
+  return { schemaVersion: PERSONAL_DATA_SCHEMA_VERSION, revision: 0, fields: [], toolOperationReceipts: [], toolUndoJournal: [], profileResolutions: {}, confirmedProfiles: {} };
 }
 
 /** Versiones del almacén que esta app sabe leer. */
@@ -552,6 +556,7 @@ export function parsePersonalDataStore(raw: string | null, now = Date.now()): Pe
       ),
       toolUndoJournal: normalizeToolUndoJournal(candidate.toolUndoJournal, now),
       profileResolutions: sanitizeProfileResolutions(candidate.profileResolutions),
+      confirmedProfiles: sanitizeConfirmedProfiles(candidate.confirmedProfiles),
     };
   } catch {
     return emptyPersonalDataStore();
@@ -635,7 +640,7 @@ export function applyPersonalDataMutation(
   ));
 
   if (mutation.type === "clear") {
-    return { store: { ...write([], current.revision), profileResolutions: {} }, outcome: { status: "applied" } };
+    return { store: { ...write([], current.revision), profileResolutions: {}, confirmedProfiles: {} }, outcome: { status: "applied" } };
   }
   if (mutation.type === "delete") {
     const fields = current.fields.filter((field) => field.id !== mutation.id);
@@ -762,6 +767,7 @@ export function buildPersonalDataStore(
         )
       : normalizeToolOperationReceipts(currentReceipts),
     profileResolutions: journal?.current.profileResolutions ?? {},
+    confirmedProfiles: journal?.current.confirmedProfiles ?? {},
   };
 }
 
@@ -1133,6 +1139,7 @@ export function applyPersonalDataUndo(
     store: {
       schemaVersion: PERSONAL_DATA_SCHEMA_VERSION,
       profileResolutions,
+      confirmedProfiles: current.confirmedProfiles,
       ...replaceStoredFields(current, restored),
       toolUndoJournal: removeToolUndoEntry(current.toolUndoJournal, entry.id, now),
       toolOperationReceipts: input.operationId

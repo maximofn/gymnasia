@@ -6,19 +6,12 @@
  * partir de la memoria y de lo que el usuario omitió o confirmó, así que cerrar
  * la app o cambiar de tema no puede perder ni descuadrar nada.
  */
-import { PersonalDataUnavailableError, type PersonalDataField } from "./personalData";
-import type { DietSettings } from "../diet/model";
-import type { Measurement } from "../measurements/measurementContract";
-import type { ProfileDatumId, ProfileResolutions } from "./profileDatum";
+import { PersonalDataUnavailableError } from "./personalData";
+import type { ProfileDatumId } from "./profileDatum";
+import { confirmationStatus, summarizeProfile, type ProfileSources, type ProfileSummary } from "./profileSummary";
 import { assessUserProfile, MINIMUM_DATA, type UserProfileAssessment } from "./userProfile";
 
-export type ProfileSources = {
-  memory: readonly PersonalDataField[];
-  resolutions: ProfileResolutions;
-  /** `null`: no se han podido leer. Solo los usa la entrevista de dieta. */
-  dietSettings: DietSettings | null;
-  measurements: readonly Measurement[] | null;
-};
+export type { ProfileSources } from "./profileSummary";
 
 /** Qué hay que saber y qué pasa si el usuario prefiere no decirlo. */
 export type InterviewQuestions = Partial<Record<ProfileDatumId, { ask: string; ifOmitted: string }>>;
@@ -72,16 +65,16 @@ export function interviewStatus(
   };
 }
 
-export function trainingInterviewStatus(assessment: UserProfileAssessment): Record<string, unknown> {
-  return interviewStatus(assessment, TRAINING_QUESTIONS);
+export function trainingInterviewStatus(assessment: UserProfileAssessment, summary?: ProfileSummary): Record<string, unknown> {
+  return { ...interviewStatus(assessment, TRAINING_QUESTIONS), ...(summary ? confirmationStatus(summary) : {}) };
 }
 
 const TAG = "datos_para_rutina";
-const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si su último mensaje pide crear, rehacer o adaptar por completo una rutina, o contesta a lo que le preguntaste para ella. "
+const NOTE = "Lo añade la app; no lo ha escrito el usuario. Úsalo solo si su último mensaje pide crear, rehacer o adaptar por completo una rutina, revisar su perfil para ella, o contesta a lo que le preguntaste para ella. "
   + "Si no, ignóralo: contesta a lo que dice y no preguntes por estos datos, aunque la rutina haya quedado a medias.";
 
-export function createTrainingInterviewContext(assessment: UserProfileAssessment): string {
-  return [`<${TAG}>`, NOTE, JSON.stringify(trainingInterviewStatus(assessment)), `</${TAG}>`].join("\n");
+export function createTrainingInterviewContext(assessment: UserProfileAssessment, summary?: ProfileSummary): string {
+  return [`<${TAG}>`, NOTE, JSON.stringify(trainingInterviewStatus(assessment, summary)), `</${TAG}>`].join("\n");
 }
 
 /** `null` si la memoria no se puede leer: de eso ya avisa el bloque de la memoria. */
@@ -90,7 +83,8 @@ export async function loadTrainingInterviewContext(
   now: Date,
 ): Promise<string | null> {
   try {
-    return createTrainingInterviewContext(assessTraining(await load(), now));
+    const sources = await load();
+    return createTrainingInterviewContext(assessTraining(sources, now), summarizeProfile("training", sources, now));
   } catch (error) {
     if (error instanceof PersonalDataUnavailableError) return null;
     throw error;

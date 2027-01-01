@@ -58,6 +58,9 @@ export function isProfileDatumId(value: unknown): value is ProfileDatumId {
   return PROFILE_DATUM_IDS.includes(value as ProfileDatumId);
 }
 
+export type ProfilePurpose = "training" | "diet";
+export const PROFILE_PURPOSES: readonly ProfilePurpose[] = ["training", "diet"];
+
 /** Lo que el usuario respondió sobre un dato, aparte de su valor. */
 export type ProfileResolution = {
   /** `omitted`: no lo sabe o prefiere no decirlo. `confirmed`: lo guardado sigue siendo cierto. */
@@ -84,4 +87,62 @@ export function sanitizeProfileResolutions(input: unknown): ProfileResolutions {
     }
   }
   return resolutions;
+}
+
+export const CONFIRMED_PROFILE_SCHEMA_VERSION = 1;
+
+/**
+ * Un dato tal como estaba al confirmar el resumen (GYM-379). `forgotten`: el
+ * valor se borró después de su sitio original y tampoco se conserva aquí.
+ */
+export type ConfirmedDatum = {
+  id: ProfileDatumId;
+  status: "known" | "omitted" | "unknown" | "forgotten";
+  /** Solo si se conoce. Puede haber varios recuerdos sobre lo mismo. */
+  values?: string[];
+};
+
+/** Lo que el usuario revisó y dio por bueno para un tipo de plan. */
+export type ConfirmedProfile = {
+  schemaVersion: typeof CONFIRMED_PROFILE_SCHEMA_VERSION;
+  /** Crece con cada confirmación de este tipo de plan. */
+  version: number;
+  confirmedAt: string;
+  data: ConfirmedDatum[];
+};
+
+export type ConfirmedProfiles = Partial<Record<ProfilePurpose, ConfirmedProfile>>;
+
+const CONFIRMED_STATUSES: readonly unknown[] = ["known", "omitted", "unknown", "forgotten"];
+
+function readConfirmedDatum(input: unknown): ConfirmedDatum | null {
+  if (!input || typeof input !== "object") return null;
+  const { id, status, values } = input as Record<string, unknown>;
+  if (!isProfileDatumId(id) || !CONFIRMED_STATUSES.includes(status)) return null;
+  if (values !== undefined && !(Array.isArray(values) && values.every((value) => typeof value === "string"))) return null;
+  return { id, status: status as ConfirmedDatum["status"], ...(values ? { values: values as string[] } : {}) };
+}
+
+/**
+ * Un resumen mal formado, o de una versión que no se conoce, se descarta entero:
+ * solo hace que se vuelva a pedir la confirmación. Por eso añadirlo no obligó a
+ * subir `PERSONAL_DATA_SCHEMA_VERSION`.
+ */
+export function sanitizeConfirmedProfiles(input: unknown): ConfirmedProfiles {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const profiles: ConfirmedProfiles = {};
+  for (const purpose of PROFILE_PURPOSES) {
+    if (!Object.hasOwn(input, purpose)) continue;
+    const candidate = ((input as Record<string, unknown>)[purpose] ?? {}) as Record<string, unknown>;
+    const { schemaVersion, version, confirmedAt } = candidate;
+    const data = Array.isArray(candidate.data) ? candidate.data.map(readConfirmedDatum) : [null];
+    if (
+      schemaVersion !== CONFIRMED_PROFILE_SCHEMA_VERSION
+      || typeof version !== "number" || !Number.isSafeInteger(version) || version < 1
+      || typeof confirmedAt !== "string" || Number.isNaN(Date.parse(confirmedAt))
+      || data.includes(null)
+    ) continue;
+    profiles[purpose] = { schemaVersion, version, confirmedAt, data: data as ConfirmedDatum[] };
+  }
+  return profiles;
 }

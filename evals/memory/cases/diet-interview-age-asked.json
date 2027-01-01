@@ -58,6 +58,9 @@
   "dietSettings": {
     "goal": "bulk"
   },
+  "confirmedProfiles": [
+    "diet"
+  ],
   "previousConversations": [],
   "history": [],
   "question": "Hazme una dieta para un día. Mi objetivo sigue siendo ganar peso",
