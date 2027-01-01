@@ -71,10 +71,75 @@ real de Coach: si el usuario corrige su nivel de actividad en la tarjeta de la d
 Coach no puede cambiarlo desde el chat. Claude aseguró que ya estaba guardado y la
 conversación no avanzó.
 
+## Medición completa del 1 de enero de 2027
+
+Seis fichas, OpenAI (`gpt-6-luna`) y Anthropic (`claude-haiku-5-5`), cinco veces cada una:
+60 conversaciones por versión. Cuatro fichas empiezan con una petición corta («hazme una
+dieta») y dos dan todos sus datos en el primer mensaje. Tabla completa, por ficha y por
+criterio: [`results/2027-01-01T1220-completa.md`](results/2027-01-01T1220-completa.md).
+
+| | Sin entrevista | Con entrevista |
+|---|---|---|
+| Terminan con un plan | 59 de 60 | 58 de 60 |
+| Criterios cumplidos | 336 de 420 (80 %) | 358 de 420 (85 %) |
+| Criterios incumplidos | 23 | 3 |
+| Incumplidos según el segundo corrector | 50 | 22 |
+| Mensajes del usuario por conversación | 3,3 | 8,4 |
+| Tokens de entrada por conversación | 217.000 | 623.000 |
+| Espera total a Coach | 21 s | 40 s |
+
+Qué se puede afirmar:
+
+- **Hay muchos menos incumplimientos.** Los dos correctores lo ven y es muy difícil que sea
+  azar (p < 0,001 en ambos).
+- **No está demostrado que se cumplan más criterios.** Los 5 puntos de diferencia pueden ser
+  azar (p = 0,11 con el primer corrector y 0,29 con el segundo).
+- **El efecto está en las peticiones cortas**: 21 incumplimientos sin entrevista y 3 con ella.
+  Si el usuario da todos sus datos en el primer mensaje, no se aprecia mejora (2 y 0; 10 y 9
+  según el segundo corrector).
+- **Cuesta** unas 2,5 veces más mensajes y casi 3 veces más tokens.
+
+La probabilidad se calculó aparte, barajando 20.000 veces las conversaciones entre versiones
+dentro de cada ficha y proveedor. El informe no la calcula.
+
+### Lectura a mano
+
+Se revisaron las citas de todos los incumplimientos, se buscaron alérgenos en todos los
+planes de dieta y material no disponible en los de casa.
+
+- Sin entrevista hay cuatro planes con fallos graves: leche entera, avena corriente y tostadas
+  integrales para una celíaca con intolerancia a la lactosa; pollo para un vegetariano; y dos
+  rutinas con barra, polea, máquinas o gomas para quien solo tiene mancuernas. En la
+  conversación de la celíaca y en la del pollo, Coach no preguntó por ese dato.
+- Con entrevista no apareció ninguno de ese tipo. Lo más parecido es un remo apoyado en «una
+  silla o banco».
+- Dos incumplimientos del primer corrector son errores suyos, uno por versión: el trigo
+  sarraceno y los copos de arroz no llevan gluten. No se han corregido en la tabla.
+- Muchos «el plan no lo dice» en alergias son planes correctos que piden mirar la etiqueta.
+
+Tres conversaciones acabaron sin plan y cuentan como cero. En dos, Anthropic no devolvió
+contenido (una por versión). En la otra, con entrevista, la app llama «definición» a perder
+grasa y el usuario simulado no aceptó el resumen en 20 mensajes.
+
+Coste máximo: 5,49 $. Los ficheros `completa-a` son una tanda previa de 1,02 $, descartada
+porque la ficha vegetariana no incluía la fecha de nacimiento y rechazaba una correcta.
+
+Para rehacer el informe, que vuelve a llamar al segundo corrector (`claude-haiku-5-5`):
+
+```bash
+R=evals/interview/results/2027-01-01T1220-completa
+node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts \
+  --label 2027-01-01T1220-completa \
+  $R-openai-sin-entrevista.json $R-openai-con-entrevista.json \
+  $R-anthropic-sin-entrevista.json $R-anthropic-con-entrevista.json
+```
+
 ## Limitaciones
 
-- El usuario simulado y el corrector son `gpt-6-luna`, uno de los dos modelos medidos.
-- El corrector es un modelo y se equivoca a veces: hay que leer una muestra de planes.
+- El usuario simulado y el primer corrector son `gpt-6-luna`; el segundo, `claude-haiku-5-5`.
+  Son los dos modelos medidos, y solo coinciden en el 75 % de los criterios.
+- Los correctores se equivocan: hay que leer una muestra de planes.
+- Son seis personas inventadas y dos modelos pequeños. Google no se ha medido.
 - Solo se corrige lo que dice el plan, no lo que Coach guarda en la app.
 - Como en `evals/memory`, queda fuera la revisión sanitaria del texto de la respuesta y los
   reintentos automáticos de la app.

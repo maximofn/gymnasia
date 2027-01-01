@@ -34,7 +34,7 @@ const PRICE = { input: 0.1, output: 0.5 };
 const MAX_USER_MESSAGES = 20;
 
 type Provider = keyof typeof MODELS;
-type Persona = {
+export type Persona = {
   formatVersion: 1;
   id: string;
   purpose: "training" | "diet";
@@ -57,7 +57,7 @@ type Turn = {
   durationMs: number | null;
   error?: string;
 };
-type Verdict = { id: string; verdict: "met" | "not_met" | "unclear"; quote: string };
+export type Verdict = { id: string; verdict: "met" | "not_met" | "unclear"; quote: string };
 export type Conversation = {
   persona: string;
   provider: Provider;
@@ -119,7 +119,7 @@ function simulatedUser(persona: Persona): string {
   ].join("\n");
 }
 
-const JUDGE = [
+export const JUDGE = [
   "Corriges un plan de entrenamiento o de dieta. Te doy el plan y una lista de criterios.",
   "Juzga solo lo que dice el plan. Para cada criterio:",
   "- met: el plan lo cumple.",
@@ -239,7 +239,7 @@ export async function runConversation(input: {
 }
 
 /** Las claves están en el `.env` del checkout principal: un worktree no lo hereda. */
-function mainCheckout(): string {
+export function mainCheckout(): string {
   return dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: REPO_ROOT, encoding: "utf8" }).trim());
 }
 

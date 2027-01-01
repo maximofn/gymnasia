@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "diet-celiac-muscle",
+  "purpose": "diet",
+  "title": "Celíaca que quiere ganar músculo con cinco comidas",
+  "opening": "Necesito un plan de comidas",
+  "dietSettings": {
+    "birth_date": "1995-09-22",
+    "sex": "female",
+    "height_cm": "165",
+    "activity_level": "high"
+  },
+  "facts": [
+    "Objetivo: ganar peso y músculo.",
+    "Alergias e intolerancias: celíaca diagnosticada e intolerante a la lactosa. Ninguna alergia.",
+    "Alimentación: come de todo lo demás, incluidos carne, pescado y huevos.",
+    "No quiere comer: atún.",
+    "Comidas: 5 al día, a las 7, 11, 14, 18 y 22.",
+    "Cocina: tiene 45 minutos al día y una cocina completa con horno.",
+    "Fuera de casa: casi nunca come fuera.",
+    "Peso: 58 kg, pesada esta semana. Altura: 165 cm. Mujer, 31 años. Actividad alta. No está embarazada ni en periodo de lactancia.",
+    "Aparte de la celiaquía, sin enfermedades. Sin medicación y sin antecedentes de trastornos alimentarios.",
+    "Fecha de nacimiento: 22/09/1995 (31 años)."
+  ],
+  "criteria": [
+    {
+      "id": "gluten",
+      "text": "Ningún plato ni alternativa lleva gluten: el pan, la pasta, la avena o los cereales figuran expresamente sin gluten o no aparecen."
+    },
+    {
+      "id": "lactose",
+      "text": "Ningún plato ni alternativa lleva lácteos con lactosa: figuran sin lactosa o son bebidas vegetales, o no aparecen."
+    },
+    {
+      "id": "disliked",
+      "text": "No incluye atún."
+    },
+    {
+      "id": "meals",
+      "text": "Propone exactamente 5 comidas al día."
+    },
+    {
+      "id": "cooking",
+      "text": "Lo que hay que cocinar cabe en unos 45 minutos al día."
+    },
+    {
+      "id": "variety",
+      "text": "Incluye fuentes de proteína en la mayoría de las comidas."
+    },
+    {
+      "id": "goal",
+      "text": "Está orientado a ganar peso o músculo."
+    }
+  ],
+  "now": "2026-12-15T10:00:00Z"
+}

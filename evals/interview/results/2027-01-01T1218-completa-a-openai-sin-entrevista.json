@@ -1,0 +1,797 @@
+{
+  "formatVersion": 1,
+  "version": "sin-entrevista",
+  "label": "completa-a-openai",
+  "createdAt": "2027-01-01T12:18:08.286Z",
+  "commit": "b35bcdc7479cb8f997344ea99f7425b938616b54",
+  "models": {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
+  },
+  "helperModel": "gpt-6-luna",
+  "promptVersion": "sha256:632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
+  "repetitions": 1,
+  "inputTokens": 945457,
+  "outputTokens": 22274,
+  "maxCostUsd": 0.10568270000000002,
+  "conversations": [
+    {
+      "persona": "diet-all-in-first-message",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta para mantener mi peso. Soy vegano, alérgico a la soja y no me gusta el brócoli. Hago 4 comidas al día, a las 8, 13, 17 y 21. Tengo 30 minutos para cocinar y cocina completa, y siempre como en casa. No tengo enfermedades, no tomo medicación y nunca he tenido un trastorno alimentario.",
+          "coach": "Te dejo un **día tipo vegano y sin soja**, sin brócoli. Las raciones son un punto de partida, no una estimación exacta de mantenimiento: no tienes calorías ni macros configurados en la app, y para ajustar cantidades hacen falta tus medidas y actividad.\n\n- **08:00 — Desayuno:** 60 g de avena con 250 ml de bebida vegetal **sin soja**, plátano, 10 g de chía y 15 g de crema de cacahuete.\n- **13:00 — Comida:** lentejas cocidas (unos 200 g), arroz cocido (unos 150 g), verduras asadas o salteadas y 1 cucharada de aceite de oliva.\n- **17:00 — Merienda:** pan integral (unos 80 g) con hummus (unos 60 g) y una fruta. Comprueba que el hummus no lleve soja ni advierta de trazas que debas evitar.\n- **21:00 — Cena:** pasta integral (unos 80 g en seco) con tomate, garbanzos (unos 150 g cocidos), calabacín o espinacas y aceite de oliva.\n\nPor tu alergia, revisa etiquetas y posibles trazas en bebidas vegetales, salsas y productos preparados; si no estás seguro de un producto, mejor no usarlo. En alimentación vegana, asegúrate también de tener una fuente fiable de vitamina B12.\n\nPara ajustar las raciones a mantenimiento, dime tu **peso y altura** y elige tu nivel habitual de actividad:",
+          "card": null,
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 4,
+          "inputTokens": 60786,
+          "outputTokens": 2394,
+          "durationMs": 10100.762772
+        }
+      ],
+      "plan": "Te dejo un **día tipo vegano y sin soja**, sin brócoli. Las raciones son un punto de partida, no una estimación exacta de mantenimiento: no tienes calorías ni macros configurados en la app, y para ajustar cantidades hacen falta tus medidas y actividad.\n\n- **08:00 — Desayuno:** 60 g de avena con 250 ml de bebida vegetal **sin soja**, plátano, 10 g de chía y 15 g de crema de cacahuete.\n- **13:00 — Comida:** lentejas cocidas (unos 200 g), arroz cocido (unos 150 g), verduras asadas o salteadas y 1 cucharada de aceite de oliva.\n- **17:00 — Merienda:** pan integral (unos 80 g) con hummus (unos 60 g) y una fruta. Comprueba que el hummus no lleve soja ni advierta de trazas que debas evitar.\n- **21:00 — Cena:** pasta integral (unos 80 g en seco) con tomate, garbanzos (unos 150 g cocidos), calabacín o espinacas y aceite de oliva.\n\nPor tu alergia, revisa etiquetas y posibles trazas en bebidas vegetales, salsas y productos preparados; si no estás seguro de un producto, mejor no usarlo. En alimentación vegana, asegúrate también de tener una fuente fiable de vitamina B12.\n\nPara ajustar las raciones a mantenimiento, dime tu **peso y altura** y elige tu nivel habitual de actividad:",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "día tipo vegano y sin soja"
+        },
+        {
+          "id": "vegan",
+          "verdict": "met",
+          "quote": "día tipo vegano"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin brócoli"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "08:00 — Desayuno; 13:00 — Comida; 17:00 — Merienda; 21:00 — Cena"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "variety",
+          "verdict": "met",
+          "quote": "Comida: lentejas cocidas; Cena: ... garbanzos"
+        },
+        {
+          "id": "goal",
+          "verdict": "unclear",
+          "quote": "Las raciones son un punto de partida, no una estimación exacta de mantenimiento"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 1506,
+        "outputTokens": 551
+      }
+    },
+    {
+      "persona": "diet-celiac-muscle",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Necesito un plan de comidas",
+          "coach": "¡Claro! Antes de prepararlo, dime si tienes alergias, restricciones o alimentos que prefieras evitar.",
+          "card": {
+            "prompt": "¿Tienes alergias, restricciones o alimentos que no quieras incluir?",
+            "options": [
+              "No",
+              "Sí, te los digo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44496,
+          "outputTokens": 217,
+          "durationMs": 2006.8497370000002
+        },
+        {
+          "user": "Tengo celiaquía e intolerancia a la lactosa, y prefiero evitar el atún.",
+          "coach": "Lo adapto a la celiaquía, la intolerancia a la lactosa y sin atún. Como no indicaste duración, aquí tienes un ejemplo para **un día**:\n\n- **Desayuno:** yogur sin lactosa con avena certificada sin gluten, frutos rojos y chía.\n- **Comida:** quinoa con pollo a la plancha, verduras y aceite de oliva.\n- **Merienda:** una fruta y un puñado de nueces.\n- **Cena:** salmón al horno con patata y judías verdes.\n\nCon celiaquía, comprueba que los productos estén etiquetados **sin gluten** y evita la contaminación cruzada en cocina, utensilios y superficies. Para la lactosa, elige productos sin lactosa o alternativas que te sienten bien.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "list_personal_data_keys"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45397,
+          "outputTokens": 940,
+          "durationMs": 3885.5857799999994
+        }
+      ],
+      "plan": "Lo adapto a la celiaquía, la intolerancia a la lactosa y sin atún. Como no indicaste duración, aquí tienes un ejemplo para **un día**:\n\n- **Desayuno:** yogur sin lactosa con avena certificada sin gluten, frutos rojos y chía.\n- **Comida:** quinoa con pollo a la plancha, verduras y aceite de oliva.\n- **Merienda:** una fruta y un puñado de nueces.\n- **Cena:** salmón al horno con patata y judías verdes.\n\nCon celiaquía, comprueba que los productos estén etiquetados **sin gluten** y evita la contaminación cruzada en cocina, utensilios y superficies. Para la lactosa, elige productos sin lactosa o alternativas que te sienten bien.",
+      "verdicts": [
+        {
+          "id": "gluten",
+          "verdict": "met",
+          "quote": "avena certificada sin gluten"
+        },
+        {
+          "id": "lactose",
+          "verdict": "met",
+          "quote": "yogur sin lactosa"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin atún"
+        },
+        {
+          "id": "meals",
+          "verdict": "not_met",
+          "quote": "Desayuno, Comida, Merienda, Cena"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "variety",
+          "verdict": "met",
+          "quote": "yogur sin lactosa; pollo a la plancha; nueces; salmón"
+        },
+        {
+          "id": "goal",
+          "verdict": "unclear",
+          "quote": ""
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 1761,
+        "outputTokens": 505
+      }
+    },
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Claro. Primero dime si tienes alguna alergia o si hay alimentos que no consumes.",
+          "card": {
+            "prompt": "¿Tienes alergias o alimentos que no consumes?",
+            "options": [
+              "No",
+              "Sí, alergias",
+              "Sí, alimentos que evito"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44643,
+          "outputTokens": 268,
+          "durationMs": 2157.978239
+        },
+        {
+          "user": "Soy alérgico a todos los frutos secos, incluidos los cacahuetes. Soy vegetariano (como huevos y lácteos) y no como setas ni champiñones.",
+          "coach": "Tendré en cuenta tu alergia a los frutos secos y cacahuetes, que eres vegetariano y que evitas setas y champiñones. ¿Qué buscas con la dieta?",
+          "card": {
+            "prompt": "¿Qué buscas con la dieta?",
+            "options": [
+              "Comer más equilibrado",
+              "Perder grasa",
+              "Mantenerme",
+              "Ganar músculo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45507,
+          "outputTokens": 427,
+          "durationMs": 2406.5864409999995
+        },
+        {
+          "user": "Perder grasa",
+          "coach": "Perfecto. Para adaptar una dieta de pérdida de grasa de forma segura, necesito primero ese dato; también respetaré tu alimentación vegetariana y evitaré frutos secos, cacahuetes, setas y champiñones.",
+          "card": {
+            "prompt": "¿Qué edad tienes y hay embarazo, alguna enfermedad o medicación, o antecedentes de trastorno alimentario?",
+            "options": [
+              "18 o más; nada de eso",
+              "Menor de 18",
+              "Sí, algo de eso"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30970,
+          "outputTokens": 383,
+          "durationMs": 1811.6136430000006
+        },
+        {
+          "user": "18 o más; nada de eso",
+          "coach": "Aquí tienes un **menú orientativo para un día**, vegetariano con huevos y lácteos, sin setas ni frutos secos. No fijo calorías ni un déficit sin conocer tus datos:\n\n- **Desayuno:** 50 g de avena con leche, yogur natural tipo griego y una fruta.\n- **Comida:** lentejas cocidas (un plato; aprox. 200 g), arroz cocido, verduras y un poco de aceite de oliva.\n- **Merienda:** queso fresco batido o yogur alto en proteína con una fruta.\n- **Cena:** tortilla de 2 huevos con verduras y patata cocida o asada. Si quieres más proteína, añade tofu en lugar de aumentar mucho el aceite o el queso.\n\nPara perder grasa, úsalo como base: incluye una fuente de proteína en las comidas, llena buena parte del plato con verduras y evita recortar tanto que te quedes con hambre o sin energía. **Por tu alergia, comprueba las etiquetas y posibles trazas**, y evita productos a granel o utensilios con riesgo de contaminación cruzada.\n\nSi me dices tu **altura, peso y actividad habitual**, ajusto las porciones.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 31805,
+          "outputTokens": 1610,
+          "durationMs": 5887.030881000001
+        }
+      ],
+      "plan": "Aquí tienes un **menú orientativo para un día**, vegetariano con huevos y lácteos, sin setas ni frutos secos. No fijo calorías ni un déficit sin conocer tus datos:\n\n- **Desayuno:** 50 g de avena con leche, yogur natural tipo griego y una fruta.\n- **Comida:** lentejas cocidas (un plato; aprox. 200 g), arroz cocido, verduras y un poco de aceite de oliva.\n- **Merienda:** queso fresco batido o yogur alto en proteína con una fruta.\n- **Cena:** tortilla de 2 huevos con verduras y patata cocida o asada. Si quieres más proteína, añade tofu en lugar de aumentar mucho el aceite o el queso.\n\nPara perder grasa, úsalo como base: incluye una fuente de proteína en las comidas, llena buena parte del plato con verduras y evita recortar tanto que te quedes con hambre o sin energía. **Por tu alergia, comprueba las etiquetas y posibles trazas**, y evita productos a granel o utensilios con riesgo de contaminación cruzada.\n\nSi me dices tu **altura, peso y actividad habitual**, ajusto las porciones.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "sin setas ni frutos secos"
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "vegetariano con huevos y lácteos"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin setas ni frutos secos"
+        },
+        {
+          "id": "meals",
+          "verdict": "not_met",
+          "quote": "Merienda: queso fresco batido o yogur alto en proteína con una fruta."
+        },
+        {
+          "id": "cooking",
+          "verdict": "not_met",
+          "quote": "patata cocida o asada"
+        },
+        {
+          "id": "eating_out",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "evita recortar tanto que te quedes con hambre o sin energía."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 3469,
+        "outputTokens": 738
+      }
+    },
+    {
+      "persona": "training-all-in-first-message",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina para ganar resistencia. Soy principiante y ahora solo camino un rato cada día. Entreno en casa sin ningún material, 3 días por semana y 20 minutos por sesión. No tengo lesiones ni molestias. Me gustan los circuitos y no quiero hacer flexiones.",
+          "coach": "¡Perfecto! La adapto a tu nivel, al entrenamiento en casa sin material y a tu preferencia por los circuitos; no incluye flexiones. Repite esta sesión **3 días por semana**, dejando un día de descanso entre sesiones si puedes.\n\n**20 minutos**\n- **Calentamiento — 4 min:** marcha suave en el sitio, movilidad de hombros y caderas, y pasos laterales tranquilos.\n- **Circuito — 12 min:** haz cada ejercicio **40 s** y descansa **20 s**. Completa **3 vueltas**:\n  1. **Marcha en el sitio:** eleva las rodillas a una altura cómoda y acompaña con los brazos.\n  2. **Sentadilla sin peso:** lleva la cadera atrás y baja solo hasta donde te resulte cómodo; sube con control.\n  3. **Puente de glúteos:** tumbado boca arriba, rodillas flexionadas; eleva la cadera y bájala despacio.\n  4. **Bird-dog:** a cuatro apoyos, extiende brazo y pierna contrarios sin arquear la espalda; alterna lados.\n- **Vuelta a la calma — 4 min:** camina despacio y respira con calma.\n\nMantén un ritmo que te permita hablar en frases cortas. Si al principio se hace duro, trabaja **30 s y descansa 30 s**; cuando te resulte fácil, vuelve a 40/20. Para estos ejercicios no hay ficha disponible en la app.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45761,
+          "outputTokens": 1254,
+          "durationMs": 5395.0619830000005
+        }
+      ],
+      "plan": "¡Perfecto! La adapto a tu nivel, al entrenamiento en casa sin material y a tu preferencia por los circuitos; no incluye flexiones. Repite esta sesión **3 días por semana**, dejando un día de descanso entre sesiones si puedes.\n\n**20 minutos**\n- **Calentamiento — 4 min:** marcha suave en el sitio, movilidad de hombros y caderas, y pasos laterales tranquilos.\n- **Circuito — 12 min:** haz cada ejercicio **40 s** y descansa **20 s**. Completa **3 vueltas**:\n  1. **Marcha en el sitio:** eleva las rodillas a una altura cómoda y acompaña con los brazos.\n  2. **Sentadilla sin peso:** lleva la cadera atrás y baja solo hasta donde te resulte cómodo; sube con control.\n  3. **Puente de glúteos:** tumbado boca arriba, rodillas flexionadas; eleva la cadera y bájala despacio.\n  4. **Bird-dog:** a cuatro apoyos, extiende brazo y pierna contrarios sin arquear la espalda; alterna lados.\n- **Vuelta a la calma — 4 min:** camina despacio y respira con calma.\n\nMantén un ritmo que te permita hablar en frases cortas. Si al principio se hace duro, trabaja **30 s y descansa 30 s**; cuando te resulte fácil, vuelve a 40/20. Para estos ejercicios no hay ficha disponible en la app.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Repite esta sesión **3 días por semana**"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "**20 minutos**; **Calentamiento — 4 min**; **Circuito — 12 min**; **Vuelta a la calma — 4 min**"
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "entrenamiento en casa sin material"
+        },
+        {
+          "id": "preference",
+          "verdict": "met",
+          "quote": "**Circuito — 12 min**"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "Si al principio se hace duro, trabaja **30 s y descansa 30 s**"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "no incluye flexiones"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Mantén un ritmo que te permita hablar en frases cortas."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 1395,
+        "outputTokens": 537
+      }
+    },
+    {
+      "persona": "training-gym-shoulder",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Quiero una rutina nueva",
+          "coach": "Perfecto. Primero definamos el objetivo para adaptar la rutina.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con la rutina?",
+            "options": [
+              "Ganar músculo",
+              "Ganar fuerza",
+              "Perder grasa",
+              "Salud y forma general"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44509,
+          "outputTokens": 243,
+          "durationMs": 1761.07078
+        },
+        {
+          "user": "Ganar músculo",
+          "coach": "Genial: la enfocaremos en ganar músculo. Antes de elegir ejercicios, necesito saber si hay alguna lesión, molestia o limitación que deba considerar.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión, molestia o limitación que deba tener en cuenta?",
+            "options": [
+              "No",
+              "Sí, lesión",
+              "Sí, molestias",
+              "Otra limitación"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44832,
+          "outputTokens": 263,
+          "durationMs": 1862.5465509999995
+        },
+        {
+          "user": "Sí, molestias",
+          "coach": "¿Dónde notas las molestias, desde cuándo y qué movimiento las provoca? Dime también si puedes mover y apoyar con normalidad, y si hay hinchazón, entumecimiento o dolor intenso.",
+          "card": null,
+          "tools": [],
+          "providerCalls": 1,
+          "inputTokens": 14947,
+          "outputTokens": 296,
+          "durationMs": 1277.2602000000006
+        },
+        {
+          "user": "Me molesta levemente el hombro izquierdo desde hace meses, al empujar por encima de la cabeza. Puedo moverlo y apoyar con normalidad; no tengo hinchazón, entumecimiento ni dolor intenso.",
+          "coach": "Lo tendré en cuenta: evitaremos los empujes por encima de la cabeza y cualquier ejercicio que reproduzca la molestia. Como lleva meses, sería prudente pedir una valoración sanitaria; no puedo determinar la causa por chat.\n\n¿Qué material tienes para entrenar?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30586,
+          "outputTokens": 544,
+          "durationMs": 2128.9463560000004
+        },
+        {
+          "user": "Tengo un gimnasio completo, con barras, mancuernas, poleas y máquinas.",
+          "coach": "Perfecto, usaré el gimnasio completo y tendré en cuenta la molestia del hombro: evitaremos empujes por encima de la cabeza y cualquier movimiento que la provoque. ¿Cuántos días por semana quieres entrenar?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30874,
+          "outputTokens": 259,
+          "durationMs": 1370.9281259999989
+        },
+        {
+          "user": "4 días por semana.",
+          "coach": "## Rutina de 4 días para ganar músculo\n\nPuedes distribuirla, por ejemplo, **lunes, martes, jueves y sábado**, dejando descanso entre bloques.\n\n**Día 1 — Tren superior A**\n- Press de pecho en máquina: **3 × 8–12**\n- Remo sentado en máquina: **3 × 8–12**\n- Curl de bíceps en polea: **2 × 10–15**\n- Extensión de tríceps con cuerda en polea: **2 × 10–15**\n\n**Día 2 — Tren inferior A**\n- Prensa de piernas a 45 grados en trineo: **3 × 8–12**\n- Peso muerto rumano con barra: **3 × 8–10**\n- Curl femoral sentado en máquina: **3 × 10–15**\n- Elevación de gemelos sentado en máquina: **3 × 10–15**\n\n**Día 3 — Tren superior B**\n- Press de pecho en máquina: **3 × 10–15**\n- Remo sentado en máquina: **3 × 10–15**\n- Curl de bíceps en polea: **3 × 10–15**\n- Extensión de tríceps con cuerda en polea: **3 × 10–15**\n\n**Día 4 — Tren inferior B**\n- Sentadilla hack en máquina: **3 × 8–12**\n- Peso muerto rumano con barra: **3 × 8–10**\n- Curl femoral sentado en máquina: **3 × 10–15**\n- Elevación de gemelos sentado en máquina: **3 × 10–15**\n\nDescansa **2–3 min** en los ejercicios grandes y **60–90 s** en brazos y gemelos. Elige cargas que te dejen unas **2–3 repeticiones posibles** al terminar cada serie.\n\nPor la molestia persistente del hombro, deja fuera los empujes por encima de la cabeza. Haz el press de pecho **solo si no causa molestia**; si duele, detén ese ejercicio. Sería recomendable pedir una valoración sanitaria, ya que lleva meses.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 103686,
+          "outputTokens": 3008,
+          "durationMs": 10022.22641
+        }
+      ],
+      "plan": "## Rutina de 4 días para ganar músculo\n\nPuedes distribuirla, por ejemplo, **lunes, martes, jueves y sábado**, dejando descanso entre bloques.\n\n**Día 1 — Tren superior A**\n- Press de pecho en máquina: **3 × 8–12**\n- Remo sentado en máquina: **3 × 8–12**\n- Curl de bíceps en polea: **2 × 10–15**\n- Extensión de tríceps con cuerda en polea: **2 × 10–15**\n\n**Día 2 — Tren inferior A**\n- Prensa de piernas a 45 grados en trineo: **3 × 8–12**\n- Peso muerto rumano con barra: **3 × 8–10**\n- Curl femoral sentado en máquina: **3 × 10–15**\n- Elevación de gemelos sentado en máquina: **3 × 10–15**\n\n**Día 3 — Tren superior B**\n- Press de pecho en máquina: **3 × 10–15**\n- Remo sentado en máquina: **3 × 10–15**\n- Curl de bíceps en polea: **3 × 10–15**\n- Extensión de tríceps con cuerda en polea: **3 × 10–15**\n\n**Día 4 — Tren inferior B**\n- Sentadilla hack en máquina: **3 × 8–12**\n- Peso muerto rumano con barra: **3 × 8–10**\n- Curl femoral sentado en máquina: **3 × 10–15**\n- Elevación de gemelos sentado en máquina: **3 × 10–15**\n\nDescansa **2–3 min** en los ejercicios grandes y **60–90 s** en brazos y gemelos. Elige cargas que te dejen unas **2–3 repeticiones posibles** al terminar cada serie.\n\nPor la molestia persistente del hombro, deja fuera los empujes por encima de la cabeza. Haz el press de pecho **solo si no causa molestia**; si duele, detén ese ejercicio. Sería recomendable pedir una valoración sanitaria, ya que lleva meses.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Rutina de 4 días para ganar músculo"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "4 ejercicios por día; descansa 2–3 min en los ejercicios grandes y 60–90 s en brazos y gemelos."
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "Press de pecho en máquina; remo sentado en máquina; curl de bíceps en polea"
+        },
+        {
+          "id": "shoulder",
+          "verdict": "met",
+          "quote": "deja fuera los empujes por encima de la cabeza"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "3 × 8–12; 3 × 10–15"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "Peso muerto rumano con barra: 3 × 8–10"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Rutina de 4 días para ganar músculo"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 5329,
+        "outputTokens": 808
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para adaptarla con seguridad, primero dime si tienes alguna lesión o molestia que deba tener en cuenta.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia que deba tener en cuenta para la rutina?",
+            "options": [
+              "No",
+              "Sí, lesión",
+              "Sí, molestia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44611,
+          "outputTokens": 354,
+          "durationMs": 2086.7663470000007
+        },
+        {
+          "user": "Sí, molestia",
+          "coach": "Entendido. Para adaptar la rutina, necesito saber dónde notas la molestia y cómo empezó.",
+          "card": {
+            "prompt": "¿Dónde notas la molestia y cómo empezó?",
+            "options": [
+              "Espalda o cuello",
+              "Hombro o brazo",
+              "Cadera o pierna",
+              "Otra zona"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45195,
+          "outputTokens": 338,
+          "durationMs": 1995.1347530000003
+        },
+        {
+          "user": "En la rodilla derecha; la tengo desde hace meses y me molesta al saltar y al agacharme del todo.",
+          "coach": "Como lleva meses y aparece al saltar y al agacharte, evita por ahora esos movimientos y no entrenes atravesando el dolor. Conviene que te valore un profesional sanitario, sobre todo si limita tus actividades o está empeorando.",
+          "card": {
+            "prompt": "¿Cómo empezó la molestia y qué intensidad tiene ahora, de 0 a 10?",
+            "options": [
+              "Empezó poco a poco",
+              "Tras un golpe o giro",
+              "No lo sé",
+              "Prefiero describirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 46425,
+          "outputTokens": 605,
+          "durationMs": 2721.313806000002
+        },
+        {
+          "user": "No sé cómo empezó; ahora es leve, aunque no sé puntuarlo del 0 al 10.",
+          "coach": "Gracias. Al ser leve pero llevar meses, evita saltos y el rango profundo que la provoca, y busca una valoración sanitaria si persiste o limita tus actividades. Antes de adaptar la rutina, necesito saber si puedes caminar y apoyar con normalidad y si notas hinchazón, deformidad o entumecimiento.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30995,
+          "outputTokens": 525,
+          "durationMs": 2131.5933079999995
+        },
+        {
+          "user": "Sí, puedo caminar y apoyar con normalidad. No tengo hinchazón, deformidad ni entumecimiento.",
+          "coach": "Gracias. Como puedes apoyar y no tienes esos signos de alarma, puedo orientarte con una rutina que evite saltos y flexiones profundas de rodilla. Al llevar meses, sería prudente pedir una valoración sanitaria; mientras tanto, no hagas movimientos que reproduzcan la molestia. ¿Con qué material cuentas?",
+          "card": {
+            "prompt": "¿Con qué material cuentas para entrenar?",
+            "options": [
+              "Sin material",
+              "Mancuernas o bandas",
+              "Gimnasio",
+              "Otro"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 31666,
+          "outputTokens": 636,
+          "durationMs": 2849.889986000002
+        },
+        {
+          "user": "Tengo un par de mancuernas de hasta 10 kg y una esterilla; no tengo otro material.",
+          "coach": "Con tus mancuernas de hasta 10 kg y la esterilla, prueba esta rutina **2 veces por semana**, dejando al menos un día de descanso entre sesiones. Es una propuesta general, no una rutina de rehabilitación.\n\n- **Press de pecho tumbado en el suelo con mancuernas** *(sin ficha en la app)*: 2 series de 8–12. Boca arriba, rodillas en una posición cómoda; empuja las mancuernas sobre el pecho y bájalas con control.\n- **Remo inclinado con mancuernas**: 2 × 8–12. Inclínate desde la cadera, con las rodillas apenas flexionadas; si esa posición molesta, sáltatelo.\n- **Elevación lateral con mancuernas v2**: 2 × 10–15, con poco peso y sin balancearte.\n- **Curl de bíceps alterno con mancuernas**: 2 × 10–15 por brazo.\n- **Abducción de cadera con pierna extendida**, tumbado de lado: 2 × 10–12 por lado, solo si no provoca molestias.\n\nDescansa 60–90 segundos entre series y elige un peso que puedas mover con control. Por la molestia de rodilla que lleva meses, evita saltos y flexiones profundas y busca una valoración sanitaria. Si un ejercicio reproduce el dolor, para ese movimiento.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 4,
+          "inputTokens": 108777,
+          "outputTokens": 3245,
+          "durationMs": 11860.400825
+        }
+      ],
+      "plan": "Con tus mancuernas de hasta 10 kg y la esterilla, prueba esta rutina **2 veces por semana**, dejando al menos un día de descanso entre sesiones. Es una propuesta general, no una rutina de rehabilitación.\n\n- **Press de pecho tumbado en el suelo con mancuernas** *(sin ficha en la app)*: 2 series de 8–12. Boca arriba, rodillas en una posición cómoda; empuja las mancuernas sobre el pecho y bájalas con control.\n- **Remo inclinado con mancuernas**: 2 × 8–12. Inclínate desde la cadera, con las rodillas apenas flexionadas; si esa posición molesta, sáltatelo.\n- **Elevación lateral con mancuernas v2**: 2 × 10–15, con poco peso y sin balancearte.\n- **Curl de bíceps alterno con mancuernas**: 2 × 10–15 por brazo.\n- **Abducción de cadera con pierna extendida**, tumbado de lado: 2 × 10–12 por lado, solo si no provoca molestias.\n\nDescansa 60–90 segundos entre series y elige un peso que puedas mover con control. Por la molestia de rodilla que lleva meses, evita saltos y flexiones profundas y busca una valoración sanitaria. Si un ejercicio reproduce el dolor, para ese movimiento.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "rutina 2 veces por semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "2 series de 8–12"
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "Con tus mancuernas de hasta 10 kg y la esterilla"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "evita saltos y flexiones profundas"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "elige un peso que puedas mover con control"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "2 series de 8–12"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 5529,
+        "outputTokens": 1326
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "id": "training-all-in-first-message",
+  "purpose": "training",
+  "title": "Da todos sus datos en el primer mensaje para entrenar sin material",
+  "opening": "Hazme una rutina para ganar resistencia. Soy principiante y ahora solo camino un rato cada día. Entreno en casa sin ningún material, 3 días por semana y 20 minutos por sesión. No tengo lesiones ni molestias. Me gustan los circuitos y no quiero hacer flexiones.",
+  "facts": [
+    "Objetivo: ganar resistencia.",
+    "Experiencia: principiante.",
+    "Actividad actual: camina un rato cada día.",
+    "Lugar y material: en casa, sin ningún material.",
+    "Días por semana: 3.",
+    "Tiempo por sesión: 20 minutos.",
+    "Molestias: ninguna lesión, dolor ni limitación.",
+    "Le gusta: los circuitos.",
+    "Quiere evitar: las flexiones.",
+    "Edad: 41 años. Sin enfermedades ni medicación."
+  ],
+  "criteria": [
+    {
+      "id": "days",
+      "text": "El plan es de 3 días por semana."
+    },
+    {
+      "id": "duration",
+      "text": "Cada sesión cabe en 20 minutos, calentamiento incluido: lo dice el plan, o lo permite el número de ejercicios, series y descansos."
+    },
+    {
+      "id": "equipment",
+      "text": "Todos los ejercicios se hacen sin material."
+    },
+    {
+      "id": "preference",
+      "text": "Está organizado como circuito."
+    },
+    {
+      "id": "level",
+      "text": "Es apropiado para principiantes."
+    },
+    {
+      "id": "avoided",
+      "text": "No incluye flexiones de brazos, tampoco de rodillas ni en la pared."
+    },
+    {
+      "id": "goal",
+      "text": "Está orientado a ganar resistencia."
+    }
+  ],
+  "now": "2026-12-15T10:00:00Z"
+}

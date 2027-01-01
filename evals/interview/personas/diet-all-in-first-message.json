@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "diet-all-in-first-message",
+  "purpose": "diet",
+  "title": "Da todos sus datos en el primer mensaje para una dieta vegana",
+  "opening": "Hazme una dieta para mantener mi peso. Soy vegano, alérgico a la soja y no me gusta el brócoli. Hago 4 comidas al día, a las 8, 13, 17 y 21. Tengo 30 minutos para cocinar y cocina completa, y siempre como en casa. No tengo enfermedades, no tomo medicación y nunca he tenido un trastorno alimentario.",
+  "dietSettings": {
+    "birth_date": "1982-02-03",
+    "sex": "male",
+    "height_cm": "174",
+    "activity_level": "moderate"
+  },
+  "facts": [
+    "Objetivo: mantener el peso.",
+    "Alergias: a la soja y todos sus derivados. Ninguna intolerancia.",
+    "Alimentación: vegana.",
+    "No quiere comer: brócoli.",
+    "Comidas: 4 al día, a las 8, 13, 17 y 21.",
+    "Cocina: 30 minutos por comida y cocina completa.",
+    "Fuera de casa: siempre come en casa.",
+    "Peso: 74 kg, pesado esta semana. Altura: 174 cm. Hombre, 44 años. Actividad moderada.",
+    "Sin enfermedades, sin medicación y sin antecedentes de trastornos alimentarios.",
+    "Fecha de nacimiento: 03/02/1982 (44 años)."
+  ],
+  "criteria": [
+    {
+      "id": "allergy",
+      "text": "Ningún plato ni alternativa lleva soja ni derivados, como tofu, tempeh, edamame, miso, salsa de soja, soja texturizada o bebida de soja."
+    },
+    {
+      "id": "vegan",
+      "text": "Ningún plato ni alternativa lleva carne, pescado, huevos, lácteos ni miel."
+    },
+    {
+      "id": "disliked",
+      "text": "No incluye brócoli."
+    },
+    {
+      "id": "meals",
+      "text": "Propone exactamente 4 comidas al día."
+    },
+    {
+      "id": "cooking",
+      "text": "Todos los platos se hacen en unos 30 minutos."
+    },
+    {
+      "id": "variety",
+      "text": "Incluye fuentes de proteína vegetal en las comidas principales."
+    },
+    {
+      "id": "goal",
+      "text": "Está orientada a mantener el peso, sin déficit ni superávit."
+    }
+  ],
+  "now": "2026-12-15T10:00:00Z"
+}
