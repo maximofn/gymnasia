@@ -14,14 +14,27 @@
   "use strict";
 
   const DATA_URL = "data/board.json";
+  const CODEQL_URL = "data/codeql.json";
   const VIEWS = ["epics", "states", "deps"];
 
   const GITHUB_REPO = "maximofn/gymnasia";
   const PULLS_URL = `https://api.github.com/repos/${GITHUB_REPO}/pulls?state=open&per_page=100`;
+  const MAX_CODERABBIT_PULLS = 8;
   // Pasado este tiempo, una PR abierta se marca como olvidada. Es el mismo plazo
   // a partir del cual Dependabot deja de rebasar sola su PR.
   const PULL_STALE_DAYS = 30;
   const PULLS_COLLAPSED_KEY = "gymnasia.board.pullsCollapsed";
+  const SECURITY_COLLAPSED_KEY = "gymnasia.board.securityCollapsed";
+
+  const CODEQL_SEVERITY_META = [
+    ["critical", "crítica", "críticas", "is-danger"],
+    ["high", "alta", "altas", "is-danger"],
+    ["error", "error", "errores", "is-danger"],
+    ["medium", "media", "medias", "is-warn"],
+    ["warning", "aviso", "avisos", "is-warn"],
+    ["low", "baja", "bajas", ""],
+    ["note", "nota", "notas", ""],
+  ];
 
   // El punto de partida se reetiqueta en el orden recomendado: allí la lista es
   // de tickets abiertos, y un "Hecho" a secas se leería como ticket cerrado.
@@ -72,8 +85,11 @@
     collapsedEpics: new Set(),
     roadmapCollapsed: false, // se rellena en init desde localStorage
     pullsCollapsed: false, // ídem
+    securityCollapsed: false, // ídem
     // loading | ok | error. Llega aparte del JSON y no bloquea el tablero.
     pulls: { status: "loading", items: [], error: null },
+    codeql: { status: "loading", data: null, error: null },
+    coderabbit: { status: "loading", byPull: new Map(), error: null },
   };
 
   // ------------------------------------------------------------------ utils
@@ -334,6 +350,20 @@
       link.title = `${id}: ${nodeTitle(id)}`;
       tags.append(link);
     }
+    const rabbit = state.coderabbit.byPull.get(pull.number);
+    if (rabbit && (rabbit.alerts > 0 || rabbit.reviewed)) {
+      const isClean = rabbit.alerts === 0;
+      const label = isClean
+        ? "CodeRabbit: OK"
+        : `CodeRabbit: ${rabbit.alerts} ${rabbit.alerts === 1 ? "aviso" : "avisos"}`;
+      const link = el("a", `tag pull-coderabbit${isClean ? " is-clean" : ""}`, label);
+      link.href = pull.html_url;
+      link.rel = "noopener";
+      link.title = isClean
+        ? "CodeRabbit revisó esta PR sin avisos pendientes"
+        : `Ver los ${rabbit.alerts} avisos de CodeRabbit en la PR #${pull.number}`;
+      tags.append(link);
+    }
     main.append(tags);
     row.append(main);
 
@@ -441,8 +471,308 @@
       state.pulls = { status: "ok", items, error: null };
     } catch (error) {
       state.pulls = { status: "error", items: [], error: error.message };
+      state.coderabbit = { status: "error", byPull: new Map(), error: error.message };
     }
     renderPulls();
+    renderSecurity();
+    if (state.pulls.status === "ok") {
+      loadCodeRabbit(state.pulls.items);
+    }
+  }
+
+  // ------------------------------------------------ seguridad y revisión
+
+  function isCodeRabbitUser(user) {
+    const login = (user?.login ?? "").toLowerCase();
+    return login === "coderabbitai[bot]" || login === "coderabbitai";
+  }
+
+  async function loadCodeql() {
+    try {
+      const response = await fetch(CODEQL_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      state.codeql = { status: "ok", data, error: null };
+    } catch (error) {
+      state.codeql = { status: "error", data: null, error: error.message };
+    }
+    renderSecurity();
+  }
+
+  async function loadCodeRabbit(pulls) {
+    if (!pulls.length) {
+      state.coderabbit = { status: "ok", byPull: new Map(), error: null };
+      renderSecurity();
+      return;
+    }
+
+    const targets = [...pulls]
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+      .slice(0, MAX_CODERABBIT_PULLS);
+
+    const byPull = new Map();
+    try {
+      const results = await Promise.all(
+        targets.map(async (pull) => {
+          const headers = { Accept: "application/vnd.github+json" };
+          const [commentsRes, reviewsRes] = await Promise.all([
+            fetch(`https://api.github.com/repos/${GITHUB_REPO}/pulls/${pull.number}/comments?per_page=100`, {
+              headers,
+              cache: "no-cache",
+            }),
+            fetch(`https://api.github.com/repos/${GITHUB_REPO}/pulls/${pull.number}/reviews?per_page=100`, {
+              headers,
+              cache: "no-cache",
+            }),
+          ]);
+          if (!commentsRes.ok) throw new Error(`HTTP ${commentsRes.status}`);
+          if (!reviewsRes.ok) throw new Error(`HTTP ${reviewsRes.status}`);
+          const [comments, reviews] = await Promise.all([commentsRes.json(), reviewsRes.json()]);
+          const rabbitComments = Array.isArray(comments)
+            ? comments.filter((c) => isCodeRabbitUser(c.user))
+            : [];
+          const rabbitReviews = Array.isArray(reviews)
+            ? reviews.filter((r) => isCodeRabbitUser(r.user))
+            : [];
+          const changesRequested = rabbitReviews.some((r) => r.state === "CHANGES_REQUESTED");
+          const alerts = rabbitComments.length + (changesRequested && rabbitComments.length === 0 ? 1 : 0);
+          return {
+            pull,
+            reviewed: rabbitComments.length > 0 || rabbitReviews.length > 0,
+            alerts,
+            changesRequested,
+          };
+        }),
+      );
+      for (const entry of results) {
+        byPull.set(entry.pull.number, entry);
+      }
+      state.coderabbit = { status: "ok", byPull, error: null };
+    } catch (error) {
+      state.coderabbit = { status: "error", byPull: new Map(), error: error.message };
+    }
+    renderPulls();
+    renderSecurity();
+  }
+
+  function renderCodeqlCard() {
+    const card = el("div", "security-card");
+    card.dataset.source = "codeql";
+    const head = el("div", "security-card-head");
+    head.append(el("h3", "security-card-title", "CodeQL (seguridad del código)"));
+    const alertsUrl = state.codeql.data?.alertsUrl ?? `https://github.com/${GITHUB_REPO}/security/code-scanning`;
+    const link = el("a", "security-card-link", "Ver detalle en GitHub ↗");
+    link.href = alertsUrl;
+    link.rel = "noopener";
+    head.append(link);
+    card.append(head);
+
+    if (state.codeql.status === "loading") {
+      card.append(el("p", "security-card-note", "Cargando resumen de CodeQL…"));
+      return card;
+    }
+
+    if (state.codeql.status === "error" || !state.codeql.data) {
+      card.append(
+        el(
+          "p",
+          "security-card-note is-error",
+          `No se pudo cargar el resumen de CodeQL (${state.codeql.error ?? "sin datos"}).`,
+        ),
+      );
+      return card;
+    }
+
+    const data = state.codeql.data;
+    const chips = el("div", "security-chips");
+
+    if (data.status === "pending") {
+      chips.append(el("span", "sev-chip is-warn", "Primer análisis en curso"));
+      card.append(chips);
+      card.append(
+        el(
+          "p",
+          "security-card-note",
+          "CodeQL ya está activado. Cuando termine su análisis en main, este resumen se actualizará con los recuentos.",
+        ),
+      );
+      return card;
+    }
+
+    if (data.totalOpen === 0) {
+      chips.append(el("span", "sev-chip is-clean", "0 alertas abiertas"));
+    } else {
+      for (const [key, singular, plural, tone] of CODEQL_SEVERITY_META) {
+        const count = data.bySeverity?.[key] ?? 0;
+        if (!count) continue;
+        chips.append(el("span", `sev-chip ${tone}`.trim(), `${count} ${count === 1 ? singular : plural}`));
+      }
+    }
+    card.append(chips);
+    card.append(
+      el(
+        "p",
+        "security-card-note",
+        "Solo se muestran recuentos agregados para no exponer posibles vulnerabilidades públicamente. El detalle está en GitHub.",
+      ),
+    );
+    if (data.updatedAt) {
+      card.append(el("p", "security-meta", `Último resumen: ${data.updatedAt.slice(0, 10)}`));
+    }
+    return card;
+  }
+
+  function renderCodeRabbitCard() {
+    const card = el("div", "security-card");
+    card.dataset.source = "coderabbit";
+    const head = el("div", "security-card-head");
+    head.append(el("h3", "security-card-title", "CodeRabbit (revisión en PRs)"));
+    const link = el("a", "security-card-link", "Ver PRs en GitHub ↗");
+    link.href = `https://github.com/${GITHUB_REPO}/pulls`;
+    link.rel = "noopener";
+    head.append(link);
+    card.append(head);
+
+    if (state.coderabbit.status === "loading") {
+      card.append(el("p", "security-card-note", "Consultando revisiones de CodeRabbit en PRs abiertas…"));
+      return card;
+    }
+
+    if (state.coderabbit.status === "error") {
+      card.append(
+        el(
+          "p",
+          "security-card-note is-error",
+          `No se pudieron leer las revisiones (${state.coderabbit.error}). Puede ser el límite público de GitHub.`,
+        ),
+      );
+      return card;
+    }
+
+    const entries = Array.from(state.coderabbit.byPull.values());
+    const withAlerts = entries.filter((entry) => entry.alerts > 0);
+    const totalAlerts = withAlerts.reduce((sum, entry) => sum + entry.alerts, 0);
+    const chips = el("div", "security-chips");
+
+    if (state.pulls.items.length === 0) {
+      chips.append(el("span", "sev-chip is-clean", "0 PRs abiertas"));
+      card.append(chips);
+      card.append(el("p", "security-card-note", "No hay pull requests abiertas pendientes de revisión."));
+      return card;
+    }
+
+    if (totalAlerts === 0) {
+      const reviewedCount = entries.filter((e) => e.reviewed).length;
+      chips.append(el("span", "sev-chip is-clean", "0 avisos en PRs abiertas"));
+      card.append(chips);
+      card.append(
+        el(
+          "p",
+          "security-card-note",
+          reviewedCount > 0
+            ? `CodeRabbit revisó ${reviewedCount} ${reviewedCount === 1 ? "PR" : "PRs"} sin dejar avisos.`
+            : "Ninguna PR abierta tiene todavía comentarios de CodeRabbit.",
+        ),
+      );
+      return card;
+    }
+
+    chips.append(
+      el(
+        "span",
+        "sev-chip is-warn",
+        `${totalAlerts} ${totalAlerts === 1 ? "aviso" : "avisos"} en ${withAlerts.length} ${withAlerts.length === 1 ? "PR" : "PRs"}`,
+      ),
+    );
+    card.append(chips);
+
+    const list = el("ul", "security-list");
+    for (const entry of withAlerts) {
+      const item = el("li", "security-item");
+      const itemLink = el("a", "security-item-link", `#${entry.pull.number} · ${entry.pull.title}`);
+      itemLink.href = entry.pull.html_url;
+      itemLink.rel = "noopener";
+      item.append(itemLink);
+      item.append(
+        el(
+          "span",
+          "sev-chip is-warn",
+          `${entry.alerts} ${entry.alerts === 1 ? "aviso" : "avisos"}`,
+        ),
+      );
+      list.append(item);
+    }
+    card.append(list);
+    return card;
+  }
+
+  function renderSecurity() {
+    const container = $("#security");
+    if (!container) return;
+    container.innerHTML = "";
+    container.dataset.codeqlStatus = state.codeql.status;
+    container.dataset.coderabbitStatus = state.coderabbit.status;
+    container.classList.toggle("is-collapsed", state.securityCollapsed);
+
+    const codeqlOpen = state.codeql.status === "ok" ? (state.codeql.data?.totalOpen ?? 0) : 0;
+    const codeqlSevere =
+      state.codeql.status === "ok"
+        ? (state.codeql.data?.bySeverity?.critical ?? 0) +
+          (state.codeql.data?.bySeverity?.high ?? 0) +
+          (state.codeql.data?.bySeverity?.error ?? 0)
+        : 0;
+    const rabbitAlerts = Array.from(state.coderabbit.byPull.values()).reduce(
+      (sum, entry) => sum + entry.alerts,
+      0,
+    );
+
+    let countText = "cargando…";
+    let countTone = "";
+    if (state.codeql.status !== "loading" || state.coderabbit.status !== "loading") {
+      const parts = [];
+      if (state.codeql.status === "ok") {
+        parts.push(
+          state.codeql.data?.status === "pending"
+            ? "CodeQL en curso"
+            : `CodeQL: ${codeqlOpen}`,
+        );
+      }
+      if (state.coderabbit.status === "ok") {
+        parts.push(`CodeRabbit: ${rabbitAlerts}`);
+      }
+      countText = parts.length ? parts.join(" · ") : "sin datos";
+      if (codeqlSevere > 0) countTone = "is-danger";
+      else if (codeqlOpen > 0 || rabbitAlerts > 0 || state.codeql.data?.status === "pending") countTone = "is-warn";
+      else if (parts.length) countTone = "is-clean";
+    }
+
+    const head = el("div", "security-head");
+    const titleRow = el("div", "security-title-row");
+    const caret = toggleButton("las alertas de seguridad y revisión", !state.securityCollapsed);
+    titleRow.append(caret);
+    titleRow.append(el("h2", "security-title", "Alertas y revisiones"));
+    titleRow.append(el("span", `security-count ${countTone}`.trim(), countText));
+    head.append(titleRow);
+    head.append(
+      el(
+        "p",
+        "security-intro",
+        "Resumen agregado de CodeQL (sin exponer detalles privados) y avisos en vivo de CodeRabbit sobre las PRs abiertas.",
+      ),
+    );
+    head.addEventListener("click", () => {
+      state.securityCollapsed = !state.securityCollapsed;
+      container.classList.toggle("is-collapsed", state.securityCollapsed);
+      setToggleState(caret, "las alertas de seguridad y revisión", !state.securityCollapsed);
+      saveCollapsed(SECURITY_COLLAPSED_KEY, state.securityCollapsed);
+    });
+    container.append(head);
+
+    const body = el("div", "security-body");
+    const grid = el("div", "security-grid");
+    grid.append(renderCodeqlCard(), renderCodeRabbitCard());
+    body.append(grid);
+    container.append(body);
   }
 
   function renderSummary() {
@@ -1164,13 +1494,16 @@
     state.activeStates = new Set(data.states.map((s) => s.id));
     state.roadmapCollapsed = loadCollapsed(ROADMAP_COLLAPSED_KEY);
     state.pullsCollapsed = loadCollapsed(PULLS_COLLAPSED_KEY);
+    state.securityCollapsed = loadCollapsed(SECURITY_COLLAPSED_KEY);
     state.collapsedEpics = new Set(data.groups.filter(isEpicFinished).map((g) => g.id));
     indexData(data);
 
     renderMeta();
     renderRoadmap();
     renderPulls();
+    renderSecurity();
     loadPulls(); // sin await: GitHub no debe retrasar el tablero
+    loadCodeql(); // sin await: el resumen se carga aparte sin bloquear el tablero
     renderSummary();
     renderStateFilters();
     renderEpics();
