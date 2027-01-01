@@ -107,11 +107,11 @@
     "@babel/core": "^7.29.7",
     "ajv": "^8.17.1",
     "fast-check": "^4.9.0",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "playwright": "^1.58.2",
     "sax": "1.4.4",
     "sharp": "^0.35.5",
-    "tsx": "4.21.0",
+    "tsx": "4.23.18",
     "vitest": "^4.1.12"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
