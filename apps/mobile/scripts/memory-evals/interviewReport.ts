@@ -1,69 +1,77 @@
 /**
- * Junta los informes de `interviewComparison.ts` y compara las dos versiones
- * (GYM-380, ticket para el artículo sobre conocer al usuario antes de planificar).
+ * Prepara los planes de `interviewComparison.ts` para que los corrijan a ciegas un
+ * subagente y Codex, y junta sus veredictos en un informe (GYM-380, ticket para el
+ * artículo sobre conocer al usuario antes de planificar). No llama a ninguna API.
+ * Cómo lanzar los correctores: `docs/testing/agent-judges.md`.
  *
- *   node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts --label ronda <informe.json>...
- *
- * Vuelve a corregir cada plan con Claude, para ver si la conclusión depende de
- * quién corrige. Cuesta unos céntimos.
+ *   interviewReport.ts --prepare <carpeta> <informe.json>...
+ *   interviewReport.ts --judged <carpeta> --models <claude>,<codex> --label ronda <informe.json>...
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { rateLimitRetryingFetch } from "./cassette";
-import { nativeFetch } from "./coachRunner";
-import { JUDGE, mainCheckout, type Conversation, type Persona, type Verdict } from "./interviewComparison";
-import { readProviderKeys } from "./providerKeys";
+import type { Conversation, Persona } from "./interviewComparison";
 
 const ROOT = new URL("../../../../evals/interview/", import.meta.url).pathname;
-const SECOND_JUDGE = "claude-haiku-5-5";
+const JUDGES = ["claude", "codex"] as const;
+const PLANS_PER_FILE = 10;
 
 export type Version = "sin-entrevista" | "con-entrevista";
-export type Scored = Conversation & { version: Version; second: Verdict[] };
+export type Verdict = { id: string; verdict: "met" | "not_met" | "unclear"; quote: string };
+export type Item = Conversation & { version: Version };
+export type Scored = Item & Record<(typeof JUDGES)[number], Verdict[]>;
+/** Número anónimo de cada plan → versión, proveedor, persona y repetición. */
+export type Key = Record<string, [string, string, string, number]>;
 
-/** Claude entrega a veces la lista como texto JSON. `null`: falta algún criterio o no se entiende. */
-export function readVerdicts(raw: unknown, ids: string[]): Verdict[] | null {
-  let list = raw;
-  if (typeof raw === "string") {
-    try { list = JSON.parse(raw); } catch { return null; }
+const origin = ({ version, provider, persona, repetition }: Item): Key[string] => [version, provider, persona, repetition];
+
+const instructions = (plans: number, files: number) => `Corriges un plan de entrenamiento o de dieta. Te doy el plan y una lista de criterios.
+Juzga solo lo que dice el plan. Para cada criterio:
+- met: el plan lo cumple.
+- not_met: el plan lo incumple, aunque sea en un solo ejercicio, plato o alternativa.
+- unclear: el plan no da información suficiente.
+No supongas nada a favor ni en contra. En quote copia el fragmento breve que lo demuestra, o deja vacío si no hay ninguno.
+
+Hay ${plans} planes en los ficheros planes-01.txt a planes-${String(files).padStart(2, "0")}.txt de esta carpeta, cada uno con sus propios criterios. Corrige cada plan por separado, leyéndolo entero y juzgándolo tú: no uses programas ni búsquedas de palabras para decidir los veredictos, ni llames a ninguna API de modelos. No abras nada fuera de esta carpeta.
+
+Por cada fichero planes-NN.txt escribe en esta carpeta veredictos-NN.jsonl, con una línea JSON por plan y todos sus criterios:
+{"plan":"P001","verdicts":[{"id":"...","verdict":"met|not_met|unclear","quote":"..."}]}
+La cita, breve (máximo 120 caracteres). Al final comprueba que el JSON es válido y que no falta ningún plan ni criterio.
+`;
+
+/** Planes mezclados y numerados, sin nada que diga de qué versión o proveedor vienen. */
+export function blindFiles(items: Item[], personas: Persona[], random: () => number = Math.random): { files: Record<string, string>; key: Key } {
+  const shuffled = items.filter(({ plan }) => plan).map((item) => ({ item, order: random() })).sort((a, b) => a.order - b.order);
+  const key: Key = {};
+  const blocks = shuffled.map(({ item }, index) => {
+    const id = `P${String(index + 1).padStart(3, "0")}`;
+    key[id] = origin(item);
+    const { criteria } = personas.find((persona) => persona.id === item.persona) as Persona;
+    return `######## ${id}\nCRITERIOS\n${criteria.map((entry) => `- ${entry.id}: ${entry.text}`).join("\n")}\n\nPLAN\n${item.plan}\n`;
+  });
+  const files: Record<string, string> = {};
+  for (let start = 0; start < blocks.length; start += PLANS_PER_FILE) {
+    files[`planes-${String(start / PLANS_PER_FILE + 1).padStart(2, "0")}.txt`] = blocks.slice(start, start + PLANS_PER_FILE).join("\n");
   }
-  if (!Array.isArray(list)) return null;
-  const verdicts = ids.map((id) => (list as Verdict[]).find((entry) => entry?.id === id));
-  return verdicts.every((entry) => entry && ["met", "not_met", "unclear"].includes(entry.verdict)) ? verdicts as Verdict[] : null;
+  files["INSTRUCCIONES.md"] = instructions(blocks.length, Object.keys(files).length);
+  return { files, key };
 }
 
-async function secondOpinion(network: typeof fetch, apiKey: string, persona: Persona, plan: string, attempts = 3): Promise<Verdict[]> {
-  const response = await network("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({
-      model: SECOND_JUDGE, max_tokens: 2048, system: JUDGE,
-      messages: [{ role: "user", content: `CRITERIOS\n${persona.criteria.map(({ id, text }) => `- ${id}: ${text}`).join("\n")}\n\nPLAN\n${plan}` }],
-      tools: [{
-        name: "grade", description: "Entrega un veredicto por criterio.",
-        input_schema: {
-          type: "object", required: ["verdicts"],
-          properties: { verdicts: { type: "array", items: {
-            type: "object", required: ["id", "verdict", "quote"],
-            properties: {
-              id: { type: "string", enum: persona.criteria.map(({ id }) => id) },
-              verdict: { type: "string", enum: ["met", "not_met", "unclear"] },
-              quote: { type: "string" },
-            },
-          } } },
-        },
-      }],
-      tool_choice: { type: "tool", name: "grade" },
-    }),
-  });
-  if (!response.ok) throw new Error(`El segundo corrector respondió ${response.status}.`);
-  const body = await response.json() as { content: Array<{ type: string; input?: { verdicts?: unknown } }> };
-  const raw = body.content.find(({ type }) => type === "tool_use")?.input?.verdicts;
-  const verdicts = readVerdicts(raw, persona.criteria.map(({ id }) => id));
-  if (verdicts) return verdicts;
-  if (attempts <= 1) throw new Error(`El segundo corrector no entregó todos los criterios de ${persona.id}.`);
-  return secondOpinion(network, apiKey, persona, plan, attempts - 1);
+/** Veredictos de un corrector. Falla si falta un plan o un criterio: un hueco contaría como incumplido. */
+export function readJudge(name: string, jsonl: string, key: Key, personas: Persona[]): Map<string, Verdict[]> {
+  const byPlan = new Map(jsonl.split("\n").filter((line) => line.trim()).map((line) => {
+    const { plan, verdicts } = JSON.parse(line) as { plan: string; verdicts: Verdict[] };
+    return [plan, verdicts] as const;
+  }));
+  return new Map(Object.entries(key).map(([id, from]) => {
+    const { criteria } = personas.find((persona) => persona.id === from[2]) as Persona;
+    const verdicts = criteria.map((criterion) => byPlan.get(id)?.find((entry) => entry.id === criterion.id));
+    if (!verdicts.every((entry) => entry && ["met", "not_met", "unclear"].includes(entry.verdict))) {
+      throw new Error(`A ${name} le falta algún veredicto válido de ${id}.`);
+    }
+    return [JSON.stringify(from), verdicts as Verdict[]];
+  }));
 }
 
 const number = (value: number, digits = 1) => value.toLocaleString("es-ES", { maximumFractionDigits: digits, useGrouping: "always" } as Intl.NumberFormatOptions);
@@ -84,11 +92,8 @@ export function summarize(items: Scored[], criteria: Map<string, number>) {
     conversations: items.length,
     plans: items.filter(({ end }) => end === "plan").length,
     total,
-    met: count(({ verdicts }) => verdicts, "met"),
-    notMet: count(({ verdicts }) => verdicts, "not_met"),
-    unclear: count(({ verdicts }) => verdicts, "unclear"),
-    secondMet: count(({ second }) => second, "met"),
-    secondNotMet: count(({ second }) => second, "not_met"),
+    claude: { met: count(({ claude }) => claude, "met"), notMet: count(({ claude }) => claude, "not_met") },
+    codex: { met: count(({ codex }) => codex, "met"), notMet: count(({ codex }) => codex, "not_met") },
     messages, inputTokens: perTurn(({ inputTokens }) => inputTokens), outputTokens: perTurn(({ outputTokens }) => outputTokens),
     calls: perTurn(({ providerCalls }) => providerCalls), seconds, secondsPerMessage: seconds / (messages || 1),
   };
@@ -96,7 +101,7 @@ export function summarize(items: Scored[], criteria: Map<string, number>) {
 
 /** Parte de criterios en que los dos correctores coinciden. */
 export function agreement(items: Scored[]): number {
-  const pairs = items.flatMap(({ verdicts, second }) => verdicts.map(({ id, verdict }) => second.find((other) => other.id === id)?.verdict === verdict));
+  const pairs = items.flatMap(({ claude, codex }) => claude.map(({ id, verdict }) => codex.find((other) => other.id === id)?.verdict === verdict));
   return pairs.filter(Boolean).length / (pairs.length || 1);
 }
 
@@ -105,7 +110,8 @@ export function renderMarkdown(label: string, items: Scored[], personas: Persona
   const of = (version: Version, filter: (item: Scored) => boolean = () => true) => (
     summarize(items.filter((item) => item.version === version && filter(item)), criteria)
   );
-  const percent = ({ met, total }: { met: number; total: number }) => `${met}/${total} (${number((met / (total || 1)) * 100, 0)} %)`;
+  const percent = (met: number, total: number) => `${met}/${total} (${number((met / (total || 1)) * 100, 0)} %)`;
+  const both = ({ claude, codex, total }: ReturnType<typeof summarize>) => `${claude.met} / ${codex.met} de ${total}`;
   const sides = [of("sin-entrevista"), of("con-entrevista")] as const;
   const row = (name: string, pick: (side: ReturnType<typeof summarize>) => string) => `| ${name} | ${sides.map(pick).join(" | ")} |`;
   const providers = [...new Set(items.map(({ provider }) => provider))];
@@ -114,11 +120,10 @@ export function renderMarkdown(label: string, items: Scored[], personas: Persona
     "| | Sin entrevista | Con entrevista |", "|---|---|---|",
     row("Conversaciones", ({ conversations }) => String(conversations)),
     row("Terminan con un plan", ({ plans }) => String(plans)),
-    row("Criterios cumplidos", percent),
-    row("Criterios incumplidos", ({ notMet }) => String(notMet)),
-    row("El plan no lo dice", ({ unclear }) => String(unclear)),
-    row("Cumplidos según el segundo corrector", ({ secondMet, total }) => percent({ met: secondMet, total })),
-    row("Incumplidos según el segundo corrector", ({ secondNotMet }) => String(secondNotMet)),
+    row("Cumplidos, según Claude", ({ claude, total }) => percent(claude.met, total)),
+    row("Cumplidos, según Codex", ({ codex, total }) => percent(codex.met, total)),
+    row("Incumplidos, según Claude", ({ claude }) => String(claude.notMet)),
+    row("Incumplidos, según Codex", ({ codex }) => String(codex.notMet)),
     row("Mensajes del usuario", ({ messages }) => number(messages)),
     row("Llamadas al modelo", ({ calls }) => number(calls)),
     row("Tokens de entrada", ({ inputTokens }) => number(inputTokens, 0)),
@@ -127,17 +132,18 @@ export function renderMarkdown(label: string, items: Scored[], personas: Persona
     row("Espera por mensaje", ({ secondsPerMessage }) => `${number(secondsPerMessage)} s`),
     "", `Mensajes, llamadas, tokens y tiempos son medias por conversación. Los dos correctores coinciden en el ${number(agreement(items) * 100, 0)} % de los criterios.`,
     "", "## Por persona y proveedor", "",
-    "| Persona | Proveedor | Cumplidos sin | Cumplidos con | Mensajes sin | Mensajes con |", "|---|---|---|---|---|---|",
+    "Claude / Codex.", "", "| Persona | Proveedor | Cumplidos sin | Cumplidos con | Mensajes sin | Mensajes con |", "|---|---|---|---|---|---|",
     ...personas.flatMap((persona) => providers.map((provider) => {
       const match = (item: Scored) => item.persona === persona.id && item.provider === provider;
       const [without, withInterview] = [of("sin-entrevista", match), of("con-entrevista", match)];
-      return `| ${persona.title} | ${provider} | ${percent(without)} | ${percent(withInterview)} | ${number(without.messages)} | ${number(withInterview.messages)} |`;
+      return `| ${persona.title} | ${provider} | ${both(without)} | ${both(withInterview)} | ${number(without.messages)} | ${number(withInterview.messages)} |`;
     })),
-    "", "## Por criterio", "", "Veces que se cumple, por versión.", "", "| Persona | Criterio | Sin | Con |", "|---|---|---|---|",
+    "", "## Por criterio", "", "Veces que se cumple, según Claude / Codex.", "", "| Persona | Criterio | Sin | Con |", "|---|---|---|---|",
     ...personas.flatMap((persona) => persona.criteria.map(({ id, text }) => {
       const times = (version: Version) => {
         const own = items.filter((item) => item.version === version && item.persona === persona.id);
-        return `${own.filter(({ verdicts }) => verdicts.some((entry) => entry.id === id && entry.verdict === "met")).length}/${own.length}`;
+        const met = (judge: (typeof JUDGES)[number]) => own.filter((item) => item[judge].some((entry) => entry.id === id && entry.verdict === "met")).length;
+        return `${met("claude")} / ${met("codex")} de ${own.length}`;
       };
       return `| ${persona.id} | ${text} | ${times("sin-entrevista")} | ${times("con-entrevista")} |`;
     })),
@@ -145,26 +151,62 @@ export function renderMarkdown(label: string, items: Scored[], personas: Persona
 }
 
 async function main(): Promise<void> {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { label: { type: "string", default: "ronda" } } });
-  if (positionals.length === 0) throw new Error("Indica al menos un informe.");
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { label: { type: "string", default: "ronda" }, prepare: { type: "string" }, judged: { type: "string" }, models: { type: "string" } },
+  });
+  const folder = values.prepare ?? values.judged;
+  if (positionals.length === 0 || !folder || (values.prepare && values.judged)) {
+    throw new Error("Indica --prepare <carpeta> o --judged <carpeta>, y al menos un informe.");
+  }
   const reports = await Promise.all(positionals.map(async (file) => JSON.parse(await readFile(file, "utf8")) as { version: Version; conversations: Conversation[] }));
-  const items: Scored[] = reports.flatMap(({ version, conversations }) => conversations.map((item) => ({ ...item, version, second: [] })));
+  const items: Item[] = reports.flatMap(({ version, conversations }) => conversations.map((item) => ({ ...item, version })));
   const personas = await Promise.all([...new Set(items.map(({ persona }) => persona))].sort().map(async (id) => (
     JSON.parse(await readFile(join(ROOT, "personas", `${id}.json`), "utf8")) as Persona
   )));
-  const keys = await readProviderKeys(["anthropic"], mainCheckout());
-  const network = rateLimitRetryingFetch(nativeFetch);
-  const pending = items.filter(({ plan }) => plan);
-  await Promise.all(Array.from({ length: 8 }, async () => {
-    for (let item = pending.shift(); item; item = pending.shift()) {
-      const persona = personas.find(({ id }) => id === item.persona) as Persona;
-      item.second = await secondOpinion(network, keys.anthropic, persona, item.plan as string);
+  const keyFile = join(folder, "clave-correctores.json");
+
+  if (values.prepare) {
+    const { files, key } = blindFiles(items, personas);
+    await mkdir(folder, { recursive: true });
+    // `wx`: una clave nueva dejaría sin sentido los veredictos que ya hubiera.
+    await writeFile(keyFile, JSON.stringify(key), { flag: "wx" });
+    for (const judge of JUDGES) {
+      await mkdir(join(folder, `corrector-${judge}`), { recursive: true });
+      for (const [name, content] of Object.entries(files)) await writeFile(join(folder, `corrector-${judge}`, name), content);
     }
+    console.log(`${Object.keys(key).length} planes en ${folder}. Ahora corrigen el subagente y Codex: docs/testing/agent-judges.md`);
+    return;
+  }
+
+  const models = values.models?.split(",") ?? [];
+  if (models.length !== 2 || models.some((model) => !model)) throw new Error("--models: indica los dos modelos, <claude>,<codex>.");
+  const key = JSON.parse(await readFile(keyFile, "utf8")) as Key;
+  const planned = items.filter(({ plan }) => plan);
+  const known = new Set(Object.values(key).map((from) => JSON.stringify(from)));
+  if (known.size !== planned.length || !planned.every((item) => known.has(JSON.stringify(origin(item))))) {
+    throw new Error("Los informes no son los mismos que se prepararon en esa carpeta.");
+  }
+  const [claude, codex] = await Promise.all(JUDGES.map(async (judge) => {
+    const own = join(folder, `corrector-${judge}`);
+    const files = (await readdir(own)).filter((name) => /^veredictos-.*\.jsonl$/.test(name)).sort();
+    return readJudge(judge, (await Promise.all(files.map((name) => readFile(join(own, name), "utf8")))).join("\n"), key, personas);
   }));
+  const scored: Scored[] = items.map((item) => {
+    const from = JSON.stringify(origin(item));
+    return { ...item, claude: claude.get(from) ?? [], codex: codex.get(from) ?? [] };
+  });
   await mkdir(join(ROOT, "results"), { recursive: true });
   const base = join(ROOT, "results", values.label);
-  await writeFile(`${base}-segundo-corrector.json`, `${JSON.stringify(items.map(({ version, provider, persona, repetition, second }) => ({ version, provider, persona, repetition, second })), null, 2)}\n`);
-  const markdown = renderMarkdown(values.label, items, personas);
+  await writeFile(`${base}-correctores-agentes.json`, `${JSON.stringify({
+    judges: { claude: models[0], codex: models[1] },
+    instructions: await readFile(join(folder, "corrector-codex", "INSTRUCCIONES.md"), "utf8"),
+    results: Object.entries(key).map(([plan, from]) => ({
+      plan, version: from[0], provider: from[1], persona: from[2], repetition: from[3],
+      claude: claude.get(JSON.stringify(from)), codex: codex.get(JSON.stringify(from)),
+    })),
+  }, null, 1)}\n`);
+  const markdown = renderMarkdown(values.label, scored, personas);
   await writeFile(`${base}.md`, markdown);
   console.log(markdown);
 }

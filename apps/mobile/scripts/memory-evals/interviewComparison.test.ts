@@ -29,7 +29,7 @@ const call = (name: string, args: object) => [{
   type: "function_call", id: "f", call_id: "c", name, arguments: JSON.stringify(args), status: "completed",
 }];
 
-test("la conversación conserva lo guardado y la pregunta contestada, y corrige el plan al final", async () => {
+test("la conversación conserva lo guardado y la pregunta contestada, y termina en el plan", async () => {
   const { bodies, fetchImpl } = fakeOpenAi([
     call("ask_user", { question: "¿Cuántos días puedes entrenar?", options: ["2 días", "3 días"] }),
     text("Una pregunta antes."),
@@ -50,7 +50,6 @@ test("la conversación conserva lo guardado y la pregunta contestada, y corrige 
       const reply = replies[transcripts.length - 1];
       return { plan_delivered: reply === "", reply };
     },
-    judge: async (_persona, plan) => [{ id: "days", verdict: "met", quote: plan }],
   });
 
   assert.equal(conversation.end, "plan", conversation.error);
@@ -62,17 +61,16 @@ test("la conversación conserva lo guardado y la pregunta contestada, y corrige 
   assert.doesNotMatch(bodies.join(""), /burpees/i, "la ficha no se filtra a Coach");
 });
 
-test("un fallo del proveedor termina la conversación sin plan ni nota", async () => {
+test("un fallo del proveedor termina la conversación sin plan", async () => {
   const conversation = await runConversation({
     persona: await persona("diet-vegetarian-nuts.json"),
     provider: "openai", repetition: 1, apiKey: "clave-de-prueba", exercises: [],
     network: (async () => new Response("{}", { status: 400 })) as typeof fetch,
     helperUsage: { inputTokens: 0, outputTokens: 0 },
     reply: async () => assert.fail("no debe seguir"),
-    judge: async () => assert.fail("no debe corregir"),
   });
   assert.equal(conversation.end, "error");
-  assert.deepEqual(conversation.verdicts, []);
+  assert.equal(conversation.plan, null);
 });
 
 test("las fichas están completas y sus criterios no se repiten", async () => {

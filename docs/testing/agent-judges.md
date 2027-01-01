@@ -104,4 +104,5 @@ Los casos se envían a OpenAI y a Anthropic. Usa personas inventadas, nunca dato
 5. Si se comparan versiones, comprueba si la diferencia puede ser azar antes de afirmarla.
 6. Guarda junto a los resultados las instrucciones, los veredictos y los modelos usados.
 
-Ejemplo completo: `evals/interview/README.md`.
+Ejemplo completo: `evals/interview/README.md`. Su programa (`interviewReport.ts`) ya prepara las
+carpetas del paso 2 y junta los veredictos del paso 5.

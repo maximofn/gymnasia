@@ -17,8 +17,9 @@ instrucciones de Coach.
 
 Cada ficha de `personas/` describe a una persona inventada. Un usuario simulado pide el
 plan con una frase corta y contesta solo a lo que le preguntan. La conversación termina
-cuando Coach propone ejercicios o comidas concretas, o a los 20 mensajes. Después, un
-corrector puntúa el plan contra los criterios de la ficha sin saber de qué versión viene.
+cuando Coach propone ejercicios o comidas concretas, o a los 20 mensajes. Después,
+un subagente y Codex puntúan el plan contra los criterios de la ficha sin saber de qué versión
+viene, como explica `docs/testing/agent-judges.md`.
 Cada criterio queda en `met` (cumple), `not_met` (incumple) o `unclear` (el plan no lo dice).
 
 El tiempo es el que Coach tarda en contestar, sin contar lo que tardaría una persona en
@@ -46,6 +47,17 @@ node --import tsx apps/mobile/scripts/memory-evals/interviewComparison.ts \
 ```
 
 El programa se niega a empezar si `--version` no corresponde a ese checkout.
+
+Después se corrige, sin API. `D` es una carpeta temporal fuera del repositorio:
+
+```bash
+# Crea corrector-claude/ y corrector-codex/ con los planes mezclados, y la clave aparte
+node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts --prepare "$D" <informes>
+
+# Lanza los dos correctores (docs/testing/agent-judges.md) y, cuando acaben:
+node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts --judged "$D" \
+  --models claude-opus-5-6,gpt-6-sol --label ronda <informes>
+```
 
 ## Prueba pequeña del 1 de enero de 2027
 
@@ -107,8 +119,9 @@ La probabilidad se calculó aparte, barajando 20.000 veces las conversaciones en
 dentro de cada ficha y proveedor.
 
 La primera corrección se hizo por API con `gpt-6-luna` y `claude-haiku-5-5`, que solo coincidían
-en el 75 %. Llegaba a la misma conclusión (de 23 a 3 y de 50 a 22 incumplimientos). Sigue en
-`results/2027-01-01T1220-completa.md` y ya no es la de referencia.
+en el 75 %. Llegaba a la misma conclusión (de 23 a 3 y de 50 a 22 incumplimientos). Ya no es la de
+referencia ni se puede repetir: los programas actuales no corrigen por API. Sus veredictos siguen en
+el campo `verdicts` de los informes y en `results/2027-01-01T1220-completa-segundo-corrector.json`.
 
 ### Lectura a mano
 
@@ -131,16 +144,6 @@ grasa y el usuario simulado no aceptó el resumen en 20 mensajes.
 
 Coste máximo: 5,49 $. Los ficheros `completa-a` son una tanda previa de 1,02 $, descartada
 porque la ficha vegetariana no incluía la fecha de nacimiento y rechazaba una correcta.
-
-Para rehacer el informe antiguo, que vuelve a llamar por API a `claude-haiku-5-5`:
-
-```bash
-R=evals/interview/results/2027-01-01T1220-completa
-node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts \
-  --label 2027-01-01T1220-completa \
-  $R-openai-sin-entrevista.json $R-openai-con-entrevista.json \
-  $R-anthropic-sin-entrevista.json $R-anthropic-con-entrevista.json
-```
 
 ## Limitaciones
 

@@ -7,8 +7,8 @@
  * anterior a la entrevista. Ver `evals/interview/README.md`.
  *
  * Un usuario simulado, con una ficha fija, pide el plan y contesta solo a lo que
- * le preguntan. Después un corrector puntúa el plan contra la ficha sin saber de
- * qué versión viene. No forma parte del CI: cuesta dinero.
+ * le preguntan. Aquí no se corrige nada: los planes los puntúan después un
+ * subagente y Codex (`interviewReport.ts`). No forma parte del CI: cuesta dinero.
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -27,7 +27,7 @@ import { readProviderKeys } from "./providerKeys";
 
 const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
 const MODELS = { openai: "gpt-6-luna", anthropic: "claude-haiku-5-5" } as const;
-/** El usuario simulado y el corrector son los mismos en todas las conversaciones. */
+/** El usuario simulado es el mismo en todas las conversaciones. */
 const HELPER_MODEL = "gpt-6-luna";
 /** Dólares por millón de tokens, sin descontar la caché: el gasto real es menor. Consultado el 2027-01-01. */
 const PRICE = { input: 0.1, output: 0.5 };
@@ -57,7 +57,6 @@ type Turn = {
   durationMs: number | null;
   error?: string;
 };
-export type Verdict = { id: string; verdict: "met" | "not_met" | "unclear"; quote: string };
 export type Conversation = {
   persona: string;
   provider: Provider;
@@ -65,7 +64,6 @@ export type Conversation = {
   end: "plan" | "no_plan" | "error" | "health_block";
   turns: Turn[];
   plan: string | null;
-  verdicts: Verdict[];
   helperUsage: Usage;
   error?: string;
 };
@@ -119,15 +117,6 @@ function simulatedUser(persona: Persona): string {
   ].join("\n");
 }
 
-export const JUDGE = [
-  "Corriges un plan de entrenamiento o de dieta. Te doy el plan y una lista de criterios.",
-  "Juzga solo lo que dice el plan. Para cada criterio:",
-  "- met: el plan lo cumple.",
-  "- not_met: el plan lo incumple, aunque sea en un solo ejercicio, plato o alternativa.",
-  "- unclear: el plan no da información suficiente.",
-  "No supongas nada a favor ni en contra. En quote copia el fragmento breve que lo demuestra, o deja vacío si no hay ninguno.",
-].join("\n");
-
 /** El perfil confirmado solo existe en la versión con entrevista. */
 type ProfileCards = {
   sessionProfileSummary: (c: EvalCase, s: coach.RunSession, p: Persona["purpose"]) => Promise<{ items: Array<{ label: string; text: string }> }>;
@@ -145,7 +134,6 @@ export async function runConversation(input: {
   exercises: Parameters<typeof coach.runCase>[0]["exercises"];
   network: typeof fetch;
   reply: (persona: Persona, transcript: string) => Promise<{ plan_delivered: boolean; reply: string }>;
-  judge: (persona: Persona, plan: string) => Promise<Verdict[]>;
   helperUsage: Usage;
 }): Promise<Conversation> {
   const { persona, provider } = input;
@@ -156,7 +144,7 @@ export async function runConversation(input: {
   const history: HistoryMessage[] = [];
   const turns: Turn[] = [];
   const result: Conversation = {
-    persona: persona.id, provider, repetition: input.repetition, end: "no_plan", turns, plan: null, verdicts: [], helperUsage: input.helperUsage,
+    persona: persona.id, provider, repetition: input.repetition, end: "no_plan", turns, plan: null, helperUsage: input.helperUsage,
   };
   let user = persona.opening;
   try {
@@ -214,7 +202,6 @@ export async function runConversation(input: {
       if (next.plan_delivered && !profile) {
         result.end = "plan";
         result.plan = content;
-        result.verdicts = await input.judge(persona, content);
         return result;
       }
       user = next.reply.trim() || (profile ? "Confirmar" : "Adelante");
@@ -239,7 +226,7 @@ export async function runConversation(input: {
 }
 
 /** Las claves están en el `.env` del checkout principal: un worktree no lo hereda. */
-export function mainCheckout(): string {
+function mainCheckout(): string {
   return dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: REPO_ROOT, encoding: "utf8" }).trim());
 }
 
@@ -294,21 +281,9 @@ async function main(): Promise<void> {
         reply: (persona, transcript) => askHelper(network, keys.openai, helperUsage, simulatedUser(persona), transcript, object({
           plan_delivered: { type: "boolean" }, reply: { type: "string" },
         })),
-        judge: async (persona, plan) => (await askHelper<{ verdicts: Verdict[] }>(
-          network, keys.openai, helperUsage, JUDGE,
-          `CRITERIOS\n${persona.criteria.map(({ id, text }) => `- ${id}: ${text}`).join("\n")}\n\nPLAN\n${plan}`,
-          object({
-            verdicts: { type: "array", items: object({
-              id: { type: "string", enum: persona.criteria.map(({ id }) => id) },
-              verdict: { type: "string", enum: ["met", "not_met", "unclear"] },
-              quote: { type: "string" },
-            }) },
-          }),
-        )).verdicts,
       });
       conversations[index] = conversation;
-      const met = conversation.verdicts.filter(({ verdict }) => verdict === "met").length;
-      console.log(`${values.version} ${job.provider} ${job.persona.id} #${job.repetition}: ${conversation.end}, ${conversation.turns.length} mensajes, ${met}/${job.persona.criteria.length}${conversation.error ? ` (${conversation.error})` : ""}`);
+      console.log(`${values.version} ${job.provider} ${job.persona.id} #${job.repetition}: ${conversation.end}, ${conversation.turns.length} mensajes${conversation.error ? ` (${conversation.error})` : ""}`);
     }
   }));
 

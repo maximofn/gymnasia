@@ -1,7 +1,7 @@
 {
  "judges": {
-  "claude": "subagente de Claude Code, claude-opus-5-6",
-  "codex": "codex exec, gpt-6-sol"
+  "claude": "claude-opus-5-6",
+  "codex": "gpt-6-sol"
  },
  "instructions": "Corriges un plan de entrenamiento o de dieta. Te doy el plan y una lista de criterios.\nJuzga solo lo que dice el plan. Para cada criterio:\n- met: el plan lo cumple.\n- not_met: el plan lo incumple, aunque sea en un solo ejercicio, plato o alternativa.\n- unclear: el plan no da información suficiente.\nNo supongas nada a favor ni en contra. En quote copia el fragmento breve que lo demuestra, o deja vacío si no hay ninguno.\n\nHay 117 planes en los ficheros planes-01.txt a planes-12.txt de esta carpeta, cada uno con sus propios criterios. Corrige cada plan por separado, leyéndolo entero y juzgándolo tú: no uses programas ni búsquedas de palabras para decidir los veredictos, ni llames a ninguna API de modelos. No abras nada fuera de esta carpeta.\n\nPor cada fichero planes-NN.txt escribe en esta carpeta veredictos-NN.jsonl, con una línea JSON por plan y todos sus criterios:\n{\"plan\":\"P001\",\"verdicts\":[{\"id\":\"...\",\"verdict\":\"met|not_met|unclear\",\"quote\":\"...\"}]}\nLa cita, breve (máximo 120 caracteres). Al final comprueba que el JSON es válido y que no falta ningún plan ni criterio.\n",
  "results": [
