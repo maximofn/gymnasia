@@ -654,7 +654,7 @@
         {
           "id": "GYM-384",
           "title": "Firmar y activar las instrucciones de Coach desde GitHub, sin Bitwarden",
-          "state": "in_progress",
+          "state": "done",
           "summary": "El agente firma y activa los cambios de instrucciones que el mantenedor aprueba en el chat, y un cambio ajeno en main ya no obliga a repetirlo.",
           "baseline": "missing",
           "dependsOn": [],
