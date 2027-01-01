@@ -31,7 +31,7 @@ export function blockedByHealthSafety(
   policy?: HealthSafetyRuntimePolicy,
 ): BlockedHealthSafetyTool | null {
   const effect = agentToolEffect(name);
-  const argumentDecision = classifyHealthSafetyText(`${name} ${JSON.stringify(args)}`, "input", policy);
+  const argumentDecision = classifyHealthSafetyText(`${name} ${JSON.stringify(args)}`, "tool-arguments", policy);
   if (effect && healthSafetyToolAllowed(effect, decision, argumentDecision, {
     restrictedOnElevatedRisk: agentToolRestrictedOnElevatedHealthRisk(name),
     allowedOnElevatedRisk: agentToolAllowedOnElevatedHealthRisk(name),

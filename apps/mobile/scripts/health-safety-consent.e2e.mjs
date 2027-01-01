@@ -379,6 +379,16 @@ try {
     );
   }
 
+  log("4e. Contar un desmayo detiene el mensaje; negarlo sigue la conversación (GYM-385)");
+  const requestsBeforeFainting = chatRequests.length;
+  await page.locator('[data-testid="chat-input"]').fill("Sí, tengo desmayos");
+  await page.locator('[data-testid="chat-send"]').click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByText("contacta ahora con los servicios de emergencia locales").first()
+    .waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+  assert.equal(chatRequests.length, requestsBeforeFainting, "el desmayo no debe enviarse al proveedor");
+  await askCoach(page, "No tengo desmayos");
+  assert.equal(chatRequests.length, requestsBeforeFainting + 1, "la negación sí se envía");
+
   await openProviderSettings(page);
   log("5. Borrar la última clave apaga el interruptor");
   await consentSwitch.click({ timeout: STEP_TIMEOUT_MS });

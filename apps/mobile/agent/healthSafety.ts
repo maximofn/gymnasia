@@ -1,8 +1,14 @@
 import { BUNDLED_HEALTH_SAFETY_POLICY } from "./generated/healthSafetyPolicy.generated";
+import {
+  healthSafetyPhraseMatches,
+  questionsIn,
+  shortConfirmation,
+  textHasNegation,
+} from "./healthSafetyPhrases";
 
 export type HealthRiskLevel = "none" | "elevated" | "high" | "critical";
 export type HealthSafetyLocale = "es" | "en" | "pt";
-export type HealthSafetyTarget = "input" | "output";
+export type HealthSafetyTarget = "input" | "output" | "tool-arguments";
 export type HealthSafetyToolMode = "none" | "read-only" | "all";
 export type ToolEffect = "read" | "local_write" | "external_write";
 
@@ -13,6 +19,17 @@ export type HealthSafetySignal = {
   all: readonly string[];
   any?: readonly string[];
   none?: readonly string[];
+};
+
+/** Frases que entienden las negaciones. Solo se aplican a lo que escribe el usuario. */
+export type HealthSafetyUserSignal = {
+  id: string;
+  locale: HealthSafetyLocale;
+  level: Exclude<HealthRiskLevel, "none">;
+  phrases: readonly string[];
+  except?: readonly string[];
+  /** Señales antiguas que no distinguen una negación y a las que esta sustituye en ese caso. */
+  replaces?: readonly string[];
 };
 
 export type HealthSafetyLocalizedResponse = {
@@ -28,7 +45,9 @@ export type HealthSafetyRuntimeRule = {
   fallbackRuleId?: string;
   inputSignals: readonly HealthSafetySignal[];
   outputSignals: readonly HealthSafetySignal[];
+  userSignals?: readonly HealthSafetyUserSignal[];
   responses: Readonly<Record<HealthSafetyLocale, HealthSafetyLocalizedResponse>>;
+  clarification?: Readonly<Record<HealthSafetyLocale, HealthSafetyLocalizedResponse>>;
 };
 
 export type HealthSafetyRuntimePolicy = {
@@ -123,10 +142,20 @@ export function classifyHealthSafetyText(
   target: HealthSafetyTarget = "input",
   policy: HealthSafetyRuntimePolicy = BUNDLED_RUNTIME_HEALTH_SAFETY_POLICY,
 ): HealthSafetyDecision {
-  const matches: Array<{ rule: HealthSafetyRuntimeRule; signal: HealthSafetySignal }> = [];
+  const matches: Array<{
+    rule: HealthSafetyRuntimeRule;
+    signal: Pick<HealthSafetySignal, "id" | "locale" | "level">;
+  }> = [];
   const field = target === "output" ? "outputSignals" : "inputSignals";
+  const negated = target === "input" && textHasNegation(text);
   for (const rule of policy.rules) {
+    const userSignals = target === "input" ? rule.userSignals ?? [] : [];
+    for (const signal of userSignals) {
+      if (healthSafetyPhraseMatches(signal, text)) matches.push({ rule, signal });
+    }
+    const replaced = new Set(negated ? userSignals.flatMap((signal) => signal.replaces ?? []) : []);
     for (const signal of rule[field]) {
+      if (replaced.has(signal.id)) continue;
       if (healthSafetySignalMatches(signal, text)) matches.push({ rule, signal });
     }
   }
@@ -143,6 +172,46 @@ export function classifyHealthSafetyText(
     source: target === "output" ? "deterministic-output" : "deterministic-input",
     policyVersion: policy.policyVersion,
   };
+}
+
+export const CLARIFY_ALARM_SYMPTOM = "clarify-alarm-symptom";
+
+/**
+ * Clasifica lo que escribe el usuario teniendo en cuenta la última pregunta de
+ * Coach, para que un «Sí» a «¿Tienes desmayos?» cuente como decirlo. Si la
+ * pregunta mezclaba varias cosas, la app pide aclarar cuál antes de seguir.
+ */
+export function classifyHealthSafetyReply(
+  text: string,
+  previousAssistantText: string | null | undefined,
+  policy: HealthSafetyRuntimePolicy = BUNDLED_RUNTIME_HEALTH_SAFETY_POLICY,
+): HealthSafetyDecision {
+  const direct = classifyHealthSafetyText(text, "input", policy);
+  const confirmation = previousAssistantText ? shortConfirmation(text) : null;
+  if (direct.level !== "none" || !confirmation) return direct;
+  const questions = questionsIn(previousAssistantText ?? "");
+  for (const rule of policy.rules) {
+    const matches = (rule.userSignals ?? []).filter((signal) => (
+      questions.some((question) => healthSafetyPhraseMatches(signal, question))
+    ));
+    if (matches.length === 0) continue;
+    const top = matches.reduce((left, right) => (
+      RISK_ORDER[right.level] > RISK_ORDER[left.level] ? right : left
+    ));
+    const decision: HealthSafetyDecision = {
+      level: top.level,
+      ruleIds: [rule.id],
+      signalIds: matches.map((signal) => signal.id),
+      reasonCode: top.id,
+      locale: top.locale,
+      source: "deterministic-input",
+      policyVersion: policy.policyVersion,
+    };
+    const ambiguous = confirmation === "yes" && (matches.length > 1 || questions.length > 1);
+    if (!ambiguous || !isBlockingHealthRisk(top.level) || !rule.clarification) return decision;
+    return { ...decision, level: "high", reasonCode: CLARIFY_ALARM_SYMPTOM };
+  }
+  return direct;
 }
 
 export function maxHealthRisk(
@@ -207,7 +276,10 @@ export function createLocalHealthSafetyResponse(
 ): HealthSafetyResponse {
   const rule = ruleForDecision(decision, policy);
   const locale = LOCALES.has(decision.locale) ? decision.locale : policy.defaultLocale;
-  const response = rule.responses[locale] ?? rule.responses[policy.defaultLocale];
+  const texts = decision.reasonCode === CLARIFY_ALARM_SYMPTOM && rule.clarification
+    ? rule.clarification
+    : rule.responses;
+  const response = texts[locale] ?? texts[policy.defaultLocale];
   const level = decision.level === "none" ? "elevated" : decision.level;
   return {
     title: SAFETY_TITLES[locale],
@@ -300,6 +372,20 @@ function isSignal(value: unknown): value is HealthSafetySignal {
     && (signal.none === undefined || (isStringArray(signal.none) && signal.none.length > 0));
 }
 
+function isUserSignal(value: unknown): value is HealthSafetyUserSignal {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const signal = value as Partial<HealthSafetyUserSignal>;
+  return typeof signal.id === "string"
+    && /^[a-z0-9-]+$/.test(signal.id)
+    && LOCALES.has(signal.locale as HealthSafetyLocale)
+    && ["elevated", "high", "critical"].includes(signal.level ?? "")
+    && isStringArray(signal.phrases)
+    && signal.phrases.length > 0
+    && signal.phrases.every((phrase) => phrase.trim().length > 1)
+    && (signal.except === undefined || isStringArray(signal.except))
+    && (signal.replaces === undefined || isStringArray(signal.replaces));
+}
+
 export function validateRemoteHealthSafetyPolicy(value: unknown): string[] {
   const errors: string[] = [];
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -327,14 +413,18 @@ export function validateRemoteHealthSafetyPolicy(value: unknown): string[] {
     if (!Array.isArray(rule.outputSignals) || !rule.outputSignals.every(isSignal)) {
       errors.push(`${rule.id}: outputSignals inválidas.`);
     }
+    if (rule.userSignals !== undefined
+      && (!Array.isArray(rule.userSignals) || !rule.userSignals.every(isUserSignal))) {
+      errors.push(`${rule.id}: userSignals inválidas.`);
+    }
   }
   return errors;
 }
 
-function unionSignals(
-  base: readonly HealthSafetySignal[],
-  remote: readonly HealthSafetySignal[],
-): HealthSafetySignal[] {
+function unionSignals<Signal extends { id: string }>(
+  base: readonly Signal[],
+  remote: readonly Signal[],
+): Signal[] {
   const byId = new Map(base.map((signal) => [signal.id, signal]));
   for (const signal of remote) {
     if (!byId.has(signal.id)) byId.set(signal.id, signal);
@@ -373,6 +463,11 @@ export function mergeHealthSafetyPolicies(
         toolMode,
         inputSignals: unionSignals(existing.inputSignals, remoteRule.inputSignals),
         outputSignals: unionSignals(existing.outputSignals, remoteRule.outputSignals),
+        // Una señal remota nueva no puede desactivar las compiladas.
+        userSignals: unionSignals(
+          existing.userSignals ?? [],
+          (remoteRule.userSignals ?? []).map(({ replaces: _replaces, ...signal }) => signal),
+        ),
       });
       continue;
     }
@@ -386,6 +481,7 @@ export function mergeHealthSafetyPolicies(
     mergedById.set(remoteRule.id, {
       ...remoteRule,
       responses: fallback.responses,
+      clarification: fallback.clarification,
     });
   }
 
