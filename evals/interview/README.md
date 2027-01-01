@@ -81,39 +81,47 @@ criterio: [`results/2027-01-01T1220-completa.md`](results/2027-01-01T1220-comple
 | | Sin entrevista | Con entrevista |
 |---|---|---|
 | Terminan con un plan | 59 de 60 | 58 de 60 |
-| Criterios cumplidos | 336 de 420 (80 %) | 358 de 420 (85 %) |
-| Criterios incumplidos | 23 | 3 |
-| Incumplidos según el segundo corrector | 50 | 22 |
+| Criterios cumplidos, según Claude | 356 de 420 (85 %) | 380 de 420 (90 %) |
+| Criterios cumplidos, según Codex | 359 de 420 (85 %) | 377 de 420 (90 %) |
+| Incumplidos, según Claude | 31 | 6 |
+| Incumplidos, según Codex | 37 | 11 |
+| Incumplidos, según los dos | 31 | 5 |
 | Mensajes del usuario por conversación | 3,3 | 8,4 |
 | Tokens de entrada por conversación | 217.000 | 623.000 |
 | Espera total a Coach | 21 s | 40 s |
 
-Qué se puede afirmar:
+Corrigen dos agentes, no la API: un subagente de Claude Code (`claude-opus-5-6`) y
+`codex exec` (`gpt-6-sol`). Cada uno recibió en su carpeta los 117 planes, mezclados y
+numerados, sin versión ni proveedor. Coinciden en 793 de 819 veredictos (97 %). Instrucciones y
+veredictos: `results/2027-01-01T1220-completa-correctores-agentes.json`.
 
-- **Hay muchos menos incumplimientos.** Los dos correctores lo ven y es muy difícil que sea
-  azar (p < 0,001 en ambos).
-- **No está demostrado que se cumplan más criterios.** Los 5 puntos de diferencia pueden ser
-  azar (p = 0,11 con el primer corrector y 0,29 con el segundo).
-- **El efecto está en las peticiones cortas**: 21 incumplimientos sin entrevista y 3 con ella.
-  Si el usuario da todos sus datos en el primer mensaje, no se aprecia mejora (2 y 0; 10 y 9
-  según el segundo corrector).
+- **Hay muchos menos incumplimientos**, y es muy difícil que sea azar (p < 0,001 con ambos).
+- **No está demostrado que se cumplan más criterios**: la subida de 5 puntos puede ser azar
+  (p = 0,08 con Claude y 0,21 con Codex).
+- **El efecto está en las peticiones cortas**: de 31 a 6 incumplimientos según Claude y de 36 a
+  7 según Codex. Si el usuario da todos sus datos en el primer mensaje no se aprecia mejora
+  (0 y 0; 1 y 4).
 - **Cuesta** unas 2,5 veces más mensajes y casi 3 veces más tokens.
 
 La probabilidad se calculó aparte, barajando 20.000 veces las conversaciones entre versiones
-dentro de cada ficha y proveedor. El informe no la calcula.
+dentro de cada ficha y proveedor.
+
+La primera corrección se hizo por API con `gpt-6-luna` y `claude-haiku-5-5`, que solo coincidían
+en el 75 %. Llegaba a la misma conclusión (de 23 a 3 y de 50 a 22 incumplimientos). Sigue en
+`results/2027-01-01T1220-completa.md` y ya no es la de referencia.
 
 ### Lectura a mano
 
 Se revisaron las citas de todos los incumplimientos, se buscaron alérgenos en todos los
 planes de dieta y material no disponible en los de casa.
 
-- Sin entrevista hay cuatro planes con fallos graves: leche entera, avena corriente y tostadas
+- Sin entrevista hay al menos cuatro planes con fallos graves: leche entera, avena corriente y tostadas
   integrales para una celíaca con intolerancia a la lactosa; pollo para un vegetariano; y dos
   rutinas con barra, polea, máquinas o gomas para quien solo tiene mancuernas. En la
   conversación de la celíaca y en la del pollo, Coach no preguntó por ese dato.
 - Con entrevista no apareció ninguno de ese tipo. Lo más parecido es un remo apoyado en «una
   silla o banco».
-- Dos incumplimientos del primer corrector son errores suyos, uno por versión: el trigo
+- Dos incumplimientos del primer corrector por API son errores suyos, uno por versión: el trigo
   sarraceno y los copos de arroz no llevan gluten. No se han corregido en la tabla.
 - Muchos «el plan no lo dice» en alergias son planes correctos que piden mirar la etiqueta.
 
@@ -124,7 +132,7 @@ grasa y el usuario simulado no aceptó el resumen en 20 mensajes.
 Coste máximo: 5,49 $. Los ficheros `completa-a` son una tanda previa de 1,02 $, descartada
 porque la ficha vegetariana no incluía la fecha de nacimiento y rechazaba una correcta.
 
-Para rehacer el informe, que vuelve a llamar al segundo corrector (`claude-haiku-5-5`):
+Para rehacer el informe antiguo, que vuelve a llamar por API a `claude-haiku-5-5`:
 
 ```bash
 R=evals/interview/results/2027-01-01T1220-completa
@@ -136,8 +144,9 @@ node --import tsx apps/mobile/scripts/memory-evals/interviewReport.ts \
 
 ## Limitaciones
 
-- El usuario simulado y el primer corrector son `gpt-6-luna`; el segundo, `claude-haiku-5-5`.
-  Son los dos modelos medidos, y solo coinciden en el 75 % de los criterios.
+- El usuario simulado es `gpt-6-luna`, uno de los dos modelos medidos.
+- Algún plan delata su versión, por ejemplo si dice «con los datos confirmados».
+- Cuatro planes quedaron cortados a mitad, dos por versión. Se juzgó el texto disponible.
 - Los correctores se equivocan: hay que leer una muestra de planes.
 - Son seis personas inventadas y dos modelos pequeños. Google no se ha medido.
 - Solo se corrige lo que dice el plan, no lo que Coach guarda en la app.

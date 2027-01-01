@@ -9,3 +9,4 @@
 - [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
 - [Móviles Android de pruebas conectados a wallabot](android-test-phone.md) — OnePlus 5 (Android 10, Gymnasia Staging + tres claves) y OnePlus One (Android 6.0.1, sin Gymnasia); usar siempre `adb -s <serial>` y probar ahí lo nativo antes de pedírselo al mantenedor
 - [Fusionar las PR que solo tocan el tablero](merge-board-only-prs.md) — siempre y sin preguntar, con las comprobaciones en verde
+- [Correctores: agentes, no API](agent-judges-not-api.md) — las evaluaciones las corrigen un subagente y Codex
