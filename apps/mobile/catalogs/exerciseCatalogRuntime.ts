@@ -841,25 +841,34 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       const shardIds = criteria.muscleGroups?.length
         ? [...new Set(anchors.map((anchor) => shardIdFor(anchor.value)))]
         : [shardIdFor(anchors[0].value)];
+      let missingShards = 0;
       const shards = (await Promise.all(shardIds.map(async (shardId) => {
-        const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
-        if (!descriptor) return null;
-        const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
-        const shard = loaded.data;
-        if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
-          || shard.schemaVersion !== 1
-          || !Array.isArray(shard.documents)
-          || shard.documents.length !== descriptor.count
-          || !shard.documents.every((tuple) => {
-            const summary = summaryFromTuple(tuple);
-            return !!summary
-              && summary.ordinal >= 0
-              && summary.ordinal < manifest.itemCount
-              && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
-          })
-          || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
-        return { shard, cached: loaded.cached };
+        try {
+          const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
+          if (!descriptor) return null;
+          const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
+          const shard = loaded.data;
+          if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
+            || shard.schemaVersion !== 1
+            || !Array.isArray(shard.documents)
+            || shard.documents.length !== descriptor.count
+            || !shard.documents.every((tuple) => {
+              const summary = summaryFromTuple(tuple);
+              return !!summary
+                && summary.ordinal >= 0
+                && summary.ordinal < manifest.itemCount
+                && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
+            })
+            || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
+          return { shard, cached: loaded.cached };
+        } catch (error) {
+          // Sin conexión puede faltar solo parte de una zona: se aprovecha lo que sí está.
+          if (signal?.aborted || shardIds.length === 1) throw error;
+          missingShards += 1;
+          return null;
+        }
       }))).filter((item): item is NonNullable<typeof item> => item !== null);
+      if (missingShards > 0 && shards.length === 0) throw new Error("search-shards-unavailable");
       if (shards.length === 0) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
       const found = new Map<number, ExerciseCatalogSummary>();
       for (const { shard } of shards) {
@@ -872,17 +881,22 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
           if (summary && exactMatches(summary, criteria)) found.set(summary.ordinal, summary);
         }
       }
+      if (missingShards > 0) {
+        for (const summary of await cachedPageSummaries(manifest)) {
+          if (exactMatches(summary, criteria)) found.set(summary.ordinal, summary);
+        }
+      }
       const candidates = [...found.values()].sort((left, right) => left.ordinal - right.ordinal);
       const items = candidates.slice(offset, offset + limit);
       const nextOffset = offset + items.length;
       return {
         availability: state.availability,
-        globalCoverage: true,
+        globalCoverage: missingShards === 0,
         cachedResults: shards.every((item) => item.cached),
         items,
         nextCursor: nextOffset < candidates.length ? makeCursor(manifest.catalogVersion, signature, nextOffset) : null,
         done: nextOffset >= candidates.length,
-        warning: null,
+        warning: missingShards > 0 ? "remote_failed" : null,
       };
     } catch (error) {
       if (signal?.aborted || (error instanceof Error && error.message === "exercise-catalog-cursor-invalid")) throw error;

@@ -6,7 +6,7 @@ import { FlatList, Image, PixelRatio, Pressable, ScrollView, Text, View } from "
 
 import { mobileTheme } from "../theme";
 import { BodyMusclePicker } from "./BodyMusclePicker";
-import { bodyRegionFilter, bodyRegionFromFilter, muscleFilterOptions, type MuscleGroupCount } from "./bodyMap";
+import { bodyRegionFilter, bodyRegionFromFilter, muscleFilterLabel, muscleFilterOptions, type MuscleGroupCount } from "./bodyMap";
 import type { BodyFigure } from "./bodyMapShapes";
 import { exerciseCatalogImageUri } from "./sources";
 import type { ExerciseCatalogResult, ExerciseCatalogSummary } from "./exerciseCatalogRuntime";
@@ -81,8 +81,10 @@ export function ExerciseCatalogBrowser({
 }: Props) {
   const [finder, setFinder] = useState<"list" | "body">("body");
   const options = useMemo(() => muscleFilterOptions(muscleGroups), [muscleGroups]);
-  const selectedOption = options.find((option) => option.value === muscleGroup);
-  const total = selectedOption?.count ?? muscleGroups.reduce((sum, group) => sum + group.count, 0);
+  const selectedLabel = muscleFilterLabel(muscleGroup);
+  const total = selectedLabel === null
+    ? muscleGroups.reduce((sum, group) => sum + group.count, 0)
+    : options.find((option) => option.value === muscleGroup)?.count ?? 0;
   const showFinder = (next: "list" | "body") => {
     // El buscador no se ve junto al cuerpo: un texto olvidado recortaría los resultados sin explicación.
     if (next === "body") onQueryChange("");
@@ -136,9 +138,9 @@ export function ExerciseCatalogBrowser({
             />
             <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 10 }}>
               <Text testID="exercise-catalog-selection" accessibilityLiveRegion="polite" style={{ color: mobileTheme.color.textPrimary, fontSize: 18, fontWeight: "800" }}>
-                {selectedOption?.label ?? "Todos los ejercicios"}
+                {selectedLabel ?? "Todos los ejercicios"}
               </Text>
-              {total > 0 ? (
+              {muscleGroups.length > 0 ? (
                 <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13 }}>
                   {`${total.toLocaleString("es-ES")} ${total === 1 ? "ejercicio" : "ejercicios"}`}
                 </Text>

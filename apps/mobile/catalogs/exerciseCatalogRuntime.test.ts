@@ -239,6 +239,17 @@ describe("catálogo paginado de ejercicios", () => {
     expect(second.done).toBe(true);
     const named = await service.search({ muscleGroups, query: base.entries[30].name });
     expect(named.items.map((item) => item.ordinal)).toEqual([30]);
+
+    // Si falta uno de los fragmentos, no se pierde lo que traen los demás.
+    const partial = createExerciseCatalogService({
+      storage: memoryStorage(),
+      fetcher: catalogFetcher({ ...base.artifacts, "manifest.json": manifest, "search/65.json": shards[1] }, []),
+      baseUrl: "https://catalog.test",
+    });
+    await partial.open();
+    const incomplete = await partial.search({ muscleGroups });
+    expect(incomplete.items.map((item) => item.ordinal)).toEqual([5, 30]);
+    expect(incomplete).toMatchObject({ globalCoverage: false, warning: "remote_failed" });
   });
 
   it("rechaza cursores de otra consulta y de otra versión", async () => {

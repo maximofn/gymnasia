@@ -50,6 +50,14 @@ export function muscleGroupsForFilter(filter: string): readonly string[] {
   return REGIONS.find((region) => bodyRegionFilter(region.id) === filter)?.groups ?? [filter];
 }
 
+const capitalize = (value: string) => value.charAt(0).toLocaleUpperCase("es") + value.slice(1);
+
+/** Nombre visible del filtro, aunque el catálogo no tenga ejercicios para él; null es «todos». */
+export function muscleFilterLabel(filter: string): string | null {
+  if (!filter || filter === "all") return null;
+  return REGIONS.find((region) => bodyRegionFilter(region.id) === filter)?.label ?? capitalize(filter);
+}
+
 /** Una opción por zona con ejercicios y, detrás, los nombres que no están en el cuerpo. */
 export function muscleFilterOptions(groups: readonly MuscleGroupCount[]): MuscleFilterOption[] {
   const totals = new Map<BodyRegionId, number>();
@@ -57,7 +65,7 @@ export function muscleFilterOptions(groups: readonly MuscleGroupCount[]): Muscle
   for (const { value, count } of groups) {
     const region = regionByGroup.get(normalizeExerciseCatalogSearch(value));
     if (region) totals.set(region, (totals.get(region) ?? 0) + count);
-    else others.push({ value, label: value.charAt(0).toLocaleUpperCase("es") + value.slice(1), count });
+    else others.push({ value, label: capitalize(value), count });
   }
   return [
     ...REGIONS.filter((region) => totals.has(region.id)).map((region) => ({

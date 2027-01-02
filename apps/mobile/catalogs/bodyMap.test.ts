@@ -9,7 +9,7 @@ vi.mock("../runtimeEnvironment", () => ({
 
 import {
   BODY_FIT_VIEW, BODY_MAX_ZOOM, bodyPointAt, bodyRegionAt, bodyRegionFilter, bodyRegionFromFilter,
-  bodyViewBox, muscleFilterOptions, muscleGroupsForFilter, panBodyView, zoomBodyView,
+  bodyViewBox, muscleFilterLabel, muscleFilterOptions, muscleGroupsForFilter, panBodyView, zoomBodyView,
 } from "./bodyMap";
 import { BODY_DRAWINGS } from "./bodyMapShapes";
 
@@ -32,6 +32,9 @@ describe("filtros de músculo", () => {
     expect(muscleGroupsForFilter("all")).toEqual([]);
     expect(muscleGroupsForFilter("cardio")).toEqual(["cardio"]);
     expect(muscleGroupsForFilter("region:lower-back")).toEqual(["zona lumbar", "espalda baja"]);
+    expect(muscleFilterLabel("region:chest")).toBe("Pecho");
+    expect(muscleFilterLabel("cardio")).toBe("Cardio");
+    expect(muscleFilterLabel("all")).toBeNull();
     expect(bodyRegionFromFilter("cardio")).toBeNull();
     expect(bodyRegionFromFilter(bodyRegionFilter("biceps"))).toBe("biceps");
   });
@@ -64,7 +67,7 @@ describe("cuerpo", () => {
       for (const shape of drawing.shapes) {
         if (!shape.region) continue;
         const near = bodyRegionAt({ x: shape.outline[0], y: shape.outline[1] }, drawing, 3);
-        expect(near).not.toBeNull();
+        expect(near).toBe(shape.region);
       }
     }
     expect(bodyRegionAt({ x: 283, y: 800 }, front, 0)).toBe("quadriceps");
