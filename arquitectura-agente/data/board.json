@@ -4872,6 +4872,14 @@
           "related": [
             "GYM-188"
           ]
+        },
+        {
+          "id": "GYM-397",
+          "title": "Elegir el músculo tocando un cuerpo al buscar ejercicios",
+          "state": "done",
+          "summary": "Al buscar un ejercicio se abre un cuerpo por delante y por detrás, con zoom, para tocar el músculo; la lista con buscador sigue a un toque. Publicado en la 1.94.0.",
+          "dependsOn": [],
+          "related": []
         }
       ]
     },
