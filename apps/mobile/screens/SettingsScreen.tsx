@@ -1,5 +1,6 @@
 import { RecordCard } from "../components/RecordCard";
 import { CIQUAL_ATTRIBUTION } from "../catalogs/ciqual";
+import { BodyMapAttribution } from "../catalogs/BodyMapAttribution";
 import { CIQUAL_IMAGE_ATTRIBUTION } from "../catalogs/imageUris";
 import { formatFoodNutrient, formatFoodServing, hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { normalizeCatalogName } from "../catalogs/matching";
@@ -2344,6 +2345,7 @@ export const TrainingSettingsPanel = memo(function TrainingSettingsPanel({
           <Feather name="book-open" size={17} color="#07090D" />
           <Text style={{ color: "#07090D", fontSize: 15, fontWeight: "800" }}>Consultar catálogo</Text>
         </Pressable>
+        <BodyMapAttribution />
       </View>
       {model.localOnlyExercises.length > 0 ? (
         <View style={{ borderWidth: 1, borderColor: mobileTheme.color.borderSubtle, backgroundColor: mobileTheme.color.bgSurface, borderRadius: mobileTheme.radius.lg, padding: 12, gap: 10 }}>

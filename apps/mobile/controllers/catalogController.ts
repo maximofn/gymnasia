@@ -16,6 +16,7 @@ import {
   PERSONAL_FOODS_SOURCE_DEFINITION,
   normalizePersonalFood,
 } from "../catalogs/sources";
+import { muscleGroupsForFilter, type MuscleGroupCount } from "../catalogs/bodyMap";
 import type { ExerciseCatalogBrowserMode } from "../catalogs/ExerciseCatalogBrowser";
 import {
   createExerciseCatalogService,
@@ -56,7 +57,7 @@ export type ExerciseCatalogRuntime = {
     mode: ExerciseCatalogBrowserMode;
     query: string;
     muscleGroup: string;
-    muscleGroups: string[];
+    muscleGroups: MuscleGroupCount[];
     results: ExerciseCatalogSummary[];
     result: ExerciseCatalogResult | null;
     loading: boolean;
@@ -263,7 +264,7 @@ export function useExerciseCatalogRuntime(input: {
     try {
       const criteria = {
         query,
-        muscleGroup: muscleGroup === "all" ? "" : muscleGroup,
+        muscleGroups: muscleGroupsForFilter(muscleGroup),
       };
       const next = query.trim() || muscleGroup !== "all"
         ? await getService().search(criteria, cursor, 30, signal)
@@ -428,7 +429,7 @@ export function useExerciseCatalogRuntime(input: {
     const timer = setTimeout(() => {
       const criteria = {
         query,
-        muscleGroup: muscleGroup === "all" ? "" : muscleGroup,
+        muscleGroups: muscleGroupsForFilter(muscleGroup),
       };
       const operation = query.trim() || muscleGroup !== "all"
         ? getService().search(criteria, undefined, 30, controller.signal)
@@ -466,7 +467,7 @@ export function useExerciseCatalogRuntime(input: {
     warnings: catalogWarnings([snapshot]),
   }), [snapshot]);
   const muscleGroups = useMemo(
-    () => state.manifest?.muscleGroups.map((group) => group.value) ?? [],
+    () => state.manifest?.muscleGroups ?? [],
     [state.manifest],
   );
   const catalogSummary = state.manifest
