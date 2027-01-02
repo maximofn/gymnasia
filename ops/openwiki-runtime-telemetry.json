@@ -3,25 +3,25 @@
   "project": "openwiki",
   "latestAttempt": {
     "status": "available",
-    "at": "2026-12-14T19:46:11.631Z",
+    "at": "2027-01-02T16:45:01.762Z",
     "failureCategory": null
   },
   "sample": {
-    "collectedAt": "2026-12-14T19:46:11.631Z",
-    "windowStartAt": "2026-12-07T19:46:11.631Z",
-    "windowEndAt": "2026-12-14T19:46:11.631Z",
+    "collectedAt": "2027-01-02T16:45:01.762Z",
+    "windowStartAt": "2026-12-26T16:45:01.762Z",
+    "windowEndAt": "2027-01-02T16:45:01.762Z",
     "truncated": true,
     "roots": {
-      "total": 9,
-      "succeeded": 6,
-      "failed": 3,
+      "total": 11,
+      "succeeded": 11,
+      "failed": 0,
       "unknown": 0
     },
     "failures": {
       "oauth": 0,
       "managed-markers": 0,
       "langsmith": 0,
-      "rate-limit": 3,
+      "rate-limit": 0,
       "model": 0,
       "context-limit": 0,
       "network": 0,
@@ -29,35 +29,35 @@
     },
     "durationMs": {
       "roots": {
-        "count": 9,
+        "count": 11,
         "unknown": 0,
-        "p50": 87468,
-        "p95": 192308,
-        "max": 192308
+        "p50": 58976,
+        "p95": 124515,
+        "max": 124515
       },
       "models": {
-        "count": 67,
+        "count": 108,
         "unknown": 0,
-        "p50": 7683,
-        "p95": 33391,
-        "max": 76775
+        "p50": 4221,
+        "p95": 18645,
+        "max": 46057
       },
       "tools": {
-        "count": 244,
+        "count": 215,
         "unknown": 0,
-        "p50": 17,
-        "p95": 359,
-        "max": 4245
+        "p50": 10,
+        "p95": 243,
+        "max": 4223
       }
     },
     "llm": {
-      "calls": 67,
+      "calls": 108,
       "callsPerRoot": {
-        "count": 9,
+        "count": 11,
         "unknown": 0,
-        "p50": 9,
-        "p95": 13,
-        "max": 13
+        "p50": 10,
+        "p95": 14,
+        "max": 14
       },
       "tokens": {
         "state": "unavailable",
@@ -75,15 +75,15 @@
       }
     },
     "tools": {
-      "total": 244,
+      "total": 215,
       "categories": {
         "search": 0,
-        "read": 170,
-        "write": 11,
+        "read": 120,
+        "write": 47,
         "command": 0,
-        "other": 63
+        "other": 48
       },
-      "unknownNames": 63
+      "unknownNames": 48
     }
   }
 }

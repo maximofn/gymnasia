@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7a4ba733d9aeba8e8a1329f14400908da42ff2dd47fa95731b16e2006e2c0906",
+  "pageVersion": "sha256:dc60ec305d6052e42a1c3dd6ae64aed89f74a927e85fc20342352347dbcfa276",
   "claims": [
     {
       "id": "claim_c3d6e3af5c6c40a497ad4b28ea0dcb9c",
@@ -272,15 +272,15 @@
     },
     {
       "id": "claim_94efc03095464ec2b007ac9f3da1c025",
-      "statement": "El Worker es un canal opcional: el cliente solo informa una incidencia creada con una referencia verificable; los fallos de configuración, transporte, timeout, HTTP o una respuesta 2xx malformada se convierten en resultados no exitosos y no interrumpen el flujo del chat.",
+      "statement": "El Worker es un canal opcional: el cliente solo informa una incidencia creada con una referencia verificable; los fallos sin creación reconciliada producen resultados no exitosos y no interrumpen el flujo del chat.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L190-L225",
-          "version": "repo-lines-v1:sha256:57475ad8679ae6d8e0ed8c04927ea14c1c569b9792ac20702a08f719fa7056f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzN2EyMWZkYTRhNjNlODBiOWJkMjhmNTczMDk0MTFmOTdmMjFiZGU5N2FlZWVkNjJlN2NiMTA4N2Q0OGZjNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MTE5OGI0ZjQ0OTdhNGE3OTFkNTU2NjVkMjE2MjVhMzRhYzU2YmJhZDlhMGQ1ZmRiYjE4NGQwNzY0M2JhZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMzVlNWU5YjllYTMwNjg0NTY5ZDI0NWUyMTU4NDA0YTJlZDZhMGJlMDYzMzM2MjI5Mjk1YTU0MDkxZmM1NmYifQ"
+          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L198-L226",
+          "version": "repo-lines-v1:sha256:21861aae396f91258c8824d0f624156e1e52ac7609df7db27b5782ee5a209dc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZmVlZWJhMTBmYTM0ZGQxNzc4YjFmYWE1NzgxYjdkMjgxMDE1NDY0Njg3ZTI4NjQ1NWQ1OTE3ODg4Y2E3ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzN2EyMWZkYTRhNjNlODBiOWJkMjhmNTczMDk0MTFmOTdmMjFiZGU5N2FlZWVkNjJlN2NiMTA4N2Q0OGZjNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZjZlNGMwYTBlNTVjOGEyZDg3NWVjNmI3ZDhjNjhjN2VmMjY0MGRjZjc3YzY5YTg3MTMwZmNhNjZmNTJhZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMzVlNWU5YjllYTMwNjg0NTY5ZDI0NWUyMTU4NDA0YTJlZDZhMGJlMDYzMzM2MjI5Mjk1YTU0MDkxZmM1NmYifQ"
         },
         {
-          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L41-L160",
-          "version": "repo-lines-v1:sha256:65b51cf31b99fd8349b1e6c003e659a87437931484a76ee0fa5d66c0dc113864:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYWEzOWIyNTIyZDE4NDE4MmU2MTkxN2I4OWYyNjdkMTdmMTA3MTM2NTNhY2RlNTJiZDdhMmFmYzE2NmY2NWM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxZjBjZGI5NzJhN2JmYjdlZDI0NmY5ZmY2NzIzODVlNTVmNDk2OGZjMTEwNDNkYzViNjg0ZDUxZGZhMzFkYmNiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjc4Yzk2ZjgyZGY2Mzc5YzdkZDQ1YTEzZjk1YjdhMjZhMThlMTIwZDcxZDRiYjczOGZjZDg4NWNkNzk0N2E0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MjA0MGUwOTVhOTRlMmFkYTc0ZTQyMWYzNzE4NzUxYTkxYTgxMGJmZDY2ZjQ4ZjRlOTM5YzdiNzQ4MGViNjcwIn0"
+          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L80-L160",
+          "version": "repo-lines-v1:sha256:dacb9be3d605cb3ba8ac89d43b5de1588fb7e026771ae50e8ec51727d146309f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDFhMWFlODc1ZjNjM2I5ZjI5ODNlOGYxM2Y0MTBiMjg4MWIzMGEyN2NjNTE4MDUzMjRlMzMzOTZlMmNmN2MifQ"
         },
         {
           "resource": "repo://apps/mobile/agent/feedbackIssues.ts#L319-L375",
@@ -383,10 +383,36 @@
           "version": "repo-lines-v1:sha256:504668bface87ad2ade3f331188f2fd87583c143d4ce3cdff42e52f630ea3c12:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJiNWZhZTAyNjM0NTdiYTM2YzI1ZDhhY2ZiNmZjNmUyNGRkY2MyMWZkOGZiYWY1ZWMwZWYzZGEyZDQwZWVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhiMTA3NzM4NTE3MWQ4MTg3ODU1MTRhMTU1ZWE5NGQ5ZDRjNDdiM2QwZjBiZmU4ZWEyZDczNGQxNjYwYzMxZiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_c09f9ae04a1b4ef9818699cb08a94a2d",
+      "statement": "Para una operación con clave larga, el endpoint de estado consulta D1 sin crear reserva ni consumir límite de tasa y devuelve absent, pending o created; tras un fallo de transporte, timeout, error o rate_limited del POST, el cliente puede recuperar una creación verificable, informar operation_pending o conservar el fallo original si el estado es ausente o indeterminado.",
+      "evidence": [
+        {
+          "resource": "repo://apps/feedback-worker/src/index.ts#L220-L245",
+          "version": "repo-lines-v1:sha256:70a73fe13c144acd0af9c315b886bc8206d35be1d407d83baabc2ed438a73fcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjcxZDY4YTk4Yzc5ODlmY2M1MjVjNTI5NGM5NTI5ZTJmOTgwYTdjMjRkZTg4YzFjNTNiNmFjMWZiYjVhOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZWJkNDAzYjM1YWY1Nzk1ZDY2ZWE3MWE2YjExZDBmNTE5Y2M2YTRjMzQxNzEzOTY2NmVmYTJhNDY0NTUxODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0OTAyOGU4OGQ5OTYyODQ1MDJhZWNkYjRhZTQzNDNlODE1OWQyOGJmOGUwYzZhZGY4OWMyNjNlZWM1YjBlMjEifQ"
+        },
+        {
+          "resource": "repo://apps/feedback-worker/src/index.ts#L66-L76",
+          "version": "repo-lines-v1:sha256:7703dff9224dcd367fe28a16ffad7f3ac6254634f4ed4c03c0465b1d047dcf6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNmU1YmU5NDA1ODYyODIzODA0N2I5NDRmOTgxNjFjMGRhODJlNTI3OWRmNmZiNTc5ZjVhOGNmNDAwMGU3N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMjNkNjM0YjNjMmVjNGEzYmZmZTRiY2EwNmYzZDhlN2Y5MDYyN2RkMGNkZWVkNWRkYTNjMWUwN2RjNzFmMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxOWZjYjVjYTMzNjUwYTU0YWVjM2JmZTliNGIxM2VlZWY2MWY5NWI5MjhlMDdhYzViMmFiMWMxZDBlZDExYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYmJhZDQxNmRmOGI0OTNhY2VjMDllMDkyOWI1NDdmY2Y5MTFkZTFmNDU0MjUwN2UyZDhkYzZlNTFkOTg3N2IifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/feedbackClient.test.ts#L170-L205",
+          "version": "repo-lines-v1:sha256:a106481d9544027c1818fb09b54f2f66a333374067d0d2c23f9755a02da499e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExODBhMTFmOGYwMTE1MTQ5NzBjN2QwZjRhNTg2YzJkOTY4MTY5NDMxNjMyMGE1OThlYmQ4NTNkOGZjNmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOTgzOGRlYTE2MWYyMmZlMmExZmZhNDY5ZDk5ZjY3YWZkNjQyYjdmODZmYmVlMWVkYTI5ZGU5MjRjZDI5MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYjVlMzQ1NzE1YTFhMWY3YzgyZjYwYTIzY2FmMjhjNjAyOWJjYzM3ZTliNzM4MzE0YzhhNWE2MmIzODVjZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L114-L160",
+          "version": "repo-lines-v1:sha256:9d98cae96c2f69990ba5542b672dfb79883403e6df9c073078446e8380162720:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZjM4ZDk4ODE1NDc4NjQ3ZTM0YjE2ZmZlOTM4ZTQwMjMzMzA3OTM4N2RlYWQyNzFmNjI1ZjMyMGY4NTkyMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0Njc1YjM3ZjlkZWQ2NGFmZDJlY2YxODAxYzY1NDk0NmNlOGMyMDI3N2FhNGNhNzVjMDc5OGExMWQzZDZlYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDFhMWFlODc1ZjNjM2I5ZjI5ODNlOGYxM2Y0MTBiMjg4MWIzMGEyN2NjNTE4MDUzMjRlMzMzOTZlMmNmN2MifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/feedbackClient.ts#L50-L77",
+          "version": "repo-lines-v1:sha256:80d9da41fc09c2641171fa9f4d36f279fac4f9a73a67360fe1b3aa90446b704b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNDk1ZDEyNDYyYTdlOTk4ZmI5YTdhZGMyNGJjNzU0ZWE4MDA0YzZkMDQxMmJiZmNmNWQ0ZmMyNmQzOTQ0ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhZTAyYjFlNTE2NTg1MzFmODBjNDRlOTc3NDFiNTMzNTk2MmFiMGVmODUzZGMyOGIyMmI0NjVmMzBjYzYzZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMTMyNzQ1ZTNlN2IyZGU2NTI1NTM5NTc1Y2NlNDE3ZmQwZjJhNTVkMjRkZDA1ODNlZjczYjE1NDA3ZDAyOTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-10-21T13:25:19.535Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

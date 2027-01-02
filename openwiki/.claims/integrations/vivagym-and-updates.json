@@ -1,18 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8a3acca67b8142a5abb5b1d61a08da34498cb14cff2dc2f92477c69aac572f80",
+  "pageVersion": "sha256:3373077ca27ce505c4a2b42bc58c56fe6cde44643b1d3da8f56db7dc4efdfe99",
   "claims": [
     {
       "id": "claim_1d4d762ab7864a9e8244128e8ce1357f",
       "statement": "VivaGym está retirada del runtime: el contrato rechaza su interfaz, protocolo MyVitale, host, rutas de autenticación/QR y dependencia `react-native-qrcode-svg`, por lo que no existe un flujo activo que lea o transmita sus credenciales.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/vivagymRemoval.contract.test.ts#L41-L60",
-          "version": "repo-lines-v1:sha256:ec6e810465447a9edafcc29ce3208ac908bdbad95009b30fff6011b771dfd092:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyOWYyZjFmYzk0OGM4ODRlYmExZWYzNWFjYTUxOGU1NjdhY2NmNTdjYjUxNzYwN2I1M2EyYzg1M2MyYjZlZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZjBlNmNlNDkwZTY1MGY5YWUzMTlkYmZmODg5NjZkMjcxNzMxZDdhZTVmMWEwMmExZjA0MWI1ZDk5OTQ4MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMDFlZmUwNzhmMDJiYjQxOThkOTUyZTViYzhmNjZmZjU3YWU4OTQ1NjE1N2YyZmU1Y2UxMzcyOGU4MzExOTUifQ"
+          "resource": "repo://apps/mobile/agent/vivagymRemoval.contract.test.ts",
+          "version": "repo-file-v1:sha256:119be1a370c41dd6b3ef0f15cd9fa597284f0c489c99f15ab9b6e36e33d073eb"
         },
         {
-          "resource": "repo://apps/mobile/package.json#L23-L54",
-          "version": "repo-lines-v1:sha256:a57bd107610191a603df303e3ec7f94b48bce9f2c97c4babb07ce64fa3164c42:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhM2I0NjlkOWUwOTc1NzIyNDY2NjczNGM5ZWY3YjI1NGQ4ODUzNGY1ZDViYjcwOTg5NjA4MDVjNTUzZGMzMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxZGNjNzdlMzhhNGRiNGEwMWZjYjFhZjA4MDQxNWQ4ZWVlYTVkOTljYzlkYTJhNmUzZjA0NjAxMTRkYmE5MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhOWQ3YTZmMGMxNzAwMzQyYWIxYTQyNTY4ZjIzZGEyZTgyNDc1ZWJmMWQ4NTcxNTMxMjI5OTIxZjdlMWQ1YTcifQ"
+          "resource": "repo://apps/mobile/legacySecureStorage.ts",
+          "version": "repo-file-v1:sha256:2d49f15776998fa7bdabb81258f087379ee725b9348b4409dab20a163438f2ce"
+        },
+        {
+          "resource": "repo://apps/mobile/package.json",
+          "version": "repo-file-v1:sha256:da3bd82c6fb5f1efcdf22eec3d7ccfccafd8b083a5334413ab7ebb504ec6f016"
         }
       ]
     },
@@ -349,10 +353,34 @@
           "version": "repo-lines-v1:sha256:4a5ace1e7ac4c24d87d5644b365826fca03c0a9ee8029c922842de3e303b2cb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYzE5M2E2ODNkNjM3ODUxODUwODNiNWJhNjRjYTk5YjYyYTEyNjBmNTYxNDU5ZTUyMmYyNTljNGU0NWY2YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZDgyYjliNjZlZGNkMDQ0NDUxYzY5MDRhMjJlNDk0NGRkNDhjZWFjOGUxOGQ3MWZkZGQyZjFjMzlmMmM4MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MzdlY2UxZDM2NzUwZTc1NGRiMzYxMmRkZDZiZGU5ZDEyOTRiOWNlNmIzNTlmNTVmZWU5MmM1MmVlNzllYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NTU2MzZjYzFjNTJmMDdkOTE3ZDEwZGJjMjFmY2U1YmQ5NTU1MWQxM2M5ODIyNTZiMDIzMGZjNjU1OTczNDMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c04b10f7b9e74d70adaf76070d11833c",
+      "statement": "La retirada de VivaGym no elimina las dependencias generales `react-native-svg`, `expo-secure-store` ni `@react-native-async-storage/async-storage`; `react-native-qrcode-svg` no figura como dependencia directa.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/vivagymRemoval.contract.test.ts",
+          "version": "repo-file-v1:sha256:119be1a370c41dd6b3ef0f15cd9fa597284f0c489c99f15ab9b6e36e33d073eb"
+        },
+        {
+          "resource": "repo://apps/mobile/package.json",
+          "version": "repo-file-v1:sha256:da3bd82c6fb5f1efcdf22eec3d7ccfccafd8b083a5334413ab7ebb504ec6f016"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c131e9f9c2e45599fdd29359bc96e2c",
+      "statement": "El contrato de retirada de VivaGym comprueba cadenas en fuentes TS/TSX, excluyendo pruebas y los directorios dist, node_modules, public y scripts; no es una auditoría de todo el código o tráfico.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/vivagymRemoval.contract.test.ts",
+          "version": "repo-file-v1:sha256:119be1a370c41dd6b3ef0f15cd9fa597284f0c489c99f15ab9b6e36e33d073eb"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-26T14:30:58.463Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

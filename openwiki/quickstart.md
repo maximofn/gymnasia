@@ -1,8 +1,11 @@
 ---
 type: guía de contribución
-title: Inicio rápido y enrutamiento de cambios
-description: Mapa breve para dirigir un cambio al contrato de dominio, la evidencia y la validación que le corresponden. Cubre el shell móvil, avisos de descanso, fronteras nativas Android, release y diagnóstico runtime sin duplicar sus páginas propietarias.
+title: Inicio rápido y mapa de tareas
+description: Arranque de Expo y selección de pruebas para cambios en Gymnasia. Mapa hacia las páginas de arquitectura, dominios móviles, operaciones y servicios.
 tags: [quickstart, contribution, mobile, testing, local-first]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-338e77d1d6cb373155f08ceb
     resource: repo://.github/workflows/agent-tests.yml
@@ -32,13 +35,10 @@ sources:
     resource: repo://scripts/catalogs/generate.mjs
   - id: openwiki-source-92ee27e969d35b12e4aae573
     resource: repo://scripts/data-inventory/check.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
-# Inicio rápido y enrutamiento de cambios
+# Inicio rápido y mapa de tareas
 
 Gymnasia tiene una única aplicación de producto, `apps/mobile`, registrada para Android, iOS y web. Es *local-first*: el estado de entrenamiento, dieta, medidas, conversaciones, preferencias y la configuración BYOK pertenecen al cliente; no hay una API de producto ni sincronización central obligatoria. Antes de introducir red, identidad o sincronización, consulte [Arquitectura local-first y fronteras del sistema](architecture/overview.md).
 
@@ -69,7 +69,7 @@ Para Expo Go en un dispositivo físico, reenvíe los argumentos a Expo:
 npm --workspace apps/mobile run start -- --tunnel --clear
 ```
 
-La exportación web y TypeScript no acreditan permisos, foco de audio, almacenamiento seguro, instalación, actualización ni entrega de notificaciones en nativo.
+Los scripts de arranque usan `APP_ENV=development`; `build:web` usa esa variante por defecto, pero respeta un `APP_ENV` explícito. La configuración exige `development`, `staging` o `production` y asigna a cada variante su identificador y espacio de almacenamiento. Development usa por defecto un proveedor falso; `DEV_PROVIDER_MODE=byok` permite probar con claves propias. La exportación web y TypeScript no acreditan permisos, foco de audio, almacenamiento seguro, instalación, actualización ni entrega de notificaciones en nativo.
 
 ## Mapa de enrutamiento
 
@@ -83,16 +83,16 @@ La exportación web y TypeScript no acreditan permisos, foco de audio, almacenam
 | Diagnóstico local, trazas, degradación, muestra LangSmith o una anomalía del loop de tools | [Comportamiento operativo, trazas y degradación](operations/runtime-behavior.md) y [Runtime del agente Coach](agent/runtime.md) | Prueba del contrato del loop o de la traza; trate una extracción de runs como muestra, no como tasa de flota ni prueba de disponibilidad del proveedor. |
 | Turno Coach, contexto, consentimiento, *tools*, proveedores o streaming | [Runtime del agente Coach](agent/runtime.md) | Prueba focalizada; añada `npm run test:agent:e2e` solo si cambia el recorrido web controlado. |
 | Backup, recuperación, cifrado portable, borrado o privacidad | [Estado local y copias](mobile/local-state-and-backup.md) | Pruebas del formato o recuperación y la E2E/validación de privacidad que cubra el flujo. |
-| Entrenamiento, dieta, medidas o sus recorridos de interfaz | La página móvil del dominio correspondiente | `npm test` más la E2E específica del flujo cuando exista. |
+| Entrenamiento, dieta, medidas o sus recorridos de interfaz | [Entrenamiento](mobile/training.md), [dieta](mobile/diet-and-food-estimation.md) o [mediciones](mobile/measurements.md) | `npm test` más la E2E específica del flujo cuando exista. |
 | Catálogos offline, BLS, CIQUAL, recetas, ejercicios o imágenes | [Catálogos nutricionales y de ejercicios](content/repositories.md) | Check y regresiones del artefacto, más `npm run test:catalogs:e2e` para su consumidor. BLS, CIQUAL y sus imágenes mantienen controles propios; `check:ciqual:mobile` incluye el índice móvil de imágenes. |
 | Prompt, reglas sanitarias o promoción de política | [Gobierno de cambios sensibles y política de prompt](operations/prompt-policy-governance.md) | Checks de política y salud aplicables, además de la prueba del consumidor. |
 | Proxy CORS de Anthropic en desarrollo web | [Proxy Anthropic y frontera de transporte](services/anthropic-proxy.md) | `npm run check:anthropic-proxy && npm run test:proxy`. No lo convierta en infraestructura de producción. |
-| Feedback opcional, tablero de Linear u OpenWiki | La página de [Worker de feedback](services/feedback-worker.md), [tablero](services/architecture-board.md) u [automatización](operations/openwiki-automation.md) | La suite del componente correspondiente; el tablero estático no es evidencia del runtime móvil. |
+| Feedback opcional o tablero de Linear | [Worker de feedback](services/feedback-worker.md) o [tablero](services/architecture-board.md) | La suite del componente correspondiente; el tablero estático no es evidencia del runtime móvil. |
 
 ## Fronteras que no se intercambian
 
 - **Avisos no son solo notificaciones.** El shell usa el puerto `alertSound` para el aviso en primer plano y la previsualización. Su implementación mantiene un único reproductor, libera listener y recursos al terminar, al fallar o tras 15 segundos, y desactiva el audio si no observó final para soltar foco. La prueba con dobles verifica ese ciclo, pero no demuestra audibilidad ni comportamiento de foco en hardware.
-- **La configuración fuente no es el artefacto.** `app.json` declara permisos y plugins, y `app.config.ts` resuelve la variante y los sonidos de notificación; el prebuild, el manifest fusionado, AAB/APK y dispositivo son fronteras de evidencia sucesivas. Dirija cualquier cambio de esta cadena a la página Android, no al shell ni a esta guía.
+- **La configuración fuente no es el artefacto.** `app.json` declara cuatro permisos Android, bloquea seis y configura `expo-audio` sin micrófono ni grabación; `app.config.ts` exige una variante válida y añade `expo-notifications` con los sonidos de `notificationSounds.json`. El prebuild, el manifest fusionado, AAB/APK y dispositivo son fronteras de evidencia sucesivas. Dirija cualquier cambio de esta cadena a la página Android, no al shell ni a esta guía.
 - **Una E2E web no es Android.** Las E2E exportan el cliente y ejercitan un navegador con fixtures o interceptaciones. Prueban el recorrido controlado, no un proveedor real, permisos, SecureStore, alarmas, audio, instalación ni actualización nativos.
 - **Las trazas no son telemetría de flota.** Las trazas locales y una extracción LangSmith sirven para investigar un caso y formular una hipótesis. No publique payloads sensibles ni convierta tokens ausentes, una muestra seleccionada o un estado puntual de proveedor en coste, disponibilidad o SLO.
 

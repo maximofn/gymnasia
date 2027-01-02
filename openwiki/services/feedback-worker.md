@@ -28,6 +28,8 @@ sources:
     resource: repo://apps/feedback-worker/test/schema.test.ts
   - id: openwiki-source-08bfc20c1f23c70bb8990d47
     resource: repo://apps/feedback-worker/wrangler.jsonc
+  - id: openwiki-source-63ea713a3ab2912dc3367626
+    resource: repo://apps/mobile/agent/feedbackClient.test.ts
   - id: openwiki-source-742e2ba85404d0ff40adc087
     resource: repo://apps/mobile/agent/feedbackClient.ts
   - id: openwiki-source-5ed1d38c42fa38df6506b8b3
@@ -46,17 +48,17 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-8516e91de5d9c6c503e3a291
     resource: repo://apps/mobile/FeedbackProposalBanner.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-10-21T13:25:19.535Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-10-21T13:25:19.535Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Worker de feedback e incidencias verificables
 
 `apps/feedback-worker` es el receptor remoto, deliberadamente acotado, para propuestas confirmadas de funcionalidad, alimentos y ejercicios, y para denuncias de respuestas de IA. Es la frontera que mantiene la credencial de escritura de GitHub fuera de la app: no posee cuentas, conversaciones, entrenamientos ni estado local.
 
-El Worker es **opcional**. Si no hay endpoint, el servicio está apagado, vence el tiempo de espera o falla la red, el cliente devuelve un resultado no exitoso y el chat continúa. Solo comunica una incidencia registrada cuando recibe una referencia verificable: número entero positivo y URL que empieza por `https://github.com/`. Véanse [Entorno del agente](../agent/runtime.md) y [Arquitectura](../architecture/overview.md) para el límite entre esta integración y el producto local-first.
+El Worker es **opcional** y sus fallos no deben interrumpir el chat. Sin endpoint o sin una creación verificable, el cliente devuelve un resultado no exitoso. Si una operación sufre un fallo de transporte, timeout o una respuesta ambigua, la consulta de estado puede recuperar una creación ya registrada. Solo se comunica una incidencia registrada cuando se recibe una referencia verificable: número entero positivo y URL que empieza por `https://github.com/`. Véanse [Entorno del agente](../agent/runtime.md) y [Arquitectura](../architecture/overview.md) para el límite entre esta integración y el producto local-first.
 
 ## Contrato y límites de autoridad
 
@@ -117,7 +119,7 @@ La app normaliza y redacta el borrador antes de enviarlo; el Worker vuelve a hac
 
 La persistencia de `issues` conserva la clave, el tipo, el hash, el estado `pending` o `created`, la referencia y fechas; no conserva título ni resumen. La respuesta de GitHub debe traer número positivo y URL no vacía: un `2xx` malformado se trata como fallo upstream, se libera la reserva y se responde `502` sin filtrar el estado ni el detalle de GitHub.
 
-Para una clave larga, la consulta de estado devuelve `404 absent`, `202 pending` o `200 created` con la referencia. Está protegida por el mismo secreto opcional y CORS, pero no consume límite de tasa ni crea una reserva. El cliente consulta ese estado tras errores de transporte o timeout y tras `error` o `rate_limited` de una operación: recupera una creación duradera, informa `operation_pending` para una reserva en vuelo y, en los demás casos, conserva el fallo. Una respuesta `2xx` sin referencia verificable es `malformed_response`, no `created`.
+Para una clave larga, la consulta de estado devuelve `404 absent`, `202 pending` o `200 created` con la referencia. Está protegida por el mismo secreto opcional y CORS, pero no consume límite de tasa ni crea una reserva. Tras un POST con `operationId`, el cliente consulta ese estado si hay error de transporte o timeout, o si el resultado es `error` o `rate_limited`. Esto incluye un `2xx` malformado: inicialmente se clasifica como `malformed_response`, pero una consulta posterior con referencia verificable puede recuperar `created` con `deduplicated: true`. Una reserva en vuelo produce `operation_pending`; si el estado es ausente o indeterminado, se conserva el fallo original. Sin `operationId` no se realiza esa reconciliación.
 
 ## Resultados y degradación controlada
 

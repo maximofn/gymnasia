@@ -1,9 +1,15 @@
 ---
 type: guía operativa
-title: Comportamiento operativo, trazas y degradación
+title: Comportamiento runtime y oportunidades
 description: Cómo interpretar el diagnóstico local y la instrumentación privada del bucle de tools sin convertir una muestra de trazas en una métrica de flota. Documenta límites, degradación y cambios seguros en el runtime móvil.
 tags: [runtime, observability, mobile, privacy, providers, storage]
 sources:
+  - id: openwiki-source-dc42304b20e8518ef65b4b63
+    resource: repo://apps/mobile/agent/googleContextBudget.ts
+  - id: openwiki-source-63dae4a27346d91c6139697b
+    resource: repo://apps/mobile/agent/googleInteractions.test.ts
+  - id: openwiki-source-f310c5fb576ae69a7753918c
+    resource: repo://apps/mobile/agent/googleStreamTransport.ts
   - id: openwiki-source-d663aad02875819980c54be4
     resource: repo://apps/mobile/agent/providerPresentation.ts
   - id: openwiki-source-ae11bf9cf5148ae06824a0ea
@@ -44,17 +50,19 @@ sources:
     resource: repo://apps/mobile/storage/storageUsage.ts
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+    at: 2027-01-02T16:31:24.086Z
 ---
 
-# Comportamiento operativo, trazas y degradación
+# Comportamiento runtime y oportunidades
 
 Esta página es el complemento operativo de [Runtime del agente](../agent/runtime.md) y [Transporte, streaming y bucles de proveedores](../agent/provider-streaming.md). Distingue lo que puede observarse en el dispositivo de una señal de proveedor y de una extracción de LangSmith. La aplicación sigue siendo local-first: una traza, un puerto de red o un badge de proveedor no prueban conectividad, disponibilidad, coste ni éxito futuro de un servicio remoto. Para la composición de capacidades, véanse [Arquitectura local-first](../architecture/overview.md) y [Shell y navegación móvil](../mobile/application-shell.md).
 
 > **Límite de la evidencia de runs.** La extracción de LangSmith es una muestra seleccionada por anomalías. Sus errores, outliers, herramientas ausentes y buckets no son tasas de flota ni SLO. Esta wiki pública no reproduce inputs, outputs, argumentos, resultados ni excepciones crudas. Las medianas de la muestra, cuando existan en el informe privado, solo sirven como referencia de operación normal para priorizar un outlier; no como promesa de rendimiento.
+
+En esta revisión no hay herramientas disponibles para leer los datos ya extraídos de LangSmith. Se conservan los hallazgos anteriores, sin volver a ingerir datos ni atribuir cifras o herramientas ejercidas a runs concretos. [`openwiki/.langsmith.json`](repo://openwiki/.langsmith.json) configura proyectos y endpoint, pero no contiene resultados de trazas.
 
 ## Qué instrumenta el runtime
 
@@ -105,8 +113,10 @@ Una latencia alta de proveedor, un incremento de tokens o una repetición observ
 
 1. **Prioridad alta — loops que llegan a `round_limit` o repiten lecturas.** Si el agregado muestra estos casos, inspeccione primero la huella de la tool y cómo el proveedor consume los resultados previos. Subir `MAX_TOOL_ROUNDS` aumenta solicitudes al proveedor y oculta el síntoma; no desbloquea la tercera lectura idéntica. Mantenga el cierre sin tools y pruebe los cuatro protocolos al cambiar este control. [Runtime del agente](../agent/runtime.md) describe la identidad e idempotencia que protegen las escrituras.
 2. **Prioridad alta — outlier de duración.** Compare `providerMs` por vuelta con el tramo `toolPerformance` antes de cambiar timeout, modelo o concurrencia. La medición no altera la petición, pero tampoco separa DNS, cola remota y generación dentro de `providerMs`; un token ausente tampoco es una estimación de coste. Consulte [Streaming de proveedores](../agent/provider-streaming.md) antes de tocar transporte o fallback.
-3. **Prioridad media — cobertura aparente de tools.** Una herramienta que no aparece en la extracción no es candidata a borrado. Confirme ventana y sesgo, y preserve definición, autorización, recuperación y tests hasta disponer de evidencia representativa. Del mismo modo, una discontinuidad de trazas puede ser un sumidero que falló, no una ejecución sin calls.
-4. **Prioridad media — audio de avisos.** Un problema de descanso que parezca un fallo de notificación puede ser reproducción local: el puerto conserva un único reproductor, libera listener, pausa, elimina y libera al finalizar, al expirar 15 segundos o al detenerse; si no terminó, desactiva el audio para soltar el foco. No reutilice jugadores ni elimine la limpieza al cambiar avisos. Las pruebas son dobles y no acreditan éxito de audio en hardware. [`alertSound.ts`](repo://apps/mobile/platform/alertSound.ts#L26-L33) [`alertSound.ts`](repo://apps/mobile/platform/alertSound.ts#L43-L103) [`alertSound.test.ts`](repo://apps/mobile/platform/alertSound.test.ts#L52-L109)
+3. **Prioridad alta — timeout y recuperación de Google.** En `requestGoogleInteraction`, web usa fetch y nativo XHR; ambas rutas fijan 120 segundos por solicitud. En nativo solo se reintenta con XHR bufferizado si hay el error de conexión específico antes de emitir contenido o pensamiento visible; un timeout, otro error o un delta visible no activa ese fallback. El reintento es otra generación, no una continuación: preserve esa frontera para evitar duplicar contenido visible y no trate los 120 segundos como límite del loop completo. La regresión de fallback usa XHR simulado, no demuestra recuperación en producción. [`googleStreamTransport.ts`](repo://apps/mobile/agent/googleStreamTransport.ts#L28-L80) [`googleStreamTransport.ts`](repo://apps/mobile/agent/googleStreamTransport.ts#L83-L108) [`googleStreamTransport.ts`](repo://apps/mobile/agent/googleStreamTransport.ts#L179-L209) [`googleStreamTransport.ts`](repo://apps/mobile/agent/googleStreamTransport.ts#L246-L259) [`googleInteractions.test.ts`](repo://apps/mobile/agent/googleInteractions.test.ts#L534-L559)
+4. **Prioridad media — cobertura aparente de tools.** Una herramienta que no aparece en la extracción no es candidata a borrado. Confirme ventana y sesgo, y preserve definición, autorización, recuperación y tests hasta disponer de evidencia representativa. Del mismo modo, una discontinuidad de trazas puede ser un sumidero que falló, no una ejecución sin calls.
+5. **Prioridad media — contexto Google rechazado o reducido.** `prepareGoogleInteractionRequest` limita por defecto a diez intercambios, 512 KiB sin imágenes y 19.000.000 bytes de petición; elimina imágenes antiguas y descarta intercambios anteriores completos antes de rechazar el intercambio imprescindible que no cabe. Compare los motivos y tamaños saneados del informe de contexto antes de ampliar límites; no confunda esta selección de historial con la pérdida de resultados de tools del intercambio activo. [`googleContextBudget.ts`](repo://apps/mobile/agent/googleContextBudget.ts#L21-L26) [`googleContextBudget.ts`](repo://apps/mobile/agent/googleContextBudget.ts#L186-L243) [`googleContextBudget.ts`](repo://apps/mobile/agent/googleContextBudget.ts#L245-L277)
+6. **Prioridad media — audio de avisos.** Un problema de descanso que parezca un fallo de notificación puede ser reproducción local: el puerto conserva un único reproductor, libera listener, pausa, elimina y libera al finalizar, al expirar 15 segundos o al detenerse; si no terminó, desactiva el audio para soltar el foco. No reutilice jugadores ni elimine la limpieza al cambiar avisos. Las pruebas son dobles y no acreditan éxito de audio en hardware. [`alertSound.ts`](repo://apps/mobile/platform/alertSound.ts#L26-L33) [`alertSound.ts`](repo://apps/mobile/platform/alertSound.ts#L43-L103) [`alertSound.test.ts`](repo://apps/mobile/platform/alertSound.test.ts#L52-L109)
 
 ## Diagnóstico local y degradación
 

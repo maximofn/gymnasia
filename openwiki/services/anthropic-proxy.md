@@ -8,6 +8,8 @@ sources:
     resource: repo://.github/workflows/agent-tests.yml
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py
+  - id: openwiki-source-dbb2f22f3ac148227d7ee8c2
+    resource: repo://apps/anthropic_proxy/package.json
   - id: openwiki-source-88e87a6a49f8c4bba044cff2
     resource: repo://apps/anthropic_proxy/README.md
   - id: openwiki-source-d550f6066db7bafec880982f
@@ -56,10 +58,10 @@ sources:
     resource: repo://scripts/anthropic-proxy/check.mjs
   - id: openwiki-source-06bd7c851908a218f4ac8a15
     resource: repo://scripts/anthropic-proxy/check.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-19T13:40:42.272Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-19T13:40:42.272Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Proxy Anthropic y frontera de transporte
@@ -185,7 +187,11 @@ Ejecute la suite aislada desde la raíz:
 
 ```bash
 npm run test:proxy
+npm run check:anthropic-proxy
+npm run test:anthropic-proxy
 ```
+
+`test:proxy` delega en el workspace Python y ejecuta `uv run --project . --extra dev pytest`. Los otros dos comandos comprueban, respectivamente, el repositorio actual y las pruebas Node del propio guard rail; no son sustitutos de la suite del servicio. El comprobador usa patrones de nombres y analiza los workflows línea por línea, excluyendo las invocaciones de pruebas y del propio check: es una salvaguarda heurística, no una demostración de que no exista ninguna vía de despliegue. Sus pruebas crean repositorios temporales y cubren tanto detecciones como usos legítimos.
 
 Las pruebas unitarias sustituyen `urlopen` por un upstream registrable: no requieren red ni claves reales. Cubren las rutas, la transformación de credenciales a cabeceras, validación y CORS, paginación, clasificación y redacción de fallos, y cierre y errores de SSE. Las pruebas de propiedades generan entradas y páginas arbitrarias para comprobar que no aparece un `500` no clasificado, que una clave no viaja en el cuerpo y que la paginación termina, no duplica y marca una lista incompleta.
 

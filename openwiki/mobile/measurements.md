@@ -22,6 +22,12 @@ sources:
     resource: repo://apps/mobile/agent/toolExecutor.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
+  - id: openwiki-source-c369f04b4bd4848feade9def
+    resource: repo://apps/mobile/backup/backupFormat.test.ts
+  - id: openwiki-source-e0b23d15e51e3e1d52dd696a
+    resource: repo://apps/mobile/backup/backupFormat.ts
+  - id: openwiki-source-e3b899d6ded9b219e98b3a0a
+    resource: repo://apps/mobile/backup/measurementMedia.test.ts
   - id: openwiki-source-c13b295e970a1149f0f40cbd
     resource: repo://apps/mobile/backup/measurementMedia.ts
   - id: openwiki-source-38706b8a9c8db94990f38e34
@@ -46,10 +52,10 @@ sources:
     resource: repo://apps/mobile/scripts/measurement-performance.e2e.mjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-14T19:35:57.426Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Medidas y fotos de progreso
@@ -110,6 +116,12 @@ En Ajustes, cada registro tiene acciones directas **Editar** y **Eliminar**. El 
 
 Las fotos son datos sensibles y no se deben tratar como una URI durable de galería o cámara. En nativo, una foto nueva se renderiza como JPEG —máximo 2048 px de lado, calidad 0,8—, se le quitan metadatos, se limita a 5 MiB y se guarda en el directorio privado de medios con nombre SHA-256. La misma URI ya propia se vuelve a validar. En web el resultado no es propio, por lo que no ofrece esa garantía de persistencia. Tras hidratar, el runtime intenta migrar URI heredadas al almacén propio; en web avisa que se debe exportar una copia. La limpieza de reemplazos, borrados y huérfanos nunca borra una URI aún referenciada; los fallos de limpieza se dejan para una pasada posterior y no revierten un cambio de medición ya durable.
 
+## Fotos en la copia portable
+
+Al exportar, `runBackupExport` lee y normaliza cada foto, pero conserva la medición aunque la imagen no pueda leerse. El manifiesto v3 elimina las `photo_uri` locales y relaciona cada medición con un recurso JPEG identificado por su digest. La selección prioriza las fotos más recientes, deduplica bytes por SHA-256 y limita la copia a 500 enlaces, 5 MiB por foto y 200 MiB de medios únicos. Las omisiones quedan registradas y se presentan como advertencia; el paquete se cifra antes de compartirlo. Si la exportación convierte una URI heredada en una propia, actualiza la referencia local después de compartir.
+
+Al restaurar paquetes v2 o v3, se verifican los recursos y se reconstruyen las referencias a partir de los enlaces, no de rutas locales del dispositivo de origen. `storeImportedMeasurementPhoto` comprueba tamaño y digest, elimina metadatos y guarda en nativo bajo el digest de los bytes saneados. En web devuelve `null`: la medición se restaura sin foto y se informa que no es persistente. También se detallan fotos omitidas o inválidas; para v1 se intenta migrar la URI heredada y se informa si falta. Los detalles generales de almacenamiento y cifrado están en [estado local y copias](./local-state-and-backup.md) y [cifrado portable y recuperación](./portable-encryption-and-recovery.md).
+
 ## Lecturas derivadas, visualización y presupuesto de trabajo
 
 Los selectores trabajan sobre un historial preparado y ordenado. Para cada métrica el resumen toma el primer valor finito de cada día: los duplicados heredados no hacen que tarjetas, último peso o gráficas dependan del orden de entrada. Las gráficas filtran un intervalo inclusivo de días de calendario y devuelven los puntos en orden cronológico.
@@ -163,6 +175,7 @@ Al añadir una métrica, actualice de forma coordinada `MEASUREMENT_METRIC_KEYS`
 - `measurementMemoization.contract.test.ts` inspecciona que la preparación y el resumen estén memorizados con sus dependencias reales y que tarjetas y gráficas no escapen de `useMemo`.
 - `agent/toolExecutor.test.ts` verifica escritura estructurada, preservación de campos omitidos, borrado explícito, rechazo sin persistir ante dato inválido o día duplicado y resultado indeterminado si falla el almacenamiento.
 - `agent/measurementDeletion.test.ts` cubre el recibo y resultado del borrado, protección ante fecha inexistente, inválida o ambigua, reintento idempotente, liberación de foto y la secuencia para corregir una fecha equivocada.
+- `backup/backupFormat.test.ts` comprueba el paquete portable, la verificación de fotos, deduplicación, prioridad y límites, y la eliminación de metadatos JPEG. `backup/measurementMedia.test.ts` comprueba el cálculo de uso y la copia contigua de bytes para el digest; no prueba por sí sola el renderizado de fotos.
 - `scripts/measurement-performance.e2e.mjs` es la regresión de integración para el presupuesto de renders y persistencia con un historial al límite.
 
 Para cambios de contrato, borrador o herramienta, ejecute:
