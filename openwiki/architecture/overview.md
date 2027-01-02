@@ -1,7 +1,7 @@
 ---
 type: arquitectura de sistema
 title: Arquitectura local-first y fronteras del sistema
-description: Mapa de la única aplicación Expo, sus datos locales y las integraciones opcionales que cruzan fronteras de confianza. Describe los contratos de persistencia, política, catálogos, IA, feedback y publicación que deben preservarse al hacer cambios transversales.
+description: Mapa de la aplicación Expo local-first, sus datos en el dispositivo y las integraciones opcionales que cruzan fronteras de confianza. Describe las capas, entradas públicas y el puerto de plataforma —incluido el ciclo de vida de audio— que deben preservarse al hacer cambios transversales.
 tags: [local-first, mobile, web, byok, privacy]
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
@@ -30,6 +30,8 @@ sources:
     resource: repo://apps/mobile/agent/signedPolicyRuntime.ts
   - id: openwiki-source-a6ba9053969a3e00cd971742
     resource: repo://apps/mobile/app.config.ts
+  - id: openwiki-source-3de323c9f3752d72d82de839
+    resource: repo://apps/mobile/app.json
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-997461d2f9cf061268adfc05
@@ -42,14 +44,24 @@ sources:
     resource: repo://apps/mobile/environment.ts
   - id: openwiki-source-12bdb95b5f863aab1ff9964a
     resource: repo://apps/mobile/index.js
+  - id: openwiki-source-e6092e57680c1313a5efe04e
+    resource: repo://apps/mobile/notifications/notificationSounds.json
   - id: openwiki-source-e86fe7b76c693666bc2cb828
     resource: repo://apps/mobile/package.json
   - id: openwiki-source-318f06e80876ecd0a060af5a
     resource: repo://apps/mobile/persistence/localStoreModel.ts
   - id: openwiki-source-2c7bb274ff3842d79f3b5fb9
     resource: repo://apps/mobile/persistence/localStoreRuntime.ts
+  - id: openwiki-source-27a8b5e6b4a4ada3c2dd8308
+    resource: repo://apps/mobile/platform/alertSound.test.ts
+  - id: openwiki-source-24f6532ac4ba8d7b256b82fb
+    resource: repo://apps/mobile/platform/alertSound.ts
+  - id: openwiki-source-b226d7297a08470f5e1238ca
+    resource: repo://apps/mobile/platform/index.test.ts
   - id: openwiki-source-f0c30949361dd30d241675c9
     resource: repo://apps/mobile/platform/index.ts
+  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
+    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-1d477406340582311e84da48
     resource: repo://apps/mobile/runtimeEnvironment.ts
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
@@ -62,16 +74,20 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-92ee27e969d35b12e4aae573
+    resource: repo://scripts/data-inventory/check.mjs
+  - id: openwiki-source-913526c7e32c0e351cbf2431
+    resource: repo://scripts/data-inventory/inventory.json
   - id: openwiki-source-3a6fcd656a0c5c85a01f8e48
     resource: repo://scripts/mobile-boundaries/check.mjs
   - id: openwiki-source-ccc4d57151a4dc51ade16829
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-13T23:17:09.498Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-13T23:17:09.498Z
+    at: 2026-12-26T14:30:58.463Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -105,12 +121,23 @@ flowchart TD
 | Límite | Responsabilidad | No debe convertirse en |
 |---|---|---|
 | `apps/mobile` | Shell Expo, dominios de entrenamiento y dieta, agente, persistencia, backup y adaptadores de red. | Cliente de una API central, identidad de Gymnasia o sincronización implícita. |
-| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, UI, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Cada cruce local debe estar en la lista dirigida de la capa origen y, cuando el destino declara `publicEntries`, usar una de esas entradas públicas. `bootstrap` solo puede llegar a `app`; `platform` y `shell` solo a `shared`; `controllers` no puede importar React Native ni Expo. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
+| Capas de la app | La política de fronteras clasifica `bootstrap`, `app`, `controllers`, `screens`, `platform`, `shell`, `ui`, `agent`, `training`, `diet`, `measurements`, `persistence`, `catalogs` y `shared`. Cada cruce local debe estar autorizado para la capa origen y, si el destino declara `publicEntries`, usar una de esas entradas públicas. `bootstrap` solo puede llegar a `app`; `platform` y `shell` solo a `shared`; `shared` solo puede llegar a `agent`; `controllers` no puede importar React Native ni Expo. | Lógica de plataforma dispersa en controladores, acoplar dominios en dirección no autorizada o acceder a detalles internos de otra capa. |
+| Puerto de plataforma | `platform/index.ts` es la única entrada pública de la capa `platform`. Compone `AppPlatformServices`, que inyecta almacenamiento, artefactos de catálogo, secretos, criptografía, red, archivos, integraciones nativas y `alertSound`; `App.tsx` lo consume como composición del runtime. | Importar `expo-audio` o cualquier API nativa desde controladores, pantallas o dominios, o hacer que una capacidad local requiera un servidor. |
 | Política del agente | Snapshot integrado en `Local`; en `Staging` y `Production`, resolución y verificación de un artefacto firmado para el canal. | Prompt remoto libre o almacén de datos del usuario. |
 | Catálogos | Referencias de alimentos, productos, recetas y ejercicios publicadas como JSON, validadas y cacheadas en el cliente. | Estado personal o fuente de autoridad sobre los registros del usuario. |
 | Proveedores de IA | OpenAI, Anthropic, Google o una API HTTPS compatible con OpenAI reciben una clave aportada por la persona usuaria y el contexto necesario para su petición. | Backend o cuenta compartida de Gymnasia. |
 | `apps/feedback-worker` | Valida feedback e informes, permite consultar una operación y custodia la credencial para crear *issues* privados. | Autenticación, base de datos de producto o sincronización. |
 | `apps/anthropic_proxy` | Pasarela local opt-in para depurar Anthropic desde web. | Infraestructura desplegada o ruta de producción. |
+
+### Puerto de audio y configuración nativa
+
+`alertSound` es un puerto local dentro de `AppPlatformServices`, no un servicio de notificaciones ni un destino de red. `App.tsx` lo usa para el aviso de fin de descanso en primer plano y para previsualizar el sonido elegido; captura un fallo de reproducción en una traza y continúa. Al desmontar el árbol llama a `stop()`. Las notificaciones de descanso en primer plano se silencian para evitar que el reloj reproduzca dos avisos por el mismo evento.
+
+La implementación de `createAlertSound` mantiene como máximo un reproductor activo. Cada `play()` invalida y libera el anterior, activa y configura el audio, y comprueba una generación para no crear un reproductor si llegó otro aviso o `stop()` durante esos pasos asíncronos. Al finalizar el reproductor, al agotarse el límite de 15 segundos o al producirse un error de `play()`, retira el listener, pausa, elimina y libera el reproductor una única vez. Si no llegó a finalizar, además desactiva el audio para soltar el foco: esto evita que Android deje atenuada la música de otra aplicación tras un aviso fallido o colgado.
+
+El adaptador Expo configura reproducción sin grabación, en modo silencioso y sin reproducción en segundo plano; en iOS mezcla con otras fuentes y en Android las atenúa. Esta capacidad obliga a conservar la dependencia `expo-audio` y su configuración de build: `app.json` deshabilita permiso de micrófono y grabación Android, bloquea los permisos y servicios de primer plano de reproducción, y el plugin `withoutAudioServices` elimina del manifest los servicios de controles y grabación que Gymnasia no usa. Por otra parte, `app.config.ts` vuelve a declarar `expo-notifications` con los WAV de `notifications/notificationSounds.json`, de modo que cambiar un sonido o estos plugins requiere validar el prebuild y permisos Android, además del comportamiento del puerto. Nada de ello altera que el temporizador, sus preferencias y el estado de entrenamiento sean locales.
+
+La prueba de contrato de `platform/index.ts` enumera los 15 puertos que deben seguir siendo inyectables. Las pruebas de `alertSound` cubren orden de preparación, sustitución de avisos concurrentes, parada durante preparación, liberación idempotente por fin, timeout o excepción, y recuperación tras un error de configuración. Al añadir una API nativa, expóngala desde esta fachada, mantenga la política de imports y pruebe tanto la limpieza de recursos como el efecto en la configuración nativa.
 
 No se deben inferir base de datos, cuentas centralizadas o API de producto a partir de documentos históricos. Un cambio que haga que guardar actividad, dieta o conversaciones requiera una respuesta de red rompe este límite y exige diseñar explícitamente identidad, sincronización, conflictos, recuperación y borrado.
 
@@ -193,6 +220,6 @@ El último comando recorre los archivos `.ts`, `.tsx`, `.js` y `.mjs` de `apps/m
 
 Las pruebas de `scripts/mobile-boundaries/check.test.mjs` construyen árboles temporales para comprobar que se aceptan entradas públicas y `import()` dinámicos, y que se rechazan un acceso privado entre capas, una API externa prohibida y un ciclo. Al extender la política, añada una prueba de ese tipo para que una modificación del analizador no relaje inadvertidamente la frontera.
 
-Después seleccione el control según el límite modificado, sin convertir esta página en un inventario de scripts: política y seguridad sanitaria requieren sus checks de artefactos y reglas; catálogos, privacidad/persistencia, permisos o configuración nativa, proxy y release tienen controles propios. La [guía de inicio](../quickstart.md) enlaza cada superficie con su validación mínima y las páginas de [runtime del agente](../agent/runtime.md), [repositorios de contenido](../content/repositories.md), [shell móvil](../mobile/application-shell.md) y [build, release y pruebas](../operations/build-release-and-testing.md) especifican qué prueba focalizada corresponde.
+Después seleccione el control según el límite modificado, sin convertir esta página en un inventario de scripts: política y seguridad sanitaria requieren sus checks de artefactos y reglas; catálogos, privacidad/persistencia, permisos o configuración nativa, proxy y release tienen controles propios. Ante un cambio que añada una clave, un destino de red o un permiso, ejecute `npm run check:data-inventory`: contrasta el código móvil con `scripts/data-inventory/inventory.json` y falla si el inventario publicable ya no describe esos tres tipos de superficie. La [guía de inicio](../quickstart.md) enlaza cada superficie con su validación mínima y las páginas de [runtime del agente](../agent/runtime.md), [repositorios de contenido](../content/repositories.md), [shell móvil](../mobile/application-shell.md) y [build, release y pruebas](../operations/build-release-and-testing.md) especifican qué prueba focalizada corresponde.
 
 Para una modificación del Worker, ejecute `npm --workspace apps/feedback-worker run test`. La suite construye un entorno con D1 falso, token, sal y repositorio de prueba, y sustituye `fetch`; por ello verifica el contrato y los fallos del Worker sin usar la credencial ni la red reales. Para una ruta web, añada `npm --workspace apps/mobile run build:web`; la exportación no acredita por sí misma capacidades nativas.

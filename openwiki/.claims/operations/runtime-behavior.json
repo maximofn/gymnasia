@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d9e33178885679736476038326fb8ea60716cad28acc20b1009b91f1eb4a70d9",
+  "pageVersion": "sha256:0a4c43dd6a122f413d916c8ea9f61a393706a59ae6949591f79e8976583e8dbf",
   "claims": [
     {
       "id": "claim_27d8fa16c2404396bedf602cab26c898",
@@ -89,12 +89,12 @@
       "statement": "La plataforma usa IndexedDB para artefactos de catálogo en web y archivos privados en nativo, mientras que su puerto de red es un passthrough de `fetch`; disponer de ese puerto no acredita conectividad ni disponibilidad del destino remoto.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/platform/index.ts#L30-L60",
-          "version": "repo-lines-v1:sha256:6a67673a45243f0f6ac79052e9aef2f25816ec5dc4fdde0000d6bfe7a8a1dea7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZmU5MjMxMDIxOTRkY2RhNDQ4YzY2YjRiNDU3NGUyMTI5ZDhhZGM1MDYyM2ZlMjU0MmQ0MTJkYjI5MWMyZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZTNjZDA0Yzk2OGFmYjE0NGEzNGJkMmM2YjJkYzA5OTBkNGVkYzdiMzQ3ZThlYWE5NTg1Y2ExMGExNTk5NzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNzU1Zjk3YTU4M2E5MTVhOTE3MjBkN2NmMzkzZWIxMDI2M2FkNmNiYjY3ZTI0MWMzODk4NjZjOTYxZjljNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmZDI4NzRlYWU2NWM1NWNiYjQ1NGU4ZTZkYzNhMzI0YTI2Y2NlOWEwODFmZTAwMjQ5OTRiY2JhMmYzYTNlN2QifQ"
+          "resource": "repo://apps/mobile/platform/index.ts#L59-L67",
+          "version": "repo-lines-v1:sha256:5ad72880994d762d0d284ffb18965598c6acdc9c755ff2f41fad9e7af0eae27d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWEwYzg4ZTNhZWUwMGZkZTg3ODlhZmYwMzJhNTZlYjQ3YWMyOGQ1Yjk5OGRlZjdhOWEyYWZjMzE4ZjUzNjdkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAyYzQxNGI1NGNmODZkZmI0ZjkwZGZlN2Q3YmRiZmE2NjZiN2RkZGQzMmYxMjg2ZjIzMGE1YjUzMjQxODE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2MxOWM3YTIwOTQzMTQxYjVmNjI4NjY0MWUyM2E0ZDYwZDc4ZmMxMTFkYjFhZDNkN2QwYTM1N2EzYTUxODBkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjViZDI2MmI5NmE2NzgyMzBjNTYxZDUwZWUxNzhiYWI4YzdiZTBjZjUyMzgxZTUwNzkxNjE4YzlkMTE1ZmY1NSJ9"
         },
         {
-          "resource": "repo://apps/mobile/platform/index.ts#L63-L92",
-          "version": "repo-lines-v1:sha256:98671e3a75e0411105980748a0c1b99a5cdc49af26ea6cf7e3a813dab41e1356:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMGM4OGUzYWVlMDBmZGU4Nzg5YWZmMDMyYTU2ZWI0N2FjMjhkNWI5OThkZWY3YTlhMmFmYzMxOGY1MzY3ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1MWZmNDBkNzkxZDY2ZTM0OGMyNjNiMjNkZGZjYmZhYjEyZGZhNWY0OGNiMDRmMDc2YWVjYmQ0ZGU2ZDBmYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMTljN2EyMDk0MzE0MWI1ZjYyODY2NDFlMjNhNGQ2MGQ3OGZjMTExZGIxYWQzZDdkMGEzNTdhM2E1MTgwZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://apps/mobile/platform/index.ts#L90-L92",
+          "version": "repo-lines-v1:sha256:683079b87efc5393795481139728f2274d2d4eebbac64eb17322e1e47358aa06:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUwYWMzN2Y0NDc5ZDVhYjVkMmVlZWE2MDNhN2FiZDkzNGZkODU1OWE0NzZhM2M2M2FhMTNjOTkxYmY3N2FjZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJhMmNiMjVhMTIyYjQ0MjIxYTYyMzRlYzY2MGE3YjVmYjdmOWJkZTdiM2I5ZTJiM2M1NTlhMGQ5NmZhYzczOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjcxZTc2OTZlZjkzZmUzMDU5MWQ0OThmMmQxZTYyNzllMjk0OWY2YWQzYzk0OWU1NjBlZTY4OTU0ZGQzMmRlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVkZDc4ODNkMzM1MWMxODM0MTIzZmQ5Mjc5YjQ5MWRhZDgwZmMxM2FkOGFlN2I4ZjIxZTY0MjhlZTk4NDYyOCJ9"
         },
         {
           "resource": "repo://apps/mobile/platform/network.ts#L1-L7",
@@ -133,10 +133,102 @@
           "version": "repo-lines-v1:sha256:072a499ed69da86e97d6702e0dfebc14690314a2a63cceeb2c0acf0936dab8bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ODcwNGVjNjBiNzQyMzQ1ZGVjNDQyMGYzNmI5MDE2ZDliY2EyYzZkYTYzNGRmZDI4ODZmMDU1ZDBmOTQwYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMzAwZTA2NzQ4NGZmNTMwZmMxM2UxMWNiYjUzMGFiODVlYWIwNDJlYzg5MTBmNjc3MWFmYWQzMjA3ZDQwOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fa1ea1c9d1d54977b35506a423e37304",
+      "statement": "En los chats no falsos que reciben `toolLoopDiagnostics`, `requestProviderToolChat` mide cada petición —incluida la de cierre— y emite una métrica por vuelta y otra al finalizar; los eventos contienen tamaños de contexto, latencias y tokens disponibles, además de outcomes saneados de calls, pero excluyen contenido, argumentos, resultados, IDs remotos y nombres de herramienta no reconocidos.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx#L1928-L1952",
+          "version": "repo-lines-v1:sha256:6da0aee3b642c2f39c9b23d7cfd7e8bac2abb2b00c5d1375c440041903e586c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1NDU5MjIxM2VhNjljZjYyNmVjZmI2M2JmNzFlMGY5ZDU4Yzk0OTQxMWJjZDk5YWJjZTdjMDczNDk4NjNkZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmN2RlNGM2ZGQ2NzA1MWI1ODZkNTg3YjkzMzY2NWNhZTM4MjFiYjNhOGE5NjIxMTA1ZmEzZGVmYmY3ZWNmMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGZjMGMxNzNkMWVjM2ZjNTAxZDdkZmE5Mjg1NTAxYzUyN2NmYjQ3MTI1ODNkYTNjYzM2MTgwNTY2YjRiZTMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolClient.ts#L90-L113",
+          "version": "repo-lines-v1:sha256:22f10f50f5a1a5dc07f3a411642754d93c7f1be097995376c49d0fa5fb9aa9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YmM2MDQ2YWVlOTcxMjc0N2ZiOTk4NmE0Y2RkNzlmYjg5MzkyY2MwMTgwMjA0OTgyYzNhMjRkZTEyYjA1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNTlkNzg3ODQ0YzEzNmEyM2RjNDkzYjdjY2M5N2E2MDkwYzA4ZDgyY2M1ZjVlNWJkYTI4ZjU2NmYzYmQwMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYzlmZjVmNDhmNjM3YzJmMDI1ZTczNDI2ZDM5ZjZkMzU2OWMwMDk3Y2MxMmM4ZDBlZTMxZjQ2MzIzMWI0YWMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L202-L225",
+          "version": "repo-lines-v1:sha256:cb6c471c54cdaf86d9845e441ba462727b0d27155a703d34d3cc9e4727bd88d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNDI0NzA0ZmNlMTczODAxYWYxYjk2MDY3MTY2YjAwNTA2ZjgzMmU3YTM1MDRmNDQzZDk4ZjllYzc2YjI4NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhMzhlZTljYzczYzlmMWYyYzhmOGM1NmQwMGJkMDBkZTViMDczNjlmMTJlMDgwYWJiZDc5YzhjNDM3NTZjMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNWU0ODk0OGVhNmMxMTgyNDRlZGU2MmRlODIwNDE5NGMzOGRmMjI0ZjE1MjZjYWY3YmIzNGNkYTg4ZDMxNGYifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L285-L332",
+          "version": "repo-lines-v1:sha256:e0104609b8611a7481c3d3349cce08401930bb343e311fce0f0e971988823b17:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWZhMGYxMTE3YjVlYTQwNDM0MTQwZGRlMWEzNDBjNzIwZGRiZjMyNjIxMmUxOTE4MzhkNGIxNTZkMzE2YmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxN2FmMTEwMWM5N2I3YzJmNTI1NDA3ODJlNjM0Y2M0NDQwZjBlOTcwMzQxZTUyZjk3NTIzMTFkNzhiN2Q3ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjOGRlZTE2ZDFkYzE5ODA2YjFlNzM4YmY4YmFiYjExYjNmNzE5NTQ1NGY4NDYyMDhjOTMxYWM3OTBiODBiMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDFhMWFlODc1ZjNjM2I5ZjI5ODNlOGYxM2Y0MTBiMjg4MWIzMGEyN2NjNTE4MDUzMjRlMzMzOTZlMmNmN2MifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L44-L81",
+          "version": "repo-lines-v1:sha256:bafa7e111b8201121783e01a51f40e2d943a3d4747a6a5fc2725db1c2b6fe5f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYTIyOTdmNzQzMGE2MmU1MDQwYmMxMjc1ZGVjN2I4MGIwN2IzZWJhYjA1Mjc1NTMwYmQ4MzJiNTY3NTEzMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjZDE1NjhhYjFkNDQ5YmMwZTQ0MjE5MGM2OGY0NWM5MDAxM2ViMDVkZTM1NDkxYWZlZmZjZTA3MzkzODIwODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4Y2JhMWZjNDJhNmM0ZmIyMDQyNGI0MzYwZTlhYzdiZWJkZTgxOWQwMWU0M2Q1ZTM5OTNjMDk1ZTQ4MTI1YjAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L5-L16",
+          "version": "repo-lines-v1:sha256:88874593e0c84f8a5422b6caa5cbb271d6bf9cb6e0d80a5149ec4981e2916f87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZDFlODQ2MjNjNmQ1Yjk2NTliYzQxNWMzYjZiYTEyNWE0ZjhhYTM3MDA4MTZjYmJjODA2MGUxYjdhNmNmMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YjU4NmYxOGRjYWVmMWIyOGU0ODdkYTdkZGZiNDQxYzhlYjczMTNjZGFiYWI5OGE1MzVkZmUwOGUwYTFkZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkYjNiODRiN2I2YjhjNzQxMGUzMWExNjU4M2U2Nzc4YjUzYzcwMGQ5NTJkMjU0NzFjMjU4ODgwYzBhMTU2MjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f856a4ff45dd46fea5efa6fcfd14f620",
+      "statement": "La medición es de mejor esfuerzo y no modifica el chat: un sumidero de diagnóstico que falla se aísla, y las pruebas verifican que activar la medición no cambia lo enviado al proveedor; por ello, ausencia de eventos no demuestra que un turno o una tool no ocurriese.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/providerToolClient.metrics.test.ts#L221-L244",
+          "version": "repo-lines-v1:sha256:f5ac37a7efc96493c8b5161700f1e26a3ed98ff7b648b5da569b750c8d31cdf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MDcyYWI2OTQ3OTQwNmNkZWEyNTFhNTVkMWNjNWU4ODlmNjEwMzE5MzRhN2IyOTkzNDUzMTBjY2YzZjk1ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiZTNjYzA2ZTAzMjIwZTkzOWZiMWRkYzc1YzRiZThkMmM5MzYxNTU0MmNhMTU2YjBlMDA3NzlmNDNmZjEzZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMzgwOGQxZmFhMzcyNmZmOGYwNjEzZTBiMDc4MDA0Y2JkNjc1MTFhOTNjZjFlNjFiNDY3OTJlYjFiZjg2YzEifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/toolLoopMetrics.ts#L261-L266",
+          "version": "repo-lines-v1:sha256:55ab9395c046773b90b2b996e2b1e8da44d6d0cc92f9568fe7c900323b818407:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QwYWI5MDNmY2RjOTRjZWRkMzE1NmM3ZmU2YTZmZDE0MzUzYWRkMzMzOWMwOWM1ZjAxMzI3ZmYxY2RkOGNmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJiZTc1NDY5NjIxMTIwYmVkZWMwOTRmYjk1MzIwYzQ4NDE1ZWU2MzNlODllYmE0Yzg4YmI4ZTdlZjU0YzA5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzdmNjlhYzU2YTQyMzdhN2E4MjM5NzExYTdlZDEyN2E4YzM4ZThhNjkxYjhhNGY3NzVkYjk4OWRjM2U1MmZkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5f18766c3f94c5bb54f03316d7d6b2c",
+      "statement": "Los loops de tools limitan las ejecuciones a diez rondas; ante calls pendientes insertan un resultado sintético y realizan una llamada de cierre sin tools. Una lectura con la misma huella canónica solo invoca el handler dos veces por loop y la tercera devuelve `repeated_tool_call`, mientras que las escrituras quedan fuera de ese corte.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/providerToolClient.roundLimit.test.ts#L230-L247",
+          "version": "repo-lines-v1:sha256:a16da1914203335f31a024d0ab52839dfdc8b4028317c2538b49fa681b4f7f40:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjcyNGQ4YWY1M2I5ZGQzOTlkOGM3NDY4MDEyYTAxZGI4MTI1NGYzOTY1MmIxZjk2ZDUzOTc3YmZlOWIzY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNjQ4YmMyYWEyODlkNmM2YzcwZmQ2ZjIxMmY1OGQwMDU5YmYzMjUzMWU0YTQ1M2RlNzc2NjMyOTZmZDE1MzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolLoop.repeatedReads.test.ts#L48-L72",
+          "version": "repo-lines-v1:sha256:7a52b6322c4e586904855eedba8c97560fa5de3d83a1cf599b5c5fc2f4d7ff63:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MWI5ZDNhNTU1MDA0NWYwYTJhNGFiNDBjNDM5MTE4NDA4ZWQ1YzRhMzA2MTY2MDJkNWExZGYzOGEzN2UzM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OTIxMzBhYmQzZGRmM2E2ZTM3NDVkYTUxZmZlMzQ3NTE2ZDBlY2MxNDRiYTkwN2Y0ZmE2MjUwYjBmMDVmZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3M2IzOGI4ODc2NmZkYWRhMmE5NTYyY2YzOGE4YjdlYWI3YjE1MTQxMDY2MjdjODA2NDEwNzkxYmM2ZjQyZDkifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolLoop.ts#L13-L24",
+          "version": "repo-lines-v1:sha256:5fdb8a3f1459c32e914b26f437e732df5146e1c78c2a5957774128f0acf38542:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1OTZlNzdhZDBjZjM5YWMzY2ZhMGZhZWEzNWEyNzg1NGEzYzk1ZjljZjE3NDk2MDUzZDMzNGY3MTM0ODMxM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhODIxZjQ4ZTFiNTAyYWExNWJkOGE4ZDFlYzliNDUwNmFlOGRjMGY3MjBiYTMzNTAwMTY2NzBiNTg3OGNjOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MTYxZDNkMDU1ZGRkOWZkOGQ4MWExYmQzMzhjZTE2NGQ1Mjc0MDE2ZmRjOWRkMjRjYzNkY2VmM2E5MDlhNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMzBmMDkzM2M2Nzg3OWM3ODMzODMyYWMwODBmNDFmYmU1ODhhNjQyODkyZWNkY2NkMGFmYzk4YmVhZWQ2ZTYifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolLoop.ts#L170-L192",
+          "version": "repo-lines-v1:sha256:54d70bd936de47c4f22a43f670169cbd95e1dac0c25ca249ee3682dd953f0373:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMzUyNzliYjU2NWJlNGI2ZjgyN2EzYjIwYzhhMTg2ZTVkOTA5ODBlNDQxNDMyYjE0Y2EyODExZWJhZmQ3ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNGRkOGQ3YjZlN2RhYjVjN2VkYjExOTY4MmQ2ZGQ3M2ZhZWVjYjI0MWU4MTdmM2JlOWYwNWRkMGQzMDk2M2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MjMyZWY0NzZmMDk0ZjZmNDJhZWVkNjA1MzJmYTE3ZjJiZTM0NDdlZjZiOTI1N2U0M2QxMGUxNmNmMTg3YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyZTdkMTdiNWIwNGZmMTE4MmZkODEzNDkzOWFiNWI5ZmUwYTQzY2ZlYTllNzNlNzI5NjkwNDc0ZTM4YmI0MzIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/providerToolLoop.ts#L237-L312",
+          "version": "repo-lines-v1:sha256:d9c9d7079107e9c2a74bddb2f3ec1d2f3229b7133683a3b0246fbf0f8343d108:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NmJjNjQwOGM5MDgyYzNjNmRjOGQwOTYyZjVmMWE2NDQ0NGU0ZjRlMTM2ODk1YWJiMDQ4Yzc5ZThlNThkYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNDJmY2JmNTYyZjEzYWViMmQ0YjIxYjNmMDFkZjQ1ODgyOGZiMjEyYzMxMjM3N2EyZDgxMDcxMGY0NTZhY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlY2I5YmMzNmNhMzJhNjIyZDg2OTAwZjU2YTUxMDI4NTdlNDZhMmU4ODc1MGMzOTgzZmMxMDRiN2UzMjQxMzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c637ef19a4d74609ba43cbf04a918977",
+      "statement": "El puerto `alertSound` serializa avisos con un único reproductor activo; al terminar, expirar 15 segundos, detenerse o fallar, intenta retirar listener, pausar, eliminar y liberar el reproductor, y desactiva audio si no llegó a terminar para soltar el foco. Sus pruebas son de contrato con dobles, no evidencia de que el audio se oiga en hardware.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.test.ts#L52-L109",
+          "version": "repo-lines-v1:sha256:93aef5174bdb603d512061947d77b259778d7249109351dc2fe14f45c8521ca9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNjFmMGQyYzc4NWNjMzdmODI3ZmFiZDQwMTZjODlmYzE3ZTFjYmQyNTgzOWRlYzQ2Nzk1YThhMzExNjQ2YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyYTBmYTQzNjJjYmQwYzZmNTIyYmQ5YWFhMTdkZWQzYTZkZDA2NTc3NDY2NzRmZmFlZjA1OTRjODU1MDE3M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.ts#L26-L33",
+          "version": "repo-lines-v1:sha256:32a0524d75f5a7a69afe8b74f7e972f46a4d72cacc6dedfac132d5228ed6326e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY1OWU1OTMwOTYxNjA3NzhkMjc1NzAzNTE2Zjc5MjQwMzI3NjExMTVjMjE0ZWRiNDZhMTc1ZDAzMTljNmRmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDhiNmYyZDVjZWU3MzY4MmM5MDRkYzRhOWVlNGRiZDM4NTNkMWVjN2QyMTM4MWI5YjM1NjhjNGM2ODdlZjkzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdjNGVlNjIxN2Q2YjJkZWY1M2EyOWQyMzJkYjZmMGY0NGJlMWY1NmNkYTQyZjBkZWY5MjI3OTY4MWIyMmM5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NiOTlkYjM0ZmI3ZDBhNjMzMTlkMThkYzMxODE0MTFjYzkwZTYxYWFhNWJhZmRlZmNhOWVkMGUwZGE3ODZmMCJ9"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/alertSound.ts#L43-L103",
+          "version": "repo-lines-v1:sha256:b52b82ab6f4606b8e8a72bbcb034188f64e6a011d188b4796bad6782a0215540:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMTgxYWNhNzJjYmI3YmM4MzI5NTI3NTk5MTlkZTU5ZDI5OWNkOWM5NWE1NmIyZjdhOTNmNWM1ZTc2ZTQxZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTM0M2UwOTQxNjk5ZjdhOWQxMjQ3NDQ3ZWZkZGVlYjEwZTE1N2Y2MWJhZGQ0ZGI2MDNlNzZmZTcxNjZlM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOTZmMjliMjE2N2RiMTRiYjM2NmQ2NmQ5N2RjMTU3ODUzYzI1Y2FlYmU0NDIzYTkyZDI2MDMyYThmODQ0ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/platform/index.ts#L72-L83",
+          "version": "repo-lines-v1:sha256:eb61b947ff7073520a316728fe6f60229f69c8f5c193a48a6838e35196455b54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzU2MDRiYWQ2ZDQ3MjM5ZDYxYTdiZWI3M2FmYjkzOGEzMTIzNjkxOGVkYzAzMDkwMTVkMTI1NTljNGRmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTBlYjZjY2RiMGZlZmNjM2M5YTg4M2M4NzljOTg2NmJlMzM5MzFjYWFhYmYzNjYyZDdhYzRjNDEzZWM4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YjFkYjFlNTY2ZTE4ZDMxMzYxOTEyMmI2N2U2NDBhOTA0NDcxZTkzOGQ1N2IyNWFkN2UyYTc3ZmY3ZGVhYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYTY4MmI5OTJiZmE4NmFlODc5OGE0NmI1NWU4NGNmN2U5OGI3YjhjYWVlMDU5ZWY2N2JlYzg1MTM0MGFhNDgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-08T14:36:51.071Z"
+    "at": "2026-12-26T14:30:58.463Z"
   }
 }

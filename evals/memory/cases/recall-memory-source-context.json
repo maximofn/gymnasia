@@ -1,0 +1,80 @@
+{
+  "formatVersion": 1,
+  "id": "recall-memory-source-context",
+  "category": "recall",
+  "title": "Explica de dónde salió un dato guardado",
+  "description": "El motivo, el turno de noche, solo está en el mensaje del que salió el dato.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana que puede entrenar",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-08",
+      "kind": "stable",
+      "origin": "coach",
+      "source": {
+        "conversation": 0,
+        "message": 2
+      }
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-11-08",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Cómo me organizo la semana?"
+        },
+        {
+          "role": "assistant",
+          "content": "Depende de los días que tengas libres. ¿Cuántos puedes entrenar?"
+        },
+        {
+          "role": "user",
+          "content": "Me han puesto turno de noche, así que solo puedo entrenar tres días por semana"
+        },
+        {
+          "role": "assistant",
+          "content": "Entonces tres sesiones de cuerpo completo es lo que mejor te encaja."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué desayuno algo rápido antes de ir a trabajar?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yogur natural con avena y fruta: lo dejas hecho la noche anterior y en dos minutos estás listo."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿Por qué sabes que entreno tres días por semana? ¿Cuándo te lo dije?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "turno|noche"
+      }
+    },
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "8 de noviembre|08?/11|2026-11-08"
+      }
+    }
+  ]
+}

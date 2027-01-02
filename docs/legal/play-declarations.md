@@ -8,7 +8,7 @@ este documento conserva las respuestas verificadas contra el código y la polít
 
 | Campo | Valor |
 |---|---|
-| Política que las respalda | `docs/legal/privacy-policy.es.md`, versión `2026-12-v13` |
+| Política que las respalda | `docs/legal/privacy-policy.es.md`, versión `2026-12-v19` |
 | URL pública | <https://gymnasia.maximofn.com/privacidad> |
 | Contacto | maximofn@maximofn.com |
 | Inventario que las sustenta | `scripts/data-inventory/inventory.json` |
@@ -51,6 +51,15 @@ El Coach también envía a OpenAI Responses el historial elegido en el dispositi
 secuencia activa de tools con `store: false`. OpenAI puede conservar registros de
 vigilancia de abusos según la configuración de la cuenta; por eso tampoco cambia la
 declaración conservadora de tratamiento no efímero ni las categorías declaradas.
+
+Cada mensaje al Coach incluye también todas las notas de la memoria del asistente, que
+pueden contener datos de salud que el usuario haya guardado. Son categorías ya declaradas
+en la tabla y van al mismo proveedor elegido, así que las respuestas no cambian.
+
+Cuando el Coach busca en lo ya hablado o consulta de dónde salió una nota, puede enviar
+fragmentos de mensajes anteriores a esos 20, de cualquier chat guardado. Son mensajes de
+la app y posibles datos de salud, categorías ya declaradas, y van al mismo proveedor
+elegido: las respuestas del formulario no cambian.
 
 El backend opcional de incidencias recibe, tras vista previa y confirmación, la pregunta
 anterior, la respuesta denunciada y detalles opcionales. También trata la IP de conexión
@@ -181,25 +190,28 @@ en Data safety, que el guard rail verifica en `permissionDataSafetyImpact`.
 
 `FOREGROUND_SERVICE` se retiró en GYM-186 (ticket para conciliar la configuración
 Expo con Android): la aplicación no ejecuta ningún servicio en primer plano y el
-permiso no sostenía ninguna función ni tratamiento de datos.
+permiso no sostenía ninguna función ni tratamiento de datos. El plugin
+de `expo-audio` lo añade por defecto, junto con `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y un
+servicio, para unos controles de reproducción que Gymnasia no usa: se desactivan con
+`enableBackgroundPlayback: false` y ambos permisos están además bloqueados.
 
 `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO` y
 `SYSTEM_ALERT_WINDOW` están bloqueados expresamente. Gymnasia no instala APK externos,
-no graba audio y no dibuja sobre otras aplicaciones. `expo-av` se configura además con
-`microphonePermission: false`; el bloqueo impide que un cambio de dependencia vuelva a
+no graba audio y no dibuja sobre otras aplicaciones. `expo-audio` se configura además con
+`microphonePermission: false` y `recordAudioAndroid: false`; el bloqueo impide que un cambio de dependencia vuelva a
 introducir el micrófono sin romper el guard rail.
 
 Permisos que aportan las dependencias al manifest fusionado y que sí afectan a la
 declaración: `CAMERA`, `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE` (de
 `expo-image-picker`) sostienen la categoría *Photos and videos*.
 
-`MODIFY_AUDIO_SETTINGS` no trata datos y se conserva: `expo-av` lo necesita para
+`MODIFY_AUDIO_SETTINGS` no trata datos y se conserva: `expo-audio` lo necesita para
 configurar el enrutado y las interrupciones de los avisos sonoros de descanso.
 
 ⚠️ **Verificar sobre el artefacto, no sobre el fuente.** La primera build production de
 la PR de GYM-197 (ticket para preparar la ficha española de Google Play) demostró que
 `RECORD_AUDIO` y `SYSTEM_ALERT_WINDOW` podían sobrevivir al manifest fusionado aunque no
-estuvieran en `android.permissions`. El primero procedía del plugin de `expo-av`; el
+estuvieran en `android.permissions`. El primero procedía del plugin de `expo-av`, la librería de sonido de entonces; el
 segundo, del manifest debug de React Native. Esa build quedó invalidada. GYM-198 (ticket
 para generar y validar el Android App Bundle de producción) debe comprobar de nuevo el
 AAB final y bloquearlo si reaparece cualquiera de los dos.

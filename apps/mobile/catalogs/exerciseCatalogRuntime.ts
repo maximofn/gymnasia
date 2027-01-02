@@ -88,12 +88,18 @@ export type ExerciseCatalogFetchResponse = {
   text: () => Promise<string>;
 };
 
+export const EXERCISE_CATALOG_DEFAULT_MEMORY_CACHE_BYTES = 8 * 1024 * 1024;
+
 export type ExerciseCatalogRuntimeDependencies = {
   storage: ExerciseCatalogStorage;
   artifacts?: ExerciseCatalogStorage;
   fetcher: (url: string, init?: { signal?: AbortSignal }) => Promise<ExerciseCatalogFetchResponse>;
   now?: () => number;
   baseUrl?: string;
+  /** Presupuesto máximo de artefactos verificados en memoria para la versión activa. */
+  maxMemoryCacheBytes?: number;
+  /** Cede el turno al bucle de eventos tras trabajo pesado en frío (pruebas pueden inyectar no-op). */
+  yieldToEventLoop?: () => Promise<void>;
 };
 
 export type ExerciseCatalogSummary = Omit<ExerciseCatalogEntry, "instructions"> & {
@@ -112,6 +118,8 @@ export type ExerciseSearchCriteria = {
   query?: string;
   queryFields?: Array<"name" | "muscle_group">;
   muscleGroup?: string;
+  /** Coincidencia exacta con cualquiera de estos grupos (una zona del cuerpo agrupa varios). */
+  muscleGroups?: readonly string[];
   secondaryMuscle?: string;
   equipment?: string;
   difficulty?: string;
@@ -290,6 +298,10 @@ function exactMatches(summary: ExerciseCatalogSummary, criteria: ExerciseSearchC
   const query = normalizeExerciseCatalogSearch(criteria.query);
   const queryFields = criteria.queryFields ?? ["name", "muscle_group"];
   if (query && !queryFields.some((field) => normalizeExerciseCatalogSearch(summary[field]).includes(query))) return false;
+  if (criteria.muscleGroups?.length) {
+    const group = normalizeExerciseCatalogSearch(summary.muscle_group);
+    if (!criteria.muscleGroups.some((value) => normalizeExerciseCatalogSearch(value) === group)) return false;
+  }
   return includes(summary.muscle_group, criteria.muscleGroup)
     && (!normalizeExerciseCatalogSearch(criteria.secondaryMuscle)
       || summary.secondary_muscles.some((value) => includes(value, criteria.secondaryMuscle)))
@@ -337,7 +349,20 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
   let cacheWriteFailed = false;
   const now = dependencies.now ?? Date.now;
   const baseUrl = dependencies.baseUrl ?? DEFAULT_BASE_URL;
+  const maxMemoryCacheBytes = Math.max(
+    0,
+    dependencies.maxMemoryCacheBytes ?? EXERCISE_CATALOG_DEFAULT_MEMORY_CACHE_BYTES,
+  );
+  const yieldToEventLoop = dependencies.yieldToEventLoop
+    ?? (() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
   const inFlight = new Map<string, Promise<DownloadedResponse>>();
+  const inFlightReads = new Map<string, Promise<unknown>>();
+  const inFlightFetches = new Map<string, Promise<ArtifactRead<unknown>>>();
+  const memoryCache = new Map<string, { value: unknown; bytes: number }>();
+  let memoryCacheBytes = 0;
+  let memoryCacheVersion: string | null = null;
+  let lastYieldAt = now();
+  let inFlightOpen: Promise<ExerciseCatalogState> | null = null;
   let active: ActiveManifest | null = null;
   let previousActive: ActiveManifest | null = null;
   let state: ExerciseCatalogState = {
@@ -346,6 +371,63 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
     fetchedAt: null,
     warning: null,
   };
+
+  function clearMemoryCache(): void {
+    memoryCache.clear();
+    memoryCacheBytes = 0;
+    memoryCacheVersion = null;
+  }
+
+  function getFromMemoryCache<T>(version: string, path: string): T | null {
+    if (maxMemoryCacheBytes <= 0 || memoryCacheVersion !== version) return null;
+    const existing = memoryCache.get(path);
+    if (!existing) return null;
+    // Refresca posición LRU sin re-verificar el hash.
+    memoryCache.delete(path);
+    memoryCache.set(path, existing);
+    return existing.value as T;
+  }
+
+  function putInMemoryCache(version: string, path: string, value: unknown, bytes: number): void {
+    if (maxMemoryCacheBytes <= 0 || bytes <= 0 || bytes > maxMemoryCacheBytes) return;
+    if (active && active.manifest.catalogVersion !== version) return;
+    if (memoryCacheVersion !== null && memoryCacheVersion !== version) {
+      clearMemoryCache();
+    }
+    memoryCacheVersion = version;
+    const previous = memoryCache.get(path);
+    if (previous) {
+      memoryCacheBytes -= previous.bytes;
+      memoryCache.delete(path);
+    }
+    while (memoryCacheBytes + bytes > maxMemoryCacheBytes && memoryCache.size > 0) {
+      const oldestKey = memoryCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      const oldest = memoryCache.get(oldestKey);
+      memoryCache.delete(oldestKey);
+      if (oldest) memoryCacheBytes -= oldest.bytes;
+    }
+    memoryCache.set(path, { value, bytes });
+    memoryCacheBytes += bytes;
+  }
+
+  async function maybeYield(): Promise<void> {
+    const current = now();
+    if (current - lastYieldAt >= 16) {
+      await yieldToEventLoop();
+      lastYieldAt = now();
+    }
+  }
+
+  function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (!signal) return promise;
+    if (signal.aborted) return Promise.reject(new Error("aborted"));
+    return new Promise<T>((resolve, reject) => {
+      const abort = () => reject(new Error("aborted"));
+      signal.addEventListener("abort", abort, { once: true });
+      promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    });
+  }
 
   async function deduplicatedFetch(url: string, signal?: AbortSignal): Promise<DownloadedResponse> {
     if (signal?.aborted) throw new Error("aborted");
@@ -358,36 +440,57 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       })).finally(() => inFlight.delete(url));
       inFlight.set(url, pending);
     }
-    if (!signal) return pending;
-    return new Promise<DownloadedResponse>((resolve, reject) => {
-      const abort = () => reject(new Error("aborted"));
-      signal.addEventListener("abort", abort, { once: true });
-      pending!.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
-    });
+    return awaitWithSignal(pending, signal);
   }
 
-  async function readCachedArtifact<T>(version: string, descriptor: ArtifactDescriptor): Promise<T | null> {
-    const key = artifactKey(version, descriptor.path);
-    const read = async (storage: ExerciseCatalogStorage) => {
-      try {
-        const raw = await storage.getItem(key);
-        if (!raw) return null;
-        const value = parseJson(raw);
-        return catalogContentHash(value) === descriptor.contentHashSha256 ? { raw, value: value as T } : null;
-      } catch { return null; }
-    };
-    const separate = await read(artifacts);
-    // Read the old store only for this public, manifest-declared key.
-    const legacy = artifacts !== dependencies.storage ? await read(dependencies.storage) : null;
-    if (legacy) {
-      try {
-        if (!separate) await artifacts.setItem(key, legacy.raw);
-        const verified = await read(artifacts);
-        if (!verified) throw new Error("artifact-copy-invalid");
-        await dependencies.storage.removeItem?.(key);
-      } catch { cacheWriteFailed = true; }
+  async function readCachedArtifact<T>(
+    version: string,
+    descriptor: ArtifactDescriptor,
+    options?: { checkLegacyWhenPresent?: boolean },
+  ): Promise<T | null> {
+    if (!options?.checkLegacyWhenPresent) {
+      const cachedInMemory = getFromMemoryCache<T>(version, descriptor.path);
+      if (cachedInMemory !== null) return cachedInMemory;
     }
-    return separate?.value ?? legacy?.value ?? null;
+    const flightKey = `${version}:${descriptor.path}:${descriptor.contentHashSha256}:${options?.checkLegacyWhenPresent ? "migrate" : "read"}`;
+    const pending = inFlightReads.get(flightKey);
+    if (pending) return pending as Promise<T | null>;
+
+    const job = (async (): Promise<T | null> => {
+      const key = artifactKey(version, descriptor.path);
+      const read = async (storage: ExerciseCatalogStorage) => {
+        try {
+          const raw = await storage.getItem(key);
+          if (!raw) return null;
+          await maybeYield();
+          const value = parseJson(raw);
+          return catalogContentHash(value) === descriptor.contentHashSha256 ? { raw, value: value as T } : null;
+        } catch { return null; }
+      };
+      const separate = await read(artifacts);
+      // Solo consulta el almacén antiguo si falta el fichero nuevo o durante
+      // la migración de arranque (checkLegacyWhenPresent).
+      const shouldCheckLegacy = artifacts !== dependencies.storage
+        && (!separate || options?.checkLegacyWhenPresent === true);
+      const legacy = shouldCheckLegacy ? await read(dependencies.storage) : null;
+      if (legacy) {
+        try {
+          if (!separate) await artifacts.setItem(key, legacy.raw);
+          const verified = await read(artifacts);
+          if (!verified) throw new Error("artifact-copy-invalid");
+          await dependencies.storage.removeItem?.(key);
+        } catch { cacheWriteFailed = true; }
+      }
+      const resolved = separate ?? legacy;
+      if (resolved) {
+        putInMemoryCache(version, descriptor.path, resolved.value, resolved.raw.length);
+        return resolved.value;
+      }
+      return null;
+    })().finally(() => inFlightReads.delete(flightKey));
+
+    inFlightReads.set(flightKey, job);
+    return job;
   }
 
   async function fetchArtifact<T>(
@@ -395,19 +498,35 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
     descriptor: ArtifactDescriptor,
     signal?: AbortSignal,
   ): Promise<ArtifactRead<T>> {
+    if (signal?.aborted) throw new Error("aborted");
+    const cachedInMemory = getFromMemoryCache<T>(manifest.catalogVersion, descriptor.path);
+    if (cachedInMemory !== null) return { data: cachedInMemory, cached: true };
     const cached = await readCachedArtifact<T>(manifest.catalogVersion, descriptor);
     if (cached) return { data: cached, cached: true };
-    const response = await deduplicatedFetch(`${baseUrl}/${descriptor.path}?v=${encodeURIComponent(manifest.catalogVersion)}`, signal);
-    if (!response.ok) throw new Error(`http-${response.status}`);
-    const data = parseJson(response.body) as T;
-    if (catalogContentHash(data) !== descriptor.contentHashSha256) throw new Error("artifact-hash-invalid");
-    try {
-      await artifacts.setItem(artifactKey(manifest.catalogVersion, descriptor.path), JSON.stringify(data));
-    } catch {
-      cacheWriteFailed = true;
-      state = { ...state, warning: "cache_write_failed" };
+
+    const flightKey = `${manifest.catalogVersion}:${descriptor.path}:${descriptor.contentHashSha256}`;
+    let pending = inFlightFetches.get(flightKey) as Promise<ArtifactRead<T>> | undefined;
+    if (!pending) {
+      pending = (async (): Promise<ArtifactRead<T>> => {
+        const response = await deduplicatedFetch(
+          `${baseUrl}/${descriptor.path}?v=${encodeURIComponent(manifest.catalogVersion)}`,
+        );
+        if (!response.ok) throw new Error(`http-${response.status}`);
+        await maybeYield();
+        const data = parseJson(response.body) as T;
+        if (catalogContentHash(data) !== descriptor.contentHashSha256) throw new Error("artifact-hash-invalid");
+        try {
+          await artifacts.setItem(artifactKey(manifest.catalogVersion, descriptor.path), JSON.stringify(data));
+        } catch {
+          cacheWriteFailed = true;
+          state = { ...state, warning: "cache_write_failed" };
+        }
+        putInMemoryCache(manifest.catalogVersion, descriptor.path, data, response.body.length);
+        return { data, cached: false };
+      })().finally(() => inFlightFetches.delete(flightKey));
+      inFlightFetches.set(flightKey, pending as Promise<ArtifactRead<unknown>>);
     }
-    return { data, cached: false };
+    return awaitWithSignal(pending, signal);
   }
 
   function parsePage(value: ExercisePage, manifest: ExerciseCatalogManifest, page: number): ExerciseCatalogEntry[] | null {
@@ -448,10 +567,11 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
   }
 
   async function activate(next: ActiveManifest): Promise<void> {
+    const versionChanged = active?.manifest.catalogVersion !== next.manifest.catalogVersion;
     const activePage = active?.manifest.pages[0];
     const activeDurable = active && (!activePage || !!await readCachedArtifact(active.manifest.catalogVersion, activePage));
     const previous = previousActive?.manifest.localMigration ? previousActive
-      : activeDurable && active && active.manifest.catalogVersion !== next.manifest.catalogVersion ? active : previousActive;
+      : activeDurable && active && versionChanged ? active : previousActive;
     const metadata: CacheMetadata = {
       schemaVersion: 4,
       active: next,
@@ -462,6 +582,7 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
     const first = next.manifest.pages[0];
     const durable = !first || !!await readCachedArtifact(next.manifest.catalogVersion, first);
     const persisted = durable && await writeMetadata(metadata);
+    if (versionChanged) clearMemoryCache();
     active = next;
     previousActive = previous;
     state = {
@@ -471,7 +592,9 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       warning: persisted && !cacheWriteFailed ? null : "cache_write_failed",
     };
     try {
-      if (persisted) await pruneVersions([next.manifest.catalogVersion, metadata.previous?.manifest.catalogVersion].filter(Boolean) as string[]);
+      if (persisted && versionChanged) {
+        await pruneVersions([next.manifest.catalogVersion, metadata.previous?.manifest.catalogVersion].filter(Boolean) as string[]);
+      }
     } catch {
       state = { ...state, warning: "cache_write_failed" };
     }
@@ -576,7 +699,7 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
         // Migrate every declared legacy artifact, including indexes not read
         // again during this launch. Only hash-verified copies can be removed.
         for (const descriptor of [...manifest.pages, ...manifest.search.shards, ...manifest.directory.shards]) {
-          await readCachedArtifact(manifest.catalogVersion, descriptor);
+          await readCachedArtifact(manifest.catalogVersion, descriptor, { checkLegacyWhenPresent: true });
         }
         if (manifest.itemCount > 0) {
           const descriptor = manifest.pages[0];
@@ -590,6 +713,7 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       active = current ?? fallback;
       previousActive = current ? fallback : null;
       if (!active) throw new Error("first-page-missing");
+      if (memoryCacheVersion !== active.manifest.catalogVersion) clearMemoryCache();
       const { manifest } = active;
       state = { availability: availabilityFor(active, now()), manifest, fetchedAt: active.fetchedAt,
         warning: cacheWriteFailed ? "cache_write_failed" : null };
@@ -608,22 +732,28 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
   }
 
   async function open(signal?: AbortSignal): Promise<ExerciseCatalogState> {
-    // Opening the selector while startup is still copying legacy pages must
-    // not activate/prune a different version halfway through that migration.
-    await initialize();
-    try {
-      const response = await deduplicatedFetch(`${baseUrl}/manifest.json?ts=${now()}`, signal);
-      if (!response.ok) throw new Error(`http-${response.status}`);
-      const manifest = parseExerciseCatalogManifest(parseJson(response.body));
-      if (!manifest) throw new Error("manifest-invalid");
-      if (manifest.itemCount > 0 && !await loadPage(manifest, 0, signal)) throw new Error("first-page-invalid");
-      await activate({ manifest, fetchedAt: new Date(now()).toISOString() });
-    } catch {
-      if (!active) await migrateLegacyCatalogs();
-      if (!active) state = { availability: "unavailable", manifest: null, fetchedAt: null, warning: "remote_failed" };
-      else state = { ...state, availability: availabilityFor(active, now()), warning: "remote_failed" };
-    }
-    return state;
+    if (signal?.aborted) throw new Error("aborted");
+    if (inFlightOpen) return awaitWithSignal(inFlightOpen, signal);
+    const job = (async (): Promise<ExerciseCatalogState> => {
+      // Opening the selector while startup is still copying legacy pages must
+      // not activate/prune a different version halfway through that migration.
+      await initialize();
+      try {
+        const response = await deduplicatedFetch(`${baseUrl}/manifest.json?ts=${now()}`);
+        if (!response.ok) throw new Error(`http-${response.status}`);
+        const manifest = parseExerciseCatalogManifest(parseJson(response.body));
+        if (!manifest) throw new Error("manifest-invalid");
+        if (manifest.itemCount > 0 && !await loadPage(manifest, 0)) throw new Error("first-page-invalid");
+        await activate({ manifest, fetchedAt: new Date(now()).toISOString() });
+      } catch {
+        if (!active) await migrateLegacyCatalogs();
+        if (!active) state = { availability: "unavailable", manifest: null, fetchedAt: null, warning: "remote_failed" };
+        else state = { ...state, availability: availabilityFor(active, now()), warning: "remote_failed" };
+      }
+      return state;
+    })().finally(() => { inFlightOpen = null; });
+    inFlightOpen = job;
+    return awaitWithSignal(job, signal);
   }
 
   async function cachedPageSummaries(manifest: ExerciseCatalogManifest): Promise<ExerciseCatalogSummary[]> {
@@ -694,51 +824,84 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       secondaryMuscle: normalizeExerciseCatalogSearch(criteria.secondaryMuscle),
       equipment: normalizeExerciseCatalogSearch(criteria.equipment),
       difficulty: normalizeExerciseCatalogSearch(criteria.difficulty),
+      ...(criteria.muscleGroups?.length
+        ? { muscleGroups: criteria.muscleGroups.map(normalizeExerciseCatalogSearch).sort() } : {}),
     };
-    const anchors = criterionAnchors(criteria);
+    // Con varios grupos, sus índices pueden estar en fragmentos distintos: se unen todos.
+    const anchors = criteria.muscleGroups?.length
+      ? criteria.muscleGroups.map((value) => ({ field: "muscle_group", value: normalizeExerciseCatalogSearch(value) }))
+        .filter((anchor) => anchor.value)
+      : criterionAnchors(criteria);
     if (anchors.length === 0) return browse(cursor, signal);
     const signature = catalogContentHash(normalizedCriteria);
     const offset = parseCursor(cursor, manifest.catalogVersion, signature);
 
     try {
       if (manifest.localMigration) throw new Error("local-index-unavailable");
-      const shardId = shardIdFor(anchors[0].value);
-      const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
-      if (!descriptor) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
-      const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
-      const shard = loaded.data;
-      if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
-        || shard.schemaVersion !== 1
-        || !Array.isArray(shard.documents)
-        || shard.documents.length !== descriptor.count
-        || !shard.documents.every((tuple) => {
-          const summary = summaryFromTuple(tuple);
-          return !!summary
-            && summary.ordinal >= 0
-            && summary.ordinal < manifest.itemCount
-            && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
-        })
-        || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
-      const candidateIndexes = new Set<number>();
-      const matchingAnchors = anchors.filter((anchor) => shardIdFor(anchor.value) === shardId);
-      for (const anchor of matchingAnchors) {
-        for (const index of shard.postings[anchor.field]?.[gramFor(anchor.value)] ?? []) candidateIndexes.add(index);
+      const shardIds = criteria.muscleGroups?.length
+        ? [...new Set(anchors.map((anchor) => shardIdFor(anchor.value)))]
+        : [shardIdFor(anchors[0].value)];
+      let missingShards = 0;
+      const shards = (await Promise.all(shardIds.map(async (shardId) => {
+        try {
+          const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
+          if (!descriptor) return null;
+          const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
+          const shard = loaded.data;
+          if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
+            || shard.schemaVersion !== 1
+            || !Array.isArray(shard.documents)
+            || shard.documents.length !== descriptor.count
+            || !shard.documents.every((tuple) => {
+              const summary = summaryFromTuple(tuple);
+              return !!summary
+                && summary.ordinal >= 0
+                && summary.ordinal < manifest.itemCount
+                && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
+            })
+            || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
+          return { shard, cached: loaded.cached };
+        } catch (error) {
+          // Sin conexión puede faltar solo parte de una zona: se aprovecha lo que sí está.
+          if (signal?.aborted || shardIds.length === 1) throw error;
+          missingShards += 1;
+          return null;
+        }
+      }))).filter((item): item is NonNullable<typeof item> => item !== null);
+      if (missingShards > 0 && shards.length === 0) throw new Error("search-shards-unavailable");
+      if (shards.length === 0) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
+      const found = new Map<string, ExerciseCatalogSummary>();
+      for (const { shard } of shards) {
+        const candidateIndexes = new Set<number>();
+        for (const anchor of anchors.filter((item) => shardIdFor(item.value) === shard.shardId)) {
+          for (const index of shard.postings[anchor.field]?.[gramFor(anchor.value)] ?? []) candidateIndexes.add(index);
+        }
+        for (const index of candidateIndexes) {
+          const summary = summaryFromTuple(shard.documents[index]);
+          if (summary && exactMatches(summary, criteria)) found.set(summary.id, summary);
+        }
       }
-      const candidates = [...candidateIndexes]
-        .map((index) => summaryFromTuple(shard.documents[index]))
-        .filter((item): item is ExerciseCatalogSummary => !!item)
-        .filter((item) => exactMatches(item, criteria))
-        .sort((left, right) => left.ordinal - right.ordinal);
-      const items = candidates.slice(offset, offset + limit);
+      if (missingShards > 0) {
+        // Por ID y no por ordinal: cada versión del catálogo numera a su manera.
+        const local = await cachedPageSummaries(manifest);
+        if (previousActive) local.push(...await cachedPageSummaries(previousActive.manifest));
+        for (const summary of local) {
+          if (!found.has(summary.id) && exactMatches(summary, criteria)) found.set(summary.id, summary);
+        }
+      }
+      const candidates = [...found.values()].sort((left, right) => left.ordinal - right.ordinal);
+      // Un resultado parcial va en una sola página: si el fragmento que falta volviera
+      // entre dos páginas, las posiciones se moverían y se saltarían ejercicios.
+      const items = candidates.slice(offset, missingShards > 0 ? undefined : offset + limit);
       const nextOffset = offset + items.length;
       return {
         availability: state.availability,
-        globalCoverage: true,
-        cachedResults: loaded.cached,
+        globalCoverage: missingShards === 0,
+        cachedResults: shards.every((item) => item.cached),
         items,
         nextCursor: nextOffset < candidates.length ? makeCursor(manifest.catalogVersion, signature, nextOffset) : null,
         done: nextOffset >= candidates.length,
-        warning: null,
+        warning: missingShards > 0 ? "remote_failed" : null,
       };
     } catch (error) {
       if (signal?.aborted || (error instanceof Error && error.message === "exercise-catalog-cursor-invalid")) throw error;
@@ -815,13 +978,37 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
   }
 
   async function getEntry(summary: Pick<ExerciseCatalogSummary, "id" | "page">, signal?: AbortSignal): Promise<ExerciseCatalogEntry | null> {
-    if (!active) return null;
-    try {
-      const loaded = await loadPage(active.manifest, summary.page, signal);
-      const entry = loaded?.items.find((item) => item.id === summary.id);
-      if (entry) return entry;
-    } catch { /* A result may belong to the complete offline fallback. */ }
-    return (await resolveCachedByIds([summary.id])).get(summary.id) ?? null;
+    const resolved = await getEntries([summary], signal);
+    return resolved[0] ?? null;
+  }
+
+  async function getEntries(
+    summaries: Array<Pick<ExerciseCatalogSummary, "id" | "page">>,
+    signal?: AbortSignal,
+  ): Promise<ExerciseCatalogEntry[]> {
+    if (!active || summaries.length === 0) return [];
+    const { manifest } = active;
+    const uniquePages = [...new Set(summaries.map((summary) => summary.page))];
+    const byId = new Map<string, ExerciseCatalogEntry>();
+    await Promise.all(uniquePages.map(async (page) => {
+      try {
+        const loaded = await loadPage(manifest, page, signal);
+        for (const entry of loaded?.items ?? []) byId.set(entry.id, entry);
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        /* A result may belong to the complete offline fallback. */
+      }
+    }));
+    const missingIds = [...new Set(
+      summaries.map((summary) => summary.id).filter((id) => !byId.has(id)),
+    )];
+    if (missingIds.length > 0) {
+      const fallback = await resolveCachedByIds(missingIds);
+      for (const [id, entry] of fallback) byId.set(id, entry);
+    }
+    return summaries
+      .map((summary) => byId.get(summary.id) ?? null)
+      .filter((entry): entry is ExerciseCatalogEntry => !!entry);
   }
 
   return {
@@ -832,6 +1019,7 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
     resolveByIds,
     resolveCachedByIds,
     getEntry,
+    getEntries,
     getState: () => state,
   };
 }

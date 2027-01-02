@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:be1604df0fb85f1ae83aca4bf0c391ac3bd61e5459dbd719f88fc5d87ae1edd0",
+  "pageVersion": "sha256:53b85e60809a9b77b6fd47ae33c2f88e42ff0872bf9c6b454a0191e76e6f91d0",
   "claims": [
     {
       "id": "claim_3cae44c38d1241898ba34e7117baf5f6",
@@ -40,15 +40,35 @@
     },
     {
       "id": "claim_221b17e72f8a424faae3a0bc17319a85",
-      "statement": "El bundle firmado se construye a partir del prompt normalizado, `runtime.json` y la configuración de firma, y rechaza herramientas requeridas que no estén anunciadas por el catálogo móvil.",
+      "statement": "El bundle se construye con el prompt normalizado, `runtime.json` y una configuración con campos exactos; la configuración vigente es `schemaVersion` 1, versión `2026.12.9`, no crítica, protocolo mínimo 1 y siete tools requeridas, que deben estar anunciadas por el catálogo móvil. El bundle comprometido refleja esos valores y `policy:bundle:check` verifica su firma y correspondencia con las fuentes.",
       "evidence": [
         {
-          "resource": "repo://policy/signing/bundle.config.json#L1-L13",
-          "version": "repo-lines-v1:sha256:8dbcf8a9c98c481b8cfc39e3bfddef4e686ecc9ecf38c35eed656cf0373f263c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://package.json#L19-L27",
+          "version": "repo-lines-v1:sha256:5a0547e82ef2e80123ae7ffcdb5a88da8f3862c42a0c92509acca104e13b565a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ3YmZiM2UxZjg5NDNlMzAxOWNlZWMwYzY5MzllYTAxMjViYWIzYzRmMjIyMmE4YTk1MzgxNTdkZjMyYzdmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI4OTRkMTU4OTc1NTU4YmY5YzdlMmVkYmRiYTM3MDVhMzM2YmEyNTFlY2MyMDcxNDk5YTNhMzcxM2M1NmJmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmI2MTc3NWZmMDM0ZmZmMzBiMDUxZjg3NTA1MjVhN2ZjNmZhZTExZTViZWQxZDU5ZmNjMDA2MTVkYWQ5YWM1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmZlMzEyNmMyNGY1ODBlNzc0OTdkYzkzZmZiMWE4YmYxZDdkNTMwNTI3MzQyMDczNmQwMzY2NTQ4ODhmZjE1ZCJ9"
         },
         {
-          "resource": "repo://scripts/policy-promotion/bundle.mjs#L55-L101",
-          "version": "repo-lines-v1:sha256:2db56564900fe557d6342f7457d4b094f847883d9413d226153af0f44e945448:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOTFhNDk5NjEzYWJkMjUyYzgyNDY1YjQyYzFiNzJmMWFmNzhlYjgxZWE3N2VhMTFiOTBjOTFiNzc5ZTE2OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZjEwZTZiNjUxZmQ0OWQ4NzA0YzJmYTg5YTc3MmM4NzlmNTZhZThlODMzMjkwZTAxYWVmZTU0OTBmYzIxY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxODg3MGE4MDQwOWY4YzRjOTk0ODA3YWY4MjU5Y2MwNGJkMGM1Y2EyZTlmMWMzYjEzZGVmMTBiMTYyNzg2ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1N2YxMGE4MjIwNmIwNjkxMWQ5ZWU4OTYxOWEzMjVhMTc1OGY0NGQzNzc1ZDc5NmQ3NWYzNmNlYTA4YmUyMmUifQ"
+          "resource": "repo://policy/signing/bundle.config.json#L1-L15",
+          "version": "repo-lines-v1:sha256:74856c1d9b5df2fda7b7e7c809a0aa5d82b91573bc8db26357990df4d34e78cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://policy/signing/current.bundle.json#L997-L1015",
+          "version": "repo-lines-v1:sha256:d29630ca551104f7c862454e3e38249c37fd7db5bfe31ccf9b7681ac7f6a1dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjgzODI3YmVjMmNhY2NjMGJmYmEyNjBmZjRjNzI0MTRhMTM5Yzg3YTI2NzQ1ZWZkMzQ2M2Q0YWZkZTRlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODFmYzQ4YjI4MDIwMzQ2MTg3YWEwN2U4ZmYwNWM2ODdkM2Y2MDUxMzYzZDcxYzM3MzViMTYxMzVmNjQ5NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiM2ZkZDU5YzYzNDEzZDQwN2NlZmJhNWI3NmQzODRlMjk2MGYwMTkzNjI0YjYxZGVjZTU3ZTZjZGY3ZmVkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://policy/signing/current.bundle.signature.json#L1-L18",
+          "version": "repo-lines-v1:sha256:4e2647f9c1af17f59a1809035d68f9f4d7baf6b799c237e25b9c8ec5ab2c09ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZmExYjkyZmYwMjYwYmQzOThiY2NlODhhMDllMGM1NTM4NTI2YjIyMjNlODgxMjNiMTYwYzY4MzczNzNhMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L119-L156",
+          "version": "repo-lines-v1:sha256:0d8bf4568485cb7954c86fcdcf859c9523c2ba17d3f316b81ed780ed9300c509:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZWEzOWNmYTMzMWEwOGM1ZTM3MjJlZjkwMDFiOGU0ODcwZjU0OTg4MzE3ZGYwOTY1ZjE1MDIxYmEwNmQ2NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxY2FlMTJkYmVkN2EyMTBhMjhhMDU4MjcyMDFlMjQzZWU1ZjQyNjA3MjgxZjlhODdhN2UwNmE0ODQ3M2VlZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MjAyOWI2NDYxOTQ0NDVmN2U0YzhmOWFkZjUzY2JlMzU5YTIxMTA0ZWMxNGIzYjZmOWU2MjU3ZjNiM2IwNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L32-L52",
+          "version": "repo-lines-v1:sha256:a4a7e7949bfd939505b353710bcb3bc658f36f02cda58b0cb2721169f60f6c01:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOTMyODRlNTcyODgyYTNjNDUwMTcwZDVlYzI2YjNlZTYyOTI4ZTk3ODJiYmUxNWQzZDhkOTgzMDg2ZGM3OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZmYzYWYyNTg0Nzc0MWI4ZDBlMjcwNWUwM2U5NzhiNTZhNzVkZDdlNTM2YzYwMzM0NmY5NDA4MjlhMjFiYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlY2FlMTcyNjU0YTMyM2NmNTQ5YmFhODhjYjkxZGFlZGFhMTdhOTZkNjhlOGU2MjcxOTEyZDNmNGFjZjg3NWIifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/bundle.mjs#L72-L101",
+          "version": "repo-lines-v1:sha256:49c358004df6bd93105d298ab6676837977c418961823d6c2879a1788f2aa83d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZDAyZDNkMWU0MmZkYWI0ZmVlNmFmMWZlZTkxODE3NjcwYjUxOWY0MDdhYjUyMWExYzg3NGMxNjY2MzkyNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyZjEwZTZiNjUxZmQ0OWQ4NzA0YzJmYTg5YTc3MmM4NzlmNTZhZThlODMzMjkwZTAxYWVmZTU0OTBmYzIxY2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MjAzMTE3NTkxNmJmYTIyNmRiNjIxMjMzYmIyYTIxZTAwODczYWJhMjhkOTc1MWQwYWY1YTZiM2Q5ZDVlYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1N2YxMGE4MjIwNmIwNjkxMWQ5ZWU4OTYxOWEzMjVhMTc1OGY0NGQzNzc1ZDc5NmQ3NWYzNmNlYTA4YmUyMmUifQ"
         }
       ]
     },
@@ -233,10 +253,62 @@
           "version": "repo-lines-v1:sha256:c1260d4c4458ab6d0f5f0ccd9fd87726c0895a7ccc46605fc330f366d36cf8e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYmQ2OTdhMDRkMjE1YzkxNzIyNGFiMWNjZTBhYTBkNjQwYjk1NzA4NTBmMjI4Mjk0MGI2ODA1Yzc4NmUyZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNDdhMzY0ZGRkMjU3MDI2YjMwOTMxOTQ2NDUxNjc5MWMyOTU2Mzc5M2ZhYmFjNGFkYWIwZGQwZjM5NTIwMjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c455451bab6f44efa636a1b00d4e77d2",
+      "statement": "La preparación de un snapshot de política para Staging o Production resuelve un deployment `gymnasia-policy` válido, comprueba el digest de los assets y verifica bundle, activación, raíces y tools; además exige evidencia sanitaria no autorizante antes de generar el prompt, runtime, paquete firmado y metadatos integrados de la build.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/policy-promotion/check-bundled-snapshot.mjs#L21-L66",
+          "version": "repo-lines-v1:sha256:023336e57f479b296e1877ff5bcc0b7366270af7c0b9bccbeea92613f1d83533:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlYWI5Y2ViOWQyNTI5MWNjOWQwZTk5NDFhOWVhOWVmNWM1MWU4NjUzODJiMDRhOGI1NmZlNmE5ODQ3OWI5YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZGJhODA1MzVkMWVlOWRmYTNlN2NjYmU3MjM1Mjk5ODlkMzJjMDM0Y2Y4NDI3YzdkYzVmNDYwYTRiMmI1YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NzAyZjFhNDU1MTA0M2RjNTM1OTRiNDhjMGQwMjEwZjU0YzI5YmQxMDBkZTg2ZTM5NmJiNjMxYTUwMjE1M2EifQ"
+        },
+        {
+          "resource": "repo://scripts/policy-promotion/prepare-policy-snapshot.mjs#L156-L241",
+          "version": "repo-lines-v1:sha256:d42b85c00a5571b95eabe282319e80ebb05fc32d23751b6cd6f2a4744781f2f2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNjY5Zjc5NmEyZmQ5YjAyNDIwYmZjMzQxNmZiYzRjNTU1YTE2NGM4ZjAyNmJjZTQ5Y2YxMzBiNDNlNDljZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzlkYjBmNDk5NzNmNDY2YzU3ODJkZjlhYjQ2MDE2OGMxZDA2MTM0MTMwNDhkOWI2Yzk0MTdiMDFmMWI4ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNGZmZjc5YjdkYjVmYmFhZTVlM2RlZDdkOGQ4OTkxOGE0NTI5MTg2MjhhYmRhMDEyOTg3M2MzODg0NmY1OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NWYxNzU0MDM1MDE1OWJiMDVhMWIwNjYwNjNiNjhiYWNjNzE5YzIxZjliMWY4NDkxYmYyODUyNjYyYmU1ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c36bae9cdc254dd3abe1ee961cd4aff6",
+      "statement": "El cliente solo considera deployments cuyo payload tiene un esquema y URLs de release exactos y cuyo estado es `success`; cachea durante cinco minutos tanto una resolución válida como un error antes de volver a consultar el canal.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L127-L180",
+          "version": "repo-lines-v1:sha256:be39ebccded0a75d9b70770c3a4af5d430d63fc8cd4b13a55141d573afa0ea1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMzliYzY3MTNjYmU0YzRiZmFiZmI2YzcxODEzMGY2YzliMzJlOTc2MzkxNzY2OTlhYWU0YjNjYzZkNjhmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MzhlMjhmNjRkYjQwYzJkNTFlNzJmMmYzZDdiOTJmMTFiMWI0OWNlYTRiMDFkMTIyNjU2YmRhMWI2OWEzY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0ZThmMmY2OThkNzhmZjk5M2ExMGQzZTU1OWEwMDFkM2I1NzNkNDNkN2JjMjgwNmY2MTczZmM2NmFiODJhMmEifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L46-L107",
+          "version": "repo-lines-v1:sha256:b3d22cf59245a729159bec93d7f3202898560fd0c1f2153fdba554c964805f00:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwN2UxYjdlN2FmM2EzMDJlYzE3ODcxZjIyNzZlNDBmMGNhYmFlOWNmZDg4NDBlNzUwMmUwZGQxODc4YmZlZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGY1NTZlZDhmYTY4OGIyNTRhMjNhZGZmODk0ODM3YzE3MGVkOWU1M2NjZjFlYjYxY2Y1NDQ5ZTdmMjMxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MDkxYTg0NjEzNjZlZmNhZjdhMTZhZmM2MjBiMDIyYTU3MDg3MjYxNTNiMmRhOWFhNmQxZWIxYWZiYzc3OTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d0ac65d8b1541f38514a3e78d1f8450",
+      "statement": "La selección móvil verifica siempre el snapshot firmado integrado, conserva copias activa, anterior y pendiente por entorno/canal, rechaza activaciones remotas que reduzcan la secuencia o reutilicen la secuencia con otra activación, y solo activa inmediatamente una actualización en una conversación nueva o, durante un turno, si es crítica o rollback.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/signedPolicyRuntime.ts",
+          "version": "repo-file-v1:sha256:8a9426d2e6af02fa43c93dd65c5410cb7a41d63ac2b371c98cc5beb8624b0869"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/signedPolicySelection.ts",
+          "version": "repo-file-v1:sha256:8f78f186125df1d43990809f4e5214b5d978a071c1a11af7bc315e045af39d52"
+        }
+      ]
+    },
+    {
+      "id": "claim_78e21e42612943f0b9c9bc36bdc8b7c6",
+      "statement": "En Web, después de validar el `sourceCommit` del puntero de deployment, el cliente descarga los assets de política desde `raw.githubusercontent.com` en `policy/signing/current.*` de ese commit en vez de usar las URLs de Release, para evitar la limitación CORS de GitHub Releases.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/policyDeployment.ts#L58-L78",
+          "version": "repo-lines-v1:sha256:cf3b39d9bc982219f4e4d9266e5be5ae4aa76e4ad222ea1a2db309f61a93eae7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1YWJmY2Y2Njc0MThhYjUzZGQ3OTNiNzcxY2VjZDg0NThiZWMxYWU4MDNlNWY5YzVjOTRiNjY1N2FhZTJlMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxZjY4N2QyMjNmNGYzN2UxMDcwZmY4ZjU1NGEwOWY4ODFkM2VhNWE4NmNiMGRhMGIxMDQxNmUyMDM0Y2Q0NzgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-07T21:06:02.321Z"
+    "at": "2026-12-22T15:22:35.484Z"
   }
 }

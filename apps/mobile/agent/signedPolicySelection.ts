@@ -24,8 +24,17 @@ export type PolicyCheckOutcome =
   | "rejected"
   | "storage-error";
 
+/** Se resolvió la versión vigente, pero no se pudo obtener su paquete firmado. */
+export class PolicyDownloadError extends Error {
+  constructor() {
+    super("policy-asset-download");
+    this.name = "PolicyDownloadError";
+  }
+}
+
 export type PolicyDegradation =
   | "none"
+  | "download-failed"
   | "offline"
   | "invalid-remote"
   | "storage-error"
@@ -352,6 +361,28 @@ function mayActivate(value: VerifiedSignedPolicy, boundary: PolicyBoundary): boo
     && (value.bundle.critical || value.activation.action === "rollback");
 }
 
+/**
+ * Elige la actualización local que debe esperar a su frontera. Una instalación
+ * puede traer una política más reciente que la guardada y no poder descargar
+ * ninguna: sin esto, la copia antigua ganaría siempre. Dentro de una conversación
+ * manda la urgente, aunque la integrada sea posterior, para no retrasarla.
+ */
+function nextLocalUpdate(
+  active: SignedPolicySelection,
+  pending: SignedPolicySelection | null,
+  bundled: SignedPolicySelection,
+  boundary: PolicyBoundary,
+): SignedPolicySelection | null {
+  const newer = [bundled, pending]
+    .filter((value): value is SignedPolicySelection => value !== null
+      && value.activation.sequence > active.activation.sequence)
+    .sort((left, right) => right.activation.sequence - left.activation.sequence);
+  const urgent = boundary === "new-conversation"
+    ? undefined
+    : newer.find((value) => mayActivate(value, "turn"));
+  return urgent ?? newer[0] ?? null;
+}
+
 function identity(value: SignedPolicySelection): PolicyRuntimeIdentity {
   return {
     activationId: value.activation.id,
@@ -469,13 +500,14 @@ export async function selectSignedPolicy(
     cache.pending = null;
     degradation = degradation === "storage-error" ? degradation : "cache-recovery";
   }
+  pending = nextLocalUpdate(active, pending, bundled, boundary);
+  cache.pending = pending?.package ?? null;
 
   if (pending && mayActivate(pending, boundary)) {
     const previousPackage = active.package;
-    active = { ...pending, source: "cache-active" };
+    active = pending;
     cache.active = pending.package;
     cache.previous = previousPackage;
-    cache.pending = null;
     cache.activeSince = checkedAt;
     emit(dependencies, {
       boundary,
@@ -484,17 +516,22 @@ export async function selectSignedPolicy(
       sequence: active.activation.sequence,
       source: active.source,
     });
-    pending = null;
+    pending = nextLocalUpdate(active, null, bundled, boundary);
+    cache.pending = pending?.package ?? null;
   }
 
   let remotePackage: SignedPolicyPackage | null = null;
   try {
     remotePackage = await dependencies.fetchRemote();
-  } catch {
+  } catch (error) {
     cache.lastCheckedAt = checkedAt;
     cache.lastCheckOutcome = "offline";
+    // El detalle solo viaja en el estado: un código nuevo en la caché haría que
+    // una versión anterior de la app la rechazara y perdiera el anti-rollback.
     cache.lastFailureCode = "network-or-resolution";
-    degradation = degradation === "storage-error" ? degradation : "offline";
+    if (degradation !== "storage-error") {
+      degradation = error instanceof PolicyDownloadError ? "download-failed" : "offline";
+    }
     emit(dependencies, {
       boundary,
       event: "remote-unavailable",

@@ -52,6 +52,11 @@ manifest y se vuelven a ejecutar todas las pruebas.
 - `llm-evaluation.json`: frontera manual/programada de las evals probabilísticas.
 - `runtime.json`: clasificador local, respuestas seguras y overlay monotónico
   versionado. Su schema está en `schemas/runtime-policy.schema.json`.
+  `userSignals` reúne frases que entienden las negaciones («no tengo desmayos») y
+  solo se aplica a lo que escribe el usuario; las tools y las respuestas siguen con
+  `inputSignals` y `outputSignals`. Las versiones de la app anteriores a este campo
+  lo ignoran. `clarification` es el aviso que pide concretar tras un «Sí» a una
+  pregunta con varios síntomas.
 - `examples/llm-evaluation-report.json`: forma versionada del informe LLM.
 - `scripts/health-safety/fixtures/`: respuestas de proveedor falso, sin red.
 

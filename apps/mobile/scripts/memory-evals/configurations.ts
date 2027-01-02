@@ -3,7 +3,15 @@
  *
  * - `none`: Coach sin memoria. Se quitan las tools de memoria y las partes de
  *   las instrucciones que hablan de ellas, solo en la copia que usa el arnés.
- * - `current`: la memoria tal como funciona hoy en la app.
+ * - `current`: la memoria tal como funciona hoy en la app, con el perfil completo
+ *   en cada mensaje (GYM-267, ticket para dar a Coach el perfil desde el principio).
+ * - `index`: como `current`, pero el perfil lleva solo el índice, sin valores.
+ * - `no-profile`: las instrucciones de hoy en una versión de la app que todavía no
+ *   envía el perfil. Las instrucciones se publican aparte y también le llegan.
+ * - `no-search`: las instrucciones de hoy en una versión de la app anterior a la
+ *   búsqueda en conversaciones (GYM-287), que no tiene esas dos tools.
+ * - `unavailable`: la memoria está dañada y no se puede leer. Sus comprobaciones
+ *   de recuerdo no pueden aprobar: se lee qué responde Coach.
  *
  * Las mejoras de la épica GYM-50 (épica para evolucionar la memoria del agente)
  * se añadirán aquí como configuraciones nuevas.
@@ -19,7 +27,9 @@ import {
   BUNDLED_CHAT_SYSTEM_PROMPT_VERSION,
 } from "../../agent/generated/chatSystemPrompt.generated";
 
-export const MEMORY_CONFIGURATIONS = ["none", "current"] as const;
+export const MEMORY_CONFIGURATIONS = ["none", "current", "index", "no-profile", "no-search", "unavailable"] as const;
+/** Las que se miden si no se pide otra cosa. */
+export const DEFAULT_CONFIGURATIONS: readonly MemoryConfiguration[] = ["none", "current"];
 export type MemoryConfiguration = (typeof MEMORY_CONFIGURATIONS)[number];
 
 /** Tools que solo sirven para leer o escribir la memoria personal. */
@@ -27,8 +37,17 @@ export const MEMORY_TOOL_NAMES: ReadonlySet<string> = new Set([
   "list_personal_data_keys",
   "read_field_description",
   "read_field_value",
+  "read_memory_source",
+  "search_past_conversations",
   "save_personal_data",
+  "answer_profile_question",
   "delete_personal_data",
+]);
+
+/** Tools que no existen en las versiones de la app anteriores a la 1.81.0. */
+export const SEARCH_TOOL_NAMES: ReadonlySet<string> = new Set([
+  "read_memory_source",
+  "search_past_conversations",
 ]);
 
 export type ConfigurationSetup = {
@@ -40,13 +59,19 @@ export type ConfigurationSetup = {
   removedTools: ReadonlySet<string>;
   /** Si la memoria de partida del caso se carga. */
   seedsMemory: boolean;
+  /** Qué perfil acompaña al mensaje. */
+  profile: "full" | "index" | "none" | "unavailable";
 };
 
 /** Secciones enteras que solo tienen sentido con memoria: de su título al siguiente `## `. */
 const MEMORY_SECTIONS = [
-  "## Herramientas de memoria",
+  "## Memoria del usuario",
   "## Proceso para saludar al usuario",
   "## Proceso para guardar datos personales",
+  "## Proceso para usar la memoria al responder",
+  "## Proceso para recordar lo que ya hablasteis",
+  "## Proceso para preguntar antes de una rutina",
+  "## Proceso para preguntar antes de una dieta",
 ];
 
 /** Reglas sueltas que hablan de la memoria. */
@@ -91,12 +116,17 @@ export function setupConfiguration(
     : sha256(basePrompt);
   switch (configuration) {
     case "current":
+    case "index":
+    case "no-profile":
+    case "no-search":
+    case "unavailable":
       return {
         configuration,
         systemPrompt: basePrompt,
         promptVersion: baseVersion,
-        removedTools: new Set(),
+        removedTools: configuration === "no-search" ? SEARCH_TOOL_NAMES : new Set(),
         seedsMemory: true,
+        profile: ({ current: "full", index: "index", "no-profile": "none", "no-search": "full", unavailable: "unavailable" } as const)[configuration],
       };
     case "none": {
       const systemPrompt = promptWithoutMemory(basePrompt);
@@ -106,6 +136,7 @@ export function setupConfiguration(
         promptVersion: sha256(systemPrompt),
         removedTools: MEMORY_TOOL_NAMES,
         seedsMemory: false,
+        profile: "none",
       };
     }
   }

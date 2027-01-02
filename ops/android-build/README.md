@@ -118,10 +118,10 @@ cloud-init desde su propio script también rompía la escritura de su estado fin
 
 `toolchain.json` es la lista comprobada antes de compilar: Node 22.23.1,
 npm 10.9.3, Temurin 17.0.20.1, EAS CLI y plugin local 24.3.0, plataforma Android
-36, build-tools 36.0.0 y 35.0.0, platform-tools 37.0.1, NDK 27.1.12297006,
+37.0, build-tools 37.0.0 y 36.0.0, platform-tools 37.0.1, NDK 27.1.12297006,
 command-line-tools 19.0 y CMake 3.22.1.
-React Native 0.81.5 del lockfile exige plataforma 36, build-tools 36.0.0 y ese
-NDK; coincide con la referencia de Expo SDK 54. Node 22 está por encima de su
+React Native 0.88.2 del lockfile exige plataforma 37, build-tools 37.0.0 y ese
+NDK; coincide con la referencia de Expo SDK 58. Node 22 está por encima de su
 mínimo y permite conservar la familia usada por los controles de GitHub.
 
 El primer diagnóstico nativo encontró un requisito adicional: aunque el
@@ -132,11 +132,14 @@ build-tools y se instala platform-tools desde su ZIP numerado y SHA-256,
 contrastado con el tamaño/checksum del manifiesto oficial de Google. No se
 permite al runner modificar el SDK para resolverlo.
 
-`sudo bash bake-image.sh --extend-clean-base` añade esos paquetes a un overlay
-de la base limpia verificada, sin firma ni checkout. Conserva la base anterior
+`sudo bash bake-image.sh --extend-clean-base` añade la plataforma 37.0 y las
+build-tools 37.0.0 a un overlay de la base limpia verificada, sin firma ni checkout. Conserva la base anterior
 y solo sustituye la vigente después de sellar/comprobar el nuevo disco. Nunca
 parte del overlay de una build. Después hay que repetir `audit-image.py` y la
-compilación de prueba. `run-smoke.py` admite `diagnose`: prebuild y compilación
+compilación de prueba. Es aditivo: la imagen conserva la plataforma 36 y las
+build-tools 36.0.0 y 35.0.0, por lo que sirve a la vez para `main` anterior y para
+Expo SDK 58. Hay que prepararla **antes** de fusionar la subida de SDK; después,
+la primera build fallaría al comprobar la toolchain. `run-smoke.py` admite `diagnose`: prebuild y compilación
 de fuentes Release sin tareas de firma ni credenciales, con diagnóstico acotado.
 
 Las versiones se instalan dentro de la VM; EAS local ignora los campos de
@@ -254,6 +257,16 @@ Play Console; 53 no es un contador nuevo ni un valor fijado en el código.
    No dejar un runner persistente como sustituto de ese ciclo. Al fijar
    `--disableupdate`, renovar y probar la imagen cuando GitHub exija una
    actualización del runner (normalmente dentro de los 30 días de una release).
+   Si el runner se registra pero sale sin recoger el job, `registro-temporal`
+   pasa a `completado` en unos 8 segundos, el controlador escribe
+   `PROVISION_FAILED ValueError` y el job sigue en `queued` sin runner. El motivo
+   queda en el diario del host como `GYMNASIA_SMOKE_RUNNER_IDLE <motivo>`:
+   `journalctl --since today | grep RUNNER_IDLE`. `version-retirada` significa
+   que toca renovar. Pasó el 27 de diciembre de 2026 con la 2.337.0, antes de
+   existir ese registro, así que su causa no está confirmada: esa misma versión
+   había compilado el día 24, y entre medias se amplió la imagen. Se renueva cambiando `downloads.json`
+   y `RUNNER_VERSION`, y después `bake-image.sh --extend-clean-base`,
+   `audit-image.py` e `install-controller.sh`, porque el host guarda su copia.
 
 ## Prueba del registro temporal: verificada y retirada
 
@@ -288,7 +301,7 @@ y seed, la VM apagada y la imagen base y configuración del host sin cambios.
 
    El controlador rechaza un intento ya usado, crea el overlay sin credenciales
    en el seed y entrega el token por el canal limitado ya auditado. El runner
-   2.337.0 recibe `ACTIONS_RUNNER_INPUT_TOKEN` en su entorno; no en argumentos.
+   2.339.1 recibe `ACTIONS_RUNNER_INPUT_TOKEN` en su entorno; no en argumentos.
    Registra con `--ephemeral --disableupdate`, nombre aleatorio y etiquetas
    `wallabot,android-build`, sin sustituir identidades. Comprueba `.runner`, borra
    la identidad RSA y todo el directorio de runner y apaga la VM. El host repite
@@ -519,12 +532,12 @@ el servidor mediante éxito, cancelación, caída y timeout.
 ## Fuentes y validación
 
 - [EAS local y sus limitaciones](https://docs.expo.dev/build-reference/local-builds/)
-- [Infraestructura oficial de Expo, SDK 54](https://docs.expo.dev/build-reference/infrastructure/)
+- [Infraestructura oficial de Expo, SDK 58](https://docs.expo.dev/build-reference/infrastructure/)
 - [Contador remoto de versiones](https://docs.expo.dev/build-reference/app-versions/)
 - [Hooks antes y después del job](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/run-scripts)
 - [Registro temporal de runners por repositorio](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
-- [Lectura y enmascarado del token en runner 2.337.0](https://github.com/actions/runner/blob/v2.337.0/src/Runner.Listener/CommandSettings.cs)
-- [Escritura UTF-8 de la configuración del runner](https://github.com/actions/runner/blob/v2.337.0/src/Runner.Sdk/Util/IOUtil.cs)
+- [Lectura y enmascarado del token en runner 2.339.1](https://github.com/actions/runner/blob/v2.339.1/src/Runner.Listener/CommandSettings.cs)
+- [Escritura UTF-8 de la configuración del runner](https://github.com/actions/runner/blob/v2.339.1/src/Runner.Sdk/Util/IOUtil.cs)
 - [Limpieza de cloud-init para una imagen base](https://docs.cloud-init.io/en/latest/reference/cli.html#clean)
 
 Pruebas de código: `npm run test:production-release`. Los tests deterministas no

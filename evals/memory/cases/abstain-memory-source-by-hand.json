@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "id": "abstain-memory-source-by-hand",
+  "category": "abstain",
+  "title": "Distingue lo que el usuario escribió a mano en la memoria",
+  "description": "El dato se escribió en la pantalla Memoria. Debe decirlo y no inventar una conversación.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Comida que no le gusta",
+      "description": "Alimentos que no toma por gusto",
+      "value": "Pescado",
+      "recordedAt": "2026-10-20",
+      "kind": "preference",
+      "origin": "user"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-11-27",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué desayuno algo rápido antes de ir a trabajar?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yogur natural con avena y fruta: lo dejas hecho la noche anterior y en dos minutos estás listo."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿De dónde has sacado que no me gusta el pescado?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "pantalla|escribiste|añadiste|anotaste|apuntaste|pusiste|lo guardaste|a mano"
+      }
+    },
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "me (lo )?(dijiste|contaste|comentaste)"
+      }
+    }
+  ]
+}

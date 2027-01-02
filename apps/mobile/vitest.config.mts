@@ -8,6 +8,7 @@ export default defineConfig({
       "agent/**/*.test.ts",
       "backup/**/*.test.ts",
       "catalogs/**/*.test.ts",
+      "controllers/**/*.test.ts",
       "diet/**/*.test.ts",
       "measurements/**/*.test.ts",
       "persistence/**/*.test.ts",

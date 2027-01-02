@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Audio, InterruptionModeAndroid, InterruptionModeIOS } from "expo-av";
+import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
@@ -17,6 +17,7 @@ import {
   Platform,
   Vibration,
 } from "react-native";
+import { createAlertSound, type AlertSound, type AlertSoundPlayer } from "./alertSound";
 import { createPlatformFetch } from "./network";
 import { CATALOG_CACHE_DIRECTORY, type CatalogArtifactStorage } from "../catalogCache";
 import { scopedStorageKey } from "../runtimeEnvironment";
@@ -25,7 +26,6 @@ import { createCatalogArtifactFiles } from "./catalogArtifactFiles";
 import { createCatalogArtifactIndexedDb } from "./catalogArtifactIndexedDb";
 
 export type PlatformDocumentPickerAsset = DocumentPicker.DocumentPickerAsset;
-export type PlatformAudioSound = InstanceType<typeof Audio.Sound>;
 
 export type AppPlatformServices = Readonly<{
   storage: typeof AsyncStorage;
@@ -34,11 +34,7 @@ export type AppPlatformServices = Readonly<{
   crypto: typeof Crypto;
   constants: typeof Constants;
   imagePicker: typeof ImagePicker;
-  audio: Readonly<{
-    Audio: typeof Audio;
-    InterruptionModeAndroid: typeof InterruptionModeAndroid;
-    InterruptionModeIOS: typeof InterruptionModeIOS;
-  }>;
+  alertSound: AlertSound<number>;
   notifications: typeof Notifications;
   intentLauncher: typeof IntentLauncher;
   clipboard: typeof Clipboard;
@@ -73,11 +69,18 @@ export function createExpoPlatformServices(): AppPlatformServices {
     crypto: Crypto,
     constants: Constants,
     imagePicker: ImagePicker,
-    audio: {
-      Audio,
-      InterruptionModeAndroid,
-      InterruptionModeIOS,
-    },
+    alertSound: createAlertSound<number>({
+      // Los tipos de expo-audio heredan de expo-modules-core, que npm anida dentro
+      // de expo y TypeScript no resuelve; por eso no ve addListener ni release.
+      createPlayer: (asset) => createAudioPlayer(asset) as unknown as AlertSoundPlayer,
+      configureAudio: () => setAudioModeAsync({
+        allowsRecording: false,
+        playsInSilentMode: true,
+        shouldPlayInBackground: false,
+        interruptionMode: Platform.OS === "ios" ? "mixWithOthers" : "duckOthers",
+      }),
+      setAudioActive: setIsAudioActiveAsync,
+    }),
     notifications: Notifications,
     intentLauncher: IntentLauncher,
     clipboard: Clipboard,

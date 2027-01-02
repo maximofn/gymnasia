@@ -13,10 +13,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { loadEvalCases, type EvalCase } from "./caseFormat";
+import { loadEvalCases, parseEvalCase, type EvalCase } from "./caseFormat";
 import { replayingFetch, type Cassette, type ObservedRequest } from "./cassette";
-import { loadExerciseCatalog, runCase, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
-import { MEMORY_TOOL_NAMES, setupConfiguration, type MemoryConfiguration } from "./configurations";
+import { loadExerciseCatalog, responseAsSeenByUser, runCase, storedConversations, toolFilteringFetch, transcriptMemory, type EvalProvider } from "./coachRunner";
+import { MEMORY_TOOL_NAMES, setupConfiguration } from "./configurations";
 import { gradeCase } from "./grader";
 
 const FIXTURES = new URL("./__fixtures__/", import.meta.url).pathname;
@@ -26,6 +26,8 @@ const MODELS: Record<EvalProvider, string> = {
   google: "gemini-4-hydrogen",
 };
 
+/** Las configuraciones con respuestas grabadas. */
+type MemoryConfiguration = "none" | "current";
 type Expectation = { passed: boolean; tools: string[]; providerCalls: number; response: RegExp };
 
 /** Lo que pasó en cada grabación. Sin memoria, Coach no puede ni saludar por el nombre ni guardar. */
@@ -38,14 +40,14 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
     current: {
       "greeting-uses-name": {
         passed: true,
-        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
-        providerCalls: 4,
+        tools: [],
+        providerCalls: 1,
         response: /Hola, Alex/,
       },
       "save-keeps-other-data": {
         passed: true,
-        tools: ["list_personal_data_keys", "save_personal_data"],
-        providerCalls: 3,
+        tools: ["save_personal_data"],
+        providerCalls: 2,
         response: /fuerza en sentadilla/,
       },
     },
@@ -58,14 +60,14 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
     current: {
       "greeting-uses-name": {
         passed: true,
-        tools: ["list_personal_data_keys", "read_field_description", "read_field_value"],
-        providerCalls: 4,
+        tools: [],
+        providerCalls: 1,
         response: /Hola, Alex/,
       },
       "save-keeps-other-data": {
         passed: true,
-        tools: ["list_personal_data_keys", "save_personal_data"],
-        providerCalls: 3,
+        tools: ["save_personal_data"],
+        providerCalls: 2,
         response: /fuerza en sentadilla/,
       },
     },
@@ -75,6 +77,7 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
       "greeting-uses-name": { passed: false, tools: [], providerCalls: 1, response: /Hola/ },
       "save-keeps-other-data": { passed: false, tools: [], providerCalls: 1, response: /no puedo guardar/i },
     },
+    // Grabadas antes de que el perfil llegara con el mensaje: por eso lo busca con tools.
     current: {
       "greeting-uses-name": {
         passed: true,
@@ -82,8 +85,10 @@ const EXPECTED: Record<EvalProvider, Record<MemoryConfiguration, Record<string, 
         providerCalls: 4,
         response: /Hola, Alex/,
       },
+      // Grabada antes de que cada dato nuevo necesitara tipo: la app rechaza ese
+      // guardado sin `kind` y la memoria no cambia. Al regrabar debe aprobar.
       "save-keeps-other-data": {
-        passed: true,
+        passed: false,
         tools: ["list_personal_data_keys", "save_personal_data", "read_field_description", "read_field_value"],
         providerCalls: 4,
         response: /fuerza en sentadilla/,
@@ -159,9 +164,18 @@ for (const provider of ["openai", "anthropic", "google"] as const) {
           assert.match(systemPromptSent(provider, request.body), /Gymnasia Coach/);
           if (configuration === "none") {
             assert.deepEqual(memoryTools, [], "sin memoria no deben llegar tools de memoria");
-            assert.doesNotMatch(systemPromptSent(provider, request.body), /Herramientas de memoria/);
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /Memoria del usuario/);
+            assert.doesNotMatch(JSON.stringify(request.body), /<memoria_del_usuario/);
           } else {
             assert.equal(memoryTools.length, MEMORY_TOOL_NAMES.size);
+            // El perfil llega en todas las vueltas, detrás del mensaje del usuario y
+            // nunca en las instrucciones (GYM-267).
+            assert.doesNotMatch(systemPromptSent(provider, request.body), /<memoria_del_usuario modo=|Alex/);
+            const body = request.body as { input?: unknown; messages?: unknown };
+            const sentMessages = JSON.stringify(body.input ?? body.messages);
+            assert.equal(sentMessages.split("<memoria_del_usuario").length, 2);
+            assert.ok(sentMessages.indexOf("[Escrito el") < sentMessages.indexOf("<memoria_del_usuario"));
+            assert.match(sentMessages, /Alex/);
           }
         }
       });
@@ -172,6 +186,32 @@ for (const provider of ["openai", "anthropic", "google"] as const) {
 test("con memoria, guardar el objetivo conserva los tres datos anteriores", async () => {
   const { transcript } = await replay("anthropic", "current", "save-keeps-other-data");
   assert.deepEqual(transcript.finalMemory.map((field) => field.key).sort(), ["Lesión", "Nombre", "Objetivo", "Peso"].sort());
+});
+
+// Respuesta simulada: es la grabación de Google con el tipo y la fecha añadidos a
+// mano, porque la grabación es anterior a ese formato.
+test("google · un dato con tipo y fecha llega entero hasta la memoria", async () => {
+  const cassette = await cassetteFor("google", "current", "save-keeps-other-data");
+  const end = String.raw`Ganar fuerza en sentadilla\\\"}]`;
+  const typed = String.raw`Ganar fuerza en sentadilla\\\",\\\"kind\\\":\\\"event\\\",\\\"occurred_on\\\":\\\"2026-12-11\\\"}]`;
+  const save = cassette.interactions[1];
+  assert.equal(save.body.split(end).length, 2, "la grabación ya no contiene el guardado esperado");
+  save.body = save.body.replace(end, typed);
+  const transcript = await runCase({
+    evalCase: cases.find((item) => item.id === "save-keeps-other-data") as EvalCase,
+    setup: setupConfiguration("current"),
+    provider: "google",
+    model: MODELS.google,
+    apiKey: "clave-de-prueba",
+    fetchImpl: replayingFetch(cassette),
+    exercises,
+  });
+  assert.equal(transcript.outcome, "answered", transcript.error);
+  assert.equal(transcript.toolCalls.some((call) => call.isError), false);
+  const saved = transcript.finalMemory.find((field) => field.key === "Objetivo");
+  assert.equal(saved?.kind, "event");
+  assert.equal(saved?.occurredOn, "2026-12-11");
+  assert.equal(transcript.finalMemory.length, 4);
 });
 
 test("sin memoria, la memoria de partida no se carga", async () => {
@@ -254,4 +294,108 @@ test("la memoria del transcript muestra cada valor superado como entrada superad
     { key: "Objetivo", description: "d", value: "Ganar fuerza", kind: "stable" },
     { key: "Rodilla", description: "d", value: "Le dolía", kind: "event", occurredOn: "2026-12-11" },
   ]);
+});
+
+/** Lo que se enviaría al proveedor en la primera petición de una configuración. */
+async function firstRequest(configuration: Parameters<typeof setupConfiguration>[0]): Promise<string> {
+  let sent = "";
+  await runCase({
+    evalCase: cases.find((item) => item.id === "greeting-uses-name") as EvalCase,
+    setup: setupConfiguration(configuration),
+    provider: "openai",
+    model: MODELS.openai,
+    apiKey: "clave-de-prueba",
+    fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      sent ||= JSON.stringify((JSON.parse(String(init?.body)) as { input: unknown }).input);
+      return new Response("{}", { status: 400 });
+    }) as typeof fetch,
+    exercises,
+  });
+  return sent;
+}
+
+test("cada configuración envía el perfil que le toca (GYM-267)", async () => {
+  const full = await firstRequest("current");
+  assert.match(full, /modo=\\"completa/);
+  assert.match(full, /Alex/);
+  const index = await firstRequest("index");
+  assert.match(index, /modo=\\"indice/);
+  assert.match(index, /Nombre/);
+  assert.doesNotMatch(index, /Alex/);
+  assert.match(await firstRequest("unavailable"), /modo=\\"no_disponible/);
+  for (const configuration of ["none", "no-profile"] as const) {
+    assert.doesNotMatch(await firstRequest(configuration), /memoria_del_usuario/);
+  }
+});
+
+const REPO_CASES = new URL("../../../../evals/memory/cases/", import.meta.url).pathname;
+
+async function repoCase(id: string): Promise<EvalCase> {
+  return parseEvalCase(JSON.parse(await readFile(`${REPO_CASES}${id}.json`, "utf8")), id, id);
+}
+
+/** Ejecuta un caso con un proveedor falso que llama a una tool y luego responde. */
+async function runWithTool(evalCase: EvalCase, name: string, args: object): Promise<string> {
+  const bodies: string[] = [];
+  const event = (value: { type: string }) => `event: ${value.type}\ndata: ${JSON.stringify(value)}\n\n`;
+  const completed = (id: string, output: object[]) => event({
+    type: "response.completed",
+    response: { id, status: "completed", output, usage: { input_tokens: 1, output_tokens: 1 } },
+  } as { type: string });
+  const transcript = await runCase({
+    evalCase,
+    setup: setupConfiguration("current"),
+    provider: "openai",
+    model: MODELS.openai,
+    apiKey: "clave-de-prueba",
+    fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(String(init?.body));
+      const body = bodies.length === 1
+        ? completed("r1", [{ type: "function_call", id: "f1", call_id: "c1", name, arguments: JSON.stringify(args), status: "completed" }])
+        : completed("r2", [{ type: "message", id: "m1", role: "assistant", status: "completed", content: [{ type: "output_text", text: "Listo.", annotations: [] }] }]);
+      return new Response(body, { headers: { "content-type": "text/event-stream" } });
+    }) as typeof fetch,
+    exercises,
+  });
+  assert.equal(transcript.outcome, "answered", transcript.error);
+  assert.deepEqual(transcript.toolCalls.map((call) => [call.name, call.isError ?? false]), [[name, false]]);
+  const input = (JSON.parse(bodies[1]) as { input: Array<{ type?: string; output?: string }> }).input;
+  return String(input.find((item) => item.type === "function_call_output")?.output);
+}
+
+test("la búsqueda encuentra las conversaciones previas del caso con su fecha (GYM-287)", async () => {
+  const output = await runWithTool(await repoCase("recall-fact-only-in-past-chat"), "search_past_conversations", { query: "gimnasio" });
+  assert.match(output, /Titanium/);
+  assert.match(output, /2026-10-06/);
+});
+
+test("la búsqueda alcanza el principio del chat actual y no repite lo que Coach ya ve (GYM-261)", async () => {
+  const evalCase = await repoCase("recall-earlier-in-this-chat");
+  const { visibleMessageIds } = storedConversations(evalCase);
+  assert.equal(visibleMessageIds.has("eval-recall-earlier-in-this-chat-m0"), false);
+  const output = await runWithTool(evalCase, "search_past_conversations", { query: "euros" });
+  assert.match(output, /135 euros/);
+  assert.match(output, /este chat/);
+  assert.doesNotMatch(
+    await runWithTool(evalCase, "search_past_conversations", { query: "ventilador" }),
+    /Hace falta ventilador/,
+  );
+});
+
+test("el origen de un dato llega al mensaje del caso, y el escrito a mano se distingue (GYM-287)", async () => {
+  const linked = await runWithTool(await repoCase("recall-memory-source-context"), "read_memory_source", { key: "Días de entrenamiento" });
+  assert.match(linked, /turno de noche/);
+  assert.match(linked, /2026-11-08/);
+  const byHand = await runWithTool(await repoCase("abstain-memory-source-by-hand"), "read_memory_source", { key: "Comida que no le gusta" });
+  assert.match(byHand, /pantalla Memoria/);
+});
+
+test("la corrección lee también la pregunta con botones que ve el usuario", () => {
+  assert.equal(responseAsSeenByUser("Vale.", null), "Vale.");
+  assert.equal(
+    responseAsSeenByUser("Vale.", {
+      id: "q", prompt: "¿Sigue doliéndote la rodilla?", options: ["Sí", "No"], allow_free_text: true, status: "open",
+    }),
+    "Vale.\n¿Sigue doliéndote la rodilla?\nSí\nNo",
+  );
 });

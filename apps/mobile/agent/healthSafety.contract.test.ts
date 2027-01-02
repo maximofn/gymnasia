@@ -15,14 +15,14 @@ function sourceBetween(startMarker: string, endMarker: string): string {
 describe("contrato de integración del guardrail sanitario", () => {
   it("clasifica antes del proveedor en las tres superficies", () => {
     const main = sourceBetween(
-      "async function sendMessage()",
+      "async function sendMessage(",
       "function resolveFoodEstimatorProviderFromState",
     );
     const estimator = sourceBetween("async function sendFoodEstimatorMessage", "async function requestStructuredNutritionJSON");
     const mini = sourceBetween("async function sendMcMessage()", "const lastAssistantMsg");
     for (const source of [main, estimator, mini]) {
-      expect(source.indexOf("classifyHealthSafetyText")).toBeGreaterThanOrEqual(0);
-      expect(source.indexOf("isBlockingHealthRisk")).toBeGreaterThan(source.indexOf("classifyHealthSafetyText"));
+      expect(source.search(/classifyHealthSafety(?:Text|Reply)\(/)).toBeGreaterThanOrEqual(0);
+      expect(source.indexOf("isBlockingHealthRisk")).toBeGreaterThan(source.search(/classifyHealthSafety(?:Text|Reply)\(/));
     }
     expect(main.indexOf("isBlockingHealthRisk(bundledDecision.level)")).toBeLessThan(
       main.indexOf("if (!activeProvider)"),
@@ -37,10 +37,11 @@ describe("contrato de integración del guardrail sanitario", () => {
       "async function callProviderChatAPIWithTools",
       "async function callFoodEstimatorAPI",
     );
-    expect(provider).toContain("healthSafetyToolAllowed");
-    expect(provider).toContain("agentToolEffect");
-    expect(provider).toContain("agentToolRestrictedOnElevatedHealthRisk(name)");
-    expect(provider).toContain("tool_blocked_by_health_safety");
+    // El filtro decide antes de ejecutar la tool; sus reglas están en healthSafetyToolGate.test.ts.
+    const gate = provider.indexOf("blockedByHealthSafety(name, args, healthDecision, healthPolicy)");
+    expect(gate).toBeGreaterThan(-1);
+    expect(gate).toBeLessThan(provider.indexOf("toolOperationCoordinator.execute("));
+    expect(provider).toContain("return blocked.result;");
     expect(appSource.match(/createHealthSafeStreamGate/g)?.length).toBeGreaterThanOrEqual(4);
     expect(appSource).toContain('kind: "technical_error"');
     expect(appSource).toContain('kind: "health_safety_intervention"');

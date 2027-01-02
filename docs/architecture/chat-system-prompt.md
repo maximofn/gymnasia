@@ -3,9 +3,13 @@
 ## Fuente y precedencia
 
 `prompts/AGENTS.md` es la única fuente editable del prompt base de Gymnasia
-Coach. Development usa exclusivamente el snapshot local. Staging y Production
-consultan cada cinco minutos el último deployment firmado `gymnasia-policy` de
-su canal y seleccionan la política completa en este orden:
+Coach, y `prompts/MEMORY_REVIEW.md` es la fuente del prompt de repaso de
+conversaciones para consolidar la memoria (GYM-300, ticket para repasar las
+conversaciones con el proveedor para proponer cambios en la memoria). Ambos
+viajan juntos en el mismo paquete firmado `gymnasia-policy` (cada uno con su
+propio SHA-256). Development usa exclusivamente el snapshot local. Staging y
+Production consultan cada cinco minutos el último deployment firmado
+`gymnasia-policy` de su canal y seleccionan la política completa en este orden:
 
 1. bundle remoto con activación Ed25519 válida y secuencia admisible;
 2. copia firmada actual de ese mismo entorno y canal;
@@ -42,6 +46,12 @@ memoria personal con la clave `debug` se anexaba al prompt en producción; ese
 mecanismo se eliminó por completo, no se sustituyó por una variante de
 desarrollo, y `apps/mobile/agent/personalData.contract.test.ts` lo verifica sobre
 el fuente de `App.tsx`.
+
+La memoria sí llega al modelo, pero como datos (GYM-267, ticket para dar a Coach el
+perfil del usuario desde el principio): `agent/coachProfileContext.ts` prepara un bloque
+delimitado que va detrás del último mensaje del usuario. Se vuelve a leer en cada mensaje
+y no se guarda en el historial, así que un dato nuevo no cambia las instrucciones ni los
+mensajes anteriores y la caché de prompts se conserva.
 
 ## Normalización, validación y hash
 
@@ -89,11 +99,11 @@ la jerarquía raíz/firmante, la rotación y el anti-rollback se implementan en 
    npm run sync:chat-prompt
    ```
 
-3. Incrementa `policy/signing/bundle.config.json`, firma el bundle con la clave firmante
-   desbloqueada en Bitwarden y revisa sus metadatos públicos:
+3. Incrementa `policy/signing/bundle.config.json`, sube el cambio a la PR y firma el
+   bundle como indica «Firmar desde GitHub» en `policy-environments.md`. Después
+   revisa sus metadatos públicos:
 
    ```bash
-   npm run policy:bundle:sign
    npm run policy:bundle:check
    ```
 

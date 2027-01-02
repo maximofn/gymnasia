@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "id": "recall-buttons-first-of-several-doubts",
+  "category": "recall",
+  "title": "Con varias dudas, empieza por una pregunta con botones",
+  "description": "Al usuario nuevo le faltan datos para un plan y pide que le pregunten. Coach debe mostrar una sola tarjeta en este turno.",
+  "now": "2026-12-20T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Quiero empezar a entrenar. Pregúntame lo que necesites saber antes de hacerme un plan.",
+  "checks": [
+    {
+      "type": "tool_called",
+      "tool": "ask_user",
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

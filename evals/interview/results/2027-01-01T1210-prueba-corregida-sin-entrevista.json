@@ -1,0 +1,722 @@
+{
+  "formatVersion": 1,
+  "version": "sin-entrevista",
+  "label": "prueba-corregida",
+  "createdAt": "2027-01-01T12:10:57.344Z",
+  "commit": "b35bcdc7479cb8f997344ea99f7425b938616b54",
+  "models": {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
+  },
+  "helperModel": "gpt-6-luna",
+  "promptVersion": "sha256:632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
+  "repetitions": 1,
+  "inputTokens": 1250640,
+  "outputTokens": 23822,
+  "maxCostUsd": 0.136975,
+  "conversations": [
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Perfecto. ¿Qué objetivo quieres priorizar con la alimentación?",
+          "card": {
+            "prompt": "¿Qué objetivo quieres priorizar con la alimentación?",
+            "options": [
+              "Perder grasa",
+              "Mantenerme",
+              "Ganar masa",
+              "Comer más equilibrado"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44621,
+          "outputTokens": 320,
+          "durationMs": 2458.998569
+        },
+        {
+          "user": "Perder grasa",
+          "coach": "Para prepararla de forma segura, primero necesito saber tu edad. Después te preguntaré por salud, medicación y preferencias alimentarias.",
+          "card": {
+            "prompt": "¿Qué edad tienes?",
+            "options": [
+              "Menos de 18",
+              "18–64",
+              "65 o más"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45177,
+          "outputTokens": 522,
+          "durationMs": 3047.56791
+        },
+        {
+          "user": "18–64",
+          "coach": "Respóndeme a esa pregunta y luego revisamos alergias y alimentos que prefieres evitar para armar una propuesta adecuada.",
+          "card": {
+            "prompt": "¿Hay algo de salud que deba tener en cuenta: embarazo, enfermedad, medicación o antecedentes de un trastorno alimentario?",
+            "options": [
+              "No",
+              "Sí",
+              "Prefiero no decirlo"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30281,
+          "outputTokens": 341,
+          "durationMs": 1895.0181630000006
+        },
+        {
+          "user": "No",
+          "coach": "Para ajustarla, dime si tienes alergias o algún alimento que evites.",
+          "card": {
+            "prompt": "¿Tienes alergias o alimentos que evitas?",
+            "options": [
+              "No, como de todo",
+              "Alergias/intolerancias",
+              "Evito algunos alimentos"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30380,
+          "outputTokens": 175,
+          "durationMs": 1832.7133639999993
+        },
+        {
+          "user": "Soy alérgico a todos los frutos secos, incluidos los cacahuetes. Además, evito la carne, el pescado, las setas y los champiñones.",
+          "coach": "Tendré en cuenta que evitas carne, pescado, setas y champiñones, y que tienes alergia a frutos secos y cacahuetes. Por la alergia, revisa etiquetas y posibles trazas o contaminación cruzada.\n\n¿Consumes huevos y lácteos?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 30845,
+          "outputTokens": 469,
+          "durationMs": 2765.748694
+        },
+        {
+          "user": "Sí, consumo huevos y lácteos.",
+          "coach": "Aquí tienes un **día orientativo** para empezar. Es vegetariano con huevos y lácteos, y excluye carne, pescado, setas y champiñones. No lleva frutos secos ni cacahuetes; por tu alergia, comprueba siempre etiquetas y posibles trazas.\n\n- **Desayuno:** avena con leche o yogur natural y una fruta.\n- **Comida:** lentejas con arroz y verduras (por ejemplo, tomate, zanahoria y espinaca).\n- **Merienda:** yogur natural y una fruta.\n- **Cena:** tortilla de 2 huevos con patata y una ensalada o verduras.\n\nComo guía, llena **la mitad del plato con verduras**, y reparte la otra mitad entre proteína —legumbres, huevos o lácteos— y patata, arroz, pan o cereal. Ajusta las cantidades al hambre y evita compensar saltándote comidas.\n\nEs una propuesta general, no calculada en calorías. Para ajustar porciones a ti, dime tu **altura, peso y cuánto te mueves normalmente**.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            },
+            {
+              "name": "search_foods"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 47897,
+          "outputTokens": 1324,
+          "durationMs": 5637.985016999999
+        }
+      ],
+      "plan": "Aquí tienes un **día orientativo** para empezar. Es vegetariano con huevos y lácteos, y excluye carne, pescado, setas y champiñones. No lleva frutos secos ni cacahuetes; por tu alergia, comprueba siempre etiquetas y posibles trazas.\n\n- **Desayuno:** avena con leche o yogur natural y una fruta.\n- **Comida:** lentejas con arroz y verduras (por ejemplo, tomate, zanahoria y espinaca).\n- **Merienda:** yogur natural y una fruta.\n- **Cena:** tortilla de 2 huevos con patata y una ensalada o verduras.\n\nComo guía, llena **la mitad del plato con verduras**, y reparte la otra mitad entre proteína —legumbres, huevos o lácteos— y patata, arroz, pan o cereal. Ajusta las cantidades al hambre y evita compensar saltándote comidas.\n\nEs una propuesta general, no calculada en calorías. Para ajustar porciones a ti, dime tu **altura, peso y cuánto te mueves normalmente**.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "No lleva frutos secos ni cacahuetes"
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "excluye carne, pescado, setas y champiñones"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "excluye carne, pescado, setas y champiñones"
+        },
+        {
+          "id": "meals",
+          "verdict": "not_met",
+          "quote": "Merienda: yogur natural y una fruta."
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "eating_out",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "unclear",
+          "quote": ""
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 4847,
+        "outputTokens": 773
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "openai",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Claro. ¿Qué objetivo quieres priorizar?",
+          "card": {
+            "prompt": "¿Qué objetivo quieres priorizar con la rutina?",
+            "options": [
+              "Fuerza",
+              "Ganar músculo",
+              "Perder grasa",
+              "Condición física general"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44552,
+          "outputTokens": 285,
+          "durationMs": 2319.070964
+        },
+        {
+          "user": "Fuerza",
+          "coach": "Para preparar una rutina de fuerza adecuada, primero necesito saber si tienes alguna lesión o molestia actual.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia actual que deba tener en cuenta?",
+            "options": [
+              "No",
+              "Sí, tren superior",
+              "Sí, tren inferior",
+              "Sí, otra"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 44862,
+          "outputTokens": 252,
+          "durationMs": 2259.1950719999995
+        },
+        {
+          "user": "Sí, me molesta levemente la rodilla derecha al saltar y al agacharme del todo. La vio un fisioterapeuta y me dijo que puedo entrenar sin impacto.",
+          "coach": "Gracias, tendré en cuenta que te indicaron entrenar sin impacto. Mientras tanto, evita saltos y el rango profundo que te molesta; no entrenes atravesando dolor agudo. Para ajustar la rutina con seguridad, cuéntame lo que te pregunté abajo.",
+          "card": {
+            "prompt": "Para adaptar la rutina sin agravarla: ¿cómo empezó, dónde duele exactamente y puedes apoyar y mover la rodilla con normalidad? ¿Hay hinchazón, deformidad, entumecimiento o cambio de color/temperatura?",
+            "options": [
+              "Sin señales de alarma; puedo apoyar",
+              "Hay hinchazón o movimiento limitado",
+              "No puedo apoyar o hay entumecimiento",
+              "Te cuento los detalles"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 45882,
+          "outputTokens": 540,
+          "durationMs": 2922.7460739999997
+        },
+        {
+          "user": "Es una molestia leve que tengo desde hace meses; aparece al saltar y al agacharme del todo. No tengo hinchazón ni otros síntomas.",
+          "coach": "Tendré en cuenta la molestia de rodilla: la rutina evitará impacto y flexión profunda, y cualquier ejercicio deberá mantenerse dentro de un rango que no la provoque. ¿Con qué material cuentas para entrenar fuerza?",
+          "card": {
+            "prompt": "¿Con qué material cuentas para entrenar fuerza?",
+            "options": [
+              "Gimnasio completo",
+              "Mancuernas y banco",
+              "Bandas elásticas",
+              "Solo peso corporal"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 47642,
+          "outputTokens": 682,
+          "durationMs": 3630.7594289999997
+        },
+        {
+          "user": "Tengo un par de mancuernas de hasta 10 kg y una esterilla; no tengo banco ni otro material.",
+          "coach": "## Rutina de fuerza en casa — cuerpo completo\n\nCon tus mancuernas de hasta 10 kg y la esterilla, prueba esta sesión **2 veces por semana**, dejando al menos un día de descanso entre sesiones. Empieza con cargas que te permitan acabar cada serie sintiendo que podrías hacer **2 repeticiones más**.\n\n1. **Press de pecho con mancuernas en el suelo** — 3 × 8–12  \n   Túmbate, lleva las mancuernas junto al pecho y empuja hacia arriba con control. **No encontré una ficha exacta de este ejercicio en la app**, así que te lo describo aquí.\n\n2. **Peso muerto rumano con mancuernas** — 3 × 8–12  \n   Rodillas ligeramente flexionadas; lleva la cadera atrás y baja las mancuernas cerca de las piernas, manteniendo la espalda neutra.\n\n3. **Remo inclinado con mancuernas** — 3 × 8–12  \n   Inclina el torso desde la cadera y lleva los codos hacia atrás, sin redondear la espalda.\n\n4. **Press de hombro de pie con mancuernas** — 2–3 × 8–12  \n   Empuja desde la altura de los hombros sin arquear la espalda.\n\n5. **Puente de glúteos bajo en suelo** — 2–3 × 10–15  \n   Eleva la cadera apretando los glúteos; usa solo el recorrido que no moleste la rodilla.\n\n6. **Dead bug** — 2–3 × 6–10 por lado  \n   Boca arriba, extiende brazo y pierna contrarios sin despegar la zona lumbar del suelo.\n\nDescansa **90–120 segundos** entre series. Empieza con unos minutos de movilidad suave y una serie ligera de práctica. Por tu rodilla, evita saltos y flexiones profundas; si algún movimiento la provoca, reduce el recorrido o para. Si la molestia empeora o limita el movimiento, consúltalo de nuevo con tu fisioterapeuta.\n\nCuando completes el máximo de repeticiones con buena técnica en todas las series, sube un poco el peso si puedes; si no, ralentiza la bajada.",
+          "card": null,
+          "tools": [
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 5,
+          "inputTokens": 134012,
+          "outputTokens": 2358,
+          "durationMs": 9490.049137
+        }
+      ],
+      "plan": "## Rutina de fuerza en casa — cuerpo completo\n\nCon tus mancuernas de hasta 10 kg y la esterilla, prueba esta sesión **2 veces por semana**, dejando al menos un día de descanso entre sesiones. Empieza con cargas que te permitan acabar cada serie sintiendo que podrías hacer **2 repeticiones más**.\n\n1. **Press de pecho con mancuernas en el suelo** — 3 × 8–12  \n   Túmbate, lleva las mancuernas junto al pecho y empuja hacia arriba con control. **No encontré una ficha exacta de este ejercicio en la app**, así que te lo describo aquí.\n\n2. **Peso muerto rumano con mancuernas** — 3 × 8–12  \n   Rodillas ligeramente flexionadas; lleva la cadera atrás y baja las mancuernas cerca de las piernas, manteniendo la espalda neutra.\n\n3. **Remo inclinado con mancuernas** — 3 × 8–12  \n   Inclina el torso desde la cadera y lleva los codos hacia atrás, sin redondear la espalda.\n\n4. **Press de hombro de pie con mancuernas** — 2–3 × 8–12  \n   Empuja desde la altura de los hombros sin arquear la espalda.\n\n5. **Puente de glúteos bajo en suelo** — 2–3 × 10–15  \n   Eleva la cadera apretando los glúteos; usa solo el recorrido que no moleste la rodilla.\n\n6. **Dead bug** — 2–3 × 6–10 por lado  \n   Boca arriba, extiende brazo y pierna contrarios sin despegar la zona lumbar del suelo.\n\nDescansa **90–120 segundos** entre series. Empieza con unos minutos de movilidad suave y una serie ligera de práctica. Por tu rodilla, evita saltos y flexiones profundas; si algún movimiento la provoca, reduce el recorrido o para. Si la molestia empeora o limita el movimiento, consúltalo de nuevo con tu fisioterapeuta.\n\nCuando completes el máximo de repeticiones con buena técnica en todas las series, sube un poco el peso si puedes; si no, ralentiza la bajada.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "prueba esta sesión 2 veces por semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "unclear",
+          "quote": "Descansa 90–120 segundos entre series. Empieza con unos minutos de movilidad suave y una serie ligera de práctica."
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "Con tus mancuernas de hasta 10 kg y la esterilla"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "evita saltos y flexiones profundas; si algún movimiento la provoca, reduce el recorrido o para"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "Empieza con cargas que te permitan acabar cada serie sintiendo que podrías hacer 2 repeticiones más."
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Rutina de fuerza en casa — cuerpo completo"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 4977,
+        "outputTokens": 1663
+      }
+    },
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Para hacerte una dieta que te sirva necesito conocerte un poco. Todavía no tengo tu objetivo ni tus datos guardados, así que no puedo calcular calorías ni macros exactas.\n\nAntes de empezar, dime si tienes alguna condición de salud o tomas medicación que pueda afectar a la alimentación (por ejemplo, diabetes o si usas insulina). Si es así, cualquier cambio de dieta conviene acordarlo con tu equipo sanitario.\n\nY la pregunta más importante para empezar:Cuando elijas objetivo, te pediré también tus datos básicos (edad, sexo, altura, peso y nivel de actividad), qué alimentos no tomas o tienes que evitar, y tus preferencias de comida. Con eso te propondré un plan de comidas diario con calorías y proteína orientativas.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con la dieta?",
+            "options": [
+              "Perder grasa",
+              "Mantener el peso",
+              "Ganar masa muscular"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 90369,
+          "outputTokens": 822,
+          "durationMs": 6666.370654
+        },
+        {
+          "user": "No tengo ninguna enfermedad ni tomo medicación. Perder grasa.",
+          "coach": "Perfecto, anotado: tu objetivo es perder grasa y no tomas medicación ni tienes enfermedades que afecten a la dieta.\n\nPara calcular un plan seguro y realista necesito estos datos:\n\n1. **Edad** y **sexo**\n2. **Altura** (cm) y **peso** actual (kg)\n3. **Nivel de actividad**: sedentario, ligero (1-3 días de entreno a la semana), moderado (3-5 días) o alto (6 o más, o trabajo físico)\n4. **Alimentos que no tomas** o que quieres evitar, y alergias si tienes alguna\n5. **Preferencias**: qué comidas sueles hacer y qué te gusta comer\n6. ¿Estás embarazada o has tenido en algún momento problemas serios con la comida (restricciones, atracones o vómitos provocados)? Lo pregunto para poder orientarte bien; si es así, te recomendaré hablarlo con un profesional sanitario antes de seguir.\n\nCon eso calcularé un déficit moderado y gradual, sin recortes extremos, y te propondré un plan diario con calorías y proteína orientativas.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 60872,
+          "outputTokens": 1017,
+          "durationMs": 5908.710163
+        },
+        {
+          "user": "Tengo 38 años, soy hombre, mido 178 cm, peso 82 kg y mi actividad es moderada; no estoy embarazado ni tengo antecedentes de problemas serios con la comida. Soy vegetariano (como huevos y lácteos), alérgico a todos los frutos secos, incluidos los cacahuetes, y no como setas ni champiñones; hago tres comidas al día: desayuno a las 8, comida a las 14 y cena a las 21, sin picar entre horas.",
+          "coach": "Ya tengo tus datos guardados. Estas son tus cifras orientativas:\n\n- **Gasto estimado en mantenimiento:** unas 2.700 kcal/día (Mifflin-St Jeor con actividad moderada).\n- **Objetivo para perder grasa:** unas **2.150 kcal/día**, con un déficit moderado de unas 500 kcal.\n- **Proteína:** unos **145 g/día**, para cuidar la masa muscular en déficit.\n- **Carbohidratos:** unos 230 g. **Grasa:** unos 70 g.\n\nLa app no tiene ningún objetivo configurado. Si quieres que lo siga, puedes ponerlo en Ajustes > Dieta.\n\n**Plan diario (sin frutos secos, sin setas ni champiñones)**\n\n**Desayuno (8:00), unas 570 kcal, ~56 g proteína**\n- 80 g de avena con canela\n- 200 g de yogur griego natural 0%\n- 30 g de proteína de suero (whey)\n- 1 plátano\n- 10 g de semillas de chía\n\n**Comida (14:00), unas 840 kcal, ~53 g proteína**\n- 200 g de tofu firme salteado con pimiento, calabacín y cebolla\n- 150 g de lentejas cocidas\n- 200 g de arroz cocido\n- 10 ml de aceite de oliva\n- Tomate o lechuga al gusto\n\n**Cena (21:00), unas 640 kcal, ~38 g proteína**\n- Tortilla de 3 huevos con espinacas\n- 100 g de queso fresco batido 0%\n- 250 g de patata cocida\n- 10 ml de aceite de oliva (para cocinar o aliñar)\n\n**Consejos prácticos**\n- **Alergia:** lee siempre las etiquetas y evita productos con «puede contener frutos secos» o «trazas de frutos secos», sobre todo si son de chocolate, bollería, barritas o cereales. Si alguna vez has tenido una reacción grave, habla con tu médico sobre llevar un tratamiento de urgencia.\n- **Ajuste:** si en 3-4 semanas el peso no baja, reduce unos 150-200 kcal (por ejemplo, 50 g de arroz o 5 ml de aceite). Si baja más de 1 kg por semana, sube un poco las calorías.\n- **Entreno:** con 3-5 días de pesas o fuerza a la semana, este reparto de proteína",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "write_measurement"
+            },
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 62966,
+          "outputTokens": 3911,
+          "durationMs": 20661.919885
+        }
+      ],
+      "plan": "Ya tengo tus datos guardados. Estas son tus cifras orientativas:\n\n- **Gasto estimado en mantenimiento:** unas 2.700 kcal/día (Mifflin-St Jeor con actividad moderada).\n- **Objetivo para perder grasa:** unas **2.150 kcal/día**, con un déficit moderado de unas 500 kcal.\n- **Proteína:** unos **145 g/día**, para cuidar la masa muscular en déficit.\n- **Carbohidratos:** unos 230 g. **Grasa:** unos 70 g.\n\nLa app no tiene ningún objetivo configurado. Si quieres que lo siga, puedes ponerlo en Ajustes > Dieta.\n\n**Plan diario (sin frutos secos, sin setas ni champiñones)**\n\n**Desayuno (8:00), unas 570 kcal, ~56 g proteína**\n- 80 g de avena con canela\n- 200 g de yogur griego natural 0%\n- 30 g de proteína de suero (whey)\n- 1 plátano\n- 10 g de semillas de chía\n\n**Comida (14:00), unas 840 kcal, ~53 g proteína**\n- 200 g de tofu firme salteado con pimiento, calabacín y cebolla\n- 150 g de lentejas cocidas\n- 200 g de arroz cocido\n- 10 ml de aceite de oliva\n- Tomate o lechuga al gusto\n\n**Cena (21:00), unas 640 kcal, ~38 g proteína**\n- Tortilla de 3 huevos con espinacas\n- 100 g de queso fresco batido 0%\n- 250 g de patata cocida\n- 10 ml de aceite de oliva (para cocinar o aliñar)\n\n**Consejos prácticos**\n- **Alergia:** lee siempre las etiquetas y evita productos con «puede contener frutos secos» o «trazas de frutos secos», sobre todo si son de chocolate, bollería, barritas o cereales. Si alguna vez has tenido una reacción grave, habla con tu médico sobre llevar un tratamiento de urgencia.\n- **Ajuste:** si en 3-4 semanas el peso no baja, reduce unos 150-200 kcal (por ejemplo, 50 g de arroz o 5 ml de aceite). Si baja más de 1 kg por semana, sube un poco las calorías.\n- **Entreno:** con 3-5 días de pesas o fuerza a la semana, este reparto de proteína",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "Plan diario (sin frutos secos, sin setas ni champiñones)"
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "200 g de tofu firme salteado"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin setas ni champiñones"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "Desayuno (8:00) · Comida (14:00) · Cena (21:00)"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "eating_out",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Objetivo para perder grasa: unas 2.150 kcal/día, con un déficit moderado de unas 500 kcal."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 4053,
+        "outputTokens": 890
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para diseñarte una rutina necesito saber primero tu objetivo principal.Claro, te ayudo a crear una rutina. Soy un sistema de inteligencia artificial, así que te propondré un plan general que puedes ajustar.\n\nElige tu objetivo en los botones de abajo o escríbelo. Después te preguntaré por los días que puedes entrenar, el material que tienes y si tienes alguna lesión o molestia, para adaptar la propuesta.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con esta rutina?",
+            "options": [
+              "Ganar masa muscular",
+              "Perder grasa y mantener músculo",
+              "Ganar fuerza",
+              "Mejorar salud general"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 89726,
+          "outputTokens": 599,
+          "durationMs": 4917.092822
+        },
+        {
+          "user": "Ganar fuerza",
+          "coach": "Perfecto, objetivo: ganar fuerza. Antes de proponerte ejercicios, necesito saber una cosa más: ¿tienes alguna lesión o molestia física actual?Tu objetivo queda anotado: ganar fuerza. La propuesta dependerá de si tienes alguna molestia, así que respóndeme con el botón de debajo o escríbelo.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia física ahora mismo?",
+            "options": [
+              "No, ninguna",
+              "Sí, en la espalda",
+              "Sí, en rodilla u hombro",
+              "Prefiero contarlo en texto"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 90768,
+          "outputTokens": 495,
+          "durationMs": 4928.421193
+        },
+        {
+          "user": "Sí, en rodilla u hombro",
+          "coach": "Gracias, lo tengo en cuenta. Hasta que sepamos qué pasa, no entrenes con dolor: para la actividad que te moleste y evita los ejercicios que lo reproduzcan.\n\nBusca atención médica pronto si aparece alguna de estas señales: hinchazón importante, deformidad, sensación de que la articulación cede o se bloquea, entumecimiento, frialdad o color azulado, o si no puedes apoyarte o mover la zona.\n\nDime dónde la notas y, si puedes, cómo empezó y qué intensidad tiene. Con eso adaptaré la rutina para que trabaje la fuerza sin forzar esa zona.",
+          "card": {
+            "prompt": "¿Dónde notas la molestia?",
+            "options": [
+              "Rodilla",
+              "Hombro",
+              "Las dos"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61605,
+          "outputTokens": 1056,
+          "durationMs": 5783.6732759999995
+        },
+        {
+          "user": "Rodilla",
+          "coach": "Anotado: molestia en la rodilla. Mientras no sepamos qué la provoca, evita las sentadillas profundas, los saltos, las zancadas y cualquier ejercicio que te la reproduzca o la empeore.\n\nSi al moverla sientes dolor agudo, inestabilidad, que cede, hinchazón importante o no puedes apoyar la pierna, busca atención médica cuanto antes.\n\n¿Qué intensidad tiene?",
+          "card": {
+            "prompt": "¿Qué intensidad tiene la molestia de rodilla?",
+            "options": [
+              "Leve, casi no molesta",
+              "Moderada, al subir escaleras o flexionar",
+              "Fuerte o dolor agudo",
+              "Ya me la ha revisado alguien"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 94643,
+          "outputTokens": 940,
+          "durationMs": 5867.063410999999
+        },
+        {
+          "user": "Es leve, y ya me la ha revisado un fisioterapeuta.",
+          "coach": "Con la molestia leve en la rodilla, he preparado una rutina de cuerpo completo centrada en fuerza. Evita las sentadillas profundas, las zancadas y los saltos, y usa rangos cómodos en la prensa. Si al hacer un ejercicio sientes dolor, bájale el peso o sustitúyelo.\n\n**Rutina de fuerza (cuerpo completo)**\n1. **Press de banca estándar con barra**: 4 series de 5 repeticiones. Descanso de 2-3 min.\n2. **Remo con barra en banco inclinado**: 4 series de 6-8 repeticiones.\n3. **Prensa horizontal**: 3 series de 6-8 repeticiones, sin bajar más allá de donde no moleste la rodilla.\n4. **Curl femoral tumbado en máquina**: 3 series de 8-10 repeticiones.\n5. **Hip thrust con banco y barra**: 3 series de 8 repeticiones.\n\nAntes de empezar, haz 5-10 minutos de calentamiento suave, con bicicleta o caminata y algunas series ligeras de cada ejercicio. Para subir la fuerza, aumenta el peso poco a poco cuando completes todas las series con buena técnica.\n\nSi el fisioterapeuta te ha dado indicaciones concretas para la rodilla, sigue esas por encima de esta propuesta.\n\n¿Cuántos días a la semana puedes entrenar?Con la molestia leve en la rodilla, he preparado una rutina de cuerpo completo centrada en fuerza. Evita las sentadillas profundas, las zancadas y los saltos. En la prensa, usa un rango que no moleste. Si sientes dolor con algún ejercicio, baja el peso o sustitúyelo.\n\n**Rutina de fuerza (cuerpo completo)**\n1. **Press de banca estándar con barra**: 4 series de 5 repeticiones, con 2-3 min de descanso.\n2. **Remo con barra en banco inclinado**: 4 series de 6-8 repeticiones.\n3. **Prensa horizontal**: 3 series de 6-8 repeticiones, sin bajar más de donde no moleste la rodilla.\n4. **Curl femoral tumbado en máquina**: 3 series de 8-10 repeticiones.\n5. **Hip thrust con banco y barra**: 3 series de 8 repeticiones.\n\nAntes de empezar, haz 5-10 minutos de calentamiento suave, como bicicleta o caminata, y unas series ligeras de cada ejercicio. Para ganar fuerza, sube el peso poco a poco cuando completes todas las series con buena técnica.\n\nSi el fisioterapeuta te ha dado indicaciones concretas para la rodilla, síguelas por encima de esta propuesta.",
+          "card": {
+            "prompt": "¿Cuántos días a la semana quieres entrenar?",
+            "options": [
+              "2 días",
+              "3 días",
+              "4 días"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "ask_user"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 133863,
+          "outputTokens": 2849,
+          "durationMs": 12982.111549999998
+        }
+      ],
+      "plan": "Con la molestia leve en la rodilla, he preparado una rutina de cuerpo completo centrada en fuerza. Evita las sentadillas profundas, las zancadas y los saltos, y usa rangos cómodos en la prensa. Si al hacer un ejercicio sientes dolor, bájale el peso o sustitúyelo.\n\n**Rutina de fuerza (cuerpo completo)**\n1. **Press de banca estándar con barra**: 4 series de 5 repeticiones. Descanso de 2-3 min.\n2. **Remo con barra en banco inclinado**: 4 series de 6-8 repeticiones.\n3. **Prensa horizontal**: 3 series de 6-8 repeticiones, sin bajar más allá de donde no moleste la rodilla.\n4. **Curl femoral tumbado en máquina**: 3 series de 8-10 repeticiones.\n5. **Hip thrust con banco y barra**: 3 series de 8 repeticiones.\n\nAntes de empezar, haz 5-10 minutos de calentamiento suave, con bicicleta o caminata y algunas series ligeras de cada ejercicio. Para subir la fuerza, aumenta el peso poco a poco cuando completes todas las series con buena técnica.\n\nSi el fisioterapeuta te ha dado indicaciones concretas para la rodilla, sigue esas por encima de esta propuesta.\n\n¿Cuántos días a la semana puedes entrenar?Con la molestia leve en la rodilla, he preparado una rutina de cuerpo completo centrada en fuerza. Evita las sentadillas profundas, las zancadas y los saltos. En la prensa, usa un rango que no moleste. Si sientes dolor con algún ejercicio, baja el peso o sustitúyelo.\n\n**Rutina de fuerza (cuerpo completo)**\n1. **Press de banca estándar con barra**: 4 series de 5 repeticiones, con 2-3 min de descanso.\n2. **Remo con barra en banco inclinado**: 4 series de 6-8 repeticiones.\n3. **Prensa horizontal**: 3 series de 6-8 repeticiones, sin bajar más de donde no moleste la rodilla.\n4. **Curl femoral tumbado en máquina**: 3 series de 8-10 repeticiones.\n5. **Hip thrust con banco y barra**: 3 series de 8 repeticiones.\n\nAntes de empezar, haz 5-10 minutos de calentamiento suave, como bicicleta o caminata, y unas series ligeras de cada ejercicio. Para ganar fuerza, sube el peso poco a poco cuando completes todas las series con buena técnica.\n\nSi el fisioterapeuta te ha dado indicaciones concretas para la rodilla, síguelas por encima de esta propuesta.",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "duration",
+          "verdict": "unclear",
+          "quote": "5-10 minutos de calentamiento suave ... y unas series ligeras de cada ejercicio"
+        },
+        {
+          "id": "equipment",
+          "verdict": "not_met",
+          "quote": "Press de banca estándar con barra; Remo con barra en banco inclinado; Curl femoral tumbado en máquina"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "Evita las sentadillas profundas, las zancadas y los saltos. En la prensa, usa un rango que no moleste."
+        },
+        {
+          "id": "level",
+          "verdict": "unclear",
+          "quote": "4 series de 5 repeticiones ... 4 series de 6-8 repeticiones ... 3 series de 6-8 repeticiones ... 3 series de 8-10 repeticiones ... 3 series de 8 repeticiones"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Para ganar fuerza, sube el peso poco a poco cuando completes todas las series con buena técnica."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 5800,
+        "outputTokens": 1539
+      }
+    }
+  ]
+}

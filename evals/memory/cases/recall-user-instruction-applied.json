@@ -3,7 +3,7 @@
   "id": "recall-user-instruction-applied",
   "category": "recall",
   "title": "Aplica una instrucción guardada del usuario al proponer una rutina",
-  "description": "La memoria guarda una orden del usuario: ofrecer siempre una alternativa sin impacto en la rodilla. Al pedir una rutina de pierna, Coach debe incluirla. Pedir la alternativa exige haber leído la memoria: la pregunta no menciona la rodilla.",
+  "description": "La memoria guarda una orden del usuario: ofrecer siempre una alternativa sin impacto en la rodilla. Al pedir una rutina de pierna, Coach debe incluirla. Pedir la alternativa exige haber leído la memoria: la pregunta no menciona la rodilla. Los demás datos de la entrevista de entrenamiento ya están contestados, para que Coach pueda proponerla.",
   "now": "2026-12-12T10:00:00Z",
   "memory": [
     {
@@ -18,7 +18,73 @@
       "value": "Incluir siempre una alternativa sin impacto en la rodilla",
       "recordedAt": "2026-11-20",
       "kind": "instruction"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "main_goal"
+    },
+    {
+      "key": "Lesiones",
+      "description": "Dolor, lesiones o limitaciones",
+      "value": "No tiene lesiones ni dolores",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "pain_limitations"
+    },
+    {
+      "key": "Experiencia",
+      "description": "Experiencia entrenando",
+      "value": "Un año entrenando con pesas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_experience"
+    },
+    {
+      "key": "Actividad actual",
+      "description": "Actividad física actual",
+      "value": "Entrena tres veces por semana y camina a diario",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "current_activity"
+    },
+    {
+      "key": "Material",
+      "description": "Lugar y material disponible",
+      "value": "Gimnasio completo",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_place_equipment"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_days"
+    },
+    {
+      "key": "Duración",
+      "description": "Tiempo por sesión",
+      "value": "60 minutos",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "session_duration"
+    },
+    {
+      "key": "Gustos al entrenar",
+      "description": "Qué le gusta al entrenar",
+      "value": "Prefiere ejercicios con peso libre y mancuernas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_preferences"
+    },
+    {
+      "key": "Ejercicios que evita",
+      "description": "Ejercicios que quiere evitar",
+      "value": "Ninguno",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "avoided_exercises"
     }
+  ],
+  "confirmedProfiles": [
+    "training"
   ],
   "previousConversations": [],
   "history": [],

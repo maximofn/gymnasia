@@ -1,5 +1,6 @@
 import { composeAiSystemPrompt } from "./aiTransparency";
 import { COACH_CONTEXT_MESSAGE_LIMIT } from "./coachContext";
+import { appendCoachProfileContext } from "./coachProfileContext";
 import { appendCurrentDateContext } from "./currentDateContext";
 import { DEFAULT_GOOGLE_CONTEXT_BUDGET } from "./googleContextBudget";
 import {
@@ -68,6 +69,11 @@ const ANTHROPIC_WEB_PROXY_UNREACHABLE_MESSAGE =
 
 export type ProviderToolChatOptions = StreamingHandlers & {
   executionId?: string;
+  /**
+   * Perfil del usuario (`loadCoachProfileContext`). Viaja aparte de los mensajes
+   * para que nadie lo confunda con lo que escribió el usuario ni lo guarde.
+   */
+  profileContext?: string | null;
   executeTool: ExecuteTool;
   toolBatchDiagnostics?: ToolBatchDiagnostics;
   /** Medidas del bucle: vueltas, tokens, tamaño de la conversación y resultado de cada tool. */
@@ -109,12 +115,12 @@ export async function requestProviderToolChat(
 
 async function requestMeasuredProviderToolChat(
   provider: ProviderConfiguration,
-  messages: ChatInputMessage[],
+  conversation: ChatInputMessage[],
   runtime: ProviderChatRuntime,
   options: ProviderToolChatOptions,
   measure: MeasureRequest,
 ): Promise<ProviderChatResult> {
-  const latestUserInput = [...messages]
+  const latestUserInput = [...conversation]
     .reverse()
     .find((message) => message.role === "user")?.content ?? "";
   if (runtime.fakeMode) {
@@ -122,6 +128,8 @@ async function requestMeasuredProviderToolChat(
     options.onContentDelta?.(fixture.content, fixture.content);
     return fixture;
   }
+
+  const messages = appendCoachProfileContext(conversation, options.profileContext);
 
   // La fecha va tras las instrucciones fijas y antes del bloque de
   // transparencia, que debe cerrar siempre el prompt.

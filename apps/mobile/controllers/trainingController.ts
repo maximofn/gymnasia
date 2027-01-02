@@ -18,6 +18,7 @@ import type {
   TrainingStatsPeriodKey,
 } from "../training/presentationModel";
 import type { CatalogLink } from "../catalogs/types";
+import type { BodyFigure, MuscleGroupCount } from "../catalogs/bodyMap";
 import type { ExerciseCatalogBrowserMode } from "../catalogs/ExerciseCatalogBrowser";
 import type { ExerciseCatalogResult, ExerciseCatalogSummary } from "../catalogs/exerciseCatalogRuntime";
 import type {
@@ -47,7 +48,8 @@ export type TrainingCatalogModel = {
   pickerOpen: boolean;
   pickerMode: ExerciseCatalogBrowserMode;
   results: ExerciseCatalogSummary[];
-  muscleGroups: string[];
+  muscleGroups: MuscleGroupCount[];
+  bodyFigure: BodyFigure;
   query: string;
   muscleGroup: string;
   loading: boolean;
@@ -105,6 +107,7 @@ export function useTrainingCatalogController(
     pickerMode: input.pickerMode,
     results: input.results,
     muscleGroups: input.muscleGroups,
+    bodyFigure: input.bodyFigure,
     query: input.query,
     muscleGroup: input.muscleGroup,
     loading: input.loading,
@@ -121,6 +124,7 @@ export function useTrainingCatalogController(
     input.loadingMore,
     input.muscleGroup,
     input.muscleGroups,
+    input.bodyFigure,
     input.pickerMode,
     input.pickerOpen,
     input.query,

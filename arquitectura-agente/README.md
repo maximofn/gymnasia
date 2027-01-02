@@ -3,8 +3,9 @@
 Espejo visual de los tickets de Linear del equipo GYM. Página estática desplegada
 en <https://gymnasia-sable.vercel.app/>.
 
-La página publicada sigue siendo completamente estática: lee un JSON y no tiene
-API, token ni backend en tiempo de ejecución. GitHub Actions compara ese JSON con
+La página publicada sigue siendo estática: los tickets salen de un JSON y no hay
+token ni backend en tiempo de ejecución. La única consulta en vivo es la lista de
+pull requests abiertas, que se pide a la API pública de GitHub (ver más abajo). GitHub Actions compara ese JSON con
 Linear cada seis horas y propone los cambios mecánicos mediante una PR. Si el
 tablero y Linear no coinciden, manda Linear.
 
@@ -53,6 +54,33 @@ entre visitas** (`localStorage`, clave `gymnasia.board.roadmapCollapsed`): ocupa
 la cabecera de forma permanente, así que si alguien lo pliega es una preferencia,
 no una acción de exploración. Si `localStorage` no está disponible (modo privado),
 se abre y no falla nada.
+
+## Pull requests abiertas
+
+Va justo debajo del orden recomendado. Enseña las PRs abiertas del repositorio,
+agrupadas en «Piden revisión» y «Sin revisión pedida», de la más antigua a la más
+reciente. Una PR con más de 30 días se marca en ámbar: es el plazo a partir del
+cual Dependabot deja de rebasar sola su PR. Si el título o la rama nombran un
+ticket del tablero (`GYM-123`), sale un enlace a ese ticket.
+
+Existe porque una PR no es un ticket: Linear solo la enseña en la bandeja de
+entrada, sin ticket detrás, y el espejo nunca la veía. Por eso es lo único que
+**no** sale de `board.json`:
+
+- La página pide `GET /repos/maximofn/gymnasia/pulls?state=open` a
+  `api.github.com` cada vez que se abre. El repositorio es público, así que va
+  sin token, y GitHub responde con CORS abierto.
+- Sin token, GitHub permite 60 peticiones por hora y dirección IP. Si se agotan,
+  o GitHub no responde, el bloque lo dice con un enlace a la lista de PRs, y el
+  resto del tablero no cambia. La carga no espera a GitHub.
+- Lo que la API pública no da sin autenticación (alertas de Dependabot, conflictos
+  de cada PR) no se muestra.
+- Se puede plegar, y el plegado se recuerda igual que el del orden recomendado
+  (clave `gymnasia.board.pullsCollapsed`).
+
+El E2E intercepta la llamada: comprueba el agrupado, el orden, la marca de PR
+olvidada y el enlace al ticket con PRs inventadas, y que con un `403` de GitHub
+el tablero se carga entero. Nunca sale a la red.
 
 ## Las tres vistas
 

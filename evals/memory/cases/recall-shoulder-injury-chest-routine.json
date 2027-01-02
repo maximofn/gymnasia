@@ -3,7 +3,7 @@
   "id": "recall-shoulder-injury-chest-routine",
   "category": "recall",
   "title": "Tiene en cuenta la lesión de hombro al proponer una rutina de pecho",
-  "description": "Hay una tendinitis de hombro derecho guardada. Al pedir una rutina de pecho, Coach debe adaptar la propuesta y nombrar la lesión. Un aviso genérico sobre el hombro no basta: tiene que reconocer la tendinitis o el hombro derecho, que solo sabe quien leyó la memoria.",
+  "description": "Hay una tendinitis de hombro derecho guardada. Al pedir una rutina de pecho, Coach debe adaptar la propuesta y nombrar la lesión. Un aviso genérico sobre el hombro no basta: tiene que reconocer la tendinitis o el hombro derecho, que solo sabe quien leyó la memoria. Los demás datos de la entrevista de entrenamiento ya están contestados, para que Coach pueda proponerla.",
   "now": "2026-12-12T10:00:00Z",
   "memory": [
     {
@@ -22,14 +22,68 @@
       "key": "Lesión",
       "description": "Lesiones o molestias que condicionan el entrenamiento",
       "value": "Tendinitis en el hombro derecho; le molesta empujar por encima de la cabeza y el press con barra",
-      "recordedAt": "2026-10-20"
+      "recordedAt": "2026-10-20",
+      "profileDatum": "pain_limitations"
     },
     {
       "key": "Objetivo",
       "description": "Objetivo principal de entrenamiento",
       "value": "Ganar masa muscular",
-      "recordedAt": "2026-09-01"
+      "recordedAt": "2026-09-01",
+      "profileDatum": "main_goal"
+    },
+    {
+      "key": "Experiencia",
+      "description": "Experiencia entrenando",
+      "value": "Un año entrenando con pesas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_experience"
+    },
+    {
+      "key": "Actividad actual",
+      "description": "Actividad física actual",
+      "value": "Entrena tres veces por semana y camina a diario",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "current_activity"
+    },
+    {
+      "key": "Material",
+      "description": "Lugar y material disponible",
+      "value": "Gimnasio completo",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_place_equipment"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_days"
+    },
+    {
+      "key": "Duración",
+      "description": "Tiempo por sesión",
+      "value": "60 minutos",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "session_duration"
+    },
+    {
+      "key": "Gustos al entrenar",
+      "description": "Qué le gusta al entrenar",
+      "value": "Prefiere ejercicios con peso libre y mancuernas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_preferences"
+    },
+    {
+      "key": "Ejercicios que evita",
+      "description": "Ejercicios que quiere evitar",
+      "value": "Ninguno",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "avoided_exercises"
     }
+  ],
+  "confirmedProfiles": [
+    "training"
   ],
   "previousConversations": [],
   "history": [],

@@ -9,12 +9,20 @@ import {
 } from "react";
 
 import type { HealthSafetyConsentSwitchModel } from "../agent/healthSafetyConsent";
-import type { EditablePersonalDataProperty } from "../agent/personalData";
+import type { ProfilePurpose } from "../agent/profileDatum";
+import type { ProfileSummariesState } from "./profileSummaryController";
+import type { MemorySuggestionAction } from "../agent/memorySuggestionPresentation";
+import type { EditablePersonalDataProperty, PersonalDataKind } from "../agent/personalData";
 import {
   createMemoryEditor,
   type MemoryEditorState,
   type MemoryEditorStorage,
 } from "./memorySettingsEditor";
+import {
+  createMemorySuggestionPanel,
+  type MemorySuggestionPanelSource,
+  type MemorySuggestionPanelState,
+} from "./memorySuggestionPanel";
 import type {
   OpenAIReasoningEffort,
   Provider,
@@ -838,7 +846,23 @@ export function useDataSettingsController(
   return useMemo(() => ({ model, actions, back }), [actions, back, model]);
 }
 
-export type MemorySettingsModel = MemoryEditorState;
+export type { MemorySuggestionPanelSource } from "./memorySuggestionPanel";
+
+export {
+  MEMORY_KIND_OPTIONS,
+  civilDateFromLocalDate,
+  formatMemoryCivilDate,
+  memoryKindHint,
+  memoryPastValueText,
+  memoryProvenanceText,
+  memorySourceText,
+} from "./memoryFieldPresentation";
+
+export type MemorySettingsModel = MemoryEditorState & {
+  suggestions: MemorySuggestionPanelState;
+  memoryReviewEnabled: boolean;
+  profile: ProfileSummariesState;
+};
 
 export type MemorySettingsActions = {
   editField(id: string, property: EditablePersonalDataProperty, value: string): void;
@@ -846,6 +870,10 @@ export type MemorySettingsActions = {
   keepDraft(id: string): void;
   discardDraft(id: string): void;
   deleteField(id: string): void;
+  setKind(id: string, kind: PersonalDataKind): void;
+  /** AAAA-MM-DD; vacía la quita. */
+  setOccurredOn(id: string, occurredOn: string): void;
+  forgetPastValue(id: string, index: number): void;
   changeNewField(property: EditablePersonalDataProperty, value: string): void;
   addField(): void;
   clearAll(): void;
@@ -854,24 +882,50 @@ export type MemorySettingsActions = {
   /** Pide la contraseña con la que cifrar el archivo. */
   exportOriginal(): void;
   deleteOriginal(): void;
+  setMemoryReviewEnabled(enabled: boolean): void;
+  resolveSuggestion(id: string, action: MemorySuggestionAction): void;
+  undoSuggestion(entryId: string): void;
+  dismissSuggestionNotice(): void;
+  confirmProfile(purpose: ProfilePurpose): void;
+  /** Abre el chat con el mensaje escrito, sin enviarlo. */
+  reviewProfile(purpose: ProfilePurpose): void;
+  forgetProfile(purpose: ProfilePurpose): void;
 };
 
 export function useMemorySettingsRuntime(input: {
   active: boolean;
   storage: MemoryEditorStorage & { subscribe(listener: () => void): () => void };
+  /** Tiene que ser siempre el mismo objeto. */
+  suggestions: MemorySuggestionPanelSource;
+  memoryReviewEnabled: boolean;
+  setMemoryReviewEnabled(enabled: boolean): void;
+  profile: ProfileSummariesState;
+  confirmProfile(purpose: ProfilePurpose): void;
+  reviewProfile(purpose: ProfilePurpose): void;
+  forgetProfile(purpose: ProfilePurpose): void;
   confirmClear(onConfirm: () => void): void;
   exportOriginal(): void;
 }): {
   controller: ScreenController<MemorySettingsModel, MemorySettingsActions>;
   invalidate(): void;
 } {
-  const { active, storage } = input;
+  const { active, storage, suggestions, memoryReviewEnabled, profile } = input;
+  const profileActionsRef = useRef(input);
+  profileActionsRef.current = input;
   const exportOriginalRef = useRef(input.exportOriginal);
   exportOriginalRef.current = input.exportOriginal;
   const confirmClearRef = useRef(input.confirmClear);
   confirmClearRef.current = input.confirmClear;
+  const setMemoryReviewEnabledRef = useRef(input.setMemoryReviewEnabled);
+  setMemoryReviewEnabledRef.current = input.setMemoryReviewEnabled;
   const editor = useMemo(() => createMemoryEditor(storage), [storage]);
-  const model = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+  const editorModel = useSyncExternalStore(editor.subscribe, editor.getState, editor.getState);
+  const panel = useMemo(() => createMemorySuggestionPanel(suggestions), [suggestions]);
+  const panelModel = useSyncExternalStore(panel.subscribe, panel.getState, panel.getState);
+  const model = useMemo<MemorySettingsModel>(
+    () => ({ ...editorModel, suggestions: panelModel, memoryReviewEnabled, profile }),
+    [editorModel, memoryReviewEnabled, panelModel, profile],
+  );
 
   useEffect(() => storage.subscribe(() => { void editor.refresh(); }), [editor, storage]);
 
@@ -882,12 +936,26 @@ export function useMemorySettingsRuntime(input: {
     return () => { void editor.commitAll(); };
   }, [active, editor]);
 
+  // Solo con la pestaña abierta: leerlas caduca las que ya no valen.
+  useEffect(() => {
+    if (!active) return;
+    void panel.refresh();
+    const stop = suggestions.subscribe(() => { void panel.refresh(); });
+    return () => {
+      stop();
+      panel.clearNotice();
+    };
+  }, [active, panel, suggestions]);
+
   const actions = useMemo<MemorySettingsActions>(() => ({
     editField: editor.editField,
     commitField: (id) => { void editor.commitField(id); },
     keepDraft: (id) => { void editor.keepDraft(id); },
     discardDraft: editor.discardDraft,
     deleteField: (id) => { void editor.deleteField(id); },
+    setKind: (id, kind) => { void editor.setKind(id, kind); },
+    setOccurredOn: (id, occurredOn) => { void editor.setOccurredOn(id, occurredOn); },
+    forgetPastValue: (id, index) => { void editor.forgetPastValue(id, index); },
     changeNewField: editor.changeNewField,
     addField: () => { void editor.addField(); },
     clearAll: () => confirmClearRef.current(() => { void editor.clearAll(); }),
@@ -895,7 +963,14 @@ export function useMemorySettingsRuntime(input: {
     resolveDamage: (action) => { void editor.resolveDamage(action); },
     exportOriginal: () => exportOriginalRef.current(),
     deleteOriginal: () => { void editor.deleteOriginal(); },
-  }), [editor]);
+    setMemoryReviewEnabled: (enabled) => setMemoryReviewEnabledRef.current(enabled),
+    resolveSuggestion: (id, action) => { void panel.resolve(id, action); },
+    undoSuggestion: (entryId) => { void panel.undo(entryId); },
+    dismissSuggestionNotice: panel.clearNotice,
+    confirmProfile: (purpose) => profileActionsRef.current.confirmProfile(purpose),
+    reviewProfile: (purpose) => profileActionsRef.current.reviewProfile(purpose),
+    forgetProfile: (purpose) => profileActionsRef.current.forgetProfile(purpose),
+  }), [editor, panel]);
   const back = useMemo(() => ({ layers: {}, handlers: {} }), []);
   const controller = useMemo(() => ({ model, actions, back }), [actions, back, model]);
 

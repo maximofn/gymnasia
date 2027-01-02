@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v15
-effective_date: 2026-12-13
+version: 2026-12-v25
+effective_date: 2026-12-31
 locale: en
 lang: en
 title: Gymnasia Privacy Policy
@@ -77,13 +77,27 @@ All of the following is stored on your device only:
   do not contain the API key.
 - **Assistant memory**: free-text notes that you or the assistant save in order to
   remember things between conversations. It may contain anything you have mentioned in
-  the chat, including health data.
+  the chat, including health data. Each note may also carry its type (trait, one-off
+  event, preference or an instruction of yours), the day it happened if it is a one-off
+  event, who wrote it and when, a link to the conversation it came from, and up to 20
+  earlier values that are no longer true. You can see this under Settings → Memory,
+  where you can change the type and the date and delete each earlier value. When you
+  delete your activity, the note is kept and its link records that the conversation
+  was deleted. The notes are stored together with which question about your training
+  or your diet each one answers, and which questions you preferred not to answer or confirmed, with
+  their date. When you confirm your profile summary for a workout routine or a diet, a
+  copy of the details you confirmed is also saved, with its date. That copy may include
+  health data and, for a diet, the goal, sex, height, date of birth and activity level
+  from your settings; your weight is not copied. It is included in backups and stays on
+  your device. If you delete a detail, it also disappears from the copy. You can see and
+  delete it under Settings → Memory → Your profile.
 - **Legacy credentials from removed features**: if an earlier version stored credentials
   in the secure keystore, a normal update may keep them encrypted so they can be reused
   if the feature returns. The current version neither reads nor transmits them. “Delete
   all my data” deletes them.
-- **Preferences**: interface and notification settings, and your consent for the
-  optional additional health-safety evaluation.
+- **Preferences**: interface and notification settings, your consent for the
+  optional additional health-safety evaluation, and whether you allow the app to review
+  new conversations to propose memory improvements.
 - **AI provider configuration**: the selected model, the HTTPS base URL if you set up
   an OpenAI-compatible server and, when Anthropic requires it for an identity-linked
   key, the workspace identifier (`wrkspc_…`). The app also stores which provider, model
@@ -174,6 +188,28 @@ catalogue does not make that request. When sent, the request includes:
   their response and tool steps; if it exceeds the API's size limits, it removes
   complete exchanges starting with the oldest. Food assistants send their recent
   session history, limited to ten exchanges on Google;
+- in the main chat, **all of the assistant's memory notes, with every message you
+  send**, even if they are unrelated to your question: their name, description, current
+  value and type, the day they happened and when they were saved. They may include
+  health data, such as injuries or allergies, if you have saved it. Their earlier values
+  are only sent if the assistant looks them up to answer you. Who wrote them and the
+  conversation they came from are only sent if the assistant looks up where a note came
+  from. If you do not want a note or an earlier value to be sent, delete it under
+  Settings → Memory. Every message also includes which details are missing to prepare a
+  workout routine or a diet for you, which need confirming and which you preferred not to
+  answer, whether you have confirmed your profile summary and which details have changed
+  since then, without their content. If the date of birth in your settings shows that you are under 18, the message
+  also says that you are a minor, without the date;
+- in the main chat, **excerpts from earlier conversations, if the assistant searches
+  them to answer you**. The search runs on your device, across all your saved chats and
+  with no age limit. Each search sends at most eight excerpts of about 500 characters,
+  with their date, who wrote them and the name of the chat. If the assistant looks up
+  where a memory note came from, the original message and up to three nearby messages
+  are sent. They may include health data you mentioned at the time. Messages that the
+  health-safety check stopped before they were sent are not searched, and these searches
+  are blocked on the device when a query carries elevated health risk. If you do not
+  want them to be sent, delete your conversations with "Delete activity and
+  conversations";
 - the results of the tools the assistant uses at your request, which may include your
   weight, your body fat percentage, your measurements, the day's meals or your routines.
   If you ask whether your diet matches your plan, also the goal, daily calories and
@@ -186,6 +222,25 @@ catalogue does not make that request. When sent, the request includes:
 - for Anthropic, the workspace identifier, only when you configured one because the key
   type requires it.
 
+While the **Review conversations to propose improvements** switch in Settings → Memory
+is enabled (on by default) and you have configured a provider key, the app may send a
+separate request **only while open in the foreground** —on startup if unreviewed
+conversations exist, or after a few minutes of pause after talking with Coach, never
+while Coach is replying—. That request sends only new messages since the last review
+that were not stopped by the health-safety filter, together with your current memory
+and today's date, with no write tools. Conversations are sent as historical data to
+propose suggestions that you later approve or reject: the review never modifies your
+memory on its own. If you turn that switch off in Settings → Memory, no request is sent
+to the provider outside your own turns.
+
+The app may ask you about one of those suggestions inside the chat. Answering with a
+button is handled on your device, with nothing sent at that moment. The question, which
+quotes the item from your memory, and your answer stay in the conversation: they travel
+to the provider with your later messages, like the rest of the chat, and are included in
+backups. Deleting that item later in Settings → Memory does not remove them from the
+chat; to do that, delete your conversations with "Delete activity and
+conversations".
+
 If you enable **additional health-safety evaluation** in Settings, the text of a query
 that the local check considers ambiguous may be sent to the provider you are using at
 that moment (the Coach's or the Estimator's) in a separate classification request before
@@ -193,7 +248,11 @@ the normal response is generated. It is a single switch for all providers: it ca
 be enabled once you have saved the key of at least one provider, it turns itself off if
 you delete the last key, it is off by default, and it can be revoked at any time.
 Messages classified locally as high or critical risk are intercepted on the device and
-are not sent to the provider.
+are not sent to the provider, neither then nor along with your later messages: you still see
+the message in the chat, but in its place only a note saying that the app stopped a message is
+sent, without its content or the reason. There is one exception: if additional evaluation is
+enabled and it is what raises the risk of an ambiguous query, that text will already have been
+sent once to be classified.
 
 All generation requests to Google disable Interactions conversation storage using
 `store: false`. The app resends the recent context that fits within those limits from

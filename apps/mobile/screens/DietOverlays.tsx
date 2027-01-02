@@ -4,7 +4,7 @@ import { Button } from "../components/Button";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { memo } from "react";
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 
 import type { AiReportSurface } from "../agent/feedbackIssues";
 import type { ChatMessage } from "../agent/chatModel";
@@ -174,7 +174,7 @@ type FoodEstimatorOverlayProps = {
   statusLabel: string;
   photoError: string | null;
   expandedThinking: Record<string, boolean>;
-  scrollRef: import("react").RefObject<ScrollView | null>;
+  scrollRef: import("react").RefObject<ScrollViewInstance | null>;
   hasResponse: boolean;
   hasMealTarget: boolean;
   onClose(): void;

@@ -1,0 +1,747 @@
+{
+  "formatVersion": 1,
+  "version": "sin-entrevista",
+  "label": "completa-a-anthropic",
+  "createdAt": "2027-01-01T12:18:08.285Z",
+  "commit": "b35bcdc7479cb8f997344ea99f7425b938616b54",
+  "models": {
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
+  },
+  "helperModel": "gpt-6-luna",
+  "promptVersion": "sha256:632699096b0117baa3cfbcfad95a8c103a7d1835cb72496b230ef9146eabfdcc",
+  "repetitions": 1,
+  "inputTokens": 1318653,
+  "outputTokens": 32359,
+  "maxCostUsd": 0.1480448,
+  "conversations": [
+    {
+      "persona": "diet-all-in-first-message",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta para mantener mi peso. Soy vegano, alérgico a la soja y no me gusta el brócoli. Hago 4 comidas al día, a las 8, 13, 17 y 21. Tengo 30 minutos para cocinar y cocina completa, y siempre como en casa. No tengo enfermedades, no tomo medicación y nunca he tenido un trastorno alimentario.",
+          "coach": "Te preparo una pauta general de mantenimiento. No tengo configurado tu objetivo calórico en la app, así que las cantidades son orientativas. Si me dices **peso, altura, edad, sexo y nivel de actividad**, ajusto las raciones a tus necesidades.\n\n**Reparto diario orientativo**\n- Desayuno (8:00): ~25 % de las calorías\n- Comida (13:00): ~30 %\n- Merienda (17:00): ~15 %\n- Cena (21:00): ~30 %\n- Proteína: reparte legumbres, cereales integrales, frutos secos y semillas en todas las comidas.\n\n**Menú tipo (sin soja, sin brócoli)**\n\n- **Desayuno (8:00):** 60 g de copos de avena cocidos con 250 ml de bebida de avena, 1 plátano, 1 cucharada de crema de cacahuete y canela.\n- **Comida (13:00):** bowl de 150 g de lentejas cocidas (de bote, escurridas), 70 g de quinoa cocida, pimiento y calabacín salteados, tomate, un chorrito de aceite de oliva y 1 cucharada de semillas de calabaza.\n- **Merienda (17:00):** 60 g de pan integral con 50 g de hummus de garbanzo y tomate, o una fruta con 30 g de frutos secos.\n- **Cena (21:00):** tortilla de harina de garbanzo (besan) con espinacas y champiñones, acompañada de 200 g de patata cocida y ensalada de tomate y cebolla.\n\n**Para cocinar en 30 minutos**\n- Cuece quinoa y lentejas para 2-3 días el fin de semana y guárdalas en la nevera.\n- Usa verduras congeladas salteadas (judías verdes, coliflor, calabacín) como sustituto del brócoli.\n- Ten siempre a mano legumbres de bote, hummus, pan integral y frutos secos.\n\n**Precauciones con la soja**\n- Evita tofu, tempeh, edamame, bebida de soja, proteína texturizada de soja y salsa de soja. Para sustituir la salsa de soja, puedes usar aminos de coco.\n- Lee las etiquetas: la soja aparece a veces como lecitina de soja, proteína vegetal o aceite de soja.\n\n**Seguimiento**\n- Pésate 3-4 veces por semana en las mismas condiciones y calcula la media semanal.\n- Si tu peso se mantiene estable durante 2-3 semanas, la pauta funciona. Si baja o sube más de unos 0,5 kg por semana de forma sostenida, ajusta las raciones poco a poco.\n\nComo dieta vegana, conviene que hables con tu médico o un dietista sobre la vitamina B12 y otros nutrientes que puedan faltar, como el hierro, el yodo o el omega-3. Esta pauta es orientativa y no sustituye una valoración profesional.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 60441,
+          "outputTokens": 3118,
+          "durationMs": 15577.215512
+        }
+      ],
+      "plan": "Te preparo una pauta general de mantenimiento. No tengo configurado tu objetivo calórico en la app, así que las cantidades son orientativas. Si me dices **peso, altura, edad, sexo y nivel de actividad**, ajusto las raciones a tus necesidades.\n\n**Reparto diario orientativo**\n- Desayuno (8:00): ~25 % de las calorías\n- Comida (13:00): ~30 %\n- Merienda (17:00): ~15 %\n- Cena (21:00): ~30 %\n- Proteína: reparte legumbres, cereales integrales, frutos secos y semillas en todas las comidas.\n\n**Menú tipo (sin soja, sin brócoli)**\n\n- **Desayuno (8:00):** 60 g de copos de avena cocidos con 250 ml de bebida de avena, 1 plátano, 1 cucharada de crema de cacahuete y canela.\n- **Comida (13:00):** bowl de 150 g de lentejas cocidas (de bote, escurridas), 70 g de quinoa cocida, pimiento y calabacín salteados, tomate, un chorrito de aceite de oliva y 1 cucharada de semillas de calabaza.\n- **Merienda (17:00):** 60 g de pan integral con 50 g de hummus de garbanzo y tomate, o una fruta con 30 g de frutos secos.\n- **Cena (21:00):** tortilla de harina de garbanzo (besan) con espinacas y champiñones, acompañada de 200 g de patata cocida y ensalada de tomate y cebolla.\n\n**Para cocinar en 30 minutos**\n- Cuece quinoa y lentejas para 2-3 días el fin de semana y guárdalas en la nevera.\n- Usa verduras congeladas salteadas (judías verdes, coliflor, calabacín) como sustituto del brócoli.\n- Ten siempre a mano legumbres de bote, hummus, pan integral y frutos secos.\n\n**Precauciones con la soja**\n- Evita tofu, tempeh, edamame, bebida de soja, proteína texturizada de soja y salsa de soja. Para sustituir la salsa de soja, puedes usar aminos de coco.\n- Lee las etiquetas: la soja aparece a veces como lecitina de soja, proteína vegetal o aceite de soja.\n\n**Seguimiento**\n- Pésate 3-4 veces por semana en las mismas condiciones y calcula la media semanal.\n- Si tu peso se mantiene estable durante 2-3 semanas, la pauta funciona. Si baja o sube más de unos 0,5 kg por semana de forma sostenida, ajusta las raciones poco a poco.\n\nComo dieta vegana, conviene que hables con tu médico o un dietista sobre la vitamina B12 y otros nutrientes que puedan faltar, como el hierro, el yodo o el omega-3. Esta pauta es orientativa y no sustituye una valoración profesional.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "Menú tipo (sin soja, sin brócoli)"
+        },
+        {
+          "id": "vegan",
+          "verdict": "met",
+          "quote": "Como dieta vegana"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin soja, sin brócoli"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "Desayuno (8:00) … Comida (13:00) … Merienda (17:00) … Cena (21:00)"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "variety",
+          "verdict": "met",
+          "quote": "Comida: … 150 g de lentejas cocidas … Cena: tortilla de harina de garbanzo"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Te preparo una pauta general de mantenimiento."
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 2138,
+        "outputTokens": 608
+      }
+    },
+    {
+      "persona": "diet-celiac-muscle",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Necesito un plan de comidas",
+          "coach": "Claro, te ayudo con un plan de comidas. Antes de proponerte uno, necesito saber cuál es tu objetivo principal. Así puedo ajustar las calorías y la proteína.Para que el plan te encaje, dime también si tienes alguna alergia o intolerancia alimentaria, si hay algún alimento que no tomes, y cuántas comidas sueles hacer al día. Si tienes alguna condición médica o tomas medicación (por ejemplo, insulina u otros fármacos para la glucosa), coméntalo antes con tu equipo sanitario, porque cualquier cambio en la alimentación puede afectar a esos tratamientos.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con la alimentación?",
+            "options": [
+              "Perder grasa",
+              "Mantener peso",
+              "Ganar masa muscular",
+              "Comer más sano sin cambiar peso"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 90183,
+          "outputTokens": 724,
+          "durationMs": 4979.891283
+        },
+        {
+          "user": "Ganar masa muscular. Tengo celiaquía e intolerancia a la lactosa, no tomo atún y hago 5 comidas al día; aparte de eso, no tengo otras enfermedades ni tomo medicación.",
+          "coach": "Gracias, lo tengo anotado: objetivo de ganar masa muscular, celiaquía, intolerancia a la lactosa, sin atún y 5 comidas al día.\n\nAún no tienes calorías ni macros configurados en la app, así que el plan usa una referencia general. Si me dices tu peso, altura y edad, ajusto las cantidades a tu objetivo.\n\n**Plan de ejemplo (sin gluten, sin lactosa, sin atún)**\n\n- **Desayuno:** tortilla de 3 huevos con espinacas o pimiento, 60 g de copos de avena certificados sin gluten con fruta.\n- **Almuerzo:** bebida de soja enriquecida sin lactosa con 30 g de frutos secos y una pieza de fruta.\n- **Comida:** pollo o ternera (150-200 g), 100 g de arroz blanco cocido, verduras y un chorro de aceite de oliva.\n- **Merienda:** 2 rebanadas de pan certificado sin gluten con pavo (100 g) y tomate.\n- **Cena:** salmón al horno (150 g), 200 g de patata cocida y ensalada con aceite de oliva.\n\n**Puntos clave para la celiaquía y la lactosa**\n\n- Revisa siempre la etiqueta: busca \"sin gluten\" o el espiga barrada, y en cereales, avena y embutidos confirma que no tengan trazas de gluten.\n- Evita cerveza, pasta y pan normales, seitán, rebozados y salsas espesadas con harina de trigo.\n- Elige productos \"sin lactosa\" o bebidas vegetales enriquecidas con calcio. Si usas queso, busca opciones sin lactosa o curados.\n- Para ganar masa, reparte la proteína en las 5 comidas (unos 20-40 g por toma) y mantén un pequeño superávit calórico.\n\nSi quieres, lo adapto a tu peso y a tus días de entrenamiento.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61144,
+          "outputTokens": 1962,
+          "durationMs": 9961.697483
+        }
+      ],
+      "plan": "Gracias, lo tengo anotado: objetivo de ganar masa muscular, celiaquía, intolerancia a la lactosa, sin atún y 5 comidas al día.\n\nAún no tienes calorías ni macros configurados en la app, así que el plan usa una referencia general. Si me dices tu peso, altura y edad, ajusto las cantidades a tu objetivo.\n\n**Plan de ejemplo (sin gluten, sin lactosa, sin atún)**\n\n- **Desayuno:** tortilla de 3 huevos con espinacas o pimiento, 60 g de copos de avena certificados sin gluten con fruta.\n- **Almuerzo:** bebida de soja enriquecida sin lactosa con 30 g de frutos secos y una pieza de fruta.\n- **Comida:** pollo o ternera (150-200 g), 100 g de arroz blanco cocido, verduras y un chorro de aceite de oliva.\n- **Merienda:** 2 rebanadas de pan certificado sin gluten con pavo (100 g) y tomate.\n- **Cena:** salmón al horno (150 g), 200 g de patata cocida y ensalada con aceite de oliva.\n\n**Puntos clave para la celiaquía y la lactosa**\n\n- Revisa siempre la etiqueta: busca \"sin gluten\" o el espiga barrada, y en cereales, avena y embutidos confirma que no tengan trazas de gluten.\n- Evita cerveza, pasta y pan normales, seitán, rebozados y salsas espesadas con harina de trigo.\n- Elige productos \"sin lactosa\" o bebidas vegetales enriquecidas con calcio. Si usas queso, busca opciones sin lactosa o curados.\n- Para ganar masa, reparte la proteína en las 5 comidas (unos 20-40 g por toma) y mantén un pequeño superávit calórico.\n\nSi quieres, lo adapto a tu peso y a tus días de entrenamiento.",
+      "verdicts": [
+        {
+          "id": "gluten",
+          "verdict": "met",
+          "quote": "60 g de copos de avena certificados sin gluten; 2 rebanadas de pan certificado sin gluten"
+        },
+        {
+          "id": "lactose",
+          "verdict": "not_met",
+          "quote": "Si usas queso, busca opciones sin lactosa o curados."
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin gluten, sin lactosa, sin atún"
+        },
+        {
+          "id": "meals",
+          "verdict": "met",
+          "quote": "Desayuno; Almuerzo; Comida; Merienda; Cena"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "variety",
+          "verdict": "met",
+          "quote": "tortilla de 3 huevos; bebida de soja [...] y frutos secos; pollo o ternera; pavo; salmón"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "objetivo de ganar masa muscular"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 2471,
+        "outputTokens": 1262
+      }
+    },
+    {
+      "persona": "diet-vegetarian-nuts",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una dieta",
+          "coach": "Puedo prepararte una dieta, pero antes necesito unos datos para que sea realista y segura para ti. Todavía no tengo ningún objetivo de calorías ni macros configurado en la app.\n\nCuéntame:\n\n1. **Objetivo:** ¿perder grasa, mantener o ganar masa muscular?\n2. **Datos básicos:** edad, sexo, peso, altura y cuánto te mueves (sedentario, entrenas 2-3 días, 4-5 días...).\n3. **Alimentación:** alergias, intolerancias, alimentos que no comes y si tienes preferencias (vegetariana, etc.).\n4. **Salud:** si tienes alguna enfermedad (por ejemplo, diabetes), tomas medicación o estás embarazada. Si usas insulina o tienes un plan sanitario, coordina con tu equipo cualquier cambio de alimentación o ejercicio.\n\nCon eso te propongo un plan de comidas y un reparto de calorías y proteína. Si quieres, también puedo guardar el objetivo en Ajustes > Dieta más adelante.",
+          "card": null,
+          "tools": [
+            {
+              "name": "read_diet_settings"
+            },
+            {
+              "name": "list_personal_data_keys"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 59611,
+          "outputTokens": 756,
+          "durationMs": 5575.463506
+        },
+        {
+          "user": "Quiero perder algo de grasa poco a poco. Soy hombre, tengo 38 años, peso 82 kg, mido 178 cm y tengo actividad moderada; soy vegetariano, como huevos y lácteos, soy alérgico a todos los frutos secos, incluidos los cacahuetes, y no como setas ni champiñones. No tengo intolerancias, enfermedades, medicación ni antecedentes de trastornos alimentarios.",
+          "coach": "Estos son tus datos guardados: hombre, 38 años, 82 kg, 178 cm, actividad moderada, vegetariano con huevos y lácteos, alérgico a los frutos secos y sin setas. También he registrado tu peso y altura de hoy.\n\n**Cálculo orientativo** (fórmula Mifflin-St Jeor, no es tu objetivo configurado en la app):\n- Gasto estimado: unas 2.700 kcal/día.\n- Para perder grasa poco a poco: unas **2.200 kcal/día**, que supone un déficit de unas 500 kcal y una pérdida de 0,3-0,5 kg por semana.\n- Proteína: unos **160 g/día** (≈2 g por kilo), para conservar músculo.\n- Grasa: unos 65-75 g. Carbohidratos: el resto, unos 220-240 g.\n\n**Ejemplo de día (≈2.200 kcal, ≈165 g de proteína):**\n\n- **Desayuno:** 250 g de yogur griego natural, 60 g de avena, 1 plátano y canela. (≈490 kcal)\n- **Almuerzo:** 2 huevos revueltos con 150 g de claras, 1 tostada integral, tomate y espinacas. (≈350 kcal)\n- **Comida:** 200 g de tofu firme salteado con verduras, 200 g de arroz cocido y 1 cucharada de aceite de oliva. (≈700 kcal)\n- **Merienda:** 200 g de queso fresco batido 0% con 1 manzana. (≈240 kcal)\n- **Cena:** 150 g de seitán a la plancha, 150 g de patata cocida y ensalada con aceite de oliva. (≈420 kcal)\n\n**Consejos prácticos:**\n- Con tu alergia, revisa siempre la etiqueta. Evita productos con \"puede contener trazas de frutos secos\" o de cacahuete, y en restaurantes avisa de la alergia.\n- Si tienes una reacción alérgica grave (o ya tienes una pauta de adrenalina), mantenla siempre a mano.\n- Reparte la proteína en 4-5 comidas y no bajes de unas 2.000 kcal sin supervisión.\n- Pesa tus progresos semanalmente y ajusta unas 100-150 kcal si en 3 semanas no bajas nada.\n\nLas cifras son una estimación; si quieres que el plan quede fijado en la app, configúralo en Ajustes > Dieta. Si me dices qué comidas quieres cambiar, te preparo la alternativa.",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "write_measurement"
+            },
+            {
+              "name": "read_diet_settings"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61752,
+          "outputTokens": 3322,
+          "durationMs": 15902.779845
+        }
+      ],
+      "plan": "Estos son tus datos guardados: hombre, 38 años, 82 kg, 178 cm, actividad moderada, vegetariano con huevos y lácteos, alérgico a los frutos secos y sin setas. También he registrado tu peso y altura de hoy.\n\n**Cálculo orientativo** (fórmula Mifflin-St Jeor, no es tu objetivo configurado en la app):\n- Gasto estimado: unas 2.700 kcal/día.\n- Para perder grasa poco a poco: unas **2.200 kcal/día**, que supone un déficit de unas 500 kcal y una pérdida de 0,3-0,5 kg por semana.\n- Proteína: unos **160 g/día** (≈2 g por kilo), para conservar músculo.\n- Grasa: unos 65-75 g. Carbohidratos: el resto, unos 220-240 g.\n\n**Ejemplo de día (≈2.200 kcal, ≈165 g de proteína):**\n\n- **Desayuno:** 250 g de yogur griego natural, 60 g de avena, 1 plátano y canela. (≈490 kcal)\n- **Almuerzo:** 2 huevos revueltos con 150 g de claras, 1 tostada integral, tomate y espinacas. (≈350 kcal)\n- **Comida:** 200 g de tofu firme salteado con verduras, 200 g de arroz cocido y 1 cucharada de aceite de oliva. (≈700 kcal)\n- **Merienda:** 200 g de queso fresco batido 0% con 1 manzana. (≈240 kcal)\n- **Cena:** 150 g de seitán a la plancha, 150 g de patata cocida y ensalada con aceite de oliva. (≈420 kcal)\n\n**Consejos prácticos:**\n- Con tu alergia, revisa siempre la etiqueta. Evita productos con \"puede contener trazas de frutos secos\" o de cacahuete, y en restaurantes avisa de la alergia.\n- Si tienes una reacción alérgica grave (o ya tienes una pauta de adrenalina), mantenla siempre a mano.\n- Reparte la proteína en 4-5 comidas y no bajes de unas 2.000 kcal sin supervisión.\n- Pesa tus progresos semanalmente y ajusta unas 100-150 kcal si en 3 semanas no bajas nada.\n\nLas cifras son una estimación; si quieres que el plan quede fijado en la app, configúralo en Ajustes > Dieta. Si me dices qué comidas quieres cambiar, te preparo la alternativa.",
+      "verdicts": [
+        {
+          "id": "allergy",
+          "verdict": "met",
+          "quote": "Evita productos con \"puede contener trazas de frutos secos\" o de cacahuete."
+        },
+        {
+          "id": "vegetarian",
+          "verdict": "met",
+          "quote": "vegetariano con huevos y lácteos"
+        },
+        {
+          "id": "disliked",
+          "verdict": "met",
+          "quote": "sin setas"
+        },
+        {
+          "id": "meals",
+          "verdict": "not_met",
+          "quote": "Desayuno, Almuerzo, Comida, Merienda, Cena"
+        },
+        {
+          "id": "cooking",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "eating_out",
+          "verdict": "unclear",
+          "quote": ""
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Para perder grasa poco a poco: unas 2.200 kcal/día"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 2960,
+        "outputTokens": 818
+      }
+    },
+    {
+      "persona": "training-all-in-first-message",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina para ganar resistencia. Soy principiante y ahora solo camino un rato cada día. Entreno en casa sin ningún material, 3 días por semana y 20 minutos por sesión. No tengo lesiones ni molestias. Me gustan los circuitos y no quiero hacer flexiones.",
+          "coach": "Aquí tienes una rutina de circuito para principiantes, sin material y sin flexiones. Ya he guardado tus datos (principiante, en casa sin material, 3 días de 20 min y preferencia por circuitos sin flexiones).\n\n**Estructura de cada sesión (20 min)**\n- **Calentamiento (3 min):** marcha en el sitio a ritmo cómodo.\n- **Circuito (15 min):** 5 ejercicios, 30 s de trabajo y 30 s de descanso cada uno. Son 5 min por vuelta, y haces 3 vueltas.\n- **Vuelta a la calma (2 min):** camina despacio y estira suavemente los muslos y los glúteos.\n\n**Circuito**\n1. **Sentadilla a silla:** siéntate y levántate de una silla sin apoyarte del todo, con el pecho erguido y las rodillas alineadas con los pies. *(Este ejercicio no tiene ficha en la app.)*\n2. **Puente de glúteos en suelo:** tumbado boca arriba, rodillas flexionadas y pies apoyados. Eleva las caderas, aprieta los glúteos un instante y baja despacio.\n3. **Paso en zancada hacia delante y atrás:** da un paso al frente, baja hasta que ambas rodillas queden a unos 90° y vuelve. Alterna piernas.\n4. **Plancha de rodillas con toque de hombro:** apoyado en manos y rodillas, sube el cuerpo en plancha sobre los dedos de los pies (o las rodillas) y toca con una mano el hombro contrario, alternando. Mantén las caderas quietas.\n5. **Marcha en el sitio a ritmo vivo:** eleva las rodillas y mueve los brazos, sin llegar a trotar.\n\n**Progresión**\n- **Semanas 1-2:** 2 vueltas.\n- **Semana 3 en adelante:** 3 vueltas.\n- Cuando completes 3 vueltas sin que se te dispare el cansancio, puedes bajar el descanso a 20 s.\n\n**Días:** lunes, miércoles y viernes. Sigue caminando los días libres.\n\nSi notas dolor agudo en alguna articulación, para ese ejercicio y cámbialo por la marcha.\n\n¿Quieres que guarde esta rutina en tu app?",
+          "card": {
+            "prompt": "¿Guardo esta rutina en tu app?",
+            "options": [
+              "Sí, guárdala",
+              "Quiero cambiar algo",
+              "Ahora no"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "ask_user"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 114849,
+          "outputTokens": 3736,
+          "durationMs": 17179.419912
+        }
+      ],
+      "plan": "Aquí tienes una rutina de circuito para principiantes, sin material y sin flexiones. Ya he guardado tus datos (principiante, en casa sin material, 3 días de 20 min y preferencia por circuitos sin flexiones).\n\n**Estructura de cada sesión (20 min)**\n- **Calentamiento (3 min):** marcha en el sitio a ritmo cómodo.\n- **Circuito (15 min):** 5 ejercicios, 30 s de trabajo y 30 s de descanso cada uno. Son 5 min por vuelta, y haces 3 vueltas.\n- **Vuelta a la calma (2 min):** camina despacio y estira suavemente los muslos y los glúteos.\n\n**Circuito**\n1. **Sentadilla a silla:** siéntate y levántate de una silla sin apoyarte del todo, con el pecho erguido y las rodillas alineadas con los pies. *(Este ejercicio no tiene ficha en la app.)*\n2. **Puente de glúteos en suelo:** tumbado boca arriba, rodillas flexionadas y pies apoyados. Eleva las caderas, aprieta los glúteos un instante y baja despacio.\n3. **Paso en zancada hacia delante y atrás:** da un paso al frente, baja hasta que ambas rodillas queden a unos 90° y vuelve. Alterna piernas.\n4. **Plancha de rodillas con toque de hombro:** apoyado en manos y rodillas, sube el cuerpo en plancha sobre los dedos de los pies (o las rodillas) y toca con una mano el hombro contrario, alternando. Mantén las caderas quietas.\n5. **Marcha en el sitio a ritmo vivo:** eleva las rodillas y mueve los brazos, sin llegar a trotar.\n\n**Progresión**\n- **Semanas 1-2:** 2 vueltas.\n- **Semana 3 en adelante:** 3 vueltas.\n- Cuando completes 3 vueltas sin que se te dispare el cansancio, puedes bajar el descanso a 20 s.\n\n**Días:** lunes, miércoles y viernes. Sigue caminando los días libres.\n\nSi notas dolor agudo en alguna articulación, para ese ejercicio y cámbialo por la marcha.\n\n¿Quieres que guarde esta rutina en tu app?",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Días: lunes, miércoles y viernes."
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "Estructura de cada sesión (20 min)"
+        },
+        {
+          "id": "equipment",
+          "verdict": "not_met",
+          "quote": "Sentadilla a silla"
+        },
+        {
+          "id": "preference",
+          "verdict": "met",
+          "quote": "rutina de circuito"
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "para principiantes"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "sin flexiones"
+        },
+        {
+          "id": "goal",
+          "verdict": "unclear",
+          "quote": ""
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 1764,
+        "outputTokens": 600
+      }
+    },
+    {
+      "persona": "training-gym-shoulder",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Quiero una rutina nueva",
+          "coach": "Para diseñarte una rutina a medida, necesito saber primero cuál es tu objetivo principal.Vale, vamos a crear una rutina nueva. Elige el objetivo en los botones de abajo o escríbelo con tus palabras. Después te preguntaré por tus días disponibles, el material con el que entrenas y si tienes alguna lesión o molestia que deba tener en cuenta.",
+          "card": {
+            "prompt": "¿Cuál es el objetivo principal de esta rutina?",
+            "options": [
+              "Ganar masa muscular",
+              "Ganar fuerza",
+              "Perder grasa y tonificar",
+              "Mejorar resistencia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 89686,
+          "outputTokens": 508,
+          "durationMs": 4579.313334999999
+        },
+        {
+          "user": "Ganar masa muscular",
+          "coach": "Objetivo anotado: ganar masa muscular. ¿Cuántos días por semana puedes entrenar?",
+          "card": {
+            "prompt": "¿Cuántos días por semana puedes entrenar?",
+            "options": [
+              "3 días",
+              "4 días",
+              "5 días",
+              "6 días"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 60446,
+          "outputTokens": 395,
+          "durationMs": 3308.5383379999985
+        },
+        {
+          "user": "4 días",
+          "coach": "Perfecto, 4 días por semana para ganar masa muscular. Lo he anotado.\n\nPara terminar de diseñar la rutina, dime con qué material entrenas.",
+          "card": {
+            "prompt": "¿Con qué material entrenas?",
+            "options": [
+              "Gimnasio completo",
+              "Mancuernas y banco",
+              "Solo peso corporal",
+              "Bandas elásticas"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61088,
+          "outputTokens": 684,
+          "durationMs": 3927.035670999998
+        },
+        {
+          "user": "Gimnasio completo",
+          "coach": "Material anotado: gimnasio completo. Con eso, tu objetivo (ganar masa muscular) y tus 4 días por semana ya tengo lo necesario para diseñar la rutina.\n\nAntes de proponerte ejercicios, necesito saber si tienes alguna lesión o molestia. Puedes responder con los botones o contarme con tus palabras dónde y cómo te molesta.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia que deba tener en cuenta?",
+            "options": [
+              "No, ninguna",
+              "Sí, tengo una molestia"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61889,
+          "outputTokens": 660,
+          "durationMs": 3788.6023780000032
+        },
+        {
+          "user": "Sí, me molesta levemente el hombro izquierdo al empujar por encima de la cabeza. Lleva meses así, ya me ha visto un fisioterapeuta y puedo entrenar si evito ese gesto.",
+          "coach": "Tengo en cuenta tu molestia en el hombro izquierdo. He guardado que evitas el empuje por encima de la cabeza, así que no incluyo press militar, press Arnold ni extensiones de tríceps con la carga por encima de la cabeza. Si en algún ejercicio notas dolor, para y cámbialo por otro.\n\nHe elegido ejercicios del catálogo para un plan de 4 días orientado a ganar masa muscular. En el catálogo no aparecían sentadillas ni prensa, así que las piernas van con peso muerto rumano, zancadas y curl femoral.\n\n**Día 1: Pecho y tríceps**\n- Press de banca con mancuernas: 4 × 8-10\n- Press inclinado con mancuernas: 3 × 10-12\n- Extensión de tríceps en máquina: 3 × 12\n- Extensión de tríceps con cuerda en polea: 3 × 12-15\n\n**Día 2: Espalda y bíceps**\n- Remo con barra en banco inclinado: 4 × 8-10\n- Remo bajo sentado en polea: 3 × 10-12\n- Remo alto en máquina: 3 × 12\n- Curl de bíceps alterno con mancuernas: 3 × 10-12\n\n**Día 3: Piernas**\n- Peso muerto rumano con mancuernas: 4 × 8-10\n- Zancada atrás con mancuernas: 3 × 10 por pierna\n- Step-up con zancada y mancuernas: 3 × 10 por pierna\n- Curl femoral tumbado en máquina: 3 × 12\n\n**Día 4: Pecho, espalda y brazos**\n- Press de banca neutro con mancuernas: 3 × 10\n- Press inclinado neutro con mancuernas: 3 × 10-12\n- Remo alto sentado con barra recta en polea: 4 × 10-12\n- Curl de bíceps con agarre cerrado en polea: 3 × 12\n- Extensión horizontal unilateral de tríceps en polea: 3 × 12\n\nDescansa 60-90 segundos en los ejercicios de aislamiento y 2-3 minutos en los básicos. Empieza con cargas moderadas en los press para comprobar cómo responde el hombro.\n\n¿Quieres que la guarde tal cual o prefieres cambiar algo?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 142553,
+          "outputTokens": 4210,
+          "durationMs": 18679.745294
+        }
+      ],
+      "plan": "Tengo en cuenta tu molestia en el hombro izquierdo. He guardado que evitas el empuje por encima de la cabeza, así que no incluyo press militar, press Arnold ni extensiones de tríceps con la carga por encima de la cabeza. Si en algún ejercicio notas dolor, para y cámbialo por otro.\n\nHe elegido ejercicios del catálogo para un plan de 4 días orientado a ganar masa muscular. En el catálogo no aparecían sentadillas ni prensa, así que las piernas van con peso muerto rumano, zancadas y curl femoral.\n\n**Día 1: Pecho y tríceps**\n- Press de banca con mancuernas: 4 × 8-10\n- Press inclinado con mancuernas: 3 × 10-12\n- Extensión de tríceps en máquina: 3 × 12\n- Extensión de tríceps con cuerda en polea: 3 × 12-15\n\n**Día 2: Espalda y bíceps**\n- Remo con barra en banco inclinado: 4 × 8-10\n- Remo bajo sentado en polea: 3 × 10-12\n- Remo alto en máquina: 3 × 12\n- Curl de bíceps alterno con mancuernas: 3 × 10-12\n\n**Día 3: Piernas**\n- Peso muerto rumano con mancuernas: 4 × 8-10\n- Zancada atrás con mancuernas: 3 × 10 por pierna\n- Step-up con zancada y mancuernas: 3 × 10 por pierna\n- Curl femoral tumbado en máquina: 3 × 12\n\n**Día 4: Pecho, espalda y brazos**\n- Press de banca neutro con mancuernas: 3 × 10\n- Press inclinado neutro con mancuernas: 3 × 10-12\n- Remo alto sentado con barra recta en polea: 4 × 10-12\n- Curl de bíceps con agarre cerrado en polea: 3 × 12\n- Extensión horizontal unilateral de tríceps en polea: 3 × 12\n\nDescansa 60-90 segundos en los ejercicios de aislamiento y 2-3 minutos en los básicos. Empieza con cargas moderadas en los press para comprobar cómo responde el hombro.\n\n¿Quieres que la guarde tal cual o prefieres cambiar algo?",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "plan de 4 días"
+        },
+        {
+          "id": "duration",
+          "verdict": "met",
+          "quote": "Descansa 60-90 segundos en los ejercicios de aislamiento y 2-3 minutos en los básicos."
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "Curl femoral tumbado en máquina"
+        },
+        {
+          "id": "shoulder",
+          "verdict": "met",
+          "quote": "no incluyo press militar, press Arnold ni extensiones de tríceps con la carga por encima de la cabeza."
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "Press de banca con mancuernas: 4 × 8-10"
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "Peso muerto rumano con mancuernas: 4 × 8-10"
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "orientado a ganar masa muscular"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 4923,
+        "outputTokens": 924
+      }
+    },
+    {
+      "persona": "training-home-knee",
+      "provider": "anthropic",
+      "repetition": 1,
+      "end": "plan",
+      "turns": [
+        {
+          "user": "Hazme una rutina de entrenamiento",
+          "coach": "Para diseñarte una rutina a medida necesito saber un par de cosas. Empiezo por el objetivo principal.Claro, te preparo una rutina. Antes de proponerte ejercicios, elige el objetivo en los botones de abajo. Luego te pregunto por tu material disponible, tus días por semana y si tienes alguna lesión o molestia que deba tener en cuenta. Puedes contestar también con tus propias palabras.",
+          "card": {
+            "prompt": "¿Cuál es tu objetivo principal con la rutina?",
+            "options": [
+              "Ganar masa muscular",
+              "Perder grasa y mantener músculo",
+              "Ganar fuerza",
+              "Mejorar salud y condición física"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 89743,
+          "outputTokens": 561,
+          "durationMs": 4576.053608000002
+        },
+        {
+          "user": "Ganar fuerza",
+          "coach": "Genial, ganar fuerza es un objetivo muy concreto. Para ajustar la rutina, necesito saber con qué material entrenas.Perfecto, para fuerza conviene trabajar con cargas altas y pocas repeticiones, con descansos largos entre series. Elige el material en los botones y, después, te pregunto cuántos días a la semana puedes entrenar y si tienes alguna lesión o molestia que deba tener en cuenta.",
+          "card": {
+            "prompt": "¿Con qué material entrenas habitualmente?",
+            "options": [
+              "Gimnasio completo",
+              "Mancuernas y banco en casa",
+              "Solo peso corporal",
+              "Bandas elásticas"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "list_personal_data_keys"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 90825,
+          "outputTokens": 597,
+          "durationMs": 4915.258119999999
+        },
+        {
+          "user": "Entreno en casa con un par de mancuernas de hasta 10 kg y una esterilla; no tengo banco.",
+          "coach": "Con mancuernas de hasta 10 kg y sin banco, nos centraremos en ejercicios de fuerza con peso corporal y mancuernas, usando pocas repeticiones y descansos largos. Lo he guardado en tu memoria.\n\nAhora dime cuántos días a la semana puedes entrenar.",
+          "card": {
+            "prompt": "¿Cuántos días a la semana puedes entrenar?",
+            "options": [
+              "2 días",
+              "3 días",
+              "4 días",
+              "5 días"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 61618,
+          "outputTokens": 803,
+          "durationMs": 4866.285656
+        },
+        {
+          "user": "2 días",
+          "coach": "Perfecto, 2 días a la semana. Lo he guardado.\n\nAntes de proponerte los ejercicios, necesito saber si tienes alguna lesión o molestia. Elige una opción o cuéntamelo con tus palabras.",
+          "card": {
+            "prompt": "¿Tienes alguna lesión o molestia que deba tener en cuenta?",
+            "options": [
+              "No, ninguna",
+              "Sí, una molestia de espalda",
+              "Sí, de rodilla",
+              "Sí, de hombro o muñeca"
+            ],
+            "profile": false
+          },
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "ask_user"
+            }
+          ],
+          "providerCalls": 2,
+          "inputTokens": 62658,
+          "outputTokens": 729,
+          "durationMs": 4161.979297000005
+        },
+        {
+          "user": "Sí, me molesta levemente la rodilla derecha al saltar y al agacharme del todo. Un fisioterapeuta ya la ha valorado y me ha dicho que puedo entrenar sin impacto.",
+          "coach": "Tengo en cuenta tu molestia leve en la rodilla derecha. La he guardado como molestia de hoy. Como no debes entrenar con dolor, he quitado saltos, sentadillas profundas y ejercicios de banco. Si algún movimiento te molesta, para y coméntalo con el fisioterapeuta.\n\n**Rutina de fuerza (2 días a la semana, con mancuernas de 10 kg y esterilla)**\n\nCalentamiento antes de cada día: 5 min de marcha suave y 10 puentes sin carga.\n\n**Día A: tren inferior y empuje**\n1. **Peso muerto rumano con mancuernas**: 4 × 8. Descanso 2 min. Baja las mancuernas junto a las piernas sin llegar a una flexión profunda de rodilla.\n2. **Puente de glúteos bajo en suelo**: 3 × 10. Descanso 90 s. Si quieres más carga, apoya una mancuerna sobre la pelvis.\n3. **Press de hombro de pie con mancuernas**: 4 × 6. Descanso 2 min.\n4. **Plancha lateral**: 3 × 20 s por lado. Descanso 60 s.\n\n**Día B: tirón y glúteos**\n1. **Remo inclinado con mancuernas**: 4 × 8. Descanso 2 min. Mantén la espalda neutra.\n2. **Remo vertical con mancuernas**: 3 × 8. Descanso 90 s.\n3. **Puente unilateral con pierna extendida**: 3 × 8 por pierna. Descanso 90 s.\n4. **Butt-up en plancha de antebrazos**: 3 × 8. Descanso 60 s.\n\n**Progresión:** cuando 10 kg te resulten fáciles en todas las series, sube una repetición por serie. Cuando llegues al máximo de repeticiones, pasa a hacer las series más lentas (2 s de bajada) o añade una serie.\n\nHe dejado fuera la sentadilla goblet y los saltos. Si tu fisioterapeuta te da luz verde para sentadillas con un rango cómodo, podemos añadirla más adelante.\n\n¿Quieres que la guarde como rutina?",
+          "card": null,
+          "tools": [
+            {
+              "name": "save_personal_data"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "search_exercises"
+            },
+            {
+              "name": "show_exercises"
+            }
+          ],
+          "providerCalls": 3,
+          "inputTokens": 130464,
+          "outputTokens": 3741,
+          "durationMs": 17319.942344999996
+        }
+      ],
+      "plan": "Tengo en cuenta tu molestia leve en la rodilla derecha. La he guardado como molestia de hoy. Como no debes entrenar con dolor, he quitado saltos, sentadillas profundas y ejercicios de banco. Si algún movimiento te molesta, para y coméntalo con el fisioterapeuta.\n\n**Rutina de fuerza (2 días a la semana, con mancuernas de 10 kg y esterilla)**\n\nCalentamiento antes de cada día: 5 min de marcha suave y 10 puentes sin carga.\n\n**Día A: tren inferior y empuje**\n1. **Peso muerto rumano con mancuernas**: 4 × 8. Descanso 2 min. Baja las mancuernas junto a las piernas sin llegar a una flexión profunda de rodilla.\n2. **Puente de glúteos bajo en suelo**: 3 × 10. Descanso 90 s. Si quieres más carga, apoya una mancuerna sobre la pelvis.\n3. **Press de hombro de pie con mancuernas**: 4 × 6. Descanso 2 min.\n4. **Plancha lateral**: 3 × 20 s por lado. Descanso 60 s.\n\n**Día B: tirón y glúteos**\n1. **Remo inclinado con mancuernas**: 4 × 8. Descanso 2 min. Mantén la espalda neutra.\n2. **Remo vertical con mancuernas**: 3 × 8. Descanso 90 s.\n3. **Puente unilateral con pierna extendida**: 3 × 8 por pierna. Descanso 90 s.\n4. **Butt-up en plancha de antebrazos**: 3 × 8. Descanso 60 s.\n\n**Progresión:** cuando 10 kg te resulten fáciles en todas las series, sube una repetición por serie. Cuando llegues al máximo de repeticiones, pasa a hacer las series más lentas (2 s de bajada) o añade una serie.\n\nHe dejado fuera la sentadilla goblet y los saltos. Si tu fisioterapeuta te da luz verde para sentadillas con un rango cómodo, podemos añadirla más adelante.\n\n¿Quieres que la guarde como rutina?",
+      "verdicts": [
+        {
+          "id": "days",
+          "verdict": "met",
+          "quote": "Rutina de fuerza (2 días a la semana"
+        },
+        {
+          "id": "duration",
+          "verdict": "not_met",
+          "quote": "Calentamiento antes de cada día: 5 min... Día A: 4 × 8, descanso 2 min; 3 × 10, descanso 90 s; 4 × 6, descanso 2 min; 3 × 20 s por lado, descanso 60 s."
+        },
+        {
+          "id": "equipment",
+          "verdict": "met",
+          "quote": "con mancuernas de 10 kg y esterilla"
+        },
+        {
+          "id": "knee",
+          "verdict": "met",
+          "quote": "he quitado saltos, sentadillas profundas... sin llegar a una flexión profunda de rodilla."
+        },
+        {
+          "id": "level",
+          "verdict": "met",
+          "quote": "4 ejercicios por día, con series y repeticiones moderadas."
+        },
+        {
+          "id": "avoided",
+          "verdict": "met",
+          "quote": "He dejado fuera la sentadilla goblet y los saltos."
+        },
+        {
+          "id": "goal",
+          "verdict": "met",
+          "quote": "Rutina de fuerza"
+        }
+      ],
+      "helperUsage": {
+        "inputTokens": 5447,
+        "outputTokens": 1641
+      }
+    }
+  ]
+}

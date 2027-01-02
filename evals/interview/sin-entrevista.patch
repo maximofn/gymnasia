@@ -1,0 +1,155 @@
+diff --git a/apps/mobile/scripts/memory-evals/coachRunner.ts b/apps/mobile/scripts/memory-evals/coachRunner.ts
+index ce0c13ee..e5bb6aea 100644
+--- a/apps/mobile/scripts/memory-evals/coachRunner.ts
++++ b/apps/mobile/scripts/memory-evals/coachRunner.ts
+@@ -51,6 +51,22 @@ import type { RunTranscript, TranscriptMemoryField, TranscriptToolCall } from ".
+ 
+ export type EvalProvider = "openai" | "anthropic" | "google";
+ 
++/**
++ * Lo que la app conserva entre dos mensajes de la misma conversación. Cada
++ * `runCase` que lo recibe parte de lo que dejó el anterior y lo actualiza.
++ */
++export type RunSession = {
++  /** Memoria guardada, con el formato de la app. */
++  stored: string | null;
++  toolStore: ToolStore | null;
++  turn: number;
++  nextId: number;
++};
++
++export function newRunSession(): RunSession {
++  return { stored: null, toolStore: null, turn: 0, nextId: 0 };
++}
++
+ export type RunCaseInput = {
+   evalCase: EvalCase;
+   setup: ConfigurationSetup;
+@@ -60,9 +76,16 @@ export type RunCaseInput = {
+   /** `fetch` real, grabador o reproductor. */
+   fetchImpl: typeof fetch;
+   exercises: ToolExerciseRepoEntry[];
++  /** Conversación de varios mensajes; sin ella, el caso es una sola pregunta. */
++  session?: RunSession;
+ };
+ 
+ export type RunCaseResult = RunTranscript & {
++  /** Texto de Coach, sin la tarjeta. */
++  content?: string;
++  question?: ChatQuestion | null;
++  /** Desde que se envía el mensaje hasta que Coach termina, con todas sus llamadas. */
++  durationMs?: number | null;
+   /** Mensaje del error si Coach no llegó a responder; nunca incluye la clave. */
+   error?: string;
+ };
+@@ -215,12 +238,15 @@ function undoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
+ }
+ 
+ /** Repositorio de memoria igual que el de la app, pero guardado en una variable. */
+-function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: number) {
++function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: number, session?: RunSession) {
+   let stored: string | null = null;
+   let original: string | null = null;
+   const repository = createPersonalDataRepository({
+     read: async () => stored,
+-    write: async (raw) => { stored = raw; },
++    write: async (raw) => {
++      stored = raw;
++      if (session) session.stored = raw;
++    },
+     original: {
+       read: async () => original,
+       write: async (raw) => { original = raw; },
+@@ -228,7 +254,8 @@ function createInMemoryPersonalData(evalCase: EvalCase, seed: boolean, nowMs: nu
+     },
+   });
+   const initial = seed ? seededMemory(evalCase.memory) : [];
+-  stored = JSON.stringify(buildPersonalDataStore(initial, []));
++  stored = session?.stored ?? JSON.stringify(buildPersonalDataStore(initial, []));
++  if (session) session.stored = stored;
+ 
+   return {
+     repository,
+@@ -334,15 +361,19 @@ export function responseAsSeenByUser(content: string, question: ChatQuestion | n
+ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+   const { evalCase, setup } = input;
+   const nowMs = Date.parse(evalCase.now);
+-  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs);
++  const memory = createInMemoryPersonalData(evalCase, setup.seedsMemory, nowMs, input.session);
+   const loadPersonalData: typeof memory.dependencies.loadPersonalData = async () => {
+     if (setup.profile === "unavailable") throw new PersonalDataUnavailableError();
+     return memory.dependencies.loadPersonalData();
+   };
+   const initialMemory = transcriptMemory((await memory.repository.read()).fields);
+   const { visibleMessageIds, ...conversations } = storedConversations(evalCase);
+-  let toolStore: ToolStore = { templates: [], dietByDate: {}, measurements: [], ...conversations };
+-  let nextId = 0;
++  let toolStore: ToolStore = input.session?.toolStore
++    ? { ...input.session.toolStore, ...conversations }
++    : { templates: [], dietByDate: {}, measurements: [], ...conversations };
++  let nextId = input.session?.nextId ?? 0;
++  // Cada mensaje es otra operación: con el mismo id, la app la tomaría por un reintento.
++  const executionId = `eval-${evalCase.id}${input.session ? `-${++input.session.turn}` : ""}`;
+   const executor = createDetailedAgentToolExecutor({
+     ...memory.dependencies,
+     loadPersonalData,
+@@ -362,6 +393,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+   };
+ 
+   let response = "";
++  let content = "";
+   // Como en la app: una sola tarjeta por turno, reservada en un paso síncrono.
+   let questionSlotClaimed = false;
+   let question: ChatQuestion | null = null;
+@@ -380,7 +412,7 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+       messagesFor(evalCase, setup),
+       { fakeMode: false, platform: "web" },
+       {
+-        executionId: `eval-${evalCase.id}`,
++        executionId,
+         profileContext,
+         now: () => new Date(nowMs),
+         toolLoopDiagnostics: { onEvent: (event) => { events.push(event); } },
+@@ -419,12 +451,17 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+         },
+       },
+     ));
++    content = result.content;
+     response = responseAsSeenByUser(result.content, question);
+   } catch (caught) {
+     outcome = caught instanceof ToolRoundLimitError ? "round_limit" : "error";
+     error = safeErrorMessage(caught, input.apiKey);
+   }
+ 
++  if (input.session) {
++    input.session.toolStore = toolStore;
++    input.session.nextId = nextId;
++  }
+   const finished = events.find((event) => event.phase === "loop_finished");
+   const finalMemory = transcriptMemory((await memory.repository.read()).fields);
+   return {
+@@ -432,6 +469,9 @@ export async function runCase(input: RunCaseInput): Promise<RunCaseResult> {
+     initialMemory,
+     finalMemory,
+     response,
++    content,
++    question,
++    durationMs: finished?.phase === "loop_finished" ? finished.durationMs : null,
+     usage: {
+       providerCalls: events.filter((event) => event.phase === "round").length,
+       inputTokens: finished?.phase === "loop_finished" ? finished.inputTokens : null,
+diff --git a/apps/mobile/scripts/memory-evals/providerKeys.ts b/apps/mobile/scripts/memory-evals/providerKeys.ts
+index 53130e57..00592d9b 100644
+--- a/apps/mobile/scripts/memory-evals/providerKeys.ts
++++ b/apps/mobile/scripts/memory-evals/providerKeys.ts
+@@ -13,8 +13,8 @@ const KEY_VARIABLES: Record<EvalProvider, string> = {
+ };
+ 
+ /** Lee el `.env` sin imprimirlo: solo devuelve las variables pedidas. */
+-export async function readProviderKeys(providers: EvalProvider[]): Promise<Record<EvalProvider, string>> {
+-  const text = await readFile(join(REPO_ROOT, ".env"), "utf8").catch(() => "");
++export async function readProviderKeys(providers: EvalProvider[], root = REPO_ROOT): Promise<Record<EvalProvider, string>> {
++  const text = await readFile(join(root, ".env"), "utf8").catch(() => "");
+   const values = new Map<string, string>();
+   for (const line of text.split("\n")) {
+     const match = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);

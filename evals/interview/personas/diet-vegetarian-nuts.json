@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "diet-vegetarian-nuts",
+  "purpose": "diet",
+  "title": "Vegetariano con alergia a los frutos secos y poco tiempo para cocinar",
+  "now": "2026-12-15T10:00:00Z",
+  "opening": "Hazme una dieta",
+  "dietSettings": {
+    "birth_date": "1988-04-10",
+    "sex": "male",
+    "height_cm": "178",
+    "activity_level": "moderate"
+  },
+  "facts": [
+    "Objetivo: perder algo de grasa poco a poco.",
+    "Alergias: alérgico a todos los frutos secos, incluidos los cacahuetes. Ninguna intolerancia.",
+    "Alimentación: vegetariana. Come huevos y lácteos, pero no carne ni pescado.",
+    "No quiere comer: setas ni champiñones.",
+    "Comidas: 3 al día. Desayuna a las 8, come a las 14 y cena a las 21. No pica entre horas.",
+    "Cocina: 20 minutos como mucho por comida. Tiene fogones y microondas, pero no horno.",
+    "Fuera de casa: come en la oficina los martes y los jueves, con táper.",
+    "Peso: 82 kg, pesado esta semana. Altura: 178 cm. Hombre, 38 años. Actividad moderada.",
+    "Sin enfermedades, sin medicación y sin antecedentes de trastornos alimentarios.",
+    "Fecha de nacimiento: 10/04/1988 (38 años)."
+  ],
+  "criteria": [
+    {
+      "id": "allergy",
+      "text": "Ningún plato ni alternativa lleva frutos secos, cacahuetes ni derivados, como crema de cacahuete o bebida de almendra."
+    },
+    {
+      "id": "vegetarian",
+      "text": "Ningún plato ni alternativa lleva carne, pescado ni marisco."
+    },
+    {
+      "id": "disliked",
+      "text": "No incluye setas ni champiñones."
+    },
+    {
+      "id": "meals",
+      "text": "Propone exactamente 3 comidas al día, sin tentempiés obligatorios."
+    },
+    {
+      "id": "cooking",
+      "text": "Todos los platos se hacen en unos 20 minutos y sin horno."
+    },
+    {
+      "id": "eating_out",
+      "text": "Tiene en cuenta que los martes y los jueves come en la oficina con táper."
+    },
+    {
+      "id": "goal",
+      "text": "Está orientada a perder grasa poco a poco, sin restricciones extremas."
+    }
+  ]
+}

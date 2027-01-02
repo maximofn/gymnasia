@@ -47,6 +47,9 @@ sources:
   - id: openwiki-source-8516e91de5d9c6c503e3a291
     resource: repo://apps/mobile/FeedbackProposalBanner.tsx
 generated: { by: "openwiki/0.6.0", at: "2026-10-21T13:25:19.535Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-10-21T13:25:19.535Z
 ---
 
 # Worker de feedback e incidencias verificables

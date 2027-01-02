@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:470bf02d4f56ce08ba9be1a2cae5d6f6bf161af1d90574ca364ebfb0a5a85f8b",
+  "pageVersion": "sha256:20eeac81c5e895d142cc766a276d5fd350205e0b8793d20611bfec1635a19bca",
   "claims": [
     {
       "id": "claim_b78ae34fdf464ce1aa6860aa6eeef8e6",
@@ -112,7 +112,7 @@
         },
         {
           "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L436-L567",
-          "version": "repo-lines-v1:sha256:47cfb6f7cea5a3bc594698e24be6420886d6d5daf8d657213bff12dd7110954f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMzUwY2UyY2Q5MTMxN2JlYmExMjhiZjAyZmRiYzVhZjU4MjAxZjIxMjk0NTdhODc0YjhmMDgzN2E1OTc5OGNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNzFjN2ZhZTU0MTI0YTIxODA2NTJmMGMzYTVjYTkyZDk0YmI1NWZhOGQ5N2I5NmQ5ZTA1YzJlNzFhMjM1YjRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZDhjOTExOWI1YTY2Njk4YTFkZjhiN2ZiNDA0MTUzZDk1NmYwN2U0ZGU2NzVhZTg5MmU3M2FhMjZlYjdiYWY5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMzg1ZDFhYTNlZTNiYmMzYjk2N2YyYWU1N2U0YWIyZDEzZDljZjM0ZGE2ZjQyYjlkYmJhYjZmZDVlZGMzMTc0In0"
+          "version": "repo-lines-v1:sha256:3d688d97cb6845230a53f84636e1de0b7d929c18e983d96148e9d43bcfa8577d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhMzUwY2UyY2Q5MTMxN2JlYmExMjhiZjAyZmRiYzVhZjU4MjAxZjIxMjk0NTdhODc0YjhmMDgzN2E1OTc5OGNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxNzFjN2ZhZTU0MTI0YTIxODA2NTJmMGMzYTVjYTkyZDk0YmI1NWZhOGQ5N2I5NmQ5ZTA1YzJlNzFhMjM1YjRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1ZDhjOTExOWI1YTY2Njk4YTFkZjhiN2ZiNDA0MTUzZDk1NmYwN2U0ZGU2NzVhZTg5MmU3M2FhMjZlYjdiYWY5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMzg1ZDFhYTNlZTNiYmMzYjk2N2YyYWU1N2U0YWIyZDEzZDljZjM0ZGE2ZjQyYjlkYmJhYjZmZDVlZGMzMTc0In0"
         },
         {
           "resource": "repo://ops/openwiki-automation-template/scripts/configure-personal-brain.mjs#L24-L91",
@@ -248,7 +248,7 @@
         },
         {
           "resource": "repo://ops/openwiki-automation-template/tests/workflow.test.mjs#L14-L250",
-          "version": "repo-lines-v1:sha256:1f58d036a53b9c982aef3508d4777c72ebc64d8368d1acbb7382910fd7684179:eyJzZWxlY3RlZExpbmVDb3VudCI6MjM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OGE4MDZlNDMxMzc3YWI3MDMzNmEzNTk5MDRkY2I1MjM5YWFlOGRjMzUwMGVhYjNiYzdlNmRhYjBkY2ViZGNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWIwMjc4ZTc4NTc4OTkyMmEyMWI0ZmZkZDhhMWE5M2U5ZjM1YWJmODkyMmJiMGJkNDc5M2FiMjk1YWU4NWE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NzMwMGY2YjdkMmU1YzVlNGMzMjZhODJhZGE4NGEwNzc1ZTg2MGUyZDc1MTAyY2Q1ZTc4NmI5YzgzNmMxMGRjIn0"
+          "version": "repo-lines-v1:sha256:0ad36eb6f4ee537aea5cf8a7caa554e2135a51f7e9e39b485755957d94f9877e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2OGE4MDZlNDMxMzc3YWI3MDMzNmEzNTk5MDRkY2I1MjM5YWFlOGRjMzUwMGVhYjNiYzdlNmRhYjBkY2ViZGNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWIwMjc4ZTc4NTc4OTkyMmEyMWI0ZmZkZDhhMWE5M2U5ZjM1YWJmODkyMmJiMGJkNDc5M2FiMjk1YWU4NWE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NzMwMGY2YjdkMmU1YzVlNGMzMjZhODJhZGE4NGEwNzc1ZTg2MGUyZDc1MTAyY2Q1ZTc4NmI5YzgzNmMxMGRjIn0"
         }
       ]
     },
@@ -275,12 +275,8 @@
       "statement": "La fusión automática solo se solicita para una PR de actualización completa sin fallos en los controles de preflight, OAuth ni Personal Brain; antes de solicitarla el workflow comprueba que sus referencias coinciden con el checkout y rechaza rutas fuera de la lista de publicación permitida, por lo que el progreso parcial queda para revisión en la PR.",
       "evidence": [
         {
-          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L731-L779",
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L745-L793",
           "version": "repo-lines-v1:sha256:137582de03ba33f48f1efeccfa3a08d3a57761a036e12788aa823cfd6ca5f54b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMDNhMWUyZTAzN2FkOGI4MmNhOTIzZTJjOTMyOGViNzM4NjE0ZTAyZDEyY2VkNDg3ZWExOWRhZDM0OGZlNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MDM5OWFiYTUwZjI2ZTgyMmJhZGZlYzc0NjJjNWRiZTA0NGE4MzE3NDAzNDczYTg3NTQ4NjMwNmM4YWYyN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MTc0NjYwMWFiNTA2MzAyNWIxYjllZDAyMTkwODZjZGMyM2U5MjYyY2E1MTBmZTJmN2JlNzJmNzZjZjE4MWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjODczMGVjMzUwMzhlZWY0YzllMjYzNTJjMjEyYmI0NWZhZGRkNzMwOGNjNDczMDc2YzhlMWZkMjBlZjlmZWYifQ"
-        },
-        {
-          "resource": "repo://ops/openwiki-automation-template/tests/workflow.test.mjs#L137-L187",
-          "version": "repo-lines-v1:sha256:cd5c4a6c38f3dc2db90f9e735ee326bb74fdf40b61bb99485b4ce6ba2449e373:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNjA3NThjNmYxYTI1OGE0NWZmNzNjMDNmMTk0YzRjZTE4OWJhOWExNjVhMDFhM2QxZmJiZWQxZmIzY2UzMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4MGQyZGQ0ZjI4OWQyNmRjNzU3YzJiNjVhMDZjMzkyMjdhNjcxN2M0YjQ4YjVhMzk3OTJjOWYxMWU0MWFlYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MTIzYTQ1MWVmYzg0YjU1NGMzNTA5NjBlMzZmOWFjNWVhNjAzNGU3NDczNzk3YzUxZDVjYTYxYzdjMzQ0MjIifQ"
         }
       ]
     },
@@ -301,10 +297,48 @@
           "version": "repo-lines-v1:sha256:d39e3449bdbb597741781c85d30b44874560624b2cb4742bd9979f2fdacb74b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVlZGY5ZDYyYzIxNzFjMDQwMjJmNDE5N2ZmMzhjYTg4NTEwMjRjYzNmOWYxOTA5YTNlZWQxYmFmMGVlNWYzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkyMmYwZGEzMzk4NjEzMTk5ZWIzZTljZTkwZTRiYzZkMTZiYTFlNTZhZjFkMmFkY2Y2NmYwNTZkYThjYzkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWU3OWNjNmVkNzAyMzVmMDA0YmI0NThlZmQyMzQzY2JkMWQ4NmY0M2U3OTY0NzFhMjI5YTdmODNhZGYwNWFkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhkYTA1ODYzYTgzZjBkMWQ2MTdmNTFkMjRhODg5OWIxZWMwOGRjNDY1N2JiM2Q4OTA1YzEwOTg3NTE5ZWE2OSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_c83a2d139e9249d891d790a85f1dc3a1",
+      "statement": "El preflight de `OpenWiki Update` rechaza un repositorio que no sea privado o al que le falte cualquiera de `GYMNASIA_REPO_TOKEN`, `LANGSMITH_API_KEY`, `OPENWIKI_LANGSMITH_API_KEY` y `OPENWIKI_OAUTH_PASSPHRASE`, antes de configurar Node o instalar dependencias.",
+      "evidence": [
+        {
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L47-L89",
+          "version": "repo-lines-v1:sha256:74abf2def03f493c5b694afb7c41198acf492bc4f851b5f01a3b2d7fe2ec590d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MTE4NDA2NjY2N2UzZDkwZjYxOThmN2Q3ZjBhOTM2YThkMGE1ZjRiNWE5YjgzNGY5YjlkMjkzM2NlYjVhOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNzJmOWIyOTI4N2VhMTk2M2Q0YTBjODMwZGVlNDUwNTMwOGRjMTc2NTUwOTM1MjA0MmJlNjYyZjg1Y2FlNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3N2ZjZWQxMjlmZmVhNWE0OWRkNzFmNjVjZjhlMmY2MjJlYWM1MmZmODZjMTY5MGZlYjhmNGJiYjcxMGVlOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZGE3YmJkNjNlNGM2Yzk2ZTgxYWFhMDhiMTNlZmRlNzkyZDM0NzkzY2U2MDM5NGE5MDlhZDA1YTgxYWZhMzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f4f153538754e3aa9cfde9f7252c374",
+      "statement": "Personal Brain solo se habilita cuando se configura al menos una fuente seleccionada —export de Linear, repositorio indicado o Tavily— y entonces exige `OPENWIKI_PERSONAL_STATE_PASSPHRASE`; sin fuentes deja constancia de que no está configurado en vez de ingerir contenido.",
+      "evidence": [
+        {
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L357-L414",
+          "version": "repo-lines-v1:sha256:cb550c11a58ca3d2cc27d4521801950f1cec8216fb425746ea9dbb5f097c18b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZWRmOWQ2MmMyMTcxYzA0MDIyZjQxOTdmZjM4Y2E4ODUxMDI0Y2MzZjlmMTkwOWEzZWVkMWJhZjBlZTVmM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZjQ0NzBjZjk1MjNjMzU4OWEyZTYxNmI5YzNlMzE1YTM2M2U0ZTFmMmU4YzJiMDAzY2UzZWVkNzkwYmVmNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlNzljYzZlZDcwMjM1ZjAwNGJiNDU4ZWZkMjM0M2NiZDFkODZmNDNlNzk2NDcxYTIyOWE3ZjgzYWRmMDVhZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1Nzc4OWI5Mjk4ZmMwZDQzMzZkZTNjYjg3M2JiOTMyN2VjYjVlNGNkMzU3ODY1NDQ4ZjY2N2I5NDMyYTdiMWYifQ"
+        },
+        {
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L428-L434",
+          "version": "repo-lines-v1:sha256:69b71d7144ea020e9a06a9d8fbe692ba74ace129559bfa5894e003e3902f8ef8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRiMTNmYWVlMmNlOTEwNGRhZmE0YWMwZjgxMWE0MWUyYTBlMjFkYTA0NGZlMGFmY2IzMDBjNjY1ZTMxZGYwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzAzMTFiYzE3MWU1NmRhMmQyZTM5YWJlM2RmODNkNzA4NzU0MDE0NGJhOTZhOTU1MDQzNWMyMzY1ZjZlZDVhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI1YjQyMmQ4ZGIwMDkwNDI2ODIyNWMwZDQ0MzE2MjkzOWU2NmMwYmM1OGYzYzZmYThhZmUwNmU5ZTIyMWYzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg1YjFiYjQyNDJmM2I2NjczOGE0M2I3YjYwMjQ5N2QzYmYwNzg5YjQ3ZGMwMjA5ZDUyNmQ3MDYyNTM5NTE0ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_51127665f6a64bf7bc0182ab5fb53a99",
+      "statement": "El workflow separa las credenciales de LangSmith por función: `LANGSMITH_API_KEY` se entrega a la actualización de Code Brain y `OPENWIKI_LANGSMITH_API_KEY` a la recolección de telemetría saneada.",
+      "evidence": [
+        {
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L230-L245",
+          "version": "repo-lines-v1:sha256:7412c44b06b6a508b204315c5d7ab6a56826ad24171d0b10d43e18ed3cf510d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwZThmOWZhNDBlN2JkMDQ5OWQxYzBkODNmZDc1OGFhODViMzA4NDJkYmQ2MWYwZWE2YjdhZTEwZWZlYzc2ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNWM3NGE1ZTZhZDc0N2Q4ZGQ1NjRjYzg5MzZiM2E0OWVjYTUxNmQ3MWI0OWE4MWNmNjA0OTIwM2FkMjJkMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMzRmMzhhYWEyMTUwYTk2MWU1NmZhZWY5NDVlY2Y1NjcxYWM2YzQ1ZGY0NWFjYjc3ZDljNzRiNzhhZmQzZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NGJkNWE0YTIzZmM1ZTFhMTNiMTk2OTZlZDJiM2ZkMjU2ODcwMTBkODUzMjFjZmFlMTNmMGIwNjQwMDc5ZTIifQ"
+        },
+        {
+          "resource": "repo://ops/openwiki-automation-template/.github/workflows/openwiki-update.yml#L294-L321",
+          "version": "repo-lines-v1:sha256:75cad5f964b69423d64bf43bfb288cf4ee1322994c4aad1237af87b6d6eb282d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwY2YwYzRjZDEyZDkyNDcwMmM0MzYzODZiYTJkNTBlNTNhMzZmZDgwZjQwNmMzNWViZGRmNDMwMDIwMDIxNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZTNlMTljNTdlNmFjNzVmZDBhNWQ2NWI2ZDM4ODUxNzkzM2QxZTFmN2I0ZDcyNzIyMmRhNWRlMGUyZWI1NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNjA4NjBlODM2YjZmNmZhMmM2ZjEyOTBhNTE0OTJmODJmYzBiNjMzYWIyNDA4YjcwMWJkODcyOTRiMjMzMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NzE3ODQwYjM0YjJmN2VjZDdkZmI0MWM4MDFlMDVlYWIwMzcyNzQ5MWFlNmY1OWVjODE4Mzk1ZTliYTljYWYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-26T17:57:31.517Z"
+    "at": "2026-12-14T19:35:57.426Z"
   }
 }

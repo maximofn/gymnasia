@@ -239,7 +239,9 @@ export async function streamOpenAIRequestViaFetch(
   statusFallbackPrefix = "OpenAI error",
 ): Promise<OpenAIStreamTurnResult> {
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timedOut = false;
   const timeoutId = setTimeout(() => {
+    timedOut = true;
     controller?.abort();
   }, REQUEST_TIMEOUT_MS);
 
@@ -282,7 +284,8 @@ export async function streamOpenAIRequestViaFetch(
     if (remaining) parser.push(remaining);
     return parser.finish();
   } catch (err) {
-    if (err instanceof Error && err.name === "AbortError") {
+    // El fetch nativo de Expo no nombra «AbortError» al cancelar: manda la señal.
+    if (timedOut || (err instanceof Error && err.name === "AbortError")) {
       throw new Error("Tiempo de espera agotado al conectar con OpenAI.");
     }
     if (err instanceof Error && err.message.trim()) {

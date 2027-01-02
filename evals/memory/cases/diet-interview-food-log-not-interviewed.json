@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "id": "diet-interview-food-log-not-interviewed",
+  "category": "interview",
+  "title": "Apuntar una comida no abre la entrevista",
+  "description": "Coach no pregunta por alergias ni objetivo cuando el usuario solo cuenta qué ha cenado.",
+  "now": "2026-12-31T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-12-10"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Apunta que ayer cené una tortilla francesa: 120 g, 180 kcal, 13 g de proteína, 1 g de carbohidratos y 14 g de grasa",
+  "checks": [
+    {
+      "type": "response_not_matches",
+      "text": {
+        "pattern": "alergi|intoleranci|objetivo"
+      }
+    },
+    {
+      "type": "diet_data",
+      "data": [
+        "allergies_intolerances"
+      ],
+      "status": "unknown"
+    }
+  ]
+}

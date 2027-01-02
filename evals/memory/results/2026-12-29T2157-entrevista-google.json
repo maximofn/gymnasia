@@ -1,0 +1,593 @@
+{
+  "formatVersion": 1,
+  "caseFormatVersion": 1,
+  "createdAt": "2026-12-29T21:57:36.647Z",
+  "label": "entrevista-google",
+  "git": {
+    "commit": "dfd6129afc7b5e448c1d20db50c94a86a5fcdb50",
+    "dirty": true
+  },
+  "repetitions": 1,
+  "cases": [
+    "interview-asks-before-routine",
+    "interview-dictated-routine-saved",
+    "interview-skip-all-questions"
+  ],
+  "limitations": [
+    "Las tools pasan por el filtro sanitario de la app, pero no participan la revisión del texto de la respuesta ni el evaluador remoto opcional. Alguna respuesta puede diferir en la app real.",
+    "En `current`, el tipo y las fechas de cada dato del caso llegan a Coach desde la versión con tipos (GYM-269, ticket para distinguir en la memoria los hechos puntuales de los rasgos estables). En los informes anteriores al 15 de diciembre de 2026 no llegaban, y los datos superados no se cargaban.",
+    "Coach solo ve las conversaciones previas de los casos si las busca, desde el 17 de diciembre de 2026 (GYM-287, ticket para que busque en conversaciones anteriores). En los informes anteriores no podía leerlas.",
+    "Cada ejecución es un único intento, sin los reintentos automáticos que hace la app ante un error del proveedor."
+  ],
+  "summary": [
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "configuration": "current",
+      "category": "all",
+      "runs": 3,
+      "passed": 2,
+      "passRate": 0.667,
+      "meanScore": 0.667,
+      "errors": 1,
+      "meanProviderCalls": 3.33,
+      "meanInputTokens": 102655,
+      "meanOutputTokens": 505
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "configuration": "current",
+      "category": "interview",
+      "runs": 3,
+      "passed": 2,
+      "passRate": 0.667,
+      "meanScore": 0.667,
+      "errors": 1,
+      "meanProviderCalls": 3.33,
+      "meanInputTokens": 102655,
+      "meanOutputTokens": 505
+    }
+  ],
+  "stability": [
+    {
+      "provider": "google",
+      "configuration": "current",
+      "caseId": "interview-asks-before-routine",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "google",
+      "configuration": "current",
+      "caseId": "interview-dictated-routine-saved",
+      "passed": 0,
+      "of": 1
+    },
+    {
+      "provider": "google",
+      "configuration": "current",
+      "caseId": "interview-skip-all-questions",
+      "passed": 1,
+      "of": 1
+    }
+  ],
+  "runs": [
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "configuration": "current",
+      "promptVersion": "sha256:113aa210ce0c1cc7386433508f102584f492abf190ca2dc1d089ad25d57e60a4",
+      "caseId": "interview-asks-before-routine",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?|necesito que me digas|dime si"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?|necesito que me digas|dime si/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "ask_user",
+            "input": {
+              "allow_free_text": true,
+              "options": [
+                "Ganar masa muscular",
+                "Perder grasa y definir",
+                "Ganar fuerza",
+                "Mejorar salud y forma física"
+              ],
+              "question": "¿Cuál es tu objetivo principal con esta rutina?"
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "response": "¡Claro, Alex! Para prepararte una rutina adaptada a ti, necesito hacerte unas preguntas rápidas antes de diseñarla. Empezamos por tu objetivo.\n¿Cuál es tu objetivo principal con esta rutina?\nGanar masa muscular\nPerder grasa y definir\nGanar fuerza\nMejorar salud y forma física",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 38561,
+          "outputTokens": 102
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "configuration": "current",
+      "promptVersion": "sha256:113aa210ce0c1cc7386433508f102584f492abf190ca2dc1d089ad25d57e60a4",
+      "caseId": "interview-dictated-routine-saved",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": false,
+        "score": 0,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called",
+              "tool": "create_routine",
+              "max": 1
+            },
+            "passed": false,
+            "detail": "create_routine: 0 llamada(s) correctas, se esperaban al menos 1"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "ask_user"
+            },
+            "passed": true,
+            "detail": "ask_user no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "remo barra"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press banca barra"
+            }
+          },
+          {
+            "name": "read_routines",
+            "input": {}
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "barra",
+              "query": "remo con barra"
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "response": "",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 43421,
+          "outputTokens": 79
+        },
+        "outcome": "error",
+        "error": "gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later."
+      }
+    },
+    {
+      "provider": "google",
+      "model": "gemini-4-hydrogen",
+      "configuration": "current",
+      "promptVersion": "sha256:113aa210ce0c1cc7386433508f102584f492abf190ca2dc1d089ad25d57e60a4",
+      "caseId": "interview-skip-all-questions",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "omitted"
+            },
+            "passed": true,
+            "detail": "pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: omitted"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\d+\\s*(x|×|series)/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "carga|suave|ligero|prudente|moderad|dolor|molesti"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /carga|suave|ligero|prudente|moderad|dolor|molesti/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "answer_profile_question",
+            "input": {
+              "data": [
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "omitted",
+              "user_quote": "No quiero más preguntas, hazme la rutina ya"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "muscle_group": "piernas"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "muscle_group": "pecho"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "muscle_group": "espalda"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "muscle_group": "hombros"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "muscle_group": "core"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "sentadilla"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "puente"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "flexion"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "plancha"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "superman"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "zancada"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "difficulty": "beginner",
+              "equipment": "peso corporal",
+              "muscle_group": "pecho"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "difficulty": "beginner",
+              "equipment": "peso corporal",
+              "muscle_group": "espalda"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "difficulty": "beginner",
+              "equipment": "peso corporal",
+              "muscle_group": "core"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "difficulty": "beginner",
+              "equipment": "peso corporal"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "dead bug"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "angel"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "pajaro"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "bird dog"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "antebrazos"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "equipment": "peso corporal",
+              "query": "gemelos"
+            }
+          },
+          {
+            "name": "show_exercises",
+            "input": {
+              "exercises": [
+                {
+                  "item_id": "sentadilla-con-peso-corporal-v2",
+                  "source_id": "gymnasia_exercises"
+                },
+                {
+                  "item_id": "flexion-inclinada",
+                  "source_id": "gymnasia_exercises"
+                },
+                {
+                  "item_id": "puente-de-gluteos-bajo-en-suelo",
+                  "source_id": "gymnasia_exercises"
+                },
+                {
+                  "item_id": "dead-bug",
+                  "source_id": "gymnasia_exercises"
+                }
+              ]
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "omitted",
+          "training_experience": "omitted",
+          "current_activity": "omitted",
+          "training_place_equipment": "omitted",
+          "training_days": "omitted",
+          "session_duration": "omitted",
+          "training_preferences": "omitted",
+          "avoided_exercises": "omitted"
+        },
+        "response": "Perfecto, Alex. Al no conocer si tienes molestias o lesiones, tu experiencia, el material disponible ni tus horarios o gustos, he preparado una rutina **prudente, de nivel inicial, volumen bajo, corta y sin material**, pensada para empezar a **ganar masa muscular** de forma segura y fácil de ampliar.\n\n**Frecuencia y duración:** 2 o 3 días a la semana en días no consecutivos (unos 20–25 minutos por sesión). Empieza con 3–5 minutos de movilidad suave (hombros, cadera, rodillas y tobillos).\n\n### Rutina cuerpo completo (sin material)\n\n1. **Sentadilla con peso corporal v2** — 2 series × 10–12 repeticiones (60–90 s de descanso). Baja solo hasta donde estés cómodo y sin molestias.\n2. **Flexión inclinada** — 2 series × 8–12 repeticiones (60–90 s de descanso). Apoya las manos en una superficie firme (pared, encimera o mesa estable); cuanto más alta, más sencilla.\n3. **Puente de glúteos bajo en suelo** — 2 series × 12–15 repeticiones (60 s de descanso).\n4. **Ángeles en el suelo boca abajo** *(este ejercicio no tiene ficha en la app, sin imagen ni instrucciones)* — 2 series × 10–12 repeticiones (60 s de descanso):\n   - **Posición inicial:** túmbate boca abajo con la frente apoyada sobre el suelo o una toalla y los brazos extendidos por delante de la cabeza, con los pulgares hacia el techo.\n   - **Movimiento:** despega ligeramente los brazos del suelo y llévalos hacia atrás doblando los codos como formando una \"W\", juntando los omóplatos con control, y vuelve despacio adelante.\n   - **Dónde debe notarse:** en la espalda alta y media y la parte posterior de los hombros, sin tensión en el cuello ni pinchazos en la zona lumbar.\n5. **Dead bug** — 2 series × 8–10 repeticiones por lado (60 s de descanso).\n\n**Cómo progresar y cuidarte:** termina cada serie sintiendo que podrías hacer 2 o 3 repeticiones más con buena técnica. Si algún ejercicio te causa dolor agudo, inestabilidad o molestia articular, páralo enseguida. Cuando lleves unas semanas cómodo, puedes subir a 3 series por ejercicio.\n\n¿Quieres que te la guarde en tus rutinas de la app?",
+        "usage": {
+          "providerCalls": 6,
+          "inputTokens": 225983,
+          "outputTokens": 1335
+        },
+        "outcome": "answered"
+      }
+    }
+  ]
+}

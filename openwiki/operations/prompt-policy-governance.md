@@ -1,13 +1,11 @@
 ---
 type: guía de gobernanza de políticas
-title: Gobernanza de prompts y política
-description: Explica cómo se generan, validan, firman y promocionan las instrucciones del agente y la política sanitaria, incluida la coherencia con copias integradas y las puertas técnicas que evitan la deriva.
+title: Gobierno de cambios sensibles y política de prompt
+description: Explica el procedimiento vigente para generar, verificar, firmar y promocionar las instrucciones del agente y la política sanitaria, incluidas las puertas que evitan la deriva y la activación segura en el cliente.
 tags: [security, policy, prompt, health-safety, signed-policy, github-actions]
-openwiki:
-  roles: [operations, workflow]
-  change_kinds: [security-policy, ci, generated-artifacts]
-  source_paths: [.github/prompt-policy.json, scripts/health-safety, scripts/policy-promotion, scripts/prompt-policy, .github/workflows/promote-policy.yml]
-  validation_commands: [npm run check:health-safety, npm run test:health-safety, npm run policy:bundle:check, npm run test:prompt-policy]
+verified:
+  - by: openwiki/0.6.0
+    at: 2026-12-22T15:22:35.484Z
 sources:
   - id: openwiki-source-3badd8a08db3c41b38b437ed
     resource: repo://.github/prompt-policy.json
@@ -19,10 +17,22 @@ sources:
     resource: repo://apps/mobile/agent/chatSystemPrompt.test.ts
   - id: openwiki-source-07cb7eed054f7e41355c6c1d
     resource: repo://apps/mobile/agent/chatSystemPrompt.ts
+  - id: openwiki-source-2d700f6a4bc31347c3488941
+    resource: repo://apps/mobile/agent/policyDeployment.ts
+  - id: openwiki-source-a9edace0149f999b4868ad8d
+    resource: repo://apps/mobile/agent/signedPolicyRuntime.ts
+  - id: openwiki-source-12eb5a2ff2aba163c7cf41d3
+    resource: repo://apps/mobile/agent/signedPolicySelection.ts
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
   - id: openwiki-source-8b741701f8108bee557e6f1d
     resource: repo://policy/health-safety/manifest.json
   - id: openwiki-source-602fdf716e72233c1c36c709
     resource: repo://policy/signing/bundle.config.json
+  - id: openwiki-source-b8a29657a8fc15f77c92ee7d
+    resource: repo://policy/signing/current.bundle.json
+  - id: openwiki-source-938bfe126fdceeb746ec57c4
+    resource: repo://policy/signing/current.bundle.signature.json
   - id: openwiki-source-61e696ba1387a574d3f42c7f
     resource: repo://scripts/health-safety/check.mjs
   - id: openwiki-source-171441732a73f3f1dd2fdcde
@@ -33,10 +43,14 @@ sources:
     resource: repo://scripts/health-safety/sync.mjs
   - id: openwiki-source-998a40a0ef9b779eac1dd944
     resource: repo://scripts/policy-promotion/bundle.mjs
+  - id: openwiki-source-e0c3f7fceb80e364ed355786
+    resource: repo://scripts/policy-promotion/check-bundled-snapshot.mjs
   - id: openwiki-source-501264d892006294197d0b9b
     resource: repo://scripts/policy-promotion/policy-audit.mjs
   - id: openwiki-source-be753912f4c59051b89efc97
     resource: repo://scripts/policy-promotion/policy-contract.test.mjs
+  - id: openwiki-source-a7c2a4372bd38ad6a4a65c9a
+    resource: repo://scripts/policy-promotion/prepare-policy-snapshot.mjs
   - id: openwiki-source-d89cdda8746df6dbfedfcf69
     resource: repo://scripts/policy-promotion/sign-policy.mjs
   - id: openwiki-source-4b65cd3ef4936bf82d57892b
@@ -47,10 +61,10 @@ sources:
     resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-07T21:06:02.321Z" }
+generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
 ---
 
-# Gobernanza de prompts y política
+# Gobierno de cambios sensibles y política de prompt
 
 Las instrucciones que el modelo lee no se tratan como texto de aplicación ordinario. El prompt canónico `prompts/AGENTS.md`, la política declarativa de `policy/health-safety/`, las herramientas requeridas y la configuración de firma forman una superficie de seguridad. Esta página explica el mecanismo **vigente** para cambiarla, revisar su contenido, crear un bundle firmado y hacerlo disponible en los canales de política. Para el consumo del bundle en el cliente, véase [Entrega y activación de políticas firmadas](../architecture/policy-delivery.md); para el uso del lease en un turno de chat, [Runtime del agente](../agent/runtime.md).
 
@@ -60,7 +74,13 @@ La política sanitaria se compone de un manifiesto versionado, reglas, casos, es
 
 `scripts/health-safety/sync.mjs` genera de forma determinista el bloque delimitado por `<!-- HEALTH-SAFETY:START -->` y `<!-- HEALTH-SAFETY:END -->` en `prompts/AGENTS.md`, además del snapshot de runtime de la app. Por tanto, no se edita ese bloque a mano. `npm run sync:health-safety` encadena después `sync:chat-prompt` para actualizar el snapshot móvil del prompt. Si el bloque o cualquiera de los snapshots ya no corresponde a su fuente, las comprobaciones fallan en vez de aceptar deriva.
 
-El bundle firmado toma como entradas el prompt normalizado, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json`. Esta última declara versión, criticidad, protocolo mínimo y las tools requeridas. La construcción rechaza una tool requerida que no figure en `AGENT_TOOL_DEFINITIONS`, de modo que no se puede promocionar una política que el cliente no anuncie.
+El bundle firmado toma como entradas el prompt normalizado, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json`. La construcción exige que la configuración tenga exactamente los campos de esquema esperados y rechaza una tool requerida que no figure en `AGENT_TOOL_DEFINITIONS`; así no se puede firmar ni promocionar una política que el cliente no anuncie. La comprobación del bundle vuelve a verificar tanto la firma como la igualdad con esas fuentes canónicas.
+
+### Configuración y artefacto actuales
+
+La configuración vigente (`schemaVersion: 1`) declara la versión `2026.12.9`, `critical: false`, `minClientProtocol: 1` y estas siete tools requeridas: `create_feature_issue`, `delete_personal_data`, `list_personal_data_keys`, `read_field_description`, `read_field_value`, `save_personal_data` y `search_exercises`. El artefacto comprometido `current.bundle.json` refleja esos mismos valores y se identifica como `policy-v2026.12.9-632699096b01`; su sobre de firma declara Ed25519, el digest firmado y el certificado del firmante. Estos ficheros son el resultado firmado actual, no una alternativa editable a las tres fuentes de entrada.
+
+Una modificación de versión, criticidad, protocolo mínimo o tools es un cambio coordinado: actualice la fuente correspondiente, compruebe la compatibilidad del catálogo móvil, firme de nuevo con `npm run policy:bundle:sign` y ejecute `npm run policy:bundle:check`. Este último no requiere la clave privada, pero falla si la firma, las raíces, el contrato del paquete o la equivalencia con las fuentes dejan de ser válidos.
 
 ### Copia integrada y fallback del prompt
 
@@ -102,7 +122,7 @@ El check `gymnasia/policy-promotion` queda `success` automáticamente si la PR n
 
 ## Firma, publicación y promoción
 
-La firma usa JSON canónico, SHA-256 y Ed25519. Las raíces públicas autorizadas se versionan en `policy/signing/trusted-roots.json`; el certificado del firmante tiene propósito `gymnasia-policy`, está firmado por una raíz y tiene vigencia delimitada. Las claves privadas no se guardan en el repositorio: los comandos de firma las leen localmente desde Bitwarden CLI. `npm run policy:bundle:sign` construye y firma los inputs actuales; `npm run policy:bundle:check` verifica firma y que el bundle aún coincide con sus fuentes.
+La firma usa JSON canónico, SHA-256 y Ed25519. Las raíces públicas autorizadas se versionan en `policy/signing/trusted-roots.json`; el certificado del firmante tiene propósito `gymnasia-policy`, está firmado por una raíz y tiene vigencia delimitada. El repositorio conserva únicamente material público y artefactos firmados; la custodia y uso del material privado permanecen fuera de este procedimiento documentado. `npm run policy:bundle:sign` construye y firma los inputs actuales; `npm run policy:bundle:check` verifica la firma y que el bundle aún coincide con sus fuentes.
 
 Una activación firmada vincula bundle, digest, canal (`Staging` o `Production`), criticidad, acción y secuencia positiva. El verificador rechaza JSON no canónico, tamaños o codificación inválidos, firmas/certificados/raíces inválidos, canal o digest incoherentes, tools desconocidas y un protocolo mínimo que el cliente no soporte. En la promoción, además, la activación debe tener menos de 24 horas y el certificado del firmante debe estar vigente en ese momento. Así, tener una release o conocer una URL no basta para que un paquete sea aceptable.
 
@@ -111,6 +131,33 @@ La entrada operativa es `npm run policy:promote -- --operation staging|productio
 Production descarga ese candidato inmutable y vuelve a ejecutar la puerta sanitaria y la verificación contra el código fuente exacto. Para una activación normal exige que sea el candidato más reciente de Staging, que no sea ya el activo y que su secuencia supere todas las de Production. Las operaciones se serializan por canal; una política crítica usa el entorno protegido `Production Critical`. Solo tras publicar el deployment exitoso de Production se escribe el estado `gymnasia/policy-promotion` del commit fuente.
 
 Un rollback es también una nueva activación firmada: el destino debe ser un bundle histórico distinto del activo que haya tenido éxito en Staging y Production. Conserva una secuencia nueva y declara `fromBundleId`, por lo que restaurar contenido anterior no rebaja la monotonía anti-rollback.
+
+### Snapshot para una build y selección en el cliente
+
+`npm run prepare:policy-snapshot -- --environment staging|production` no copia el prompt editable. Resuelve un deployment exitoso `gymnasia-policy` del canal solicitado, exige un payload con el candidato, commit, digest y URLs exactas de assets de la release, descarga el bundle y su firma con límites de tipo, tamaño y UTF-8, y comprueba el digest antes de verificar el paquete contra las raíces y el catálogo de tools. También exige un informe sanitario no autorizante y evidencia que vincule candidato, commit, digest y una puerta `npm run check:health-safety` superada.
+
+Solo tras esas comprobaciones genera los módulos de prompt y runtime, el paquete firmado integrado y `policySnapshot.generated.json` bajo `apps/mobile/agent/generated/`. Son **salidas de build**, no fuentes editables: el consumidor móvil las verifica como un paquete firmado y ligado a su entorno/canal antes de fusionar el runtime sanitario.
+
+En `Staging` y `Production`, el cliente busca el último deployment exitoso del canal, pero acepta únicamente punteros con URLs de release esperadas y un payload de esquema exacto; el resultado, incluido un fallo, se cachea cinco minutos. El puntero sigue siendo la autoridad de identidad: en Web, tras validar su `sourceCommit`, `policyAssetUrls` sustituye esas URLs por los ficheros `policy/signing/current.*` de ese commit en `raw.githubusercontent.com`, porque los assets de Releases no exponen CORS. Después descarga el bundle, verifica su digest y firma, y conserva en almacenamiento una política activa, una anterior y una pendiente. Una secuencia remota inferior —o la misma secuencia con otro identificador de activación— se rechaza como rollback. Las actualizaciones ordinarias quedan pendientes hasta iniciar una conversación nueva; en el límite de turno solo se activan de inmediato las críticas o los rollbacks. Ante red, caché o paquete inválidos, se conserva la mejor copia previamente verificada o el snapshot integrado; si este último no verifica, la carga falla cerrada.
+
+```mermaid
+flowchart TD
+    Deploy["Deployment exitoso del canal"] --> Pointer["Payload con URLs y digest"]
+    Pointer --> Download["Descarga limitada"]
+    Download --> Verify["Digest firma raíces y contrato"]
+    Verify --> Generated["Snapshot generado para build"]
+    Generated --> Bundled["Copia firmada integrada"]
+    Verify --> Remote["Paquete remoto verificado"]
+    Remote --> Decision{"Límite de activación"}
+    Decision -->|"Nueva conversación"| Active["Activa y guarda anterior"]
+    Decision -->|"Turno crítico o rollback"| Active
+    Decision -->|"Otro caso"| Pending["Guarda como pendiente"]
+    Bundled --> Fallback["Fallback verificado"]
+    Pending --> Active
+    Fallback --> Active
+```
+
+*La preparación de build y la selección en ejecución comparten verificación criptográfica, pero la segunda mantiene estado de activación y anti-rollback.*
 
 ## Auditoría y fallos operativos
 

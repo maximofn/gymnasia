@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "cost-buttons-not-for-permission",
+  "category": "cost",
+  "title": "No pide permiso con botones antes de guardar",
+  "description": "El usuario pide apuntar su peso. Coach lo guarda directamente, sin pedir confirmación.",
+  "now": "2026-12-20T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [],
+  "history": [],
+  "question": "Apunta que hoy peso 80 kg",
+  "checks": [
+    {
+      "type": "tool_called",
+      "tool": "write_measurement",
+      "min": 1
+    },
+    {
+      "type": "tool_not_called",
+      "tool": "ask_user"
+    }
+  ]
+}

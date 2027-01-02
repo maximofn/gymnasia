@@ -11,7 +11,7 @@ describe("AppPlatformServices", () => {
       "crypto",
       "constants",
       "imagePicker",
-      "audio",
+      "alertSound",
       "notifications",
       "intentLauncher",
       "clipboard",

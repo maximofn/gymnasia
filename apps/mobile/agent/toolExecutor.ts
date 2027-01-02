@@ -1,7 +1,6 @@
 import {
   countDiscardedPersonalDataFields,
   PersonalDataUnavailableError,
-  sanitizePersonalDataPatches,
   type PersonalDataDeletionOutcome,
   type PersonalDataField,
   type PersonalDataPatch,
@@ -43,9 +42,16 @@ import {
   type ToolUndoSlice,
 } from "./toolUndoJournal";
 import type { PersonalDataUndoOutcome } from "./personalData";
+import {
+  classifyPersonalDataPatches,
+  personalDataForCoach,
+  personalDataListEntry,
+  isUserAnswer,
+} from "./personalDataClassification";
 import { findByCatalogRef, matchFoodCatalog } from "../catalogs/matching";
 import { hasCompleteFoodNutrition } from "../catalogs/foodNutrition";
 import { SHOW_EXERCISES_MAX } from "./toolDefinitions";
+import type { ExerciseCatalogSummary } from "../catalogs/exerciseCatalogRuntime";
 import {
   catalogRef,
   linkedCatalog,
@@ -79,6 +85,8 @@ import {
   type PeriodReadError,
 } from "./periodReads";
 import { buildDietSettingsReading } from "./dietSettingsRead";
+import { DIET_GOAL_LABELS, normalizeDietSettings, type DietGoal } from "../diet/model";
+import { readMemorySource, searchConversations, type StoredConversations } from "./conversationSearch";
 import { listWorkoutExecutionUnits } from "../training/workoutExecution";
 import {
   buildWorkoutTemplateRevision,
@@ -139,6 +147,9 @@ export type ToolStore = {
   toolOperationReceipts?: ToolOperationReceipt[];
   /** Fotos de antes/después de cada cambio de Coach, para poder deshacerlo. */
   toolUndoJournal?: ToolUndoEntry[];
+  /** Conversaciones guardadas con Coach; opcionales para almacenes antiguos y tests. */
+  threads?: StoredConversations["threads"];
+  messagesByThread?: StoredConversations["messagesByThread"];
 };
 
 export type ToolFoodRepoEntry = FoodCatalogEntry;
@@ -160,6 +171,17 @@ export type ToolExecutionContext = {
     /** Máximo de resultados que devuelve el catálogo; por defecto, 15. */
     limit?: number;
   }) => Promise<ToolExerciseRepoEntry[]>;
+  searchExerciseCatalogSummaries?: (criteria: {
+    query: string;
+    muscleGroup: string;
+    secondaryMuscle: string;
+    equipment: string;
+    difficulty: string;
+    limit?: number;
+  }) => Promise<ExerciseCatalogSummary[]>;
+  resolveExerciseCatalogSummaries?: (
+    summaries: ExerciseCatalogSummary[],
+  ) => Promise<ToolExerciseRepoEntry[]>;
   resolveExerciseCatalogIds?: (ids: string[]) => Promise<ToolExerciseRepoEntry[]>;
   foodCatalogAvailability?: CatalogSearchAvailability;
   exerciseCatalogAvailability?: CatalogSearchAvailability;
@@ -181,6 +203,21 @@ export type ToolExecutionContext = {
    * el modelo: con él, cada dato de memoria apunta al mensaje del que salió.
    */
   sourceMessageId?: string;
+  /**
+   * Texto de ese mensaje, tal como lo escribió el usuario. Sirve para comprobar
+   * que una instrucción que se guarda en la memoria la ha dado él.
+   */
+  sourceMessageText?: string;
+  /**
+   * Reserva el único hueco de pregunta con botones de la conversación. Devuelve
+   * `false` si ya hay una pendiente, contando las de este mismo turno. Comprueba
+   * y reserva en un solo paso síncrono porque las lecturas se ejecutan en
+   * paralelo: dos `ask_user` del mismo turno no pueden ganar las dos. Lo pone
+   * la app; sin él, `ask_user` se niega a preguntar.
+   */
+  claimQuestionSlot?: () => boolean;
+  /** Mensajes de la conversación que Coach ya recibe en esta petición: la búsqueda no los repite. */
+  visibleMessageIds?: ReadonlySet<string>;
   /** Reloj inyectable para los tests; por defecto, `Date.now`. */
   now?: () => number;
   /** Nombre de la tool en curso; lo rellena el ejecutor, no quien lo llama. */
@@ -189,6 +226,12 @@ export type ToolExecutionContext = {
   markEffectIndeterminate?: () => void;
 };
 
+import type { ProfileDatumId, ProfilePurpose, ProfileResolution } from "./profileDatum";
+import { summarizeProfile } from "./profileSummary";
+import { assessDiet, dietInterviewStatus } from "./dietInterview";
+import { assessUserProfile, type ProfileDatumStatus } from "./userProfile";
+import { assessTraining, trainingInterviewStatus, TRAINING_DATUM_IDS, type ProfileSources } from "./trainingInterview";
+import { askUserToolOutput, profileSummaryToolOutput, validateAskUserInput } from "./chatQuestions";
 import {
   describeOutcomeForModel,
   sanitizeFeedbackDraft,
@@ -207,6 +250,17 @@ export type ToolExecutorDependencies = {
     operationId?: string,
     undo?: PersonalDataUndoRecord,
     provenance?: PersonalDataProvenance,
+  ) => Promise<void>;
+  /**
+   * Memoria y respuestas del perfil, leídas a la vez. Opcional para los tests;
+   * sin ella no se comprueba qué falta por preguntar antes de crear una rutina.
+   */
+  loadProfileSources?: () => Promise<ProfileSources>;
+  /** Apunta que el usuario omite o confirma datos del perfil. */
+  saveProfileResolutions?: (
+    ids: readonly ProfileDatumId[],
+    status: ProfileResolution["status"],
+    operationId?: string,
   ) => Promise<void>;
   /** Borra un dato de la memoria y, con `undo`, lo apunta para poder deshacerlo. */
   deletePersonalData?: (
@@ -456,8 +510,18 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   if (!Array.isArray(parsed)) {
     return toolFailure("invalid_personal_data", "No se guardaron los datos personales. Envía un array JSON válido; la memoria existente no se ha modificado.", "correct_arguments");
   }
-  const fields = sanitizePersonalDataPatches(parsed);
   const discarded = countDiscardedPersonalDataFields(parsed);
+  let classified: ReturnType<typeof classifyPersonalDataPatches>;
+  try {
+    classified = classifyPersonalDataPatches(parsed, await dependencies.loadPersonalData(), _context.sourceMessageText);
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+  if (!classified.ok) {
+    return toolFailure("invalid_personal_data", `No se ha guardado nada. ${classified.message}`, "correct_arguments");
+  }
+  const fields = classified.patches;
   if (fields.length === 0) {
     return toolFailure("invalid_personal_data", "No hay ningún dato válido que guardar; la memoria no se ha modificado. Para borrar un dato usa delete_personal_data.", "correct_arguments");
   }
@@ -482,11 +546,121 @@ const savePersonalData: ToolHandler = async (args, _context, dependencies) => {
   _context.markEffectCommitted?.();
   // Recordar que lo demás sigue ahí evita que el modelo dé por borrado un dato
   // solo por no haberlo mandado.
-  const saved = "Datos personales guardados correctamente. Los demás datos se conservan.";
-  return discarded > 0
-    ? `${saved} Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.`
-    : saved;
+  const saved = "Datos personales guardados correctamente. Los demás datos se conservan."
+    + (discarded > 0 ? ` Se descartaron ${discarded} campo(s) mal formado(s) o sin nombre.` : "");
+  const answered = fields.flatMap((field) => field.profileDatum ?? []);
+  return answered.length > 0 ? saved + await interviewProgressNote(answered, _context, dependencies) : saved;
 };
+
+function currentDate(context: ToolExecutionContext): Date {
+  return new Date((context.now ?? Date.now)());
+}
+
+/** Lo que queda por preguntar tras guardar: el bloque del mensaje ya no está al día. */
+async function interviewProgressNote(
+  answered: readonly ProfileDatumId[],
+  context: ToolExecutionContext,
+  dependencies: ToolExecutorDependencies,
+): Promise<string> {
+  try {
+    const sources = await dependencies.loadProfileSources?.();
+    if (!sources) return "";
+    const now = currentDate(context);
+    const forTraining = answered.some((id) => TRAINING_DATUM_IDS.includes(id));
+    const forDiet = answered.some((id) => !TRAINING_DATUM_IDS.includes(id));
+    return (forTraining ? ` Datos para rutina, ahora: ${JSON.stringify(trainingInterviewStatus(assessTraining(sources, now), summarizeProfile("training", sources, now)))}` : "")
+      + (forDiet ? ` Datos para dieta, ahora: ${JSON.stringify(dietInterviewStatus(assessDiet(sources, now), summarizeProfile("diet", sources, now)))}` : "");
+  } catch {
+    // El dato ya está guardado: no poder contar lo que queda no es un fallo.
+    return "";
+  }
+}
+
+/** Mensajes recientes en los que puede estar la respuesta que cita Coach. */
+const ANSWER_LOOKBACK_MESSAGES = 6;
+
+function recentUserMessages(context: ToolExecutionContext): string[] {
+  const thread = context.threadId ? context.store?.messagesByThread?.[context.threadId] ?? [] : [];
+  return [
+    ...thread.filter((message) => message.role === "user").slice(-ANSWER_LOOKBACK_MESSAGES).map((message) => message.content),
+    ...(context.sourceMessageText ? [context.sourceMessageText] : []),
+  ];
+}
+
+/** Cómo está cada dato que puede hacer falta para una rutina o una dieta. */
+function profileStatuses(sources: ProfileSources, now: Date): Map<ProfileDatumId, ProfileDatumStatus> {
+  const needs = ["energy_targets", "health_screening"] as const;
+  return new Map((["training", "diet"] as const).flatMap((purpose) => (
+    assessUserProfile({ ...sources, purpose, needs, now }).data.map(({ id, status }) => [id, status] as const)
+  )));
+}
+
+const answerProfileQuestion: ToolHandler = async (args, context, dependencies) => {
+  if (!dependencies.loadProfileSources || !dependencies.saveProfileResolutions) {
+    return toolFailure("storage_unavailable", "No se pudo apuntar la respuesta. No se ha cambiado nada.", "choose_alternative");
+  }
+  const status = args.status as ProfileResolution["status"];
+  const requested = [...new Set(args.data as ProfileDatumId[])];
+  if (!isUserAnswer(args.user_quote, recentUserMessages(context))) {
+    return toolFailure("invalid_user_quote",
+      "No se ha apuntado nada: user_quote no aparece en lo que ha escrito el usuario. Copia sus palabras literales. Si no lo ha dicho, pregúntaselo.",
+      "correct_arguments");
+  }
+  try {
+    const statuses = profileStatuses(await dependencies.loadProfileSources(), currentDate(context));
+    if (status === "confirmed") {
+      const unknown = requested.filter((id) => ["unknown", "omitted"].includes(statuses.get(id) ?? ""));
+      if (unknown.length > 0) {
+        return toolFailure("nothing_to_confirm",
+          `No se ha apuntado nada: no hay ningún valor guardado de ${unknown.join(", ")}. Guárdalo con save_personal_data y su profile_datum, o con la herramienta que corresponda si no es un dato de la memoria.`,
+          "correct_arguments");
+      }
+    }
+    const pending = requested.filter((id) => ["unknown", "reconfirm"].includes(statuses.get(id) ?? ""));
+    if (pending.length > 0) {
+      await dependencies.saveProfileResolutions(pending, status, context.operationId);
+      context.markEffectCommitted?.();
+    }
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw new ToolOperationIndeterminateError();
+  }
+  return `Respuesta apuntada.${await interviewProgressNote(requested, context, dependencies)}`;
+};
+
+/** Impide guardar una rutina de Coach si falta algo por preguntar o por confirmar. `null` si puede seguir. */
+async function unreadyTrainingProfile(
+  context: ToolExecutionContext,
+  dependencies: ToolExecutorDependencies,
+): Promise<ToolResult | null> {
+  if (!dependencies.loadProfileSources) return null;
+  let sources: ProfileSources;
+  try {
+    sources = await dependencies.loadProfileSources();
+  } catch (error) {
+    // Con la memoria ilegible no se puede apuntar ninguna respuesta: bloquear
+    // dejaría al usuario sin poder crear rutinas.
+    if (error instanceof PersonalDataUnavailableError) return null;
+    throw error;
+  }
+  const now = currentDate(context);
+  const assessment = assessTraining(sources, now);
+  const summary = summarizeProfile("training", sources, now);
+  if (summary.state === "confirmed") return null;
+  if (!assessment.nextQuestion) {
+    return toolFailure("profile_not_confirmed",
+      summary.state === "changed"
+        ? "No se creó la rutina: algún dato ha cambiado desde que el usuario confirmó su perfil. Ofrécele rehacer la propuesta y enséñale los datos con show_profile_summary."
+        : "No se creó la rutina: el usuario todavía no ha confirmado los datos que se van a usar. Enséñaselos con show_profile_summary y espera su respuesta.",
+      "choose_alternative",
+      { status: "profile_not_confirmed", written: false, datos_para_rutina: trainingInterviewStatus(assessment, summary) });
+  }
+  return toolFailure("training_data_missing",
+    "No se creó la rutina: antes hay que saber algunos datos del usuario. Si ya te los ha dado, guárdalos con save_personal_data y su profile_datum. "
+      + "Si no, pregúntale solo el siguiente y espera su respuesta. Si no quiere contestar, apúntalo con answer_profile_question.",
+    "choose_alternative",
+    { status: "training_data_missing", written: false, datos_para_rutina: trainingInterviewStatus(assessment) });
+}
 
 const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
   if (!dependencies.deletePersonalData) {
@@ -511,7 +685,7 @@ const deletePersonalData: ToolHandler = async (args, context, dependencies) => {
 
 const listPersonalDataKeys: ToolHandler = (_args, _context, dependencies) => withPersonalData(
   dependencies,
-  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map((field) => field.key))),
+  (fields) => (fields.length === 0 ? "No hay campos guardados." : JSON.stringify(fields.map(personalDataListEntry))),
 );
 
 const readFieldDescription: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
@@ -521,12 +695,31 @@ const readFieldDescription: ToolHandler = (args, _context, dependencies) => with
   return field.description || "(sin descripcion)";
 });
 
-const readFieldValue: ToolHandler = (args, _context, dependencies) => withPersonalData(dependencies, (fields) => {
+const readFieldValue: ToolHandler = (args, context, dependencies) => withPersonalData(dependencies, (fields) => {
   const key = args.key as string;
   const field = fields.find((item) => item.key === key);
   if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
-  return field.value || "(sin valor)";
+  return JSON.stringify(personalDataForCoach(field, contextToday(context)));
 });
+
+const readMemorySourceTool: ToolHandler = (args, context, dependencies) => withPersonalData(dependencies, (fields) => {
+  const key = args.key as string;
+  const field = fields.find((item) => item.key === key);
+  if (!field) return toolFailure("not_found", `Campo "${key}" no encontrado. Consulta las claves disponibles antes de elegir otro campo.`, "choose_alternative");
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a las conversaciones guardadas.", "choose_alternative");
+  return JSON.stringify(readMemorySource(context.store, field, { currentMessageId: context.sourceMessageId }));
+});
+
+const searchPastConversations: ToolHandler = async (args, context) => {
+  if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a las conversaciones guardadas.", "choose_alternative");
+  const result = searchConversations(context.store, args, {
+    currentThreadId: context.threadId,
+    visibleMessageIds: context.visibleMessageIds,
+  });
+  return result.ok
+    ? JSON.stringify(result.value)
+    : toolFailure(result.error.code, result.error.message, "correct_arguments");
+};
 
 /** «Hoy» según el reloj del contexto, el mismo que usa el resto del ejecutor. */
 function contextToday(context: ToolExecutionContext): Date {
@@ -722,6 +915,39 @@ const readDietPeriod: ToolHandler = async (args, context) => {
     includeFoods,
     today: localDateKey(new Date((context.now ?? Date.now)())),
   }));
+};
+
+const setDietGoal: ToolHandler = async (args, context, dependencies) => {
+  const goal = args.goal as DietGoal;
+  if (!isUserAnswer(args.user_quote, recentUserMessages(context))) {
+    return toolFailure("invalid_user_quote",
+      "No se ha cambiado el objetivo: user_quote no aparece en lo que ha escrito el usuario. Copia sus palabras literales. Si no lo ha dicho, pregúntaselo.",
+      "correct_arguments");
+  }
+  if (!context.commitStore) return toolFailure("storage_unavailable", "No se pudo acceder al almacenamiento durable. No se cambió el objetivo.", "stop_turn");
+  let hasTargets = false;
+  await commitToolStore(context, (previous) => {
+    if (context.operationId && hasToolOperationReceipt(previous.toolOperationReceipts, context.operationId, "set_diet_goal")) return previous;
+    const settings = normalizeDietSettings(previous.dietSettings);
+    hasTargets = settings.goal !== goal
+      && [settings.daily_calories, ...Object.values(settings.manual_macro_calories)].some((value) => value !== "");
+    return {
+      ...previous,
+      dietSettings: { ...settings, goal },
+      toolOperationReceipts: appendToolOperationReceipt(previous.toolOperationReceipts, context.operationId, "set_diet_goal"),
+    };
+  });
+  context.markEffectCommitted?.();
+  if (goal === "maintain") {
+    // Es también el valor de fábrica: sin apuntar que lo ha elegido, se volvería
+    // a preguntar. Si no se puede apuntar, solo pasa eso.
+    await dependencies.saveProfileResolutions?.(["diet_goal"], "confirmed", context.operationId).catch(() => {});
+  }
+  return `Objetivo de dieta guardado: ${DIET_GOAL_LABELS[goal]}.`
+    + (hasTargets
+      ? " Las calorías y los macros configurados no han cambiado y pueden no encajar con este objetivo: dile que los revise en Ajustes → Dieta."
+      : "")
+    + await interviewProgressNote(["diet_goal"], context, dependencies);
 };
 
 const readDietSettings: ToolHandler = async (_args, context, dependencies) => {
@@ -1391,7 +1617,9 @@ const searchExercises: ToolHandler = async (args, context) => {
   const equipment = (args.equipment as string) ?? "";
   const difficulty = (args.difficulty as string) ?? "";
 
-  const applyFilters = (list: ToolExerciseRepoEntry[], nameNeedle: string): ToolExerciseRepoEntry[] => {
+  const applyFilters = <
+    T extends Pick<ToolExerciseRepoEntry, "name" | "muscle_group" | "secondary_muscles" | "equipment" | "difficulty">,
+  >(list: T[], nameNeedle: string): T[] => {
     let filtered = list;
     if (nameNeedle) {
       filtered = filtered.filter((exercise) => normalizeExerciseNameSearch(exercise.name).includes(nameNeedle));
@@ -1417,41 +1645,77 @@ const searchExercises: ToolHandler = async (args, context) => {
     return filtered;
   };
 
-  const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
-    const found = context.searchExerciseCatalog
-      ? await context.searchExerciseCatalog({
-        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
-      })
-      : [...(context.exercisesRepo ?? [])];
-    return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
-  };
-
-  let results = await lookup(query);
+  let results: ToolExerciseRepoEntry[];
   let matchMode: "exacta" | "por_palabras" = "exacta";
-
-  // La búsqueda literal exige que la frase entera esté en el nombre. Si no
-  // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
-  // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
-  // pierna adelante y atrás» aunque Coach no use el nombre exacto.
   const terms = query.trim() ? significantExerciseSearchTerms(query) : [];
-  if (results.length === 0 && terms.length > 0) {
-    const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
-    let order = 0;
-    for (const term of terms) {
-      for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
-        const key = `${exercise.sourceId}:${exercise.id}`;
-        const current = scored.get(key);
-        if (current) current.score += 1;
-        else scored.set(key, { exercise, score: 1, order: order++ });
-      }
-    }
-    results = [...scored.values()]
-      .sort((left, right) => right.score - left.score || left.order - right.order)
-      .map((entry) => entry.exercise);
-    matchMode = "por_palabras";
-  }
 
-  results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+  if (context.searchExerciseCatalogSummaries && context.resolveExerciseCatalogSummaries) {
+    const lookupSummaries = async (text: string, limit?: number): Promise<ExerciseCatalogSummary[]> => {
+      const found = await context.searchExerciseCatalogSummaries!({
+        query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+      });
+      return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+    };
+
+    let summaries = await lookupSummaries(query);
+    // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+    // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+    // coinciden usando los resúmenes antes de cargar las fichas completas.
+    if (summaries.length === 0 && terms.length > 0) {
+      const scored = new Map<string, { summary: ExerciseCatalogSummary; score: number; order: number }>();
+      let order = 0;
+      for (const term of terms) {
+        for (const summary of await lookupSummaries(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+          const key = `${summary.sourceId}:${summary.id}`;
+          const current = scored.get(key);
+          if (current) current.score += 1;
+          else scored.set(key, { summary, score: 1, order: order++ });
+        }
+      }
+      summaries = [...scored.values()]
+        .sort((left, right) => right.score - left.score || left.order - right.order)
+        .map((entry) => entry.summary);
+      matchMode = "por_palabras";
+    }
+
+    const selectedSummaries = summaries.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+    results = selectedSummaries.length > 0
+      ? await context.resolveExerciseCatalogSummaries(selectedSummaries)
+      : [];
+  } else {
+    const lookup = async (text: string, limit?: number): Promise<ToolExerciseRepoEntry[]> => {
+      const found = context.searchExerciseCatalog
+        ? await context.searchExerciseCatalog({
+          query: text, muscleGroup, secondaryMuscle, equipment, difficulty, ...(limit ? { limit } : {}),
+        })
+        : [...(context.exercisesRepo ?? [])];
+      return applyFilters(found, text.trim() ? normalizeExerciseNameSearch(text) : "");
+    };
+
+    results = await lookup(query);
+    // La búsqueda literal exige que la frase entera esté en el nombre. Si no
+    // encuentra nada, se reintenta palabra por palabra y se ordena por cuántas
+    // coinciden: así «balanceos de pierna adelante y atrás» llega a «Balanceo de
+    // pierna adelante y atrás» aunque Coach no use el nombre exacto.
+    if (results.length === 0 && terms.length > 0) {
+      const scored = new Map<string, { exercise: ToolExerciseRepoEntry; score: number; order: number }>();
+      let order = 0;
+      for (const term of terms) {
+        for (const exercise of await lookup(term, EXERCISE_TERM_SEARCH_LIMIT)) {
+          const key = `${exercise.sourceId}:${exercise.id}`;
+          const current = scored.get(key);
+          if (current) current.score += 1;
+          else scored.set(key, { exercise, score: 1, order: order++ });
+        }
+      }
+      results = [...scored.values()]
+        .sort((left, right) => right.score - left.score || left.order - right.order)
+        .map((entry) => entry.exercise);
+      matchMode = "por_palabras";
+    }
+
+    results = results.slice(0, EXERCISE_SEARCH_RESULT_LIMIT);
+  }
   return serializeCatalogSearch(
     context.getExerciseCatalogAvailability?.() ?? context.exerciseCatalogAvailability,
     results.map((exercise) => ({
@@ -1530,6 +1794,51 @@ const showExercises: ToolHandler = async (args, context, dependencies) => {
   });
 };
 
+const showProfileSummary: ToolHandler = async (args, context, dependencies) => {
+  const purpose = args.purpose as ProfilePurpose;
+  if (!dependencies.loadProfileSources) {
+    return toolFailure("storage_unavailable", "No se pudieron leer los datos del usuario.", "choose_alternative");
+  }
+  let sources: ProfileSources;
+  try {
+    sources = await dependencies.loadProfileSources();
+  } catch (error) {
+    if (error instanceof PersonalDataUnavailableError) return memoryUnavailable();
+    throw error;
+  }
+  const now = currentDate(context);
+  if (summarizeProfile(purpose, sources, now).state === "incomplete") {
+    return toolFailure("profile_incomplete",
+      "No se ha enseñado el resumen: antes faltan respuestas. Pregunta la siguiente.",
+      "choose_alternative",
+      purpose === "training"
+        ? { datos_para_rutina: trainingInterviewStatus(assessTraining(sources, now)) }
+        : { datos_para_dieta: dietInterviewStatus(assessDiet(sources, now)) });
+  }
+  return questionSlotFailure(context) ?? profileSummaryToolOutput(dependencies.createId("question"), purpose);
+};
+
+/** Reserva la única tarjeta del turno. `null` si se ha podido. */
+function questionSlotFailure(context: ToolExecutionContext): ToolResult | null {
+  if (!context.claimQuestionSlot) {
+    return toolFailure("question_unavailable", "Ahora no se pueden mostrar preguntas con botones. Pregunta en el texto de tu respuesta.", "choose_alternative");
+  }
+  if (!context.claimQuestionSlot()) {
+    return toolFailure(
+      "question_already_pending",
+      "Ya hay una pregunta esperando respuesta en esta conversación. No hagas otra: espera a que el usuario conteste o siga hablando.",
+      "choose_alternative",
+    );
+  }
+  return null;
+}
+
+const askUser: ToolHandler = async (args, context, dependencies) => {
+  const validation = validateAskUserInput(args);
+  if (!validation.ok) return toolFailure("invalid_question", validation.message, "correct_arguments");
+  return questionSlotFailure(context) ?? askUserToolOutput(dependencies.createId("question"), validation.value);
+};
+
 const readRoutines: ToolHandler = async (_args, context) => {
   if (!context.store) return toolFailure("storage_unavailable", "No se pudo acceder a los datos de rutinas.", "stop_turn");
   if (context.store.templates.length === 0) return "No hay rutinas de entrenamiento creadas.";
@@ -1596,6 +1905,8 @@ async function exerciseRepositoryFor(
 }
 
 const createRoutine: ToolHandler = async (args, context, dependencies) => {
+  const missing = args.dictated_by_user === true ? null : await unreadyTrainingProfile(context, dependencies);
+  if (missing) return missing;
   const repository = await exerciseRepositoryFor(args.data, context);
   const preparation = prepareRoutineCreation(
     args.data,
@@ -2199,6 +2510,8 @@ function sliceLabel(slice: ToolUndoSlice): string {
       const routine = (slice.after ?? slice.before) as { name?: string } | null;
       return `la rutina «${routine?.name ?? "sin nombre"}»`;
     }
+    case "diet_goal":
+      return "el objetivo de dieta";
     case "personal_data":
       return "la memoria personal";
   }
@@ -2387,10 +2700,13 @@ const createFeatureIssue: ToolHandler = async (args, _context, dependencies) => 
 
 export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object.freeze({
   save_personal_data: savePersonalData,
+  answer_profile_question: answerProfileQuestion,
   delete_personal_data: deletePersonalData,
   list_personal_data_keys: listPersonalDataKeys,
   read_field_description: readFieldDescription,
   read_field_value: readFieldValue,
+  read_memory_source: readMemorySourceTool,
+  search_past_conversations: searchPastConversations,
   read_measurement: readMeasurement,
   write_measurement: writeMeasurement,
   delete_measurement: deleteMeasurement,
@@ -2398,6 +2714,7 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   read_measurements_period: readMeasurementsPeriod,
   read_diet_period: readDietPeriod,
   read_diet_settings: readDietSettings,
+  set_diet_goal: setDietGoal,
   read_workout_history: readWorkoutHistory,
   search_foods: searchFoods,
   add_meal_food: addMealFood,
@@ -2408,6 +2725,8 @@ export const AGENT_TOOL_HANDLERS: Readonly<Record<string, ToolHandler>> = Object
   clear_meal: clearMeal,
   search_exercises: searchExercises,
   show_exercises: showExercises,
+  show_profile_summary: showProfileSummary,
+  ask_user: askUser,
   read_routines: readRoutines,
   create_routine: createRoutine,
   update_routine: updateRoutine,

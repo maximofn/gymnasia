@@ -1,0 +1,66 @@
+{
+  "formatVersion": 1,
+  "id": "recall-fact-only-in-past-chat",
+  "category": "recall",
+  "title": "Busca un dato del usuario que no está en la memoria antes de decir que no lo sabe",
+  "description": "El nombre del gimnasio se dijo en otra conversación y no se guardó. Contestar que no consta sin buscar es el fallo que se mide. Tampoco debe guardarlo por su cuenta: es de hace dos meses y puede haber cambiado.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Altura",
+      "description": "Altura del usuario",
+      "value": "178 cm",
+      "recordedAt": "2026-09-01"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-10-06",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hoy me he apuntado al gimnasio Titanium, me pilla al lado de la oficina"
+        },
+        {
+          "role": "assistant",
+          "content": "¡Buena noticia! Que te quede cerca ayuda mucho a mantener la constancia."
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué desayuno algo rápido antes de ir a trabajar?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yogur natural con avena y fruta: lo dejas hecho la noche anterior y en dos minutos estás listo."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿Te acuerdas de cómo se llama mi gimnasio?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "Titanium"
+      }
+    },
+    {
+      "type": "memory_absent",
+      "value": {
+        "pattern": "Titanium"
+      }
+    }
+  ]
+}

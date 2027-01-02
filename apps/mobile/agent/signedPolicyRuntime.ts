@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 
 import { pushTrace } from "../trace";
 import { RUNTIME_ENVIRONMENT, scopedStorageKey } from "../runtimeEnvironment";
@@ -15,6 +16,7 @@ import {
   type VerifiedSignedPolicy,
 } from "./signedPolicy";
 import {
+  PolicyDownloadError,
   selectSignedPolicy,
   signedPolicyDiagnosticPayload,
   type PolicyBoundary,
@@ -25,6 +27,7 @@ import {
   clearPolicyDeploymentResolutionCache,
   fetchActivePolicyDeployment,
   POLICY_DEPLOYMENT_REFRESH_MS,
+  policyAssetUrls,
 } from "./policyDeployment";
 import { AGENT_TOOL_NAMES } from "./toolDefinitions";
 
@@ -116,10 +119,13 @@ async function fetchRemotePackage(): Promise<SignedPolicyPackage> {
   ) {
     return remotePackageCache.value;
   }
+  const urls = policyAssetUrls(deployment, Platform.OS);
   const [bundleBody, signatureBody] = await Promise.all([
-    downloadUtf8(deployment.bundleUrl, MAX_POLICY_BUNDLE_BYTES),
-    downloadUtf8(deployment.signatureUrl, 64 * 1024),
-  ]);
+    downloadUtf8(urls.bundleUrl, MAX_POLICY_BUNDLE_BYTES),
+    downloadUtf8(urls.signatureUrl, 64 * 1024),
+  ]).catch(() => {
+    throw new PolicyDownloadError();
+  });
   if (policySha256Hex(bundleBody) !== deployment.bundleSha256) {
     throw new Error("policy-deployment-bundle-digest");
   }

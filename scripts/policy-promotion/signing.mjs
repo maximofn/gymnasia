@@ -12,7 +12,7 @@ export const POLICY_ACTIVATION_SCHEMA_VERSION = 1;
 export const POLICY_SIGNATURE_SCHEMA_VERSION = 1;
 export const POLICY_CERTIFICATE_SCHEMA_VERSION = 1;
 export const POLICY_ROOTS_SCHEMA_VERSION = 1;
-export const POLICY_PROTOCOL_VERSION = 1;
+export const POLICY_PROTOCOL_VERSION = 2;
 export const MAX_POLICY_BUNDLE_BYTES = 256 * 1024;
 
 const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -68,16 +68,42 @@ export function decodeBase64Url(value, expectedBytes, label) {
   return decoded;
 }
 
-function assertExactObject(value, required, label) {
+function assertExactObject(value, required, label, optional = []) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${label} debe ser un objeto.`);
   }
   const keys = Object.keys(value).sort();
-  const expected = [...required].sort();
-  if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
+  const allowed = new Set([...required, ...optional]);
+  if (
+    required.some((key) => !(key in value))
+    || keys.some((key) => !allowed.has(key))
+  ) {
     throw new Error(`${label} contiene campos ausentes o desconocidos.`);
   }
   return value;
+}
+
+function bundleIdFor(version, promptSha256, memoryReviewPromptSha256) {
+  const digest = memoryReviewPromptSha256
+    ? sha256Hex(utf8Bytes(`${promptSha256}:${memoryReviewPromptSha256}`))
+    : promptSha256;
+  return `policy-v${version}-${digest.slice(0, 12)}`;
+}
+
+function validatePromptField(value, label) {
+  const prompt = assertExactObject(value, ["content", "encoding", "sha256"], label);
+  if (
+    prompt.encoding !== "utf-8"
+    || typeof prompt.content !== "string"
+    || !prompt.content.trim()
+    || prompt.content.includes("\u0000")
+    || /^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prompt.content)
+    || !SHA256_PATTERN.test(prompt.sha256)
+    || sha256Hex(utf8Bytes(prompt.content)) !== prompt.sha256
+  ) {
+    throw new Error(`${label} del bundle es inválido.`);
+  }
+  return prompt;
 }
 
 function assertIsoDate(value, label) {
@@ -280,31 +306,23 @@ export function validatePolicyBundle(value, announcedTools) {
     "requiredTools",
     "schemaVersion",
     "version",
-  ], "El bundle");
+  ], "El bundle", ["memoryReviewPrompt"]);
+  const prompt = validatePromptField(bundle.prompt, "El prompt");
+  const memoryReviewPrompt = bundle.memoryReviewPrompt !== undefined
+    ? validatePromptField(bundle.memoryReviewPrompt, "El prompt del repaso")
+    : null;
   if (
     bundle.schemaVersion !== POLICY_BUNDLE_SCHEMA_VERSION
     || !VERSION_PATTERN.test(bundle.version)
     || !BUNDLE_ID_PATTERN.test(bundle.id)
-    || bundle.id !== `policy-v${bundle.version}-${bundle.prompt?.sha256?.slice(0, 12)}`
+    || bundle.id !== bundleIdFor(bundle.version, prompt.sha256, memoryReviewPrompt?.sha256)
     || typeof bundle.critical !== "boolean"
     || !Number.isSafeInteger(bundle.minClientProtocol)
-    || bundle.minClientProtocol < 1
+    || bundle.minClientProtocol < (memoryReviewPrompt ? 2 : 1)
   ) {
     throw new Error("El bundle contiene metadatos inválidos.");
   }
   assertIsoDate(bundle.issuedAt, "bundle.issuedAt");
-  const prompt = assertExactObject(bundle.prompt, ["content", "encoding", "sha256"], "El prompt");
-  if (
-    prompt.encoding !== "utf-8"
-    || typeof prompt.content !== "string"
-    || !prompt.content.trim()
-    || prompt.content.includes("\u0000")
-    || /^\s*<(?:!doctype\s+html|html|head|body)\b/i.test(prompt.content)
-    || !SHA256_PATTERN.test(prompt.sha256)
-    || sha256Hex(utf8Bytes(prompt.content)) !== prompt.sha256
-  ) {
-    throw new Error("El prompt del bundle es inválido.");
-  }
   const runtime = assertExactObject(
     bundle.healthSafetyRuntime,
     ["content", "policyVersion", "sha256"],
@@ -356,12 +374,17 @@ export function createPolicyBundle({
   version,
   issuedAt,
   critical,
-  minClientProtocol = POLICY_PROTOCOL_VERSION,
+  minClientProtocol,
   requiredTools,
   prompt,
+  memoryReviewPrompt,
   healthSafetyRuntime,
 }) {
   const promptSha256 = sha256Hex(utf8Bytes(prompt));
+  const memoryReviewPromptSha256 = memoryReviewPrompt !== undefined
+    ? sha256Hex(utf8Bytes(memoryReviewPrompt))
+    : undefined;
+  const effectiveMinProtocol = minClientProtocol ?? (memoryReviewPrompt !== undefined ? 2 : 1);
   const runtimeCanonical = canonicalJson(healthSafetyRuntime);
   const bundle = {
     critical,
@@ -370,9 +393,18 @@ export function createPolicyBundle({
       policyVersion: healthSafetyRuntime.policyVersion,
       sha256: sha256Hex(utf8Bytes(runtimeCanonical)),
     },
-    id: `policy-v${version}-${promptSha256.slice(0, 12)}`,
+    id: bundleIdFor(version, promptSha256, memoryReviewPromptSha256),
     issuedAt,
-    minClientProtocol,
+    ...(memoryReviewPrompt !== undefined
+      ? {
+        memoryReviewPrompt: {
+          content: memoryReviewPrompt,
+          encoding: "utf-8",
+          sha256: memoryReviewPromptSha256,
+        },
+      }
+      : {}),
+    minClientProtocol: effectiveMinProtocol,
     prompt: {
       content: prompt,
       encoding: "utf-8",

@@ -24,8 +24,10 @@ export function policyStatusPresentation(status: PolicyRuntimeStatus): PolicySta
   const degradationMessage = status.degradation === "none"
     ? null
     : status.degradation === "offline"
-      ? "Sin conexión: se mantiene la última política verificada disponible en este dispositivo."
-      : "La comprobación no pudo sustituir la política segura que ya estaba activa.";
+      ? "No se pudo consultar la versión vigente; puede que no haya conexión. Se mantiene la última política verificada disponible en este dispositivo."
+      : status.degradation === "download-failed"
+        ? "Se encontró la versión vigente, pero no se pudieron descargar sus instrucciones. Se mantiene la última política verificada disponible en este dispositivo."
+        : "La comprobación no pudo sustituir la política segura que ya estaba activa.";
   return {
     degradationMessage,
     pendingInstruction,

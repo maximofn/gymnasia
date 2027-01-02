@@ -2,17 +2,19 @@ import { ChatComposer } from "../components/ChatComposer";
 import { TextField } from "../components/TextField";
 import { memo, useRef } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 
 import {
   AI_DISCLOSURE_MESSAGE_KIND,
   getAiTransparencyCopy,
 } from "../agent/aiTransparency";
 import { chatRoleLabel } from "../agent/chatModel";
+import { isQuestionAnswerable, memorySuggestionIdOf } from "../agent/chatQuestions";
 import { ChatExerciseCards } from "../components/ChatExerciseCards";
+import { ChatQuestionCard } from "../components/ChatQuestionCard";
 import { AiIdentityDisclosure, AiIdentityPersistentDisclosure } from "../AiIdentityDisclosure";
 import { AiResponseReportAction } from "../AiResponseReportModal";
-import type { ChatScreenActions, ChatScreenModel } from "../controllers/chatController";
+import { suggestionCardStatus, type ChatScreenActions, type ChatScreenModel } from "../controllers/chatController";
 import { HealthSafetyNotice } from "../HealthSafetyNotice";
 import { shellSurfaceTestId } from "../shell/shellRegistry";
 import { mobileTheme } from "../theme";
@@ -24,7 +26,7 @@ export const ChatScreen = memo(function ChatScreen({
   model: Readonly<ChatScreenModel>;
   actions: Readonly<ChatScreenActions>;
 }) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   return (
     <View style={{ flex: 1, paddingHorizontal: mobileTheme.spacing[4], gap: 10 }}>
@@ -34,6 +36,8 @@ export const ChatScreen = memo(function ChatScreen({
           <ScrollView
             ref={scrollRef}
             testID="chat-message-list-main-chat"
+            // Con el teclado abierto, el primer toque ya pulsa el botón de la tarjeta.
+            keyboardShouldPersistTaps="handled"
             style={{ flex: 1 }}
             contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
             showsVerticalScrollIndicator={false}
@@ -52,6 +56,12 @@ export const ChatScreen = memo(function ChatScreen({
                   </View>
                 );
               }
+              // La pregunta de la app no lleva texto: solo se pinta su tarjeta.
+              const isSuggestion = memorySuggestionIdOf(message) !== null;
+              const profilePurpose = message.question?.profile_summary;
+              const profileNotice = profilePurpose && model.profile.notice?.purpose === profilePurpose && isQuestionAnswerable(model.messages, message.id)
+                ? { ...model.profile.notice, canUndo: false }
+                : null;
               return (
                 <View
                   key={message.id}
@@ -91,40 +101,55 @@ export const ChatScreen = memo(function ChatScreen({
                       ) : null}
                     </Pressable>
                   ) : null}
-                  <View
-                    style={{
-                      borderWidth: 1,
-                      borderColor: message.kind === "technical_error"
-                        ? "rgba(255,122,122,0.55)"
-                        : message.role === "assistant"
-                          ? "rgba(203,255,26,0.45)"
-                          : mobileTheme.color.borderSubtle,
-                      backgroundColor: message.role === "assistant"
-                        ? "rgba(203,255,26,0.08)"
-                        : mobileTheme.color.bgSurface,
-                      borderRadius: mobileTheme.radius.md,
-                      padding: 10,
-                    }}
-                  >
-                    <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>
-                      {chatRoleLabel(message.role)}
-                    </Text>
-                    {message.content.trim() ? (
-                      <Text style={{ color: message.kind === "technical_error" ? "#FF8A8A" : mobileTheme.color.textPrimary, marginTop: 4 }}>
-                        {message.content}
+                  {isSuggestion ? null : (
+                    <View
+                      style={{
+                        borderWidth: 1,
+                        borderColor: message.kind === "technical_error"
+                          ? "rgba(255,122,122,0.55)"
+                          : message.role === "assistant"
+                            ? "rgba(203,255,26,0.45)"
+                            : mobileTheme.color.borderSubtle,
+                        backgroundColor: message.role === "assistant"
+                          ? "rgba(203,255,26,0.08)"
+                          : mobileTheme.color.bgSurface,
+                        borderRadius: mobileTheme.radius.md,
+                        padding: 10,
+                      }}
+                    >
+                      <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 12 }}>
+                        {chatRoleLabel(message.role)}
                       </Text>
-                    ) : null}
-                    {message.is_streaming ? (
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: message.content.trim() ? 8 : 4 }}>
-                        <ActivityIndicator size="small" color={mobileTheme.color.textSecondary} />
-                        <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, fontStyle: "italic" }}>
-                          {`${model.thinkingLabel}...`}
+                      {message.content.trim() ? (
+                        <Text style={{ color: message.kind === "technical_error" ? "#FF8A8A" : mobileTheme.color.textPrimary, marginTop: 4 }}>
+                          {message.content}
                         </Text>
-                      </View>
-                    ) : null}
-                  </View>
+                      ) : null}
+                      {message.is_streaming ? (
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: message.content.trim() ? 8 : 4 }}>
+                          <ActivityIndicator size="small" color={mobileTheme.color.textSecondary} />
+                          <Text style={{ color: mobileTheme.color.textSecondary, fontSize: 13, fontStyle: "italic" }}>
+                            {`${model.thinkingLabel}...`}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  )}
                   {message.role === "assistant" && message.exercise_cards?.length ? (
                     <ChatExerciseCards cards={message.exercise_cards} testIDPrefix={`chat-message-${message.id}`} />
+                  ) : null}
+                  {message.role === "assistant" && message.question && !message.is_streaming ? (
+                    <ChatQuestionCard
+                      question={message.question}
+                      answerable={isQuestionAnswerable(model.messages, message.id)}
+                      busy={model.isSending || (isSuggestion && model.suggestions.busy) || (Boolean(profilePurpose) && model.profile.busy)}
+                      profileSummary={profilePurpose ? model.profile.summaries?.[profilePurpose] ?? null : null}
+                      status={profileNotice ?? suggestionCardStatus(message, model.suggestions)}
+                      testIDPrefix={`chat-message-${message.id}`}
+                      onAnswer={(reply) => actions.answerQuestion(message.id, reply)}
+                      onDismiss={() => actions.dismissQuestion(message.id)}
+                      onUndo={() => actions.undoSuggestion(message.id)}
+                    />
                   ) : null}
                   <AiResponseReportAction
                     message={message}

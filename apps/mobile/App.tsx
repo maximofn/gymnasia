@@ -5,6 +5,21 @@ import {
   SHOW_EXERCISES_TOOL_NAME,
   type ChatExerciseCard,
 } from "./agent/exerciseCards";
+import {
+  ASK_USER_TOOL_NAME,
+  answerChatQuestion,
+  chatQuestionFromToolOutput,
+  dismissChatQuestion,
+  hasPendingQuestion as threadHasPendingQuestion,
+  isQuestionAnswerable,
+  PROFILE_CONFIRM_OPTION_INDEX,
+  SHOW_PROFILE_SUMMARY_TOOL_NAME,
+  memorySuggestionIdOf,
+  questionReplyText,
+  withQuestionContext,
+  type ChatQuestion,
+  type QuestionReply,
+} from "./agent/chatQuestions";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
@@ -19,6 +34,7 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text,
   TextInput,
   useWindowDimensions,
@@ -36,16 +52,17 @@ import { measureStorageDatabaseUsage } from "./storage/storageFileUsage";
 import { DesktopSidebar, ExerciseCatalogDetailOverlay } from "./screens";
 import {
   APP_PLATFORM_SERVICES,
-  type PlatformAudioSound,
   type PlatformDocumentPickerAsset,
 } from "./platform";
 import { pushTrace, pushAppStartTrace, clearTraces, getTraces } from "./trace";
-import { agentToolEffect, agentToolRestrictedOnElevatedHealthRisk } from "./agent/toolDefinitions";
-import { toolFailure, ToolTurnError } from "./agent/toolErrors";
+import { blockedByHealthSafety } from "./agent/healthSafetyToolGate";
+import { agentToolEffect } from "./agent/toolDefinitions";
+import { ToolTurnError } from "./agent/toolErrors";
 import {
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
+  applyProfileResolutions,
   buildPersonalDataStore,
   inspectPersonalDataFields,
   inspectPersonalDataStore,
@@ -61,7 +78,39 @@ import {
   type PersonalDataUndoOutcome,
   type PersonalDataUndoUpdate,
 } from "./agent/personalData";
+import {
+  sanitizeConfirmedProfiles,
+  sanitizeProfileResolutions,
+  type ConfirmedDatum,
+  type ConfirmedProfiles,
+  type ProfileDatumId,
+  type ProfilePurpose,
+  type ProfileResolution,
+  type ProfileResolutions,
+} from "./agent/profileDatum";
+import {
+  confirmProfile,
+  dropForgottenAppData,
+  forgetProfile,
+  storedProfile,
+  type ProfileConfirmationOutcome,
+  type ProfileSources,
+} from "./agent/profileSummary";
+import { loadDietInterviewContext } from "./agent/dietInterview";
+import { loadTrainingInterviewContext } from "./agent/trainingInterview";
 import { createPersonalDataRepository } from "./agent/personalDataRepository";
+import { createMemorySuggestionRepository } from "./agent/memorySuggestionRepository";
+import {
+  createMemorySuggestionService,
+  expirePendingMemorySuggestions,
+  resetMemorySuggestions,
+} from "./agent/memorySuggestionService";
+import { requestMemoryReview } from "./agent/memoryReviewClient";
+import { memoryReviewTracePayload } from "./agent/memoryReviewMetrics";
+import {
+  createMemoryReviewScheduler,
+  type MemoryReviewScheduler,
+} from "./agent/memoryReviewScheduler";
 import type { ToolUndoEntry } from "./agent/toolUndoJournal";
 import {
   createDetailedAgentToolExecutor,
@@ -110,6 +159,8 @@ import {
 } from "./agent/providerChatClient";
 import { requestProviderToolChat } from "./agent/providerToolClient";
 import { selectCoachContext } from "./agent/coachContext";
+import { messagesForProvider } from "./agent/providerConversation";
+import { loadCoachProfileContext } from "./agent/coachProfileContext";
 import { answerCatalogCaloriesLookup } from "./agent/catalogLookup";
 import {
   FOOD_AI_SYSTEM_PROMPT,
@@ -123,7 +174,6 @@ import {
 import {
   AI_DISCLOSURE_MESSAGE_KIND,
   createAiDisclosureMessage,
-  excludeLocalDisclosureMessages,
   getAiTransparencyCopy,
   type AiConversationSurface,
   type AiDisclosureMessageKind,
@@ -135,6 +185,7 @@ import {
   createHealthSafetyChatMessage,
   normalizeMessagesByThread,
   normalizeThreadTitle,
+  stripMessageDateLabel,
   utcOffsetMinutes,
   withMessageDate,
   type ChatMessage,
@@ -150,10 +201,10 @@ import {
 import type { PolicyRuntimeStatus } from "./agent/signedPolicySelection";
 import {
   BUNDLED_RUNTIME_HEALTH_SAFETY_POLICY,
+  classifyHealthSafetyReply,
   classifyHealthSafetyText,
   createHealthSafeStreamGate,
   createLocalHealthSafetyResponse,
-  healthSafetyToolAllowed,
   isBlockingHealthRisk,
   maxHealthRisk,
   parseHealthSafetyEvaluatorResult,
@@ -352,7 +403,12 @@ import {
   useFoodCatalogRuntime,
   usePersonalFoodsRuntime,
 } from "./controllers/catalogController";
-import { useAiReportController, useChatController } from "./controllers/chatController";
+import {
+  createMemorySuggestionChat,
+  useAiReportController,
+  useChatController,
+} from "./controllers/chatController";
+import { createProfileSummaries, REVIEW_PROFILE_MESSAGE } from "./controllers/profileSummaryController";
 import { useDietRuntime } from "./controllers/dietController";
 import { useHomeController } from "./controllers/homeController";
 import { useMeasurementsRuntime } from "./controllers/measurementsController";
@@ -380,8 +436,10 @@ import {
   useTraceSettingsController,
   useTrainingSettingsController,
   useUserPreferencesRuntime,
+  type MemorySuggestionPanelSource,
   type SettingsTabKey,
 } from "./controllers/settingsController";
+import { MemorySuggestionNoticeBar } from "./components/MemorySuggestionList";
 import {
   BackupImportConfirmation,
   ActiveSessionMiniBar,
@@ -451,11 +509,13 @@ import {
   formatNutritionNumber,
   normalizeDietByDate,
   normalizeDietNonNegativeNumber,
+  normalizeDietSettings,
   sumDayCalories,
   todayISO,
   type ActivityLevel,
   type DietGoal,
   type DietItem,
+  type DietSettings,
 } from "./diet/model";
 import { dietItemFromCatalog, findDietFoodInCatalog } from "./diet/catalogModel";
 import {
@@ -595,7 +655,7 @@ const {
   crypto: Crypto,
   constants: Constants,
   imagePicker: ImagePicker,
-  audio: { Audio, InterruptionModeAndroid, InterruptionModeIOS },
+  alertSound,
   notifications: Notifications,
   intentLauncher: IntentLauncher,
   clipboard: Clipboard,
@@ -641,17 +701,27 @@ type ChatProviderCallOptions = StreamingHandlers & {
   };
   exercisesRepo?: ExerciseRepoEntry[];
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"];
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"];
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"];
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"];
   exerciseCatalogAvailability?: CatalogSearchAvailability;
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"];
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"];
   /** Conversación del mensaje: los cambios de Coach solo se deshacen desde ella. */
   threadId?: string;
+  /** Mensajes que Coach ya recibe: la búsqueda en conversaciones no los repite. */
+  visibleMessageIds?: ReadonlySet<string>;
   executionId?: string;
   healthDecision?: HealthSafetyDecision;
   healthPolicy?: HealthSafetyRuntimePolicy;
+  /** Memoria del usuario para este mensaje; va aparte de la conversación y no se guarda. */
+  profileContext?: string | null;
   /** Fichas que `show_exercises` acaba de mostrar, para pintarlas bajo la respuesta. */
   onExerciseCards?: (cards: ChatExerciseCard[]) => void;
+  /** Reserva el hueco de pregunta con botones; `false` si ya hay una pendiente. */
+  claimQuestionSlot?: () => boolean;
+  /** Pregunta que `ask_user` acaba de mostrar, para pintarla bajo la respuesta. */
+  onQuestion?: (question: ChatQuestion) => void;
 };
 type ProviderDeleteModalState = { provider: Provider; maskedApiKey: string };
 /** Instante y desfase horario de un mensaje nuevo del usuario (GYM-268). */
@@ -661,7 +731,7 @@ function messageTimestamp(now: Date = new Date()): Pick<ChatMessage, "created_at
 
 /** Mensaje para el proveedor; los del usuario llevan delante la fecha y la hora en que se escribieron. */
 function toDatedChatInput(message: ChatMessage): ChatInputMessage {
-  return toChatInput(withMessageDate(message));
+  return toChatInput(withMessageDate(withQuestionContext(message)));
 }
 
 function toChatInput(message: ChatInputMessage): ChatInputMessage {
@@ -743,6 +813,7 @@ const SESSION_TEMPLATE_SNAPSHOT_KEY = scopedStorageKey("gymnasia.mobile.training
 const SESSION_TEMPLATE_DRAFT_KEY = scopedStorageKey("gymnasia.mobile.training.session_template_draft.v1");
 const PERSONAL_DATA_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.v1");
 const PERSONAL_DATA_QUARANTINE_KEY = scopedStorageKey("gymnasia.mobile.personal_data.quarantine.v1");
+const MEMORY_SUGGESTIONS_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.memory_suggestions.v1");
 const USER_PREFS_STORAGE_KEY = scopedStorageKey("gymnasia.mobile.user_prefs.v1");
 const TOOL_OPERATION_LEDGER_STORAGE_KEY = scopedStorageKey(
   "gymnasia.mobile.agent.tool_operations.v1",
@@ -1025,10 +1096,28 @@ const personalDataRepository = createPersonalDataRepository({
   },
 });
 
+const memorySuggestionRepository = createMemorySuggestionRepository({
+  read: () => AsyncStorage.getItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
+  write: (raw) => AsyncStorage.setItem(MEMORY_SUGGESTIONS_STORAGE_KEY, raw),
+});
+
+// Con la memoria vacía, una sugerencia pendiente de añadir devolvería lo borrado.
+// Una bandeja ilegible no se toca y no puede impedir el borrado de la memoria.
+async function expireSuggestionsAfterClearing(): Promise<void> {
+  await expirePendingMemorySuggestions(memorySuggestionRepository).catch(() => undefined);
+}
+
 const MEMORY_EDITOR_STORAGE = {
   inspect: personalDataRepository.inspect,
-  mutate: personalDataRepository.mutate,
-  resolveDamage: personalDataRepository.resolveDamage,
+  mutate: async (mutation: Parameters<typeof personalDataRepository.mutate>[0]) => {
+    const outcome = await personalDataRepository.mutate(mutation);
+    if (mutation.type === "clear") await expireSuggestionsAfterClearing();
+    return outcome;
+  },
+  resolveDamage: async (action: "recover" | "discard", checksum: string) => {
+    await personalDataRepository.resolveDamage(action, checksum);
+    if (action === "discard") await expireSuggestionsAfterClearing();
+  },
   deleteOriginal: personalDataRepository.deleteOriginal,
   subscribe: personalDataRepository.subscribe,
 };
@@ -1038,6 +1127,42 @@ const MEMORY_EDITOR_STORAGE = {
 // dañada lanza: devolver una lista vacía diría que no hay nada guardado.
 async function loadPersonalData(): Promise<PersonalDataField[]> {
   return plainPersonalDataFields((await personalDataRepository.read()).fields);
+}
+
+/** La memoria, las respuestas del perfil y lo confirmado, de una misma lectura. */
+async function loadStoredProfile(): Promise<Pick<ProfileSources, "memory" | "resolutions" | "confirmed">> {
+  return storedProfile(await personalDataRepository.read());
+}
+
+/** Fija lo que el usuario tiene delante, si sigue siendo lo que hay guardado. */
+async function confirmStoredProfile(
+  purpose: ProfilePurpose,
+  shown: readonly ConfirmedDatum[],
+  sources: Pick<ProfileSources, "dietSettings" | "measurements">,
+): Promise<ProfileConfirmationOutcome> {
+  let outcome: ProfileConfirmationOutcome = "changed";
+  await personalDataRepository.update((current) => {
+    const result = confirmProfile(current, { purpose, shown, ...sources, now: new Date() });
+    outcome = result.outcome;
+    return result.store;
+  });
+  return outcome;
+}
+
+/** Todo lo que puede decir qué falta para una rutina o una dieta, tal como está guardado ahora. */
+async function loadProfileSources(): Promise<ProfileSources> {
+  const { dietSettings, measurements } = await loadDietSourcesFromStorage();
+  // Lo que se quitó de los ajustes o de las mediciones tampoco queda en lo confirmado.
+  await personalDataRepository.update((current) => dropForgottenAppData(current, { dietSettings, measurements }));
+  return { ...await loadStoredProfile(), dietSettings, measurements };
+}
+
+async function saveProfileResolutions(
+  ids: readonly ProfileDatumId[],
+  status: ProfileResolution["status"],
+  operationId?: string,
+): Promise<void> {
+  await personalDataRepository.update((current) => applyProfileResolutions(current, ids, status, { operationId }));
 }
 
 // Una copia anterior puede no traer memoria; si la trae, tiene que estar sana.
@@ -1053,14 +1178,18 @@ const MEMORY_DAMAGED_DELETION_MESSAGE =
 
 // Sustituye la memoria por la de una copia importada. Acepta unknown a propósito:
 // la copia llega sin validar y no debe fingir que ya tiene la forma correcta.
-async function replacePersonalData(fields: unknown): Promise<void> {
-  await personalDataRepository.replace((current) => buildPersonalDataStore(
-    fields,
-    current.toolOperationReceipts,
-    undefined,
-    // El historial de deshacer hablaría de la memoria anterior: se vacía.
-    { current, update: { mode: "clear" } },
-  ));
+async function replacePersonalData(fields: unknown, profileResolutions: unknown, confirmedProfiles: unknown): Promise<void> {
+  await personalDataRepository.replace((current) => ({
+    ...buildPersonalDataStore(
+      fields,
+      current.toolOperationReceipts,
+      undefined,
+      // El historial de deshacer hablaría de la memoria anterior: se vacía.
+      { current, update: { mode: "clear" } },
+    ),
+    profileResolutions: sanitizeProfileResolutions(profileResolutions),
+    confirmedProfiles: sanitizeConfirmedProfiles(confirmedProfiles),
+  }));
 }
 
 function personalDataUndoUpdate(undo?: PersonalDataUndoRecord): PersonalDataUndoUpdate {
@@ -1102,6 +1231,9 @@ async function loadPersonalDataUndoJournal(): Promise<{
   return { fields: plainPersonalDataFields(stored.fields), journal: stored.toolUndoJournal };
 }
 
+// La tarjeta del chat se entera de lo que se deshace desde Ajustes o con Coach.
+const personalDataUndoListeners = new Set<(entryId: string) => void>();
+
 async function undoPersonalDataChange(input: {
   entryId: string;
   operationId?: string;
@@ -1112,7 +1244,9 @@ async function undoPersonalDataChange(input: {
     outcome = result.outcome;
     return result.store;
   });
-  return outcome;
+  const settled = outcome as PersonalDataUndoOutcome;
+  if (settled.kind === "undone") for (const listener of [...personalDataUndoListeners]) listener(input.entryId);
+  return settled;
 }
 
 async function clearPersonalDataOperationReceipts(): Promise<void> {
@@ -1134,6 +1268,7 @@ async function clearPersonalDataOperationReceipts(): Promise<void> {
 
 const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   save_personal_data: "Los datos personales ya se habían guardado.",
+  answer_profile_question: "La respuesta ya se había apuntado.",
   delete_personal_data: "El dato personal ya se había borrado.",
   write_measurement: "Las medidas ya se habían guardado.",
   delete_measurement: "La medición ya se había borrado.",
@@ -1149,6 +1284,7 @@ const RECONCILED_TOOL_OUTPUTS: Record<string, string> = {
   copy_meal: "La comida ya se había copiado o movido.",
   clear_meal: "La comida ya se había vaciado.",
   create_routine: "La rutina ya se había creado.",
+  set_diet_goal: "El objetivo de dieta ya se había cambiado.",
   undo_change: "El cambio ya se había deshecho.",
 };
 
@@ -1244,7 +1380,7 @@ async function reconcileToolOperation(
     return { status: "indeterminate" };
   }
 
-  if (toolName === "save_personal_data" || toolName === "delete_personal_data") {
+  if (toolName === "save_personal_data" || toolName === "delete_personal_data" || toolName === "answer_profile_question") {
     return reconcileFromPersonalDataStore(operationId, toolName, context);
   }
 
@@ -1269,28 +1405,33 @@ async function reconcileToolOperation(
   return { status: "indeterminate" };
 }
 
-async function loadMeasurementsFromStorage(): Promise<Measurement[]> {
+async function loadDietSourcesFromStorage(): Promise<{ dietSettings: DietSettings | null; measurements: Measurement[] }> {
   try {
     const outcome = await localStoreRecoveryRepository.inspect();
-    if (outcome.status !== "valid") return [];
-    const measurements = outcome.candidate.value.measurements;
+    if (outcome.status !== "valid") return { dietSettings: null, measurements: [] };
+    const { dietSettings, measurements } = outcome.candidate.value;
     const normalized = normalizeMeasurementCollection(
       Array.isArray(measurements) ? measurements : [],
       uid,
     );
-    return normalized.ok ? normalized.value : [];
+    return {
+      dietSettings: normalizeDietSettings(dietSettings),
+      measurements: normalized.ok ? normalized.value : [],
+    };
   } catch {
-    return [];
+    return { dietSettings: null, measurements: [] };
   }
 }
 
 const executeAgentTool = createDetailedAgentToolExecutor({
   loadPersonalData,
   savePersonalData,
+  loadProfileSources,
+  saveProfileResolutions,
   deletePersonalData,
   loadPersonalDataUndoJournal,
   undoPersonalDataChange,
-  loadMeasurements: async () => loadMeasurementsFromStorage(),
+  loadMeasurements: async () => (await loadDietSourcesFromStorage()).measurements,
   createId: uid,
   getExerciseImageUrl: (exercise, gender) => (
     getExerciseImageUrl(exercise as ExerciseRepoEntry, gender)
@@ -1309,11 +1450,16 @@ function createToolExecutionContext(
   exerciseCatalogAvailability?: CatalogSearchAvailability,
   operationId?: string,
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"],
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"],
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"],
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
   sourceMessageId?: string,
+  sourceMessageText?: string,
+  visibleMessageIds?: ReadonlySet<string>,
+  claimQuestionSlot?: () => boolean,
 ): ToolExecutionContext {
   return {
     setStore: setStore
@@ -1329,11 +1475,16 @@ function createToolExecutionContext(
     exerciseCatalogAvailability,
     operationId,
     searchExerciseCatalog,
+    searchExerciseCatalogSummaries,
+    resolveExerciseCatalogSummaries,
     resolveExerciseCatalogIds,
     getExerciseCatalogAvailability,
     getActiveWorkoutTemplateId,
     threadId,
     sourceMessageId,
+    sourceMessageText,
+    visibleMessageIds,
+    claimQuestionSlot,
   };
 }
 
@@ -1349,11 +1500,16 @@ async function executeChatTool(
   exerciseCatalogAvailability?: CatalogSearchAvailability,
   operationId?: string,
   searchExerciseCatalog?: ToolExecutionContext["searchExerciseCatalog"],
+  searchExerciseCatalogSummaries?: ToolExecutionContext["searchExerciseCatalogSummaries"],
+  resolveExerciseCatalogSummaries?: ToolExecutionContext["resolveExerciseCatalogSummaries"],
   resolveExerciseCatalogIds?: ToolExecutionContext["resolveExerciseCatalogIds"],
   getExerciseCatalogAvailability?: ToolExecutionContext["getExerciseCatalogAvailability"],
   getActiveWorkoutTemplateId?: ToolExecutionContext["getActiveWorkoutTemplateId"],
   threadId?: string,
   sourceMessageId?: string,
+  sourceMessageText?: string,
+  visibleMessageIds?: ReadonlySet<string>,
+  claimQuestionSlot?: () => boolean,
 ) {
   return executeAgentTool(
     name,
@@ -1368,11 +1524,16 @@ async function executeChatTool(
       exerciseCatalogAvailability,
       operationId,
       searchExerciseCatalog,
+      searchExerciseCatalogSummaries,
+      resolveExerciseCatalogSummaries,
       resolveExerciseCatalogIds,
       getExerciseCatalogAvailability,
       getActiveWorkoutTemplateId,
       threadId,
       sourceMessageId,
+      sourceMessageText,
+      visibleMessageIds,
+      claimQuestionSlot,
     ),
   );
 }
@@ -1551,6 +1712,10 @@ type BackupData = {
   personalFoods: FoodRepoEntry[];
   /** Falta si al crear la copia la memoria estaba dañada. */
   personalData?: PersonalDataField[];
+  /** Preguntas del perfil omitidas o confirmadas. Falta en copias anteriores. */
+  profileResolutions?: ProfileResolutions;
+  /** Perfil que el usuario confirmó para cada plan. Falta en copias anteriores. */
+  confirmedProfiles?: ConfirmedProfiles;
 };
 type BackupExportData = BackupData & { userPrefs: UserPreferences };
 
@@ -1605,6 +1770,8 @@ function buildBackupData(data: BackupExportData): BackupExportData {
     userPrefs: normalizeUserPreferences(data.userPrefs).preferences,
     personalFoods: data.personalFoods,
     personalData: data.personalData,
+    profileResolutions: data.profileResolutions,
+    confirmedProfiles: data.confirmedProfiles,
   };
 }
 
@@ -1838,23 +2005,16 @@ async function callProviderChatAPIWithTools(
     call: ToolCallEnvelope,
   ) => {
     const effect = agentToolEffect(name);
-    const argumentDecision = classifyHealthSafetyText(
-      `${name} ${JSON.stringify(args)}`,
-      "input",
-      healthPolicy,
-    );
-    if (!effect || !healthSafetyToolAllowed(effect, healthDecision, argumentDecision, {
-      restrictedOnElevatedRisk: agentToolRestrictedOnElevatedHealthRisk(name),
-    })) {
+    const blocked = blockedByHealthSafety(name, args, healthDecision, healthPolicy);
+    if (blocked) {
       void pushTrace("healthSafety", "tool-blocked", {
         name,
-        effect: effect ?? "unknown",
+        effect: blocked.effect,
         inputLevel: healthDecision.level,
-        argumentLevel: argumentDecision.level,
+        argumentLevel: blocked.argumentDecision.level,
         policyVersion: healthPolicy.policyVersion,
       });
-      return toolFailure("tool_blocked_by_health_safety",
-        "La herramienta no está permitida para esta consulta.", "stop_turn");
+      return blocked.result;
     }
     const outcome = await toolOperationCoordinator.execute(
       call,
@@ -1873,12 +2033,17 @@ async function callProviderChatAPIWithTools(
           options?.exerciseCatalogAvailability,
           operationId,
           options?.searchExerciseCatalog,
+          options?.searchExerciseCatalogSummaries,
+          options?.resolveExerciseCatalogSummaries,
           options?.resolveExerciseCatalogIds,
           options?.getExerciseCatalogAvailability,
           options?.getActiveWorkoutTemplateId,
           options?.threadId,
           // El id de la ejecución es el del mensaje del usuario que la lanzó.
           call.executionId === "legacy-execution" ? undefined : call.executionId,
+          stripMessageDateLabel(latestUserInput),
+          options?.visibleMessageIds,
+          options?.claimQuestionSlot,
         );
       },
       reconcileToolOperation,
@@ -1889,6 +2054,10 @@ async function callProviderChatAPIWithTools(
     if (name === SHOW_EXERCISES_TOOL_NAME && !outcome.isError) {
       const cards = exerciseCardsFromToolOutput(outcome.output);
       if (cards.length > 0) options?.onExerciseCards?.(cards);
+    }
+    if ((name === ASK_USER_TOOL_NAME || name === SHOW_PROFILE_SUMMARY_TOOL_NAME) && !outcome.isError) {
+      const question = chatQuestionFromToolOutput(outcome.output);
+      if (question) options?.onQuestion?.(question);
     }
     return { output: outcome.output, ...(outcome.isError ? { isError: true } : {}) };
   };
@@ -1905,6 +2074,7 @@ async function callProviderChatAPIWithTools(
     },
     {
       executionId: options?.executionId,
+      profileContext: options?.profileContext,
       onContentDelta: options?.onContentDelta,
       onThinkingDelta: options?.onThinkingDelta,
       executeTool: executeGuardedTool,
@@ -2039,7 +2209,7 @@ function MiniChat({
   ]);
   const [mcInput, setMcInput] = useState("");
   const [mcSending, setMcSending] = useState(false);
-  const mcScrollRef = useRef<ScrollView>(null);
+  const mcScrollRef = useRef<ScrollViewInstance>(null);
 
   if (!visible) return null;
 
@@ -2124,7 +2294,7 @@ function MiniChat({
     try {
       const history: ChatInputMessage[] = [
         { role: "system", content: `${policyLease.prompt.content}\n\n${systemPrompt}` },
-        ...excludeLocalDisclosureMessages(mcMessages).map((message) => toDatedChatInput(message)),
+        ...messagesForProvider(mcMessages).map((message) => toDatedChatInput(message)),
         toDatedChatInput(userMsg),
       ];
       let googleTurn: GoogleConversationTurn | undefined;
@@ -2146,7 +2316,6 @@ function MiniChat({
           }
         : {
             ...createHealthSafetyChatMessage(outputDecision, healthSelection.policy),
-            googleTurn,
             report_context: {
               provider: provider.provider,
               model: provider.model,
@@ -2335,9 +2504,62 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [sendingChat, setSendingChat] = useState(false);
+  const sendingChatRef = useRef(sendingChat);
+  sendingChatRef.current = sendingChat;
   const chatThinkingLabel = useThinkingLabel(sendingChat);
   const [expandedThinking, setExpandedThinking] = useState<Record<string, boolean>>({});
   const [showByokExplain, setShowByokExplain] = useState(false);
+  // Una sola instancia para el repaso, Ajustes y el chat: la cola que evita
+  // aplicar dos veces la misma sugerencia vive dentro del servicio.
+  const [suggestionService] = useState(() => createMemorySuggestionService({
+    repository: memorySuggestionRepository,
+    memory: personalDataRepository,
+    conversations: async () => ({
+      threads: storeRef.current.threads,
+      messagesByThread: storeRef.current.messagesByThread,
+    }),
+    createId: () => (
+      typeof globalThis.crypto?.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : uid("sugg")
+    ),
+  }));
+  // Conversación a la vista y sin nada en marcha; se rellena en cada render.
+  const idleChatThreadRef = useRef<() => string | null>(() => null);
+  const [suggestionChat] = useState(() => createMemorySuggestionChat({
+    service: suggestionService,
+    suggestions: async () => (await memorySuggestionRepository.read()).suggestions,
+    inspectMemory: personalDataRepository.inspect,
+    undo: (entryId) => undoPersonalDataChange({ entryId }),
+    threads: () => storeRef.current.messagesByThread,
+    updateThreads: (change) => setStore((previous) => {
+      const messagesByThread = change(previous.messagesByThread);
+      return messagesByThread === previous.messagesByThread ? previous : { ...previous, messagesByThread };
+    }),
+    idleThreadId: () => idleChatThreadRef.current(),
+    createId: () => uid("msg"),
+  }));
+  const suggestionChatState = useSyncExternalStore(
+    suggestionChat.subscribe, suggestionChat.getState, suggestionChat.getState,
+  );
+  const [profileSummaries] = useState(() => createProfileSummaries({
+    // Lo que se ve sale del estado en memoria: el disco puede ir un instante por detrás.
+    load: async () => {
+      const { dietSettings, measurements } = storeRef.current;
+      return { ...await loadStoredProfile(), dietSettings, measurements };
+    },
+    confirm: (purpose, shown) => {
+      const { dietSettings, measurements } = storeRef.current;
+      return confirmStoredProfile(purpose, shown, { dietSettings, measurements });
+    },
+    forget: (purpose) => personalDataRepository.update((current) => forgetProfile(current, purpose)),
+  }));
+  const profileSummariesState = useSyncExternalStore(
+    profileSummaries.subscribe, profileSummaries.getState, profileSummaries.getState,
+  );
+  // La respuesta a la tarjeta del perfil se envía tras guardar, con el estado de ese momento.
+  const sendMessageRef = useRef(sendMessage);
+  sendMessageRef.current = sendMessage;
   const chatController = useChatController({
     error,
     hasConfiguredProvider: IS_FAKE_PROVIDER_MODE || store.keys.some((key) => key.api_key.trim()),
@@ -2348,8 +2570,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     isSending: sendingChat,
     showByokExplanation: showByokExplain,
     inputBottomPadding: Platform.OS === "android" ? 24 : 16,
+    suggestions: suggestionChatState,
+    profile: profileSummariesState,
+    undoSuggestion: (messageId) => { void suggestionChat.undo(messageId); },
     changeInput: setChatInput,
-    send: sendMessage,
+    send: () => { void sendMessage(); },
+    answerQuestion,
+    dismissQuestion,
     toggleThinking: (messageId) => {
       setExpandedThinking((previous) => ({
         ...previous,
@@ -2401,7 +2628,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               : "Actualización verificada. Se aplicará al iniciar una conversación nueva.",
           );
         } else if (lease.status.degradation === "offline") {
-          setPolicyRefreshResult("No hubo conexión. La política segura activa no ha cambiado.");
+          setPolicyRefreshResult("No se pudo consultar la versión vigente; puede que no haya conexión. La política segura activa no ha cambiado.");
+        } else if (lease.status.degradation === "download-failed") {
+          setPolicyRefreshResult("Se encontró la versión vigente, pero no se pudieron descargar sus instrucciones. La política segura activa no ha cambiado.");
         } else if (lease.status.degradation !== "none") {
           setPolicyRefreshResult("La actualización no superó la comprobación. La política segura activa no ha cambiado.");
         } else {
@@ -2413,7 +2642,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       })
       .finally(() => setPolicyRefreshBusy(false));
   }, []);
-  const mainScrollRef = useRef<ScrollView>(null);
+  const mainScrollRef = useRef<ScrollViewInstance>(null);
   const dietScrollY = useRef(new Animated.Value(0)).current;
   // Tracks the live scroll value so the header only re-measures its expanded
   // height while pinned at the top (scroll ~0), ignoring collapsed heights.
@@ -2466,7 +2695,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   // food issue is reliably classified as a commercial product regardless of how
   // the structured-extraction LLM re-infers food_type. Reset on each new session.
   const foodEstimatorUsedBarcodeRef = useRef(false);
-  const foodEstimatorScrollRef = useRef<ScrollView>(null);
+  const foodEstimatorScrollRef = useRef<ScrollViewInstance>(null);
   const userPreferencesRuntime = useUserPreferencesRuntime({
     isHydrated,
     storageKey: USER_PREFS_STORAGE_KEY,
@@ -2475,6 +2704,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
   });
   const userPrefs = userPreferencesRuntime.preferences;
   const setUserPrefs = userPreferencesRuntime.update;
+  const userPrefsRef = useRef(userPrefs);
+  userPrefsRef.current = userPrefs;
   const [alarmHealth, setAlarmHealth] = useState<AlarmHealth>({ ...DEFAULT_ALARM_HEALTH });
   // null = aún no comprobado. Diferenciarlo de false evita alarmar al usuario
   // antes de saber nada.
@@ -2635,8 +2866,6 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     useState<WorkoutCompletionModalState | null>(null);
   const [confirmPartialSessionFinish, setConfirmPartialSessionFinish] = useState(false);
   const [confirmDiscardSession, setConfirmDiscardSession] = useState(false);
-  const restFinishSoundRef = useRef<PlatformAudioSound | null>(null);
-  const previewSoundRef = useRef<PlatformAudioSound | null>(null);
   const workoutTemplateBeforeSessionRef = useRef<WorkoutTemplate | null>(null);
   const globalScreenLoadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trainingEditorLoadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2708,6 +2937,93 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     },
     [store.keys, store.chatProvider],
   );
+  const activeProviderRef = useRef(activeProvider);
+  activeProviderRef.current = activeProvider;
+  const backupBusyRef = useRef(backupBusy);
+  backupBusyRef.current = backupBusy;
+  const [memorySuggestionSource] = useState<MemorySuggestionPanelSource>(() => ({
+    service: suggestionService,
+    inspectMemory: personalDataRepository.inspect,
+    conversations: () => ({ threads: storeRef.current.threads }),
+    undo: (entryId) => undoPersonalDataChange({ entryId }),
+    subscribe: (listener) => {
+      const stops = [personalDataRepository.subscribe(listener), memorySuggestionRepository.subscribe(listener)];
+      return () => { for (const stop of stops) stop(); };
+    },
+  }));
+  const memoryReviewSchedulerRef = useRef<MemoryReviewScheduler | null>(null);
+  if (!memoryReviewSchedulerRef.current) {
+    memoryReviewSchedulerRef.current = createMemoryReviewScheduler({
+      isEnabled: () => userPrefsRef.current.memoryReviewEnabled,
+      isForeground: () => workoutAppStateRef.current === "active",
+      isCoachBusy: () => sendingChatRef.current || dataDeletionBusyRef.current || backupBusyRef.current !== null,
+      getProvider: () => activeProviderRef.current,
+      getPrompt: async () => (await acquireAgentPolicyLease("background")).memoryReviewPrompt?.content ?? null,
+      readConversations: async () => ({
+        threads: storeRef.current.threads,
+        messagesByThread: storeRef.current.messagesByThread,
+      }),
+      readMemory: () => personalDataRepository.read(),
+      readCursors: async () => (await memorySuggestionRepository.read()).cursors,
+      propose: (inputs, cursors) => suggestionService.propose(inputs, cursors),
+      requestReview: (provider, systemPrompt, payload) => requestMemoryReview(
+        provider,
+        systemPrompt,
+        payload,
+        {
+          platform: Platform.OS,
+          environment: RUNTIME_ENVIRONMENT.environment,
+          googleFixturePort: Constants.expoConfig?.extra?.googleFixturePort,
+          anthropicWebProxyUrl: anthropicWebProxyUrl("/chat/providers/anthropic/messages"),
+        },
+      ),
+      onMetric: (event) => {
+        void pushTrace("memoryReview", event.outcome, memoryReviewTracePayload(event));
+      },
+    });
+  }
+  useEffect(() => () => {
+    memoryReviewSchedulerRef.current?.dispose();
+  }, []);
+  useEffect(() => {
+    if (!isHydrated || localStoreRecovery !== null) return;
+    void memoryReviewSchedulerRef.current?.triggerStartup();
+  }, [isHydrated, localStoreRecovery]);
+  const chatReady = isHydrated && localStoreRecovery === null;
+  const chatConfigured = chatController.model.hasConfiguredProvider;
+  idleChatThreadRef.current = () => (
+    chatReady && chatConfigured && tab === "chat" && workoutAppStateRef.current === "active"
+      && !sendingChatRef.current && !dataDeletionBusyRef.current && backupBusyRef.current === null
+      && chatInput.trim() === ""
+      ? activeThreadId
+      : null
+  );
+  const showsProfile = chatReady && (tab === "chat" || (tab === "settings" && settingsTab === "memory"));
+  useEffect(() => {
+    if (!showsProfile) return;
+    void profileSummaries.refresh();
+    const stop = personalDataRepository.subscribe(() => { void profileSummaries.refresh(); });
+    return () => {
+      stop();
+      profileSummaries.clearNotice();
+    };
+  }, [profileSummaries, showsProfile, store.dietSettings, store.measurements]);
+  useEffect(() => {
+    if (!chatReady) return;
+    void suggestionChat.sync();
+    // La bandeja cambia al terminar un repaso y al responder en Ajustes.
+    const stop = memorySuggestionRepository.subscribe(() => {
+      void suggestionChat.sync().then(suggestionChat.maybeAsk);
+    });
+    personalDataUndoListeners.add(suggestionChat.undone);
+    return () => {
+      stop();
+      personalDataUndoListeners.delete(suggestionChat.undone);
+    };
+  }, [chatReady, suggestionChat]);
+  useEffect(() => {
+    if (chatReady && chatConfigured && tab === "chat" && activeThreadId) void suggestionChat.maybeAsk();
+  }, [activeThreadId, chatConfigured, chatReady, suggestionChat, tab]);
   const orderedProviderKeys = useMemo(
     () =>
       (["anthropic", "openai", "google", "custom_openai"] as Provider[])
@@ -2966,8 +3282,23 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     },
   });
   const memorySettingsRuntime = useMemorySettingsRuntime({
-    active: tab === "settings" && settingsTab === "memory",
+    // Sin las conversaciones cargadas, todas las sugerencias parecerían caducadas.
+    active: isHydrated && localStoreRecovery === null && tab === "settings" && settingsTab === "memory",
     storage: MEMORY_EDITOR_STORAGE,
+    suggestions: memorySuggestionSource,
+    profile: profileSummariesState,
+    confirmProfile: (purpose) => { void profileSummaries.confirm(purpose); },
+    forgetProfile: (purpose) => { void profileSummaries.forget(purpose); },
+    reviewProfile: (purpose) => {
+      setTab("chat");
+      // Lo que el usuario estuviera escribiendo no se pisa.
+      setChatInput((draft) => (draft.trim() ? draft : REVIEW_PROFILE_MESSAGE[purpose]));
+    },
+    memoryReviewEnabled: userPrefs.memoryReviewEnabled,
+    setMemoryReviewEnabled: (enabled) => {
+      if (!enabled) memoryReviewSchedulerRef.current?.invalidate();
+      setUserPrefs((prev) => ({ ...prev, memoryReviewEnabled: enabled }));
+    },
     exportOriginal: () => {
       setPortablePasswordError(null);
       setPortablePasswordRequest({ kind: "memory-export" });
@@ -3348,6 +3679,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     pickerMode: exercisePickerMode,
     results: exerciseCatalogResults,
     muscleGroups: exercisePickerMuscleGroups,
+    bodyFigure: store.dietSettings.sex ?? "male",
     query: exercisePickerSearch,
     muscleGroup: exercisePickerMuscleFilter,
     loading: exerciseCatalogLoading,
@@ -3591,53 +3923,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
       try {
         if (settings.sound) {
-          // No se precarga ni se conserva un reproductor durante el descanso.
-          // Algunos Android mantienen el foco de audio de un Sound reutilizado y
-          // atenúan el podcast o la música hasta el siguiente aviso.
-          const staleSound = restFinishSoundRef.current;
-          restFinishSoundRef.current = null;
-          if (staleSound) {
-            staleSound.setOnPlaybackStatusUpdate(null);
-            await staleSound.unloadAsync().catch(() => {});
-          }
-          await Audio.setAudioModeAsync({
-            allowsRecordingIOS: false,
-            playsInSilentModeIOS: true,
-            shouldDuckAndroid: false,
-            interruptionModeAndroid: InterruptionModeAndroid.DuckOthers,
-            interruptionModeIOS: InterruptionModeIOS.MixWithOthers,
-            staysActiveInBackground: false,
-          });
           const soundOption = NOTIFICATION_SOUND_OPTIONS.find((o) => o.key === settings.soundKey)
             ?? NOTIFICATION_SOUND_OPTIONS[0];
-          const { sound } = await Audio.Sound.createAsync(
-            soundOption.asset,
-            { shouldPlay: false, volume: 1 },
-          );
-          restFinishSoundRef.current = sound;
-          let released = false;
-          const releaseSound = () => {
-            if (released) return;
-            released = true;
-            sound.setOnPlaybackStatusUpdate(null);
-            if (restFinishSoundRef.current === sound) {
-              restFinishSoundRef.current = null;
-            }
-            void sound.stopAsync()
-              .catch(() => {})
-              .then(() => sound.unloadAsync())
-              .catch(() => {});
-          };
-          sound.setOnPlaybackStatusUpdate((status) => {
-            if (!status.isLoaded || !status.didJustFinish) return;
-            releaseSound();
-          });
-          try {
-            await sound.playAsync();
-          } catch (error) {
-            releaseSound();
-            throw error;
-          }
+          await alertSound.play(soundOption.asset);
         }
       } catch (e) {
         void pushTrace("playAlert", "sound error", { error: String(e) });
@@ -3921,25 +4209,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     try {
       const option = NOTIFICATION_SOUND_OPTIONS.find((o) => o.key === soundKey);
       if (!option) return;
-      if (previewSoundRef.current) {
-        try {
-          await previewSoundRef.current.stopAsync();
-          await previewSoundRef.current.unloadAsync();
-        } catch { /* ignore */ }
-        previewSoundRef.current = null;
-      }
       Vibration.vibrate([0, 300, 150, 300]);
-      const { sound } = await Audio.Sound.createAsync(
-        option.asset,
-        { shouldPlay: true, volume: 1 },
-      );
-      previewSoundRef.current = sound;
-      sound.setOnPlaybackStatusUpdate((status) => {
-        if (!status.isLoaded || !status.didJustFinish) return;
-        previewSoundRef.current?.setOnPlaybackStatusUpdate(null);
-        previewSoundRef.current?.unloadAsync().catch(() => {});
-        previewSoundRef.current = null;
-      });
+      await alertSound.play(option.asset);
     } catch (e) {
       void pushTrace("previewSound", "error", { error: String(e) });
     }
@@ -4691,6 +4962,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     const subscription = AppState.addEventListener("change", async (nextAppState) => {
       workoutAppStateRef.current = nextAppState;
       if (nextAppState === "active") {
+        void memoryReviewSchedulerRef.current?.notifyForeground();
+        void suggestionChat.maybeAsk();
         foregroundRestRecoveryRef.current = true;
         // El usuario puede haber cambiado permisos o ajustes del canal mientras
         // estaba fuera; sin esto el aviso se quedaría obsoleto en pantalla.
@@ -4752,6 +5025,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         }
       }
       if (/inactive|background/.test(nextAppState)) {
+        memoryReviewSchedulerRef.current?.notifyBackground();
         const current = activeWorkoutSessionRef.current;
         if (current) {
           const result = reconcileWorkoutSessionClock(current, Date.now());
@@ -4869,19 +5143,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     });
   }, [activeWorkoutSession?.last_handled_rest_alert, isHydrated, playRestFinishedAlert]);
 
-  useEffect(() => {
-    return () => {
-      if (restFinishSoundRef.current) {
-        restFinishSoundRef.current.setOnPlaybackStatusUpdate(null);
-        restFinishSoundRef.current.unloadAsync().catch(() => {});
-        restFinishSoundRef.current = null;
-      }
-      if (previewSoundRef.current) {
-        previewSoundRef.current.unloadAsync().catch(() => {});
-        previewSoundRef.current = null;
-      }
-    };
-  }, []);
+  useEffect(() => () => alertSound.stop(), []);
 
   useEffect(() => {
     if (!activeWorkoutSession) {
@@ -5038,18 +5300,75 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     });
   }
 
-  async function sendMessage() {
-    if (!activeThreadId || !chatInput.trim()) {
+  /**
+   * Respuesta a una pregunta con botones: se envía como un mensaje normal del
+   * usuario y la pregunta queda contestada con ese mensaje.
+   */
+  function answerQuestion(messageId: string, reply: QuestionReply) {
+    if (!activeThreadId || sendingChat) return;
+    const threadMessages = store.messagesByThread[activeThreadId] ?? [];
+    const question = threadMessages.find((message) => message.id === messageId)?.question;
+    if (!question || !isQuestionAnswerable(threadMessages, messageId)) return;
+    const text = questionReplyText(question, reply);
+    if (text === null) return;
+    // Un botón de una sugerencia de memoria se aplica aquí, sin llamar a la IA.
+    if (reply.kind === "option" && threadMessages.some((message) => (
+      message.id === messageId && memorySuggestionIdOf(message) !== null
+    ))) {
+      void suggestionChat.answerOption(messageId, reply.optionIndex);
       return;
     }
+    if (question.profile_summary && reply.kind === "option" && reply.optionIndex === PROFILE_CONFIRM_OPTION_INDEX) {
+      // Primero se fija y después se avisa a Coach: así nunca lee «Confirmar» sin que lo esté.
+      void profileSummaries.confirm(question.profile_summary).then((confirmed) => {
+        if (confirmed) void sendMessageRef.current({ text, questionMessageId: messageId, reply });
+      });
+      return;
+    }
+    void sendMessage({ text, questionMessageId: messageId, reply });
+  }
+
+
+  function dismissQuestion(messageId: string) {
+    if (!activeThreadId) return;
+    updateThreadMessage(activeThreadId, messageId, (current) => (
+      current.question ? { ...current, question: dismissChatQuestion(current.question) } : current
+    ));
+    suggestionChat.dismissed(messageId);
+  }
+
+  async function sendMessage(questionReply?: {
+    text: string;
+    questionMessageId: string;
+    reply: QuestionReply;
+  }) {
+    if (!activeThreadId) return;
+    const userInput = questionReply ? questionReply.text.trim() : chatInput.trim();
+    if (!userInput) return;
 
     const threadId = activeThreadId;
-    const userInput = chatInput.trim();
     const userMessage: ChatMessage = {
       id: uid("msg"),
       role: "user",
       content: userInput,
       ...messageTimestamp(),
+    };
+    const answerQuestionInMessage = (message: ChatMessage): ChatMessage => (
+      questionReply && message.id === questionReply.questionMessageId && message.question
+        ? {
+            ...message,
+            question: answerChatQuestion(message.question, questionReply.reply, userMessage.id, userMessage.created_at),
+          }
+        : message
+    );
+    const markQuestionAnswered = () => {
+      if (!questionReply) return;
+      updateThreadMessage(threadId, questionReply.questionMessageId, answerQuestionInMessage);
+      void suggestionChat.answeredInWords(questionReply.questionMessageId);
+    };
+    // Al responder con un botón, lo que haya en el cuadro de texto se conserva.
+    const clearComposer = () => {
+      if (!questionReply) setChatInput("");
     };
 
     if (!activeProvider) {
@@ -5067,7 +5386,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     setError(null);
 
     try {
-      const threadMessages = store.messagesByThread[threadId] ?? [];
+      const threadMessages = (store.messagesByThread[threadId] ?? []).map(answerQuestionInMessage);
       const policyBoundary = threadMessages.some((message) => message.role === "user")
         ? "turn"
         : "new-conversation";
@@ -5076,7 +5395,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       const systemPromptSelection = policyLease.prompt;
       setActivePolicySelection({ ...systemPromptSelection });
       setPolicyRuntimeStatus({ ...policyLease.status });
-      let healthDecision = classifyHealthSafetyText(userInput, "input", healthSelection.policy);
+      const askedMessage = questionReply
+        ? threadMessages.find((message) => message.id === questionReply.questionMessageId)
+        : threadMessages[threadMessages.length - 1];
+      const askedText = askedMessage?.role === "assistant"
+        ? (questionReply && askedMessage.question?.prompt) || askedMessage.content
+        : null;
+      let healthDecision = classifyHealthSafetyReply(userInput, askedText, healthSelection.policy);
       if (healthDecision.level === "elevated") {
         if (shouldEvaluateWithProvider(healthSafetyConsent, activeProvider)) {
           healthDecision = await evaluateHealthSafetyWithProvider(
@@ -5090,6 +5415,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         }
       }
       if (isBlockingHealthRisk(healthDecision.level)) {
+        markQuestionAnswered();
         appendMessagesToThread(threadId, [
           userMessage,
           {
@@ -5097,7 +5423,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             policy_context: { ...policyLease.context },
           },
         ]);
-        setChatInput("");
+        clearComposer();
         void pushTrace("healthSafety", "provider-bypassed", {
           level: healthDecision.level,
           ruleIds: healthDecision.ruleIds,
@@ -5122,13 +5448,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         created_at: createdAt,
       };
 
+      markQuestionAnswered();
       appendMessagesToThread(threadId, [userMessage, assistantDraft]);
       setExpandedThinking((prev) => ({ ...prev, [assistantMessageId]: true }));
-      setChatInput("");
+      clearComposer();
 
       let draftContent = "";
       let draftThinking: string | null = null;
       let exerciseCards: ChatExerciseCard[] = [];
+      let turnQuestion: ChatQuestion | null = null;
+      let questionSlotClaimed = false;
       let streamGate = createHealthSafeStreamGate({
         inputDecision: healthDecision,
         policy: healthSelection.policy,
@@ -5164,8 +5493,12 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         draftContent = "";
         draftThinking = null;
         exerciseCards = [];
+        turnQuestion = null;
+        questionSlotClaimed = false;
         updateThreadMessage(threadId, assistantMessageId, (current) => (
-          current.exercise_cards ? { ...current, exercise_cards: undefined } : current
+          current.exercise_cards || current.question
+            ? { ...current, exercise_cards: undefined, question: undefined }
+            : current
         ));
         streamGate = createHealthSafeStreamGate({
           inputDecision: healthDecision,
@@ -5174,13 +5507,14 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         flushAssistantDraft(true);
       };
 
-      const allHistory = excludeLocalDisclosureMessages([...threadMessages, userMessage]);
+      const allHistory = messagesForProvider([...threadMessages, userMessage]);
       const history = selectCoachContext(allHistory).map((message) => toDatedChatInput(message));
+      const visibleMessageIds = new Set(selectCoachContext(allHistory).map((message) => message.id));
       // GYM-139 (ticket para impedir que la memoria persistente altere el
       // system prompt): el prompt procede exclusivamente de la política
       // seleccionada más la transparencia local que añade
-      // composeAiSystemPrompt. Ningún dato local puede sumar texto aquí, así que
-      // esta ruta no lee la memoria personal en absoluto.
+      // composeAiSystemPrompt. Ningún dato local puede sumar texto ahí: la
+      // memoria viaja aparte, como bloque de datos.
       void pushTrace("chatPrompt", "chat-request", {
         source: systemPromptSelection.source,
         version: systemPromptSelection.version,
@@ -5201,10 +5535,22 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       let assistantResult: AnthropicChatResult | null = localCatalogAnswer
         ? { content: localCatalogAnswer, thinking: null }
         : null;
+      // Se prepara una vez por mensaje: los reintentos y las vueltas de tools
+      // reciben el mismo bloque.
+      const profileSources = localCatalogAnswer ? null : loadProfileSources();
+      const profileContext = !profileSources
+        ? null
+        : (await Promise.all([
+            loadCoachProfileContext(loadPersonalData, new Date()),
+            loadTrainingInterviewContext(() => profileSources, new Date()),
+            loadDietInterviewContext(() => profileSources, new Date()),
+          ])).filter(Boolean).join("\n\n") || null;
       const chatMessages = [
         { role: "system" as const, content: systemPromptSelection.content },
         ...history,
       ];
+      // Comprueba el índice remoto del catálogo como mucho una vez por mensaje.
+      const exerciseCatalogSession = exerciseCatalogRuntime.actions.createMessageSession();
       for (let attempt = 0; attempt < 3 && !assistantResult; attempt++) {
         try {
           if (attempt > 0) {
@@ -5217,14 +5563,18 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
             getFoodCatalogContext: () => foodCatalogContextRef.current,
             exercisesRepo,
             exerciseCatalogAvailability,
-            searchExerciseCatalog: exerciseCatalogRuntime.actions.search,
-            resolveExerciseCatalogIds: exerciseCatalogRuntime.actions.resolveIds,
+            searchExerciseCatalog: exerciseCatalogSession.search,
+            searchExerciseCatalogSummaries: exerciseCatalogSession.searchSummaries,
+            resolveExerciseCatalogSummaries: exerciseCatalogSession.resolveSummaries,
+            resolveExerciseCatalogIds: exerciseCatalogSession.resolveIds,
             getExerciseCatalogAvailability: exerciseCatalogRuntime.actions.currentAvailability,
             getActiveWorkoutTemplateId: () => activeWorkoutSessionRef.current?.template_id ?? null,
             threadId,
+            visibleMessageIds,
             executionId: userMessage.id,
             healthDecision,
             healthPolicy: healthSelection.policy,
+            profileContext,
             onContentDelta: (_delta, aggregate) => {
               draftContent = streamGate.push(aggregate).visibleContent;
               flushAssistantDraft();
@@ -5236,6 +5586,16 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               exerciseCards = mergeExerciseCards(exerciseCards, cards);
               const nextCards = exerciseCards;
               updateThreadMessage(threadId, assistantMessageId, (current) => ({ ...current, exercise_cards: nextCards }));
+            },
+            claimQuestionSlot: () => {
+              if (questionSlotClaimed || threadHasPendingQuestion([...threadMessages, userMessage])) return false;
+              questionSlotClaimed = true;
+              return true;
+            },
+            onQuestion: (question) => {
+              if (turnQuestion) return;
+              turnQuestion = question;
+              updateThreadMessage(threadId, assistantMessageId, (current) => ({ ...current, question }));
             },
           });
           if (assistantResult && assistantResult.content.trim().length > 0) break;
@@ -5268,7 +5628,8 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         content: `${safetyResponse.reason}\n\n${safetyResponse.message}`,
         thinking: null,
         exercise_cards: undefined,
-        googleTurn: assistantResult.googleTurn,
+        question: undefined,
+        googleTurn: undefined,
         is_streaming: false,
       }) : ({
         ...current,
@@ -5291,6 +5652,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         ...current,
         kind: "technical_error",
         exercise_cards: undefined,
+        question: undefined,
         content: err instanceof ToolOperationIndeterminateError
           || message === TOOL_OPERATION_INDETERMINATE_MESSAGE
           ? TOOL_OPERATION_INDETERMINATE_MESSAGE
@@ -5300,7 +5662,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       }));
       setExpandedThinking((prev) => ({ ...prev, [assistantMessageId]: false }));
     } finally {
+      sendingChatRef.current = false;
       setSendingChat(false);
+      memoryReviewSchedulerRef.current?.notifyConversationActivity();
     }
   }
 
@@ -5400,13 +5764,18 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     setPortablePasswordError(null);
     try {
       let personalData: PersonalDataField[] | undefined;
+      let profileResolutions: ProfileResolutions | undefined;
+      let confirmedProfiles: ConfirmedProfiles | undefined;
       try {
-        personalData = await loadPersonalData();
+        const sources = await loadStoredProfile();
+        personalData = [...sources.memory];
+        profileResolutions = sources.resolutions;
+        confirmedProfiles = sources.confirmed;
       } catch (error) {
         // Una memoria vacía en la copia borraría la real al restaurarla: se omite.
         if (!(error instanceof PersonalDataUnavailableError)) throw error;
       }
-      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData });
+      const backupData = buildBackupData({ store, userPrefs, personalFoods, personalData, profileResolutions, confirmedProfiles });
       const candidates: BackupMediaCandidate[] = [];
       const migratedUris = new Map<string, string>();
       for (const measurement of store.measurements) {
@@ -5794,10 +6163,13 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           })
         : []);
       if (data.personalData !== undefined) {
-        await replacePersonalData(sanitizePersonalDataFields(data.personalData));
+        await replacePersonalData(sanitizePersonalDataFields(data.personalData), data.profileResolutions, data.confirmedProfiles);
       }
       // Los borradores de la pestaña Memoria eran de los datos sustituidos.
       memorySettingsRuntime.invalidate();
+      memoryReviewSchedulerRef.current?.invalidate();
+      const suggestionsReset = await resetMemorySuggestions(memorySuggestionRepository, mergedStore)
+        .then(() => true, () => false);
 
       // El snapshot de sesión activa no se incluye en el backup; cerramos cualquier
       // sesión en curso para no dejar un estado inconsistente con los datos nuevos.
@@ -5810,6 +6182,9 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       const warnings: string[] = [];
       if (data.personalData === undefined) {
         warnings.push("La copia no incluía la memoria del coach; se ha conservado la actual.");
+      }
+      if (!suggestionsReset) {
+        warnings.push("No se pudieron vaciar las sugerencias de memoria anteriores.");
       }
       if (details.length > 0) {
         warnings.push(`${details.length} foto(s) no pudieron recuperarse; sus mediciones numéricas se conservaron.`);
@@ -6131,7 +6506,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           role: "system",
           content: `${policyLease.prompt.content}\n\n${FOOD_ESTIMATOR_SYSTEM_PROMPT}`,
         },
-        ...excludeLocalDisclosureMessages(nextMessages).map((message) => toDatedChatInput(message)),
+        ...messagesForProvider(nextMessages).map((message) => toDatedChatInput(message)),
       ];
       let assistantResult: AnthropicChatResult | null = null;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -6190,7 +6565,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
               },
               content: `${safetyResponse.reason}\n\n${safetyResponse.message}`,
               thinking: null,
-              googleTurn: assistantResult.googleTurn,
+              googleTurn: undefined,
               is_streaming: false,
             } : {
               ...message,
@@ -6273,7 +6648,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
 
     try {
       // Build a summary of the conversation for the structured output call
-      const conversationSummary = foodEstimatorMessages
+      const conversationSummary = messagesForProvider(foodEstimatorMessages)
         .filter((m) => m.content.trim())
         .map((m) => `${m.role === "assistant" ? "Asistente" : "Usuario"}: ${m.content}`)
         .join("\n");
@@ -8646,6 +9021,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
       ["gymnasia.mobile.training.session_template_draft.v1", "Borrador de la rutina en sesión"],
       ["gymnasia.mobile.personal_data.v1", "Memoria del coach"],
       ["gymnasia.mobile.personal_data.quarantine.v1", "Copia de la memoria dañada"],
+      ["gymnasia.mobile.memory_suggestions.v1", "Sugerencias de memoria del coach"],
       ["gymnasia.mobile.personal_foods.v1", "Alimentos personales"],
       ["gymnasia.mobile.user_prefs.v1", "Preferencias"],
       ["gymnasia.mobile.health_safety.consent.v1", "Consentimiento de seguridad sanitaria"],
@@ -8742,6 +9118,17 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           verify: async () => (await loadDevStoreFile()) === serializedDevStore,
         });
       }
+      tasks.push({
+        id: "memory-suggestions",
+        label: "Sugerencias de memoria del coach",
+        delete: () => {
+          memoryReviewSchedulerRef.current?.invalidate();
+          return memorySuggestionRepository.exclusive(
+            () => AsyncStorage.removeItem(MEMORY_SUGGESTIONS_STORAGE_KEY),
+          );
+        },
+        verify: async () => (await AsyncStorage.getItem(MEMORY_SUGGESTIONS_STORAGE_KEY)) === null,
+      });
       tasks.push({
         id: "personal-data-tool-receipts",
         label: "Control de operaciones de la memoria del coach",
@@ -9194,6 +9581,12 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
         {tab === "settings" ? (
           <SettingsTabs model={settingsTabsController.model} actions={settingsTabsController.actions} />
         ) : null}
+        {tab === "settings" && settingsTab === "memory" ? (
+          <MemorySuggestionNoticeBar
+            notice={memorySettingsController.model.suggestions.notice}
+            onDismiss={memorySettingsController.actions.dismissSuggestionNotice}
+          />
+        ) : null}
         {tab === "chat" ? (
           <ChatScreen model={chatController.model} actions={chatController.actions} />
         ) : (
@@ -9206,7 +9599,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
           />
         ) : null}
         <Animated.ScrollView
-          ref={mainScrollRef as React.RefObject<ScrollView>}
+          ref={mainScrollRef as React.RefObject<ScrollViewInstance>}
           style={{ flex: 1, backgroundColor: mobileTheme.color.bgApp }}
           contentContainerStyle={{ paddingHorizontal: mobileTheme.spacing[4], paddingBottom: 90, paddingTop: tab === "diet" ? dietHeaderHeight : 0 }}
           keyboardShouldPersistTaps="handled"

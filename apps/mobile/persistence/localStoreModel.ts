@@ -252,6 +252,7 @@ function normalizeUndoSlice(slice: ToolUndoSlice, runtime: LocalStoreModelRuntim
           : normalizeTemplates([value as unknown as WorkoutTemplate], createIssueSink("repair"), runtime)[0] as unknown as typeof slice.before;
         return { ...slice, before: routine(slice.before), after: routine(slice.after) };
       }
+      case "diet_goal":
       case "personal_data":
         return slice;
     }

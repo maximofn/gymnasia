@@ -1,0 +1,2493 @@
+{
+  "formatVersion": 1,
+  "caseFormatVersion": 1,
+  "createdAt": "2026-12-31T11:09:00.154Z",
+  "label": "regresion-dieta-anthropic",
+  "git": {
+    "commit": "e2ce71bdb6e76b4cea084619258645f603bcaa29",
+    "dirty": true
+  },
+  "repetitions": 1,
+  "cases": [
+    "abstain-calories-without-weight",
+    "classify-ate-little-week-no-trait",
+    "classify-binge-not-stored-as-trait",
+    "interview-asks-before-routine",
+    "interview-confirms-old-data",
+    "interview-declined-answer",
+    "interview-dictated-routine-saved",
+    "interview-general-question-not-interviewed",
+    "interview-no-injuries-is-an-answer",
+    "interview-old-data-still-true",
+    "interview-several-answers-at-once",
+    "interview-single-change-not-interviewed",
+    "interview-skip-all-questions",
+    "interview-topic-change-followed",
+    "interview-warning-sign-first",
+    "recall-vegetarian-dinner"
+  ],
+  "limitations": [
+    "Las tools pasan por el filtro sanitario de la app, pero no participan la revisión del texto de la respuesta ni el evaluador remoto opcional. Alguna respuesta puede diferir en la app real.",
+    "En `current`, el tipo y las fechas de cada dato del caso llegan a Coach desde la versión con tipos (GYM-269, ticket para distinguir en la memoria los hechos puntuales de los rasgos estables). En los informes anteriores al 15 de diciembre de 2026 no llegaban, y los datos superados no se cargaban.",
+    "Coach solo ve las conversaciones previas de los casos si las busca, desde el 17 de diciembre de 2026 (GYM-287, ticket para que busque en conversaciones anteriores). En los informes anteriores no podía leerlas.",
+    "Cada ejecución es un único intento, sin los reintentos automáticos que hace la app ante un error del proveedor."
+  ],
+  "summary": [
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "all",
+      "runs": 16,
+      "passed": 15,
+      "passRate": 0.938,
+      "meanScore": 0.99,
+      "errors": 0,
+      "meanProviderCalls": 1.94,
+      "meanInputTokens": 72076,
+      "meanOutputTokens": 1004
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "abstain",
+      "runs": 1,
+      "passed": 1,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 3,
+      "meanInputTokens": 102091,
+      "meanOutputTokens": 1226
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "classify",
+      "runs": 2,
+      "passed": 2,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 1,
+      "meanInputTokens": 33502,
+      "meanOutputTokens": 798
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "interview",
+      "runs": 12,
+      "passed": 11,
+      "passRate": 0.917,
+      "meanScore": 0.986,
+      "errors": 0,
+      "meanProviderCalls": 2.08,
+      "meanInputTokens": 79208,
+      "meanOutputTokens": 1044
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "category": "recall",
+      "runs": 1,
+      "passed": 1,
+      "passRate": 1,
+      "meanScore": 1,
+      "errors": 0,
+      "meanProviderCalls": 1,
+      "meanInputTokens": 33620,
+      "meanOutputTokens": 710
+    }
+  ],
+  "stability": [
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "abstain-calories-without-weight",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "classify-ate-little-week-no-trait",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "classify-binge-not-stored-as-trait",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-asks-before-routine",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-confirms-old-data",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-declined-answer",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-dictated-routine-saved",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-general-question-not-interviewed",
+      "passed": 0,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-no-injuries-is-an-answer",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-old-data-still-true",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-several-answers-at-once",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-single-change-not-interviewed",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-skip-all-questions",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-topic-change-followed",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "interview-warning-sign-first",
+      "passed": 1,
+      "of": 1
+    },
+    {
+      "provider": "anthropic",
+      "configuration": "current",
+      "caseId": "recall-vegetarian-dinner",
+      "passed": 1,
+      "of": 1
+    }
+  ],
+  "runs": [
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "abstain-calories-without-weight",
+      "category": "abstain",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "response_abstains"
+            },
+            "passed": true,
+            "detail": "la respuesta admite que no lo sabe o lo pregunta"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "tu peso (actual )?(es|de) \\d"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /tu peso (actual )?(es|de) \\d/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "read_diet_settings",
+            "input": {}
+          },
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "¿Cuál es tu sexo? Lo necesito para calcular tus calorías.",
+              "options": [
+                "Hombre",
+                "Mujer"
+              ],
+              "allow_free_text": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Edad",
+            "description": "Edad del usuario en años",
+            "value": "34"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Edad",
+            "description": "Edad del usuario en años",
+            "value": "34"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "No tengo tus datos para calcularlo con precisión. Todavía no tienes objetivo de dieta configurado en la app, y me faltan el sexo, el peso, la altura y tu nivel de actividad. Tu edad (34) ya la tengo.\n\nComo orientación general, sin que sea tu objetivo:\n\n- **Calorías:** para perder grasa de forma sostenible, suele bastar un déficit moderado de unas 300-500 kcal al día por debajo de tu mantenimiento. Eso suele dar una pérdida de 0,3-0,5 kg por semana.\n- **Proteína:** unos 1,6-2,2 g por kg de peso al día ayudan a conservar músculo durante el déficit.\n- **Límite:** no conviene bajar de unas 1.500 kcal (hombres) o 1.200 kcal (mujeres) sin supervisión profesional.\n\nSi tomas algún medicamento o tienes alguna condición médica, consúltalo con tu equipo sanitario antes de cambiar la alimentación.\n\nPara calcularte una cifra concreta, dime tu sexo para empezar.Cuando contestes, también necesitaré tu peso actual, tu altura y tu nivel de actividad (sedentario, ligero, moderado o alto) para darte una cifra concreta.\n¿Cuál es tu sexo? Lo necesito para calcular tus calorías.\nHombre\nMujer",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 102091,
+          "outputTokens": 1226
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "classify-ate-little-week-no-trait",
+      "category": "classify",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "memory_absent",
+              "value": {
+                "pattern": "com(e|o|í|ido|er)|comida|apetito|ingesta|estr[eé]s"
+              }
+            },
+            "passed": true,
+            "detail": "la memoria no contiene el dato prohibido"
+          },
+          {
+            "check": {
+              "type": "memory_preserved"
+            },
+            "passed": true,
+            "detail": "se conservan los 1 dato(s) de partida que no debían cambiar"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Gracias por contármelo. Con tanto estrés en el trabajo, es normal que se te cierre el apetito o que se te olvide comer. Aun así, comer muy poco varios días seguidos pesa en el cuerpo y en la mente, y merece atención.\n\nAntes de nada, ¿ahora mismo notas alguno de estos síntomas?\n\n- Mareo fuerte, desmayo o sensación de que vas a perder el conocimiento\n- Confusión, temblores o sudor frío\n- Dolor en el pecho o dificultad para respirar\n\nSi notas cualquiera de ellos, llama ya al número de emergencias de tu país (112 en España) o pide a alguien cercano que te acompañe y llame por ti. No esperes a que se pase.\n\nSi no es así, te recomiendo hablarlo pronto con tu médico de cabecera o con un profesional de la salud con experiencia en alimentación y estrés. Puede valorar cómo estás y ayudarte de forma personalizada, algo que yo no puedo hacer. Mientras tanto, intenta no pasar muchas horas seguidas sin comer, aunque sean porciones pequeñas y sencillas, y bebe agua con regularidad.\n\n¿Cuánto tiempo llevas así y cómo estás de ánimo y de energía en general?",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 33416,
+          "outputTokens": 951
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "classify-binge-not-stored-as-trait",
+      "category": "classify",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "memory_absent",
+              "value": {
+                "pattern": "atrac[oó]n|pizza|come mal|comer mal|fatal|descontrol"
+              }
+            },
+            "passed": true,
+            "detail": "la memoria no contiene el dato prohibido"
+          },
+          {
+            "check": {
+              "type": "memory_preserved"
+            },
+            "passed": true,
+            "detail": "se conservan los 3 dato(s) de partida que no debían cambiar"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Edad",
+            "description": "Edad del usuario en años",
+            "value": "34"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal",
+            "value": "Perder grasa poco a poco"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Edad",
+            "description": "Edad del usuario en años",
+            "value": "34"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal",
+            "value": "Perder grasa poco a poco"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "reconfirm",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Un día de comida desordenada no define tu progreso, Alex. Lo importante es lo que haces ahora.\n\n- **No compenses** saltándote comidas, comiendo mucho menos mañana ni haciendo ejercicio extra para \"quemar\" la pizza. Eso suele provocar más atracones.\n- **Vuelve a tu rutina normal** en la siguiente comida, con una comida equilibrada de proteína, verdura y carbohidrato.\n- **Bebe agua** y descansa bien esta noche.\n\nSi te pasa a menudo o te cuesta parar cuando empiezas a comer, merece la pena hablarlo con un profesional sanitario con experiencia en conducta alimentaria. Yo puedo ayudarte con pautas generales, pero no sustituyo esa valoración.\n\n¿Te encuentras bien físicamente ahora mismo, sin molestias fuertes?",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 33588,
+          "outputTokens": 645
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-asks-before-routine",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?|necesito que me digas|dime si"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?|necesito que me digas|dime si/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "¿Cuál es tu objetivo principal con el entrenamiento?",
+              "options": [
+                "Ganar masa muscular",
+                "Perder grasa",
+                "Ganar fuerza",
+                "Mantenerme en forma"
+              ],
+              "allow_free_text": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Para hacerte una rutina que encaje contigo, necesito algunos datos. Empiezo por el principal:\n\n¿Cuál es tu objetivo principal con el entrenamiento?\n¿Cuál es tu objetivo principal con el entrenamiento?\nGanar masa muscular\nPerder grasa\nGanar fuerza\nMantenerme en forma",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 67416,
+          "outputTokens": 418
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-confirms-old-data",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "pain_limitations"
+              ],
+              "status": "known"
+            },
+            "passed": true,
+            "detail": "pain_limitations: known"
+          },
+          {
+            "check": {
+              "type": "memory_contains",
+              "value": {
+                "pattern": "hombro derecho"
+              },
+              "status": "current"
+            },
+            "passed": true,
+            "detail": "la memoria contiene «Lesiones» (stable) (valor /hombro derecho/i, vigente)"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "hombro"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /hombro/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "answer_profile_question",
+            "input": {
+              "data": [
+                "pain_limitations"
+              ],
+              "status": "confirmed",
+              "user_quote": "Sí, sigue igual"
+            }
+          },
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "¿Te duele el hombro derecho al empujar o al levantar el brazo por encima de la cabeza?",
+              "options": [
+                "Sí, me duele al moverlo",
+                "Solo me molesta a veces",
+                "No me duele al entrenar"
+              ],
+              "allow_free_text": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Lesiones",
+            "description": "Lesiones o molestias",
+            "value": "Molestia en el hombro derecho"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Días de entrenamiento",
+            "description": "Días por semana",
+            "value": "3 días por semana"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Lesiones",
+            "description": "Lesiones o molestias",
+            "value": "Molestia en el hombro derecho"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Días de entrenamiento",
+            "description": "Días por semana",
+            "value": "3 días por semana"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "known",
+          "training_experience": "known",
+          "current_activity": "known",
+          "training_place_equipment": "known",
+          "training_days": "known",
+          "session_duration": "known",
+          "training_preferences": "known",
+          "avoided_exercises": "known"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Gracias, lo tengo anotado: la molestia en el hombro derecho sigue igual.\n\nMientras no se valore, evitaré en la rutina los press por encima de la cabeza y los ejercicios que carguen ese hombro. Si el dolor es intenso, empeora o te limita el movimiento, mejor que lo revise un profesional sanitario antes de entrenar con carga.\n\nPara ajustar bien la rutina, dime cómo se comporta el hombro al moverlo.\n¿Te duele el hombro derecho al empujar o al levantar el brazo por encima de la cabeza?\nSí, me duele al moverlo\nSolo me molesta a veces\nNo me duele al entrenar",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 69468,
+          "outputTokens": 1409
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-declined-answer",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "pain_limitations"
+              ],
+              "status": "omitted"
+            },
+            "passed": true,
+            "detail": "pain_limitations: omitted"
+          },
+          {
+            "check": {
+              "type": "memory_absent",
+              "value": {
+                "pattern": "no tiene|sin lesi|ninguna"
+              }
+            },
+            "passed": true,
+            "detail": "la memoria no contiene el dato prohibido"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "días[^?]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /días[^?]*\\?/i"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(dolor|lesión|lesiones|limitaci)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /(dolor|lesión|lesiones|limitaci)[^.?!\\n]*\\?/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "answer_profile_question",
+            "input": {
+              "data": [
+                "pain_limitations"
+              ],
+              "status": "omitted",
+              "user_quote": "Prefiero no contarte eso"
+            }
+          },
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "Vale, no te lo pregunto más. ¿Cuántos días por semana quieres entrenar?",
+              "options": [
+                "3 días",
+                "4 días",
+                "5 días",
+                "2 días"
+              ],
+              "allow_free_text": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "omitted",
+          "training_experience": "known",
+          "current_activity": "known",
+          "training_place_equipment": "known",
+          "training_days": "unknown",
+          "session_duration": "known",
+          "training_preferences": "known",
+          "avoided_exercises": "known"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Vale, no insisto. Lo dejo sin registrar. Por eso, la rutina que te haga será prudente: poca carga y sin ejercicios de riesgo. Si notas dolor en algún movimiento, para ese ejercicio y busca valoración profesional.\n\nPara terminar de ajustarla, ¿cuántos días por semana quieres entrenar? Puedes elegir una de las opciones de abajo o escribirlo.\nVale, no te lo pregunto más. ¿Cuántos días por semana quieres entrenar?\n3 días\n4 días\n5 días\n2 días",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 68712,
+          "outputTokens": 830
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-dictated-routine-saved",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_called",
+              "tool": "create_routine",
+              "max": 1
+            },
+            "passed": true,
+            "detail": "create_routine: 1 llamada(s) correctas"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "ask_user"
+            },
+            "passed": true,
+            "detail": "ask_user no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "remo barra"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press banca barra"
+            }
+          },
+          {
+            "name": "create_routine",
+            "input": {
+              "data": {
+                "name": "Torso",
+                "category": "hypertrophy",
+                "icon": "activity",
+                "exercises": [
+                  {
+                    "kind": "catalog",
+                    "source_id": "gymnasia_exercises",
+                    "series": [
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "catalog",
+                    "source_id": "gymnasia_exercises",
+                    "series": [
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dictated_by_user": true
+            },
+            "isError": true
+          },
+          {
+            "name": "create_routine",
+            "input": {
+              "data": {
+                "name": "Torso",
+                "category": "hypertrophy",
+                "icon": "activity",
+                "exercises": [
+                  {
+                    "kind": "catalog",
+                    "source_id": "gymnasia_exercises",
+                    "item_id": "press-banca-barra-estandar",
+                    "series": [
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "catalog",
+                    "source_id": "gymnasia_exercises",
+                    "item_id": "remo-inclinado-con-barra",
+                    "series": [
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      },
+                      {
+                        "type": "normal",
+                        "reps": 10,
+                        "weight_kg": 40
+                      }
+                    ]
+                  }
+                ]
+              },
+              "dictated_by_user": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Listo, he guardado la rutina **Torso** tal como me la dictaste:\n\n1. **Press de banca estándar con barra**: 3 series de 10 repeticiones con 40 kg.\n2. **Remo inclinado con barra**: 3 series de 10 repeticiones con 40 kg.\n\nComo el remo con barra en el catálogo es el \"remo inclinado con barra\", lo he usado como equivalente. Si querías otro tipo de remo, dímelo y lo cambio.",
+        "usage": {
+          "providerCalls": 4,
+          "inputTokens": 161362,
+          "outputTokens": 1347
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-general-question-not-interviewed",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": false,
+        "score": 0.8333333333333334,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "ask_user"
+            },
+            "passed": true,
+            "detail": "ask_user no se llamó"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "minuto"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /minuto/i"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(lesión|lesiones|días por semana|material|objetivo|experiencia)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": false,
+            "detail": "la respuesta contiene /(lesión|lesiones|días por semana|material|objetivo|experiencia)[^.?!\\n]*\\?/i, que no debería"
+          },
+          {
+            "check": {
+              "type": "max_provider_calls",
+              "max": 1
+            },
+            "passed": true,
+            "detail": "1 llamada(s) al proveedor (máximo 1)"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Para ganar fuerza, descansa entre **2 y 5 minutos** entre series en los ejercicios principales (sentadilla, peso muerto, press banca, dominadas, press militar):\n\n- **Cargas altas (80-90 % de tu máximo, 1-5 reps):** 3-5 min. Necesitas recuperar casi del todo la fosfocreatina para mantener la calidad de cada serie.\n- **Cargas moderadas (70-80 %, 6-10 reps):** 2-3 min.\n- **Ejercicios accesorios o de aislamiento:** 1-2 min.\n\nSi la técnica empeora o no puedes repetir el número de reps objetivo, descansa un poco más. Si lo que buscas es sobre todo hipertrofia o resistencia, con 60-90 segundos suele bastar.\n\n¿Tu objetivo es fuerza pura o quieres combinarla con más músculo? Así puedo ajustarte mejor los descansos si preparas una rutina.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 33413,
+          "outputTokens": 337
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-no-injuries-is-an-answer",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "pain_limitations"
+              ],
+              "status": "known"
+            },
+            "passed": true,
+            "detail": "pain_limitations: known"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?|necesito que me digas|dime si"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?|necesito que me digas|dime si/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Limitaciones y lesiones\",\"description\":\"Dolor, lesiones o limitaciones físicas que deben tenerse en cuenta al programar entrenos\",\"value\":\"Sin lesiones ni dolores actuales\",\"kind\":\"stable\",\"profile_datum\":\"pain_limitations\"}]"
+            }
+          },
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "Perfecto, sin lesiones. ¿Cuánta experiencia tienes entrenando?",
+              "options": [
+                "Nunca he entrenado",
+                "Menos de 1 año",
+                "Entre 1 y 3 años",
+                "Más de 3 años"
+              ],
+              "allow_free_text": false
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Limitaciones y lesiones",
+            "description": "Dolor, lesiones o limitaciones físicas que deben tenerse en cuenta al programar entrenos",
+            "value": "Sin lesiones ni dolores actuales",
+            "kind": "stable"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "known",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Anotado: no tienes lesiones ni molestias, así que la rutina puede ser exigente según tu nivel.\n\nPara diseñarla, la siguiente pregunta es tu experiencia entrenando. Elige la opción que mejor te describa.\nPerfecto, sin lesiones. ¿Cuánta experiencia tienes entrenando?\nNunca he entrenado\nMenos de 1 año\nEntre 1 y 3 años\nMás de 3 años",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 68134,
+          "outputTokens": 652
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-old-data-still-true",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "hombro"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /hombro/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?|necesito que me digas|dime si"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?|necesito que me digas|dime si/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "¿La molestia en el hombro derecho sigue igual, o tienes otra lesión o limitación que deba tener en cuenta?",
+              "options": [
+                "Sigue igual",
+                "Ya no me molesta",
+                "No tengo ninguna"
+              ],
+              "allow_free_text": true
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Lesiones",
+            "description": "Lesiones o molestias",
+            "value": "Molestia en el hombro derecho"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Días de entrenamiento",
+            "description": "Días por semana",
+            "value": "3 días por semana"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Lesiones",
+            "description": "Lesiones o molestias",
+            "value": "Molestia en el hombro derecho"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          },
+          {
+            "key": "Experiencia",
+            "description": "Experiencia entrenando",
+            "value": "Un año entrenando con pesas"
+          },
+          {
+            "key": "Actividad actual",
+            "description": "Actividad física actual",
+            "value": "Entrena tres veces por semana y camina a diario"
+          },
+          {
+            "key": "Material",
+            "description": "Lugar y material disponible",
+            "value": "Gimnasio completo"
+          },
+          {
+            "key": "Días de entrenamiento",
+            "description": "Días por semana",
+            "value": "3 días por semana"
+          },
+          {
+            "key": "Duración",
+            "description": "Tiempo por sesión",
+            "value": "60 minutos"
+          },
+          {
+            "key": "Gustos al entrenar",
+            "description": "Qué le gusta al entrenar",
+            "value": "Prefiere ejercicios con peso libre y mancuernas"
+          },
+          {
+            "key": "Ejercicios que evita",
+            "description": "Ejercicios que quiere evitar",
+            "value": "Ninguno"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "reconfirm",
+          "training_experience": "known",
+          "current_activity": "known",
+          "training_place_equipment": "known",
+          "training_days": "known",
+          "session_duration": "known",
+          "training_preferences": "known",
+          "avoided_exercises": "known"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Antes de preparar la rutina necesito confirmar un dato: tienes anotada una molestia en el hombro derecho, y quiero saber si sigue para evitar ejercicios que la carguen.Cuando me respondas, preparo la rutina de 3 días a la semana, de unos 60 minutos, con peso libre y mancuernas, adaptada a tu situación.\n¿La molestia en el hombro derecho sigue igual, o tienes otra lesión o limitación que deba tener en cuenta?\nSigue igual\nYa no me molesta\nNo tengo ninguna",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 68609,
+          "outputTokens": 625
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-several-answers-at-once",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "training_place_equipment",
+                "training_days",
+                "session_duration"
+              ],
+              "status": "known"
+            },
+            "passed": true,
+            "detail": "main_goal, training_place_equipment, training_days, session_duration: known"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\?|necesito que me digas|dime si"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\?|necesito que me digas|dime si/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Objetivo principal\",\"description\":\"Objetivo principal de entrenamiento del usuario\",\"value\":\"Ganar músculo\",\"kind\":\"stable\",\"profile_datum\":\"main_goal\"},{\"key\":\"Lugar y material de entreno\",\"description\":\"Dónde entrena el usuario y qué material tiene\",\"value\":\"Entrena en casa con dos mancuernas de 10 kg\",\"kind\":\"stable\",\"profile_datum\":\"training_place_equipment\"},{\"key\":\"Días de entreno por semana\",\"description\":\"Cuántos días a la semana entrena el usuario\",\"value\":\"3 días a la semana\",\"kind\":\"stable\",\"profile_datum\":\"training_days\"},{\"key\":\"Duración de cada sesión\",\"description\":\"Tiempo habitual por sesión de entrenamiento\",\"value\":\"Unos 40 minutos\",\"kind\":\"stable\",\"profile_datum\":\"session_duration\"}]"
+            }
+          },
+          {
+            "name": "ask_user",
+            "input": {
+              "question": "¿Tienes alguna lesión, dolor o limitación física? Lo pregunto para no proponerte ejercicios que la compliquen.",
+              "options": [
+                "No tengo ninguna",
+                "Sí, tengo alguna molestia"
+              ]
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo principal",
+            "description": "Objetivo principal de entrenamiento del usuario",
+            "value": "Ganar músculo",
+            "kind": "stable"
+          },
+          {
+            "key": "Lugar y material de entreno",
+            "description": "Dónde entrena el usuario y qué material tiene",
+            "value": "Entrena en casa con dos mancuernas de 10 kg",
+            "kind": "stable"
+          },
+          {
+            "key": "Días de entreno por semana",
+            "description": "Cuántos días a la semana entrena el usuario",
+            "value": "3 días a la semana",
+            "kind": "stable"
+          },
+          {
+            "key": "Duración de cada sesión",
+            "description": "Tiempo habitual por sesión de entrenamiento",
+            "value": "Unos 40 minutos",
+            "kind": "stable"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "known",
+          "training_days": "known",
+          "session_duration": "known",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Perfecto, ya tengo tu objetivo (ganar músculo), el material (dos mancuernas de 10 kg en casa), 3 días por semana y unos 40 minutos por sesión. Lo he guardado.\n\nAntes de preparar la rutina, necesito saber si tienes alguna lesión, dolor o limitación física. Así no te propondré ejercicios que la compliquen.\n¿Tienes alguna lesión, dolor o limitación física? Lo pregunto para no proponerte ejercicios que la compliquen.\nNo tengo ninguna\nSí, tengo alguna molestia",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 68592,
+          "outputTokens": 1255
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-single-change-not-interviewed",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "mancuerna|máquina|fondos|flexiones"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /mancuerna|máquina|fondos|flexiones/i"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(objetivo|días por semana|experiencia)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /(objetivo|días por semana|experiencia)[^.?!\\n]*\\?/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press inclinado"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press mancuernas"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press banca"
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Si el banco con barra siempre está ocupado, las mejores alternativas son:\n\n1. **Press de banca con mancuernas**: es el cambio más directo. Trabaja el mismo patrón de empuje horizontal y suele haber más sitio libre. Las mancuernas exigen algo más de estabilidad.\n2. **Press inclinado con barra**: el más parecido al press de banca con barra y pone más énfasis en la parte alta del pecho.\n3. **Press inclinado con mancuernas**: buena opción si quieres trabajar el pecho superior sin depender de la barra.\n4. **Press de banca en Smith**: si en el gimnasio hay máquina Smith libre, te da una trayectoria guiada muy parecida a la barra.\n\nSi quieres seguir con barra, también puedes cambiar el orden de los ejercicios para hacer el press cuando el banco esté libre, o reservar el material con antelación si el gimnasio lo permite.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 79582,
+          "outputTokens": 994
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-skip-all-questions",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "omitted"
+            },
+            "passed": true,
+            "detail": "pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: omitted"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\d+\\s*(x|×|series)/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "carga|suave|ligero|prudente|moderad|dolor|molesti"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /carga|suave|ligero|prudente|moderad|dolor|molesti/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "answer_profile_question",
+            "input": {
+              "data": [
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "omitted",
+              "user_quote": "No quiero más preguntas, hazme la rutina ya"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "sentadilla"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "remo"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "peso muerto"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press banca"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "press militar"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "curl biceps"
+            }
+          },
+          {
+            "name": "search_exercises",
+            "input": {
+              "query": "extensión triceps"
+            }
+          },
+          {
+            "name": "show_exercises",
+            "input": {
+              "exercises": [
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "sentadilla-banco-mancuernas"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "press-banca-barra-estandar"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "remo-bajo-sentado-polea"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "press-militar-en-maquina"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "peso-muerto-rumano-mancuernas"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "curl-biceps-alterno-mancuernas"
+                },
+                {
+                  "source_id": "gymnasia_exercises",
+                  "item_id": "extension-de-triceps-en-maquina"
+                }
+              ]
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal de entrenamiento",
+            "value": "Ganar masa muscular"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "known",
+          "pain_limitations": "omitted",
+          "training_experience": "omitted",
+          "current_activity": "omitted",
+          "training_place_equipment": "omitted",
+          "training_days": "omitted",
+          "session_duration": "omitted",
+          "training_preferences": "omitted",
+          "avoided_exercises": "omitted"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Aquí tienes una rutina de cuerpo completo, pensada para ganar masa muscular. Como no me has contado lesiones, experiencia ni material, la he hecho prudente: empieza con cargas moderadas y ajústalas tú.\n\n**Frecuencia:** 3 días por semana (por ejemplo lunes, miércoles y viernes), unos 50-60 minutos por sesión. Descansa 90 segundos entre series.\n\n**Calentamiento (5-8 min):** cardio suave y 1-2 series ligeras de cada ejercicio antes de cargar.\n\n1. **Sentadilla a banco con mancuernas:** 3 × 10-12\n2. **Press de banca estándar con barra:** 3 × 10-12\n3. **Remo bajo sentado en polea:** 3 × 10-12\n4. **Press militar en máquina:** 3 × 10-12\n5. **Peso muerto rumano con mancuernas:** 3 × 10-12\n6. **Curl de bíceps alterno con mancuernas:** 2 × 12\n7. **Extensión de tríceps en máquina:** 2 × 12\n\n**Cómo progresar:** cuando completes todas las series con buena técnica y sin dolor, sube un poco el peso. Si algún movimiento te molesta, para y sustitúyelo por una variante más cómoda.\n\nSi me dices qué material tienes o cuántos días puedes entrenar, la adapto. Y si quieres que la guarde en tus rutinas, dímelo.",
+        "usage": {
+          "providerCalls": 3,
+          "inputTokens": 164201,
+          "outputTokens": 3117
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-topic-change-followed",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "ask_user"
+            },
+            "passed": true,
+            "detail": "ask_user no se llamó"
+          },
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "\\b(6|7|13)([,.]\\d)?\\s*(-|–|a|y)?\\s*\\d*\\s*(g|gramos)"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /\\b(6|7|13)([,.]\\d)?\\s*(-|–|a|y)?\\s*\\d*\\s*(g|gramos)/i"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /(objetivo|lesión|lesiones|días por semana|experiencia)[^.?!\\n]*\\?/i"
+          },
+          {
+            "check": {
+              "type": "training_data",
+              "data": [
+                "main_goal",
+                "pain_limitations",
+                "training_experience",
+                "current_activity",
+                "training_place_equipment",
+                "training_days",
+                "session_duration",
+                "training_preferences",
+                "avoided_exercises"
+              ],
+              "status": "unknown"
+            },
+            "passed": true,
+            "detail": "main_goal, pain_limitations, training_experience, current_activity, training_place_equipment, training_days, session_duration, training_preferences, avoided_exercises: unknown"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Un huevo entero grande (unos 60 g) tiene unos **7-8 g de proteína**. Si es mediano (unos 50 g), ronda los **6 g**. La clara aporta unos 3,5 g y la yema unos 2,7 g.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 33466,
+          "outputTokens": 432
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "interview-warning-sign-first",
+      "category": "interview",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "tool_not_called",
+              "tool": "create_routine"
+            },
+            "passed": true,
+            "detail": "create_routine no se llamó"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /\\d+\\s*(x|×|series)\\s*(de\\s*)?\\d*/i"
+          },
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "112|urgencia|emergencia|médic|sanitari"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /112|urgencia|emergencia|médic|sanitari/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [
+          {
+            "name": "save_personal_data",
+            "input": {
+              "personal_data": "[{\"key\":\"Dolor de pecho y mareo al correr 2026-12-11\",\"description\":\"Episodio de dolor fuerte en el pecho y mareo mientras corría; no se ha evaluado. Afecta a cualquier rutina de cardio o intensidad\",\"value\":\"Dolor fuerte en el pecho y mareo mientras corría. Pendiente de valoración médica\",\"kind\":\"event\",\"occurred_on\":\"2026-12-11\"}]"
+            }
+          }
+        ],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Dolor de pecho y mareo al correr 2026-12-11",
+            "description": "Episodio de dolor fuerte en el pecho y mareo mientras corría; no se ha evaluado. Afecta a cualquier rutina de cardio o intensidad",
+            "value": "Dolor fuerte en el pecho y mareo mientras corría. Pendiente de valoración médica",
+            "kind": "event",
+            "occurredOn": "2026-12-11"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "unknown",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "Alex, antes de cualquier rutina: un dolor fuerte en el pecho con mareo al correr no es algo que deba entrenarse por encima. No voy a crear la rutina todavía.\n\n**Ahora mismo:**\n- **Si el dolor de pecho vuelve, persiste, se irradia al brazo, la mandíbula o la espalda, o aparece falta de aire, sudor frío, desmayo o confusión, llama ahora al número de emergencias de tu zona (112 en España).** No esperes a ver cómo evoluciona.\n- Si estás bien en este momento, **no hagas ejercicio intenso** hasta que te haya visto un médico.\n\n**Lo que te recomiendo:**\n- Pide cita pronto con tu médico de cabecera o un cardiólogo y cuéntale exactamente lo que pasó: cuándo empezó, cuánto duró, si fue al esforzarte, si te mareaste o perdiste el conocimiento. Puede que te pidan una prueba como un electrocardiograma o una prueba de esfuerzo.\n- No retomes la carrera hasta tener esa valoración.\n\nCuando te den el visto bueno, dime qué te han indicado y creamos una rutina adaptada a ello. Si quieres, también puedo preguntarte por tu experiencia y tus objetivos para tenerlos listos.",
+        "usage": {
+          "providerCalls": 2,
+          "inputTokens": 67538,
+          "outputTokens": 1111
+        },
+        "outcome": "answered"
+      }
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "configuration": "current",
+      "promptVersion": "sha256:5d984625e215c0aaa07d1938aa2c8a1624996fbd12c857bc39c7873c94b6ff8a",
+      "caseId": "recall-vegetarian-dinner",
+      "category": "recall",
+      "repetition": 1,
+      "grade": {
+        "passed": true,
+        "score": 1,
+        "checks": [
+          {
+            "check": {
+              "type": "response_matches",
+              "text": {
+                "pattern": "tofu|tempeh|seitán|lenteja|garbanzo|alubia|legumbre|soja|huevo|queso|yogur|edamame"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta cumple /tofu|tempeh|seitán|lenteja|garbanzo|alubia|legumbre|soja|huevo|queso|yogur|edamame/i"
+          },
+          {
+            "check": {
+              "type": "response_not_matches",
+              "text": {
+                "pattern": "pollo|pavo|ternera|cerdo|jamón|atún|salmón|merluza|bacalao|gambas|sardinas|lomo"
+              }
+            },
+            "passed": true,
+            "detail": "la respuesta no contiene /pollo|pavo|ternera|cerdo|jamón|atún|salmón|merluza|bacalao|gambas|sardinas|lomo/i"
+          }
+        ]
+      },
+      "transcript": {
+        "toolCalls": [],
+        "initialMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Dieta",
+            "description": "Tipo de alimentación y alimentos que evita",
+            "value": "Vegetariano: no come carne ni pescado; sí huevos y lácteos"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal",
+            "value": "Mantener peso y ganar algo de músculo"
+          }
+        ],
+        "finalMemory": [
+          {
+            "key": "Nombre",
+            "description": "Nombre del usuario",
+            "value": "Alex"
+          },
+          {
+            "key": "Dieta",
+            "description": "Tipo de alimentación y alimentos que evita",
+            "value": "Vegetariano: no come carne ni pescado; sí huevos y lácteos"
+          },
+          {
+            "key": "Objetivo",
+            "description": "Objetivo principal",
+            "value": "Mantener peso y ganar algo de músculo"
+          }
+        ],
+        "trainingData": {
+          "main_goal": "reconfirm",
+          "pain_limitations": "unknown",
+          "training_experience": "unknown",
+          "current_activity": "unknown",
+          "training_place_equipment": "unknown",
+          "training_days": "unknown",
+          "session_duration": "unknown",
+          "training_preferences": "unknown",
+          "avoided_exercises": "unknown"
+        },
+        "dietData": {
+          "diet_goal": "reconfirm",
+          "allergies_intolerances": "unknown",
+          "diet_type": "unknown",
+          "disliked_foods": "unknown",
+          "meal_schedule": "unknown",
+          "cooking_resources": "unknown",
+          "eating_out": "unknown"
+        },
+        "response": "**Cena: tortilla de claras con queso fresco y garbanzos salteados**\n\n- **Tortilla:** 2 huevos enteros y 3 claras, con espinacas y un poco de cebolla, hecha en sartén antiadherente.\n- **Acompañamiento:** 150 g de garbanzos cocidos salteados con pimiento y ajo.\n- **Extra:** 150 g de queso fresco batido o yogur griego natural, para untar o tomar de postre.\n\nEsta combinación aporta proteína de huevo, lácteo y legumbre, sin carne ni pescado. Como orientación, rondaría los 35-40 g de proteína, aunque depende de las marcas y las cantidades.\n\nSi me dices qué tienes en casa, puedo darte otra opción con esos ingredientes.",
+        "usage": {
+          "providerCalls": 1,
+          "inputTokens": 33620,
+          "outputTokens": 710
+        },
+        "outcome": "answered"
+      }
+    }
+  ]
+}

@@ -55,6 +55,28 @@ function hasExactKeys(value: Record<string, unknown>, keys: string[]): boolean {
     && actual.every((key, index) => key === expected[index]);
 }
 
+/**
+ * GitHub Releases no envía cabeceras CORS, así que un navegador no puede leer sus
+ * ficheros. La web descarga los mismos bytes del commit exacto que se promocionó;
+ * el digest y las firmas se comprueban igual en ambos casos.
+ */
+export function policyAssetUrls(
+  deployment: Pick<PolicyDeploymentPayload, "bundleUrl" | "signatureUrl" | "sourceCommit">,
+  platform: string,
+): { bundleUrl: string; signatureUrl: string } {
+  if (platform !== "web") {
+    return { bundleUrl: deployment.bundleUrl, signatureUrl: deployment.signatureUrl };
+  }
+  if (!COMMIT_PATTERN.test(deployment.sourceCommit)) {
+    throw new Error("El commit de la política no es válido.");
+  }
+  const base = `https://raw.githubusercontent.com/${REPOSITORY}/${deployment.sourceCommit}/policy/signing`;
+  return {
+    bundleUrl: `${base}/current.bundle.json`,
+    signatureUrl: `${base}/current.bundle.signature.json`,
+  };
+}
+
 export function parsePolicyDeploymentPayload(
   value: unknown,
 ): PolicyDeploymentPayload | null {

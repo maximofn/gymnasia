@@ -15,6 +15,16 @@ const distRoot = join(mobileRoot, "dist");
 const port = Number.parseInt(process.env.CATALOG_E2E_PORT ?? "8136", 10);
 const baseUrl = `http://127.0.0.1:${port}`;
 const storageKey = "gymnasia.development:gymnasia.mobile.local.v3";
+const userPrefsKey = "gymnasia.development:gymnasia.mobile.user_prefs.v1";
+// Los recorridos de Coach cuentan las rondas exactas del proveedor falso. El repaso
+// automático de conversaciones haría una llamada más; lo cubre memory-review.e2e.mjs.
+const userPrefs = {
+  schemaVersion: 1,
+  chartPeriod: "3m",
+  chartMetric: "weight",
+  notifications: { enabled: true, sound: true, vibrate: true, soundKey: "rest_finished" },
+  memoryReviewEnabled: false,
+};
 const foodsCacheKey = "gymnasia.development:gymnasia.mobile.foods_repo.v2";
 const exercisesCacheKey = "gymnasia.development:gymnasia.mobile.exercises_repo.v3";
 const exerciseCatalogCacheKey = "gymnasia.development:gymnasia.mobile.exercise_catalog.v4";
@@ -240,15 +250,16 @@ async function preparePage(context, networkState, initialStorage = {}, agentEnab
   page.on("console", (message) => {
     if (message.type() === "error") log(`Consola: ${message.text()}`);
   });
-  await page.addInitScript(({ key, store, seededStorage }) => {
+  await page.addInitScript(({ key, store, seededStorage, prefsKey, prefs }) => {
     if (!localStorage.getItem(key)) {
       localStorage.setItem(key, JSON.stringify(store));
     }
+    if (!localStorage.getItem(prefsKey)) localStorage.setItem(prefsKey, JSON.stringify(prefs));
     if (!sessionStorage.getItem("catalog-fixture-seeded")) {
       for (const [storageKey, value] of Object.entries(seededStorage)) localStorage.setItem(storageKey, value);
       sessionStorage.setItem("catalog-fixture-seeded", "1");
     }
-  }, { key: storageKey, store: seedStore(agentEnabled), seededStorage: initialStorage });
+  }, { key: storageKey, store: seedStore(agentEnabled), seededStorage: initialStorage, prefsKey: userPrefsKey, prefs: userPrefs });
   await installRoutes(page, networkState);
   return page;
 }
@@ -292,9 +303,38 @@ async function openExerciseConsumer(page, routineName, exerciseName = fixtureExe
   }
   await addExercise.waitFor({ state: "visible" });
   await addExercise.click();
+  await page.getByTestId("body-stage").waitFor({ state: "visible" });
+  await page.getByTestId("exercise-catalog-finder-list").click();
   const search = page.getByTestId("exercise-catalog-search");
   await search.waitFor({ state: "visible" });
   await search.fill(exerciseName);
+}
+
+/** Proporción del área del cuerpo donde cae un punto del cuádriceps, visto de frente. */
+async function tapBody(page, x, y) {
+  const box = await page.getByTestId("body-stage").boundingBox();
+  const scale = Math.min(box.width / 724, box.height / 1310);
+  await page.mouse.click(box.x + box.width / 2 + (x - 362) * scale, box.y + box.height / 2 + (y - 735) * scale);
+}
+
+async function expectBodyPicker(page) {
+  log("Verificando la selección de músculo tocando el cuerpo");
+  const selection = page.getByTestId("exercise-catalog-selection");
+  const viewBox = () => page.getByTestId("body-stage").locator("svg").getAttribute("viewBox");
+  await selection.getByText("Todos los ejercicios").waitFor({ state: "visible" });
+  await tapBody(page, 283, 800);
+  await selection.getByText("Cuádriceps").waitFor({ state: "visible" });
+  await page.getByTestId("exercise-catalog-row-sentadilla-catalogo-e2e").waitFor({ state: "visible" });
+  if (screenshotDir) await page.screenshot({ path: join(screenshotDir, "exercise-catalog-body.png") });
+  const fitted = await viewBox();
+  await page.getByLabel("Ampliar", { exact: true }).click();
+  assert.notEqual(await viewBox(), fitted);
+  await page.getByLabel("Reducir", { exact: true }).click();
+  assert.equal(await viewBox(), fitted);
+  await page.getByTestId("exercise-catalog-finder-list").click();
+  assert.equal(await page.getByRole("button", { name: "Cuádriceps", exact: true }).count(), 1);
+  await page.getByTestId("exercise-catalog-row-sentadilla-catalogo-e2e").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "Todos", exact: true }).click();
 }
 
 async function expectExerciseConsumer(page, routineName, expected, exerciseName = fixtureExerciseName) {
@@ -352,6 +392,8 @@ function openAIFinalSse(text = "Catálogos consultados.") {
 async function expectProviderCatalogTools(page, expectedFoodAvailability, expectedExerciseAvailability = expectedFoodAvailability) {
   const requests = [];
   const routineArguments = JSON.stringify({
+    // Aquí se prueba el catálogo, no la entrevista previa a una rutina de Coach.
+    dictated_by_user: true,
     data: {
       name: "Rutina agente paginada",
       category: "strength",
@@ -1046,6 +1088,7 @@ try {
   await catalogList.waitFor({ state: "visible" });
   await catalogList.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await page.getByText(fixtureExerciseName, { exact: true }).last().waitFor({ state: "visible" });
+  await expectBodyPicker(page);
   const catalogSearch = page.getByTestId("exercise-catalog-search");
   await catalogSearch.fill("movimiento");
   await catalogSearch.fill(fixtureExerciseName);

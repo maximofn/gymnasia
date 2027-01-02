@@ -14,16 +14,32 @@ set -a
 source /etc/gymnasia-toolchain.env
 set +a
 echo GYMNASIA_IMAGE_PROGRESS componentes-sdk-adicionales > /dev/ttyS0
-sdkmanager 'build-tools;35.0.0'
-test ! -d /opt/android/platform-tools
-curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 300 \
-  "$(jq -r '.androidPlatformTools.url' /opt/gymnasia/downloads.json)" -o /var/tmp/platform-tools.zip
-echo "$(jq -r '.androidPlatformTools.sha256' /opt/gymnasia/downloads.json)  /var/tmp/platform-tools.zip" | sha256sum -c -
-unzip -q /var/tmp/platform-tools.zip -d /opt/android
-rm /var/tmp/platform-tools.zip
+# Aditivo a propósito: la imagen conserva la plataforma y las build-tools
+# anteriores, así que las versiones ya publicadas se pueden seguir recompilando.
+sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+grep -q '^AndroidVersion.ApiLevel=37.0$' /opt/android/platforms/android-37.0/source.properties
+grep -q '^Pkg.Revision=37.0.0$' /opt/android/build-tools/37.0.0/source.properties
+grep -q '^Pkg.Revision=36.0.0$' /opt/android/build-tools/36.0.0/source.properties
 grep -q '^Pkg.Revision=37.0.1$' /opt/android/platform-tools/source.properties
-grep -q '^Pkg.Revision=35.0.0$' /opt/android/build-tools/35.0.0/source.properties
-sed -i 's|:/usr/local/bin|:/opt/android/platform-tools:/usr/local/bin|' /etc/gymnasia-toolchain.env
+sed -i 's|/opt/android/build-tools/36.0.0:|/opt/android/build-tools/37.0.0:|' /etc/gymnasia-toolchain.env
+echo GYMNASIA_IMAGE_PROGRESS runner-sin-registrar > /dev/ttyS0
+# GitHub deja de asignar trabajos a un runner con --disableupdate que no se
+# renueva en los 30 días siguientes a cada release. Se sustituye entero.
+runner_archive=/var/tmp/runner.download
+curl --fail --location --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 1800 --retry 3 \
+  "$(jq -r .runner.url /opt/gymnasia/downloads.json)" -o "$runner_archive"
+echo "$(jq -r .runner.sha256 /opt/gymnasia/downloads.json)  $runner_archive" | sha256sum -c -
+rm -rf /home/runner/actions
+install -d -o runner -g runner -m 0700 /home/runner/actions
+tar -xzf "$runner_archive" -C /home/runner/actions
+chown -R runner:runner /home/runner/actions
+rm -f "$runner_archive"
+# El PATH de la toolchain no incluye /usr/sbin: ruta completa.
+runner_version="$(cd /home/runner/actions && /usr/sbin/runuser -u runner -- /usr/bin/env -i \
+  PATH=/usr/bin:/bin HOME=/home/runner LANG=C.UTF-8 ./bin/Runner.Listener --version)"
+test "$runner_version" = "$(jq -r .runner.version /opt/gymnasia/downloads.json)"
+rm -rf /home/runner/actions/_diag
+test ! -e /home/runner/actions/.runner
 chown -R root:root /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R go-w /opt/gymnasia /opt/android /usr/local/lib/gymnasia
 chmod -R a+rX /opt/gymnasia /opt/android

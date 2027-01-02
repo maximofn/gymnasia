@@ -32,6 +32,7 @@ const startupCanonical = {
     vibrate: false,
     soundKey: "buzzer",
   },
+  memoryReviewEnabled: true,
 };
 
 const importedCanonical = {
@@ -44,6 +45,7 @@ const importedCanonical = {
     vibrate: true,
     soundKey: "bell",
   },
+  memoryReviewEnabled: true,
 };
 
 const mimeTypes = {
@@ -236,7 +238,7 @@ async function run() {
     assert.deepEqual(startupTraces[0].data, {
       source: "startup",
       schemaVersion: 1,
-      repairCodes: ["unsupported_schema_version", "notification_sound_defaulted"],
+      repairCodes: ["unsupported_schema_version", "notification_sound_defaulted", "memory_review_enabled_defaulted"],
     });
     assert.doesNotMatch(JSON.stringify(startupTraces), new RegExp(privateMarker));
 
@@ -286,7 +288,7 @@ async function run() {
     assert.deepEqual(importedTraces[1].data, {
       source: "backup",
       schemaVersion: 1,
-      repairCodes: ["legacy_unversioned", "notification_vibrate_defaulted"],
+      repairCodes: ["legacy_unversioned", "notification_vibrate_defaulted", "memory_review_enabled_defaulted"],
     });
     assert.doesNotMatch(JSON.stringify(importedTraces), new RegExp(privateMarker));
 

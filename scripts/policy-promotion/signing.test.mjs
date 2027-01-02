@@ -239,3 +239,70 @@ test("rechaza bytes no UTF-8, HTML, tamaño excesivo y JSON no canónico", () =>
     /tamaño/,
   );
 });
+
+test("admite el prompt del repaso de memoria con su propio SHA-256 y exige protocolo >= 2", () => {
+  const { bundle, bytes: bundleBytes } = createPolicyBundle({
+    version: "2026.12.10",
+    issuedAt: ISSUED_AT,
+    critical: false,
+    requiredTools: TOOLS,
+    prompt: "Instrucciones de Coach\n",
+    memoryReviewPrompt: "Instrucciones de repaso de memoria\n",
+    healthSafetyRuntime: RUNTIME,
+  });
+  assert.equal(bundle.minClientProtocol, 2);
+  assert.equal(bundle.memoryReviewPrompt.content, "Instrucciones de repaso de memoria\n");
+  assert.equal(
+    bundle.memoryReviewPrompt.sha256,
+    sha256Hex(utf8Bytes("Instrucciones de repaso de memoria\n")),
+  );
+
+  const bundleSignature = createSignatureEnvelope(
+    bundleBytes,
+    CERTIFICATE,
+    SIGNER.privateKeyPkcs8Base64,
+  );
+  const { activation, bytes: activationBytes } = createPolicyActivation({
+    id: "activation-cccccccccccccccccccccccccccccccc",
+    action: "activate",
+    channel: "Staging",
+    sequence: 3,
+    bundleId: bundle.id,
+    bundleSha256: sha256Hex(bundleBytes),
+    issuedAt: ISSUED_AT,
+    critical: false,
+  });
+  const activationSignature = createSignatureEnvelope(
+    activationBytes,
+    CERTIFICATE,
+    SIGNER.privateKeyPkcs8Base64,
+  );
+  const verified = verifySignedPolicy({
+    bundleBytes,
+    bundleSignature,
+    activationBytes,
+    activationSignature,
+    trustedRoots: ROOTS,
+    announcedTools: TOOLS,
+    expectedChannel: "Staging",
+  });
+  assert.equal(verified.bundle.memoryReviewPrompt.content, "Instrucciones de repaso de memoria\n");
+
+  const tamperedReview = structuredClone(bundle);
+  tamperedReview.memoryReviewPrompt.content = "Alterado\n";
+  assert.throws(
+    () => parsePolicyBundleBytes(utf8Bytes(canonicalJson(tamperedReview)), TOOLS),
+    /prompt del repaso/,
+  );
+
+  assert.throws(() => createPolicyBundle({
+    version: "2026.12.10",
+    issuedAt: ISSUED_AT,
+    critical: false,
+    minClientProtocol: 1,
+    requiredTools: TOOLS,
+    prompt: "Instrucciones de Coach\n",
+    memoryReviewPrompt: "Instrucciones de repaso de memoria\n",
+    healthSafetyRuntime: RUNTIME,
+  }), /metadatos inválidos/);
+});

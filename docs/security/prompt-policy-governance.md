@@ -25,7 +25,14 @@ Toda modificación de `main` entra mediante pull request y supera
    el SHA actual. Un commit posterior invalida la autorización.
 4. Una PR que cambia `prompts/` o `policy/health-safety/` queda pendiente hasta
    que el SHA exacto tenga un deployment `gymnasia-policy` exitoso en
-   Production. Las demás PR superan este tercer check automáticamente.
+   Production, o hasta que sus árboles `prompts/` y `policy/` sean idénticos a los
+   del commit activo en Production. Las demás PR superan este tercer check
+   automáticamente.
+
+La firma se hace en GitHub con `sign-policy.yml` y no necesita al mantenedor, pero
+no sustituye su aprobación explícita en el chat cuando cambia lo que Coach puede o
+no puede hacer. Ver «Firmar desde GitHub» en
+`docs/architecture/policy-environments.md`.
 
 La reconciliación privilegiada usa `pull_request_target` exclusivamente para
 leer metadatos y deployments y publicar estados. Siempre ejecuta el script del

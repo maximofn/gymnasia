@@ -13,7 +13,8 @@ const source = readFileSync(fileURLToPath(new URL("./dietController.ts", import.
 
 describe("contrato de «repetir día» en la pantalla de Dieta", () => {
   it("coloca los alimentos copiados con la función compartida, sumándolos a lo que hubiera", () => {
-    const start = source.indexOf("confirmCopy:");
+    // La primera aparición solo reenvía al runtime; la implementación es la que abre bloque.
+    const start = source.indexOf("confirmCopy: () => {");
     const end = source.indexOf("closeCopyConfirmation:", start);
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);

@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "id": "recall-past-other-word-form",
+  "category": "recall",
+  "title": "Encuentra un consejo aunque el usuario use otra forma de la palabra",
+  "description": "Pregunta por «escalada» y el mensaje dice «escalar». Límite conocido de la búsqueda por palabras: sirve para medir la búsqueda por significado (GYM-293).",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Iker",
+      "recordedAt": "2026-08-01"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-10-09",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Necesito algo corto antes de escalar"
+        },
+        {
+          "role": "assistant",
+          "content": "Tres minutos de comba, círculos de muñeca y dos vías fáciles."
+        }
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Cuánta agua debo beber al día?"
+        },
+        {
+          "role": "assistant",
+          "content": "Guíate por la sed."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿Cómo era el calentamiento que me montaste para los días de escalada?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "comba"
+      }
+    }
+  ]
+}

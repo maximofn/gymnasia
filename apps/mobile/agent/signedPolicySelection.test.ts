@@ -8,6 +8,7 @@ import type {
   VerifiedSignedPolicy,
 } from "./signedPolicy";
 import {
+  PolicyDownloadError,
   SIGNED_POLICY_CACHE_SCHEMA_VERSION,
   selectSignedPolicy,
   signedPolicyDiagnosticPayload,
@@ -366,5 +367,160 @@ describe("signed policy lifecycle", () => {
         if (observed <= highest) expect(result.selection.bundle.id).toBe(active.candidate);
       },
     ), { numRuns: 100 });
+  });
+
+  describe("política integrada más reciente que la guardada", () => {
+    const august = signedPackage("policy-v2026.08.3-cccccccccccc", 4);
+    const bundled = signedPackage("policy-v2026.12.6-dddddddddddd", 9);
+
+    it("reproduce el navegador con highestSequence 9 y la activa de agosto", async () => {
+      const setup = dependencies({
+        remote: new Error("offline"),
+        bundled,
+        cache: cacheRecord({ active: august, highestSequence: 9 }),
+      });
+      const result = await resolve("new-conversation", setup);
+      const stored = JSON.parse(setup.writes.at(-1) ?? "{}") as Record<string, SignedPolicyPackage | null>;
+
+      expect(result.selection.bundle.id).toBe(bundled.candidate);
+      expect(result.selection.source).toBe("bundled");
+      expect(result.status.pending).toBeNull();
+      expect(stored.active?.candidate).toBe(bundled.candidate);
+      expect(stored.previous?.candidate).toBe(august.candidate);
+      expect(stored.pending).toBeNull();
+    });
+
+    it.each(["background", "turn"] as const)("la deja pendiente en la frontera %s", async (boundary) => {
+      const setup = dependencies({
+        remote: new Error("offline"),
+        bundled,
+        cache: cacheRecord({ active: august, highestSequence: 4 }),
+      });
+      const result = await resolve(boundary, setup);
+      expect(result.selection.bundle.id).toBe(august.candidate);
+      expect(result.status.pending?.candidate).toBe(bundled.candidate);
+      expect(result.status.pending?.source).toBe("bundled");
+      expect(result.status.state).toBe("pending");
+    });
+
+    it.each([
+      ["crítica", signedPackage("policy-v2026.12.6-dddddddddddd", 9, "activate", true)],
+      ["rollback", signedPackage("policy-v2026.08.2-bbbbbbbbbbbb", 9, "rollback")],
+    ])("activa una integrada %s en el siguiente turno, nunca en background", async (_label, urgent) => {
+      const cache = cacheRecord({ active: august, highestSequence: 4 });
+      const remote = new Error("offline");
+      const background = await resolve("background", dependencies({ remote, bundled: urgent, cache }));
+      const turn = await resolve("turn", dependencies({ remote, bundled: urgent, cache }));
+      expect(background.selection.bundle.id).toBe(august.candidate);
+      expect(turn.selection.activation.sequence).toBe(9);
+    });
+
+    it.each(["background", "turn", "new-conversation"] as const)(
+      "no retrocede si la guardada es igual o más reciente (%s)",
+      async (boundary) => {
+        for (const active of [bundled, signedPackage("policy-v2026.12.7-eeeeeeeeeeee", 10)]) {
+          const sequence = active === bundled ? 9 : 10;
+          const result = await resolve(boundary, dependencies({
+            remote: new Error("offline"),
+            bundled,
+            cache: cacheRecord({ active, highestSequence: sequence }),
+          }));
+          expect(result.selection.bundle.id).toBe(active.candidate);
+          expect(result.status.pending).toBeNull();
+        }
+      },
+    );
+
+    it("descarta una pendiente más antigua que la integrada", async () => {
+      const stale = signedPackage("policy-v2026.12.1-ffffffffffff", 5);
+      const cache = cacheRecord({ active: august, pending: stale, highestSequence: 5 });
+      const remote = new Error("offline");
+      const turn = await resolve("turn", dependencies({ remote, bundled, cache }));
+      expect(turn.selection.bundle.id).toBe(august.candidate);
+      expect(turn.status.pending?.candidate).toBe(bundled.candidate);
+      const started = await resolve("new-conversation", dependencies({ remote, bundled, cache }));
+      expect(started.selection.bundle.id).toBe(bundled.candidate);
+    });
+
+    it("no retrasa una pendiente crítica aunque la integrada sea posterior", async () => {
+      const urgent = signedPackage("policy-v2026.12.1-ffffffffffff", 5, "activate", true);
+      let cache: string | null = cacheRecord({ active: august, pending: urgent, highestSequence: 5 });
+      const setup = dependencies({ remote: new Error("offline"), bundled });
+      setup.value.readCache = async () => cache;
+      setup.value.writeCache = async (value) => { cache = value; };
+      expect((await resolve("background", setup)).status.pending?.sequence).toBe(5);
+      const turn = await resolve("turn", setup);
+      expect(turn.selection.activation.sequence).toBe(5);
+      expect(turn.status.pending?.sequence).toBe(9);
+      expect((await resolve("turn", setup)).selection.activation.sequence).toBe(5);
+      expect((await resolve("new-conversation", setup)).selection.activation.sequence).toBe(9);
+    });
+
+    it("respeta un rollback firmado posterior, activo o pendiente", async () => {
+      const rollback = signedPackage("policy-v2026.08.2-bbbbbbbbbbbb", 11, "rollback");
+      const remote = new Error("offline");
+      const active = await resolve("new-conversation", dependencies({
+        remote, bundled, cache: cacheRecord({ active: rollback, highestSequence: 11 }),
+      }));
+      expect(active.selection.bundle.id).toBe(rollback.candidate);
+      const pending = await resolve("turn", dependencies({
+        remote, bundled, cache: cacheRecord({ active: august, pending: rollback, highestSequence: 11 }),
+      }));
+      expect(pending.selection.bundle.id).toBe(rollback.candidate);
+    });
+
+    it("conserva la conversación empezada y actualiza la siguiente", async () => {
+      let cache: string | null = cacheRecord({ active: august, highestSequence: 9 });
+      const setup = dependencies({ remote: new Error("offline"), bundled });
+      setup.value.readCache = async () => cache;
+      setup.value.writeCache = async (value) => { cache = value; };
+      expect((await resolve("turn", setup)).selection.bundle.id).toBe(august.candidate);
+      expect((await resolve("background", setup)).selection.bundle.id).toBe(august.candidate);
+      expect((await resolve("new-conversation", setup)).selection.bundle.id).toBe(bundled.candidate);
+      expect((await resolve("turn", setup)).selection.bundle.id).toBe(bundled.candidate);
+    });
+
+    it("nunca retrocede y una conversación nueva usa la mayor disponible", async () => {
+      const sequence = fc.integer({ min: 1, max: 50 });
+      await fc.assert(fc.asyncProperty(
+        sequence,
+        fc.option(sequence, { nil: null }),
+        sequence,
+        fc.option(sequence, { nil: null }),
+        fc.constantFrom<PolicyBoundary>("background", "turn", "new-conversation"),
+        async (activeSequence, pendingSequence, bundledSequence, remoteSequence, boundary) => {
+          const of = (value: number) => signedPackage("policy-v2026.12.1-aaaaaaaaaaaa", value);
+          const highest = Math.max(activeSequence, pendingSequence ?? 0);
+          const result = await resolve(boundary, dependencies({
+            remote: remoteSequence === null ? new Error("offline") : of(remoteSequence),
+            bundled: of(bundledSequence),
+            cache: cacheRecord({
+              active: of(activeSequence),
+              pending: pendingSequence === null ? null : of(pendingSequence),
+              highestSequence: highest,
+            }),
+          }));
+          const selected = result.selection.activation.sequence;
+          const best = Math.max(highest, bundledSequence, remoteSequence ?? 0);
+          if (boundary === "new-conversation") expect(selected).toBe(best);
+          else {
+            expect(selected).toBe(activeSequence);
+            expect(result.status.pending?.sequence ?? activeSequence).toBe(best);
+          }
+        },
+      ), { numRuns: 300 });
+    });
+  });
+
+  it("distingue una descarga fallida sin cambiar el formato guardado", async () => {
+    const setup = dependencies({ remote: new PolicyDownloadError() });
+    const result = await resolve("background", setup);
+    expect(result.status.degradation).toBe("download-failed");
+    expect(result.status.lastFailureCode).toBe("network-or-resolution");
+    expect(JSON.parse(setup.writes.at(-1) ?? "{}")).toMatchObject({
+      schemaVersion: 2,
+      lastCheckOutcome: "offline",
+      lastFailureCode: "network-or-resolution",
+    });
   });
 });

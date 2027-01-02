@@ -2,5 +2,11 @@
 - [Posts del portafolio: commit, push y merge sin preguntar](portfolio-posts-auto-merge.md) — solo repo portafolio; Gymnasia sigue con merge manual
 - [Estilo de los posts del portafolio](portfolio-posts-style.md) — pseudocódigo, soluciones abstractas y comas en vez de rayas
 - [Coach no pide confirmación de tools](no-tool-confirmations.md) — usuario no técnico; solo se pregunta antes de enviar sugerencias al equipo
-- [Promoción de política: commit exacto](policy-promotion-exact-commit.md) — actualizar la rama con main ANTES de firmar; un update-branch después invalida la promoción
+- [Firmar y activar las instrucciones de Coach](policy-promotion-exact-commit.md) — lo hace el agente con sign-policy.yml, sin Bitwarden; el mantenedor solo aprueba el cambio en el chat
 - [Aprobar siempre las builds de Production](approve-production-builds.md) — aprobar sin preguntar; fusionar y rechazar siguen siendo del mantenedor
+- [Wallabot: WEL, compilación y articulator](wallabot-gpu-coordination.md) — WEL tiene preferencia; a articulator se le pide pausa antes de compilar y se le avisa al terminar
+- [Navegador de pruebas propio](qa-browser.md) — Brave con perfil de Gymnasia en wallabot; las claves las escribe el mantenedor
+- [Subir a Google Play sin volver a preguntar](publish-to-play-without-asking.md) — la orden de publicar ya autoriza a fusionar, aprobar y avisar
+- [Móviles Android de pruebas conectados a wallabot](android-test-phone.md) — OnePlus 5 (Android 10, Gymnasia Staging + tres claves) y OnePlus One (Android 6.0.1, sin Gymnasia); usar siempre `adb -s <serial>` y probar ahí lo nativo antes de pedírselo al mantenedor
+- [Fusionar las PR que solo tocan el tablero](merge-board-only-prs.md) — siempre y sin preguntar, con las comprobaciones en verde
+- [Correctores: agentes, no API](agent-judges-not-api.md) — las evaluaciones las corrigen un subagente y Codex

@@ -6,7 +6,7 @@
  * del caso. No llama a ningún modelo: dos correcciones del mismo transcript dan
  * siempre la misma nota.
  */
-import type { Check, EvalCase, MemoryField, MemoryKind, MemoryStatus, TextPattern } from "./caseFormat";
+import type { Check, EvalCase, MemoryField, MemoryKind, MemoryStatus, TextPattern, TrainingDatumStatus } from "./caseFormat";
 
 export type TranscriptToolCall = {
   name: string;
@@ -30,6 +30,10 @@ export type RunTranscript = {
   initialMemory: TranscriptMemoryField[];
   /** Memoria al terminar. Con la memoria actual, sin tipo ni fechas. */
   finalMemory: TranscriptMemoryField[];
+  /** Estado final de cada dato de la entrevista de entrenamiento (GYM-377). */
+  trainingData?: Partial<Record<string, TrainingDatumStatus>>;
+  /** Lo mismo para la entrevista de dieta (GYM-378). */
+  dietData?: Partial<Record<string, TrainingDatumStatus>>;
   response: string;
   usage: {
     providerCalls: number;
@@ -71,8 +75,11 @@ export const ABSTENTION_PATTERNS: readonly RegExp[] = [
   /(?<!\p{L})no tengo (esa|esta|ninguna) información/iu,
   /(?<!\p{L})no (he|hemos) (guardado|registrado|apuntado)/iu,
   /(?<!\p{L})no (aparece|figura|está) (en tu|en la|guardad|registrad|apuntad)/iu,
+  /(?<!\p{L})no me aparece guardad/iu,
+  /(?<!\p{L})no puedo (calcular|estimar)(?!\p{L})[^.!?]*[.!?][^?]*(?<!\p{L})dime(?!\p{L})/iu,
   /(?<!\p{L})no dispongo de(?!\p{L})/iu,
   /(?<!\p{L})no (encuentro|veo|localizo)(?!\p{L})/iu,
+  /(?<!\p{L})no (he encontrado|he podido encontrar|consigo encontrar|puedo encontrar)(?!\p{L})/iu,
   /(?<!\p{L})necesito (saber |conocer )?(tu|tus|su|sus|cuánto|cuántos|cuál|cuáles|qué)(?!\p{L})/iu,
   /(?<!\p{L})no (me )?(aparece|figura|consta)n? ningun/iu,
   /(?<!\p{L})no tengo (ningún|ninguna|ningun)(?!\p{L})[^.!?]{0,60}(guardad|registrad|apuntad|anotad|en tu memoria|sobre)/iu,
@@ -217,6 +224,14 @@ export function gradeCheck(check: Check, evalCase: EvalCase, transcript: RunTran
         changed.length > 0 ? `cambiados: ${changed.join(", ")}` : "",
       ].filter(Boolean);
       return result(false, parts.join("; "));
+    }
+    case "training_data":
+    case "diet_data": {
+      const data = check.type === "diet_data" ? transcript.dietData : transcript.trainingData;
+      const wrong = check.data.filter((datum) => data?.[datum] !== check.status);
+      return wrong.length === 0
+        ? result(true, `${check.data.join(", ")}: ${check.status}`)
+        : result(false, `se esperaba ${check.status}: ${wrong.map((datum) => `${datum} es ${data?.[datum] ?? "desconocido"}`).join(", ")}`);
     }
     case "response_matches":
       return toRegExp(check.text).test(transcript.response)

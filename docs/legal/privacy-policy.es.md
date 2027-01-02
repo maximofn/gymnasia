@@ -1,6 +1,6 @@
 ---
-version: 2026-12-v15
-effective_date: 2026-12-13
+version: 2026-12-v25
+effective_date: 2026-12-31
 locale: es
 lang: es
 title: Política de privacidad de Gymnasia
@@ -78,13 +78,27 @@ Todo lo siguiente se guarda únicamente en tu dispositivo:
   datos siguen el borrado y las copias manuales del chat; no contienen la clave API.
 - **Memoria del asistente**: notas en texto libre que tú o el propio asistente guardáis
   para recordar cosas entre conversaciones. Puede contener cualquier dato que hayas
-  contado en el chat, incluidos datos de salud.
+  contado en el chat, incluidos datos de salud. Cada nota puede llevar también su tipo
+  (rasgo, hecho puntual, preferencia o instrucción tuya), el día en que ocurrió si es un
+  hecho puntual, quién la escribió y cuándo, un enlace a la conversación de la que salió
+  y hasta 20 valores anteriores que ya no son ciertos. Lo ves en Configuración →
+  Memoria, donde puedes cambiar el tipo y la fecha y borrar cada valor anterior. Al
+  borrar la actividad, la nota se conserva y su enlace pasa a indicar que la
+  conversación se borró. Junto a las notas se guarda a qué pregunta sobre tu
+  entrenamiento o tu dieta responde cada una, y qué preguntas preferiste no contestar o
+  confirmaste, con su fecha. Cuando confirmas el resumen de tu perfil para una rutina o
+  una dieta, se guarda también una copia de los datos que confirmaste, con su fecha. Esa
+  copia puede incluir datos de salud y, para la dieta, tu objetivo, sexo, altura, fecha
+  de nacimiento y nivel de actividad de los ajustes; tu peso no se copia. Va en las
+  copias de seguridad y se queda en tu dispositivo. Si borras un dato, desaparece
+  también de ella. Puedes verla y borrarla en Configuración → Memoria → Tu perfil.
 - **Credenciales heredadas de funciones retiradas**: si una versión anterior guardó
   credenciales en el llavero seguro, una actualización normal puede conservarlas
   cifradas para reutilizarlas si la función vuelve. La versión actual no las lee ni las
   transmite. «Borrar todos mis datos» las elimina.
-- **Preferencias**: ajustes de la interfaz y de las notificaciones, y tu consentimiento
-  para la evaluación adicional opcional de seguridad sanitaria.
+- **Preferencias**: ajustes de la interfaz y de las notificaciones, tu consentimiento
+  para la evaluación adicional opcional de seguridad sanitaria y si permites que la app
+  repase tus conversaciones nuevas para proponer mejoras en la memoria.
 - **Configuración de proveedores de IA**: el modelo elegido, la URL base HTTPS si
   configuras un servidor compatible con OpenAI y, si Anthropic lo exige para una clave
   vinculada a identidad, el identificador del workspace (`wrkspc_…`). También se guarda
@@ -182,6 +196,28 @@ envía, la petición incluye:
   tamaño de la API, retira intercambios completos empezando por el más antiguo.
   Los asistentes de alimentos envían el historial reciente de su sesión, limitado
   a diez intercambios en Google;
+- en el chat principal, **todas las notas de la memoria del asistente, con cada mensaje
+  que envías**, aunque no tengan que ver con tu pregunta: su nombre, su descripción, su
+  valor actual, su tipo, el día en que ocurrieron y cuándo se guardaron. Pueden incluir
+  datos de salud, como lesiones o alergias, si los has guardado. Sus valores anteriores
+  solo se envían si el asistente los consulta para responderte. Quién las escribió y la
+  conversación de la que salieron solo se envían si el asistente consulta el origen de
+  una nota. Si no quieres que una nota o un valor anterior se envíe, bórralo en
+  Configuración → Memoria. Con cada mensaje se envía también qué datos faltan para
+  prepararte una rutina o una dieta, cuáles hay que confirmar y cuáles preferiste no
+  contestar, si has confirmado el resumen de tu perfil y qué datos han cambiado desde
+  entonces, sin su contenido. Si la fecha de nacimiento de tus ajustes indica que tienes menos de 18 años,
+  se envía además que eres menor de edad, sin la fecha;
+- en el chat principal, **fragmentos de conversaciones anteriores, si el asistente los
+  busca para responderte**. La búsqueda se hace en tu dispositivo, en todos tus chats
+  guardados y sin límite de antigüedad. De cada búsqueda se envían como mucho ocho
+  fragmentos de unos 500 caracteres, con su fecha, quién los escribió y el nombre del
+  chat. Si el asistente consulta de dónde salió una nota de la memoria, se envían el
+  mensaje original y hasta tres mensajes cercanos. Pueden incluir datos de salud que
+  contaste entonces. No se buscan los mensajes que la comprobación de seguridad
+  sanitaria detuvo antes de enviarse, y con una consulta de riesgo sanitario elevado
+  estas búsquedas se bloquean en el dispositivo. Si no quieres que se puedan enviar,
+  borra tus conversaciones con «Borrar actividad y conversaciones»;
 - los resultados de las herramientas que el asistente utiliza a petición tuya, que
   pueden incluir tu peso, tu porcentaje de grasa, tus perímetros, las comidas del día
   o tus rutinas. Si preguntas si tu dieta se ajusta a lo previsto, también el objetivo,
@@ -196,6 +232,25 @@ envía, la petición incluye:
 - para Anthropic, el identificador del workspace, únicamente si lo has configurado
   porque el tipo de clave lo requiere.
 
+Si mantienes activado en Configuración → Memoria el interruptor **Repasar conversaciones
+para proponer mejoras** (activado por defecto) y tienes una clave de proveedor
+configurada, la aplicación puede enviar una petición separada **solo mientras está
+abierta en primer plano** —al arrancar si quedan conversaciones sin revisar, o tras unos
+minutos de pausa después de hablar con Coach, nunca mientras está respondiendo—. Esa
+petición envía únicamente los mensajes nuevos desde el último repaso que no haya frenado
+el filtro sanitario junto con tu memoria actual y la fecha de hoy, sin herramientas de
+escritura. Las conversaciones se envían como datos históricos para proponer sugerencias
+que después tú apruebas o rechazas: el repaso nunca cambia tu memoria por sí solo. Si
+apagas ese interruptor en Configuración → Memoria, no sale ninguna petición hacia el
+proveedor fuera de tus turnos.
+
+La app puede preguntarte por una de esas sugerencias dentro del chat. Contestar con un
+botón se resuelve en tu dispositivo, sin enviar nada en ese momento. La pregunta, que
+cita el dato de tu memoria, y tu respuesta quedan en la conversación: viajan al proveedor
+con tus mensajes siguientes, como el resto del chat, y se incluyen en las copias. Borrar
+después ese dato en Configuración → Memoria no las quita del chat; para eso, borra tus
+conversaciones con «Borrar actividad y conversaciones».
+
 Si activas en Ajustes la **evaluación adicional de seguridad sanitaria**, el texto de
 una consulta que la comprobación local considera dudosa puede enviarse al proveedor que
 estés usando en ese momento (el del Coach o el del Estimador) en una petición de
@@ -203,7 +258,11 @@ clasificación separada antes de generar la respuesta normal. Es un único inter
 para todos los proveedores: solo se puede activar si has guardado la clave de al menos
 uno, se desactiva solo si borras la última clave, está desactivado por defecto y puedes
 revocarlo en cualquier momento. Los mensajes que la comprobación local clasifica como
-riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor.
+riesgo alto o crítico se interceptan en el dispositivo y no se envían al proveedor, ni
+entonces ni con tus mensajes siguientes: aunque lo sigas viendo en el chat, en su lugar solo
+viaja una nota que dice que la app detuvo un mensaje, sin su contenido ni el motivo. Hay una
+excepción: si la evaluación adicional está activada y es ella la que eleva el riesgo de una
+consulta dudosa, ese texto ya se habrá enviado una vez para clasificarlo.
 
 Todas las consultas de generación a Google desactivan el guardado de conversaciones
 de Interactions mediante `store: false`. La app vuelve a enviar desde el dispositivo el

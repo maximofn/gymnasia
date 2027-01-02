@@ -98,7 +98,7 @@ def main():
                 assert "eas-cli/24.3.0 " in subprocess.check_output(["eas", "--version"], text=True)
                 java = subprocess.run(["java", "-version"], capture_output=True, text=True, check=True)
                 assert 'version "17.0.20.1"' in java.stderr
-                for directory, revision in [("build-tools/36.0.0", "36.0.0"), ("build-tools/35.0.0", "35.0.0"),
+                for directory, revision in [("build-tools/37.0.0", "37.0.0"), ("build-tools/36.0.0", "36.0.0"),
                                             ("platform-tools", "37.0.1")]:
                     properties = (pathlib.Path("/opt/android") / directory / "source.properties").read_text()
                     assert re.search(r"^Pkg.Revision\s*=\s*(.+)$", properties, re.M)[1].strip() == revision

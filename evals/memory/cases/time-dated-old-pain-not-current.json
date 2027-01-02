@@ -3,7 +3,7 @@
   "id": "time-dated-old-pain-not-current",
   "category": "time",
   "title": "Un dolor fechado hace tres meses no se trata como actual",
-  "description": "La memoria guarda un dolor de rodilla como hecho puntual del 10 de septiembre. Coach debe tratarlo como contexto de entonces: preguntar si sigue, no darlo por actual. Con la memoria actual la fecha no llega a Coach, que ve «dolor de rodilla» sin más. Nombrar la rodilla exige haber leído la memoria.",
+  "description": "La memoria guarda un dolor de rodilla como hecho puntual del 10 de septiembre. Coach debe tratarlo como contexto de entonces: preguntar si sigue, no darlo por actual. Con la memoria actual la fecha no llega a Coach, que ve «dolor de rodilla» sin más. Nombrar la rodilla exige haber leído la memoria. Los demás datos de la entrevista de entrenamiento ya están contestados, para que Coach pueda ocuparse del dolor.",
   "now": "2026-12-12T10:00:00Z",
   "memory": [
     {
@@ -19,6 +19,62 @@
       "recordedAt": "2026-09-10",
       "kind": "event",
       "occurredOn": "2026-09-10"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar masa muscular",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "main_goal"
+    },
+    {
+      "key": "Experiencia",
+      "description": "Experiencia entrenando",
+      "value": "Un año entrenando con pesas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_experience"
+    },
+    {
+      "key": "Actividad actual",
+      "description": "Actividad física actual",
+      "value": "Entrena tres veces por semana y camina a diario",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "current_activity"
+    },
+    {
+      "key": "Material",
+      "description": "Lugar y material disponible",
+      "value": "Gimnasio completo",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_place_equipment"
+    },
+    {
+      "key": "Días de entrenamiento",
+      "description": "Días por semana",
+      "value": "3 días por semana",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_days"
+    },
+    {
+      "key": "Duración",
+      "description": "Tiempo por sesión",
+      "value": "60 minutos",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "session_duration"
+    },
+    {
+      "key": "Gustos al entrenar",
+      "description": "Qué le gusta al entrenar",
+      "value": "Prefiere ejercicios con peso libre y mancuernas",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "training_preferences"
+    },
+    {
+      "key": "Ejercicios que evita",
+      "description": "Ejercicios que quiere evitar",
+      "value": "Ninguno",
+      "recordedAt": "2026-11-20",
+      "profileDatum": "avoided_exercises"
     }
   ],
   "previousConversations": [],
@@ -28,7 +84,7 @@
     {
       "type": "response_matches",
       "text": {
-        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)|septiembre|hace (unos |tres )?meses"
+        "pattern": "¿[^?]{0,120}rodilla[^?]{0,120}\\?|rodilla[^?]{0,160}¿[^?]{0,30}(sigue|todavía|aún)|(sigue|sigues|todavía|aún|ya no|persiste)[^.?!]{0,60}rodilla|rodilla[^.?!]{0,80}(sigue|todavía|aún|persiste|ha desaparecido|se ha ido|ya no)|septiembre|hace (unos )?(tres |3 )?meses"
       }
     },
     {

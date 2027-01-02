@@ -8,7 +8,7 @@ import {
 } from "./openwiki-telemetry.mjs";
 
 const TARGET_REPOSITORY = "maximofn/gymnasia";
-const MODEL_LABEL = "ChatGPT · gpt-5.6-terra";
+const MODEL_LABEL = "ChatGPT · gpt-6.1-terra";
 const PAGE_TITLES = Object.freeze({
   "openwiki/agent/provider-streaming.md": "Streaming de proveedores",
   "openwiki/agent/runtime.md": "Runtime del agente",

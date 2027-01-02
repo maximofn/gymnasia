@@ -46,6 +46,11 @@ export function parseSourceManifest(xml) {
     target.push(normalizePermission(name));
   }
 
+  const foregroundServices = [...xml.matchAll(/<service\b[^>]*>/g)]
+    .filter(([tag]) => /android:foregroundServiceType\s*=/.test(tag))
+    .map(([tag]) => tag.match(/android:name\s*=\s*"([^"]+)"/)?.[1])
+    .filter(Boolean);
+
   const attributesFromTag = (tag) => {
     const attributes = {};
     for (const [, name, value] of tag.matchAll(/([\w:.-]+)\s*=\s*"([^"]*)"/g)) {
@@ -61,6 +66,7 @@ export function parseSourceManifest(xml) {
   return {
     declaredPermissions: sortedUnique(declaredPermissions),
     removalDirectives: sortedUnique(removalDirectives),
+    foregroundServices: sortedUnique(foregroundServices),
     applicationAttributes: attributesFromTag(applicationTag),
     activityAttributes: attributesFromTag(activityTag),
   };
@@ -128,6 +134,13 @@ export function evaluateNativeConfig({
     label: "Directivas de retirada del manifest fuente",
     violations,
   });
+  for (const service of manifest.foregroundServices) {
+    violations.push({
+      code: "foreground-service",
+      message: `El manifest fuente declara el servicio en primer plano ${service}, que Gymnasia no usa.`,
+      service,
+    });
+  }
   compareExactSet({
     actual: sortedUnique(notificationSounds),
     expected: sortedUnique(policy.expectedNotificationSounds),

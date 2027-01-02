@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 
-import { renderChatSystemPromptSnapshot } from "../../apps/mobile/scripts/sync-chat-system-prompt.mjs";
+import {
+  readOptionalMemoryReviewPromptSource,
+  renderChatSystemPromptSnapshot,
+} from "../../apps/mobile/scripts/sync-chat-system-prompt.mjs";
 import {
   bundledRuntimePolicyPath,
   bundledPromptPath,
@@ -32,7 +35,10 @@ function main() {
     errors.push(`El system prompt contiene un patrón de exfiltración: ${pattern}.`);
   }
 
-  const expectedSnapshot = renderChatSystemPromptSnapshot(promptSource);
+  const expectedSnapshot = renderChatSystemPromptSnapshot(
+    promptSource,
+    readOptionalMemoryReviewPromptSource(),
+  );
   let actualSnapshot = "";
   try {
     actualSnapshot = readFileSync(bundledPromptPath, "utf8");

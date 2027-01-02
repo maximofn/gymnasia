@@ -3,7 +3,7 @@ import { TextField } from "../components/TextField";
 import { Button as PrimaryButton } from "../components/Button";
 import { Feather } from "@expo/vector-icons";
 import { memo } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
 
 import {
   AI_DISCLOSURE_MESSAGE_KIND,
@@ -32,7 +32,7 @@ type SharedChatPanelProps = {
   expandedThinking: Record<string, boolean>;
   onToggleThinking: (messageId: string) => void;
   pendingStatusMessage?: string | null;
-  scrollRef?: import("react").RefObject<ScrollView | null>;
+  scrollRef?: import("react").RefObject<ScrollViewInstance | null>;
   disclosureSurface?: AiConversationSurface;
   onReportMessage: (message: ChatMessage, messages: ChatMessage[]) => void;
 };

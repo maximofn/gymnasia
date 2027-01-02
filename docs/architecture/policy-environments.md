@@ -36,8 +36,10 @@ una sola unidad:
 El «sello» es `policy.bundle.signature.json`: una firma Ed25519 sobre los bytes exactos
 de `policy.bundle.json`. Ambos se publican como assets de una GitHub Release inmutable.
 La firma incluye el certificado público del firmante, firmado a su vez por la raíz.
-Las claves privadas no están en GitHub, Actions, EAS ni el bundle de la app: viven en dos
-elementos de Bitwarden. El repositorio contiene solo:
+Las dos claves privadas viven en Bitwarden. La del firmante cotidiano está además como
+secreto `POLICY_SIGNER_PRIVATE_KEY` del environment `Policy Signing` de GitHub, limitado a
+`main`: `sign-policy.yml` puede usarla, pero nadie puede leerla de vuelta. La raíz nunca sale
+de Bitwarden. Ninguna está en EAS ni en el bundle de la app. El repositorio contiene solo:
 
 - `policy/signing/trusted-roots.json`: claves raíz públicas;
 - `policy/signing/signer-certificate.json`: certificado público del firmante;
@@ -101,7 +103,49 @@ El workflow exige que el commit sea exactamente el `main` actual y que no exista
 deployment previo. En cuanto se publica el primero, `bootstrap_main` queda inutilizado para
 siempre y todas las promociones posteriores vuelven a exigir una PR abierta.
 
+## Firmar desde GitHub
+
+Es la vía habitual y no necesita Bitwarden. `sign-policy.yml` solo corre desde `main`,
+ejecuta únicamente código de `main` y lee la PR como datos, sin enlaces simbólicos ni
+dependencias. Exige que la PR esté abierta, sea del propio repositorio y tenga la
+autorización del propietario. El mantenedor aprueba antes, en el chat, todo cambio en lo que
+Coach puede o no puede hacer; el agente se encarga del resto:
+
+```bash
+# 1. Firmar el paquete de la PR, descargarlo y subirlo a su rama
+gh workflow run sign-policy.yml --ref main -f operation=sign-bundle \
+  -f reason_code=routine-release -f pr_number=<número>
+gh run download <run> --name signed-policy-bundle --dir policy/signing
+npm run policy:bundle:check
+
+# 2. Con los checks en verde, activar en Staging y, cuando termine, en Production
+gh workflow run sign-policy.yml --ref main -f operation=staging \
+  -f reason_code=routine-release -f pr_number=<número>
+gh workflow run sign-policy.yml --ref main -f operation=production \
+  -f reason_code=routine-release -f pr_number=<número>
+```
+
+Cada activación lanza `promote-policy.yml`, que repite todas sus verificaciones y espera la
+aprobación de su environment. El rollback usa `-f operation=rollback -f candidate=<bundle>`.
+
+La clave se carga una sola vez, desde la terminal del mantenedor, con Bitwarden desbloqueado
+y sin mostrarla:
+
+```bash
+bw get item "$BITWARDEN_POLICY_SIGNER_ITEM_ID" \
+  | jq -j '.fields[] | select(.name == "ed25519_pkcs8_base64") | .value' \
+  | gh secret set POLICY_SIGNER_PRIVATE_KEY --repo maximofn/gymnasia --env "Policy Signing"
+```
+
+**Riesgo aceptado** el 31 de diciembre de 2026: quien controle la cuenta de GitHub del
+mantenedor o una sesión del agente puede firmar sin la contraseña de Bitwarden. Ante una
+sospecha, borrar el secreto (`gh secret delete`), certificar otro firmante con la raíz y
+publicar un rollback si hace falta. Borrar el secreto no revoca el certificado anterior, que
+la app acepta hasta que caduca.
+
 ## Flujo normal
+
+Los comandos de esta sección son la vía manual con Bitwarden, que se conserva como respaldo.
 
 1. Abrir una PR contra `main` y esperar `prompt-policy` y la autorización del propietario
    sobre su SHA exacto.
@@ -130,13 +174,17 @@ siempre y todas las promociones posteriores vuelven a exigir una PR abierta.
 6. Production exige el deployment exitoso de Staging, repite la puerta sanitaria,
    comprueba que la secuencia supera todas las anteriores y espera la aprobación del
    environment correspondiente. El check `gymnasia/policy-promotion` se publica sobre el
-   commit exacto y la PR se fusiona manualmente.
+   commit exacto y la PR se fusiona manualmente. Si la PR recibe después otro commit, por
+   ejemplo al incorporar `main`, el check sigue en verde solo cuando `prompts/` y `policy/`
+   son idénticos a los del commit activo en Production; cualquier diferencia exige firmar y
+   activar de nuevo.
 
 Toda operación exige uno de estos motivos cerrados: `routine-release`,
 `critical-policy-fix`, `incident-response` o `rollback-drill`. No se admite texto libre
 en el workflow ni en la CLI. `critical: true` en la configuración del bundle selecciona el environment separado
 `Production Critical`; no elimina Staging, la firma, la revisión del propietario ni las
-evidencias. Los workflows nunca reciben claves privadas ni secretos de proveedores.
+evidencias. Ningún workflow recibe la clave raíz ni secretos de proveedores, y solo
+`sign-policy.yml` recibe la del firmante.
 
 En el dispositivo, una política normal verificada queda pendiente y se activa en el
 primer envío de una conversación nueva. Una política crítica se activa al comenzar el
@@ -260,7 +308,33 @@ En ejecución, la app selecciona en este orden:
 1. bundle remoto con activación y firmas válidas y secuencia admisible;
 2. copia firmada actual del mismo entorno y canal;
 3. segunda copia firmada anterior si la actual se ha corrompido;
-4. snapshot firmado integrado en el APK.
+4. snapshot firmado integrado en el APK o en la web.
+
+La copia guardada no gana por antigüedad: si el snapshot integrado tiene una secuencia
+mayor, queda pendiente como cualquier otra actualización. Se activa en la siguiente
+conversación nueva, o en el siguiente envío si es crítico o un rollback, y la copia
+reemplazada pasa a ser la anterior. Una pendiente más antigua que el snapshot se descarta,
+salvo que sea urgente: esa se aplica en el siguiente envío y el snapshot espera detrás. Un
+rollback firmado después del snapshot tiene una secuencia mayor y sigue ganando.
+
+### De dónde descarga la web
+
+GitHub Releases no envía cabeceras CORS, así que un navegador no puede leer sus ficheros.
+La web descarga los mismos bytes de `policy/signing/` en `raw.githubusercontent.com`,
+siempre en el `sourceCommit` exacto del deployment y nunca en una rama. El workflow de
+promoción publica la Release copiando esos dos ficheros. El digest, las firmas y la
+protección anti-rollback se comprueban igual que en el móvil, que sigue usando la Release.
+
+Ajustes → Trazas distingue dos fallos: no poder consultar la versión vigente (posible falta
+de conexión) y encontrarla pero no poder descargarla. La diferencia solo viaja en el estado
+mostrado; la caché conserva su formato para que una versión anterior de la app la lea.
+
+### QA en la web
+
+Antes de dar por buena una prueba de Coach en el navegador, abre Ajustes → Trazas y
+comprueba que la versión activa es la vigente en Production. Si aparece pendiente, empieza
+una conversación nueva. `npm run test:policy-freshness:e2e` cubre estos casos con tres
+políticas firmadas reales; necesita red para descargarlas, pero ninguna clave.
 
 Los bundles activo, anterior y pendiente, la mayor secuencia observada y la última
 comprobación viven juntos en

@@ -322,7 +322,7 @@ describe("memoria dañada", () => {
 
   it("una versión posterior se conserva y no ofrece recuperación parcial", async () => {
     const { repository, setRaw, raw } = broken();
-    const future = JSON.stringify({ schemaVersion: 4, fields: [field("nombre")] });
+    const future = JSON.stringify({ schemaVersion: 6, fields: [field("nombre")] });
     setRaw(future);
     const { damage } = await repository.inspect();
     expect(damage).toMatchObject({ kind: "future", fields: [] });

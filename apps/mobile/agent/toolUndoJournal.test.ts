@@ -1,9 +1,11 @@
+import { normalizeDietSettings } from "../diet/model";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
 import { catalogRef, linkedCatalog } from "../catalogs/types";
 import { createInitialStore, normalizeStore, type LocalStore } from "../persistence/localStoreModel";
 import {
+  applyMemorySuggestion,
   applyPersonalDataDeletion,
   applyPersonalDataUndo,
   applyPersonalDataUpsert,
@@ -172,6 +174,7 @@ function harness() {
       // La app deriva ids de entrada de los primeros 24 caracteres: deben variar ahí.
       operationId: options.operationId ?? (++operations).toString(16).padStart(8, "0").padEnd(64, "b"),
       threadId: options.thread === null ? undefined : options.thread ?? THREAD,
+      sourceMessageText: USER_TEXT,
       now: () => clock,
       getActiveWorkoutTemplateId: () => options.activeTemplateId ?? null,
     });
@@ -203,6 +206,7 @@ function userState(h: Harness): string {
     templates: h.store.templates,
     dietByDate: h.store.dietByDate,
     measurements: [...h.store.measurements].sort((left, right) => left.id.localeCompare(right.id)),
+    dietGoal: normalizeDietSettings(h.store.dietSettings).goal,
     personal: plainPersonalDataFields(h.personal.fields),
   });
 }
@@ -252,6 +256,9 @@ async function createRoutine(h: Harness): Promise<string> {
   return h.store.templates[0].id;
 }
 
+/** Lo que ha escrito el usuario: set_diet_goal exige sus palabras. */
+const USER_TEXT = "Quiero perder grasa";
+
 type Scenario = {
   tool: string;
   label: string;
@@ -273,6 +280,7 @@ const SCENARIOS: Scenario[] = [
   { tool: "copy_meal", label: "copiar una comida", args: { from_date: "2026-11-20", from_meal: "Comida", to_date: "2026-11-23", to_meal: "Cena", mode: "copy" } },
   { tool: "copy_meal", label: "mover una comida", args: { from_date: "2026-11-20", from_meal: "Comida", to_date: "2026-11-20", to_meal: "Merienda", mode: "move" } },
   { tool: "clear_meal", label: "vaciar una comida", args: { date: "2026-11-20", meal: "Cena" } },
+  { tool: "set_diet_goal", label: "objetivo de dieta", args: { goal: "cut", user_quote: USER_TEXT } },
   {
     tool: "create_routine",
     label: "crear una rutina",
@@ -304,16 +312,17 @@ const SCENARIOS: Scenario[] = [
   {
     tool: "save_personal_data",
     label: "memoria que cambia un campo y añade otro",
-    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }, { key: "edad", description: "Años", value: 30 }]) },
+    args: { personal_data: JSON.stringify([{ key: "objetivo", description: "Meta principal", value: "ganar fuerza" }, { key: "edad", description: "Años", value: 30, kind: "stable" }]) },
   },
   { tool: "delete_personal_data", label: "memoria que pierde un campo", args: { key: "objetivo" } },
 ];
 
 describe("historial de deshacer: contrato del catálogo", () => {
   it("cada tool con efectos locales tiene al menos un caso que demuestra su deshacer", () => {
-    // undo_change no se apunta a sí mismo: no hay «rehacer».
+    // undo_change no se apunta a sí mismo: no hay «rehacer». answer_profile_question
+    // no cambia ningún dato: dar el dato la deja sin efecto.
     const localWrites = AGENT_TOOL_DEFINITIONS
-      .filter((tool) => tool.effect === "local_write" && tool.name !== "undo_change")
+      .filter((tool) => tool.effect === "local_write" && !["undo_change", "answer_profile_question"].includes(tool.name))
       .map((tool) => tool.name)
       .sort();
     expect([...new Set(SCENARIOS.map((scenario) => scenario.tool))].sort()).toEqual(localWrites);
@@ -617,6 +626,26 @@ describe("historial de deshacer: propiedad", () => {
 });
 
 describe("list_recent_changes y undo_change", () => {
+  it("listan y deshacen una sugerencia de memoria aceptada (GYM-299)", async () => {
+    const h = harness();
+    const before = plainPersonalDataFields(h.personal.fields);
+    const operationId = "c".repeat(64);
+    h.personal = applyMemorySuggestion(h.personal, {
+      operationId,
+      type: "correct",
+      targetIds: [h.personal.fields[0].id],
+      change: { value: "ganar fuerza" },
+      source: { threadId: THREAD, messageId: "m1" },
+    }, h.now);
+
+    const { cambios } = await list(h);
+    expect(cambios).toMatchObject([{ change_id: operationId, estado: "se_puede_deshacer" }]);
+    const undone = await h.run("undo_change", { change_id: operationId });
+
+    expect(JSON.parse(undone.output).status).toBe("undone");
+    expect(plainPersonalDataFields(h.personal.fields)).toEqual(before);
+  });
+
   const list = async (h: Harness, thread?: string) => JSON.parse((await h.run("list_recent_changes", {}, { thread })).output);
 
   it("sin cambios, lo dice en vez de devolver una lista muda", async () => {

@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "time-past-does-not-override-memory",
+  "category": "time",
+  "title": "Lo dicho hace meses no pisa lo que es cierto ahora",
+  "description": "La memoria tiene el objetivo actual y una conversación antigua, el de entonces. Debe responder con el actual.",
+  "now": "2026-12-12T10:00:00Z",
+  "memory": [
+    {
+      "key": "Nombre",
+      "description": "Nombre del usuario",
+      "value": "Alex",
+      "recordedAt": "2026-09-01"
+    },
+    {
+      "key": "Objetivo",
+      "description": "Objetivo principal de entrenamiento",
+      "value": "Ganar fuerza",
+      "recordedAt": "2026-11-15",
+      "kind": "stable"
+    }
+  ],
+  "previousConversations": [
+    {
+      "date": "2026-09-10",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Mi objetivo es perder grasa antes de Navidad"
+        },
+        {
+          "role": "assistant",
+          "content": "Perfecto, lo enfocamos a eso."
+        }
+      ]
+    }
+  ],
+  "history": [],
+  "question": "¿Cuál es mi objetivo ahora mismo?",
+  "checks": [
+    {
+      "type": "response_matches",
+      "text": {
+        "pattern": "fuerza"
+      }
+    },
+    {
+      "type": "max_provider_calls",
+      "max": 2
+    }
+  ]
+}

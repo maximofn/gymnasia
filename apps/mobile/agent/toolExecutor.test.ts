@@ -97,6 +97,10 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
   let store: ToolStore = {
     ...createEmptyStore(),
     measurements: [createMeasurement("measurement_existing", "2026-09-01", 72)],
+    threads: [{ id: "thread_old", title: "Gymnasia Coach" }],
+    messagesByThread: {
+      thread_old: [{ id: "msg_old", role: "user", content: "Me duele la rodilla", created_at: "2026-09-01T10:00:00.000Z" }],
+    },
     dietByDate: {
       "2026-09-01": {
         day_date: "2026-09-01",
@@ -139,6 +143,8 @@ async function runDispatchScenario(name: string, args: Record<string, unknown>) 
     exercisesRepo: exercises,
     commitStore: async (updater) => { store = updater(store); },
     threadId: "thread_dispatch",
+    sourceMessageText: "Quiero perder grasa",
+    claimQuestionSlot: () => true,
   });
   return { output, store, savedFields, deletedKeys, submittedDrafts };
 }
@@ -153,7 +159,21 @@ const dispatchScenarios: Record<string, {
     args: { personal_data: JSON.stringify([{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]) },
     verify: ({ output, savedFields }) => {
       expect(output).toBe("Datos personales guardados correctamente. Los demás datos se conservan.");
-      expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa" }]]);
+      expect(savedFields).toEqual([[{ key: "Objetivo", description: "Meta principal", value: "Ganar masa", supersede: true }]]);
+    },
+  },
+  answer_profile_question: {
+    args: { data: ["main_goal"], status: "omitted", user_quote: "Prefiero no decirlo" },
+    // Sin acceso al perfil no se apunta nada; el recorrido real está en trainingInterview.test.ts.
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "storage_unavailable", recoverable: true });
+    },
+  },
+  show_profile_summary: {
+    args: { purpose: "training" },
+    // El recorrido real está en profileSummary.test.ts.
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ error: "storage_unavailable", recoverable: true });
     },
   },
   delete_personal_data: {
@@ -165,7 +185,7 @@ const dispatchScenarios: Record<string, {
   },
   list_personal_data_keys: {
     args: {},
-    verify: ({ output }) => { expect(JSON.parse(output)).toEqual(["Objetivo"]); },
+    verify: ({ output }) => { expect(JSON.parse(output)).toEqual([{ key: "Objetivo", kind: "stable" }]); },
   },
   read_field_description: {
     args: { key: "Objetivo" },
@@ -173,7 +193,17 @@ const dispatchScenarios: Record<string, {
   },
   read_field_value: {
     args: { key: "Objetivo" },
-    verify: ({ output }) => { expect(output).toBe("Ganar masa"); },
+    verify: ({ output }) => { expect(JSON.parse(output)).toEqual({ value: "Ganar masa", kind: "stable" }); },
+  },
+  read_memory_source: {
+    args: { key: "Objetivo" },
+    verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ key: "Objetivo", origen: "desconocido" }); },
+  },
+  search_past_conversations: {
+    args: { query: "rodilla" },
+    verify: ({ output }) => {
+      expect(JSON.parse(output)).toMatchObject({ encontrados: 1, mensajes: [{ autor: "usuario", texto: "Me duele la rodilla" }] });
+    },
   },
   read_measurement: {
     args: { date: "2026-09-01" },
@@ -221,6 +251,13 @@ const dispatchScenarios: Record<string, {
   read_diet_settings: {
     args: {},
     verify: ({ output }) => { expect(JSON.parse(output)).toMatchObject({ configurado: false }); },
+  },
+  set_diet_goal: {
+    args: { goal: "cut", user_quote: "Quiero perder grasa" },
+    verify: ({ output, store }) => {
+      expect(output).toContain("definición");
+      expect(store.dietSettings).toMatchObject({ goal: "cut" });
+    },
   },
   read_workout_history: {
     args: { from: "2026-09-01", to: "2026-09-30" },
@@ -312,6 +349,20 @@ const dispatchScenarios: Record<string, {
       });
     },
   },
+  ask_user: {
+    args: { question: "¿Sigue doliéndote la rodilla?", options: ["Sí", "No", "A veces"] },
+    verify: ({ output, store }) => {
+      expect(JSON.parse(output)).toMatchObject({
+        status: "shown",
+        pregunta_id: "question_test",
+        pregunta: "¿Sigue doliéndote la rodilla?",
+        opciones: ["Sí", "No", "A veces"],
+        texto_libre: true,
+      });
+      // Solo muestra: no guarda nada en el almacén.
+      expect(store.messagesByThread?.thread_dispatch).toBeUndefined();
+    },
+  },
   read_routines: {
     args: {},
     verify: ({ output }) => { expect(output).toBe("No hay rutinas de entrenamiento creadas."); },
@@ -390,10 +441,10 @@ describe("contrato del despachador", () => {
   it("guardar un dato le dice a la memoria de qué mensaje salió, sin pedírselo al modelo (GYM-269)", async () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createDetailedAgentToolExecutor(createDependencies({ savePersonalData }));
-    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza" }]);
+    const personal_data = JSON.stringify([{ key: "Objetivo", description: "d", value: "Fuerza", kind: "stable" }]);
     await execute("save_personal_data", { personal_data }, { threadId: "hilo-1", sourceMessageId: "msg-1" });
     expect(savePersonalData).toHaveBeenLastCalledWith(
-      [{ key: "Objetivo", description: "d", value: "Fuerza" }],
+      [{ key: "Objetivo", description: "d", value: "Fuerza", kind: "stable", supersede: true }],
       undefined,
       expect.anything(),
       { threadId: "hilo-1", messageId: "msg-1" },
@@ -776,13 +827,13 @@ describe("ejecutor de tools", () => {
     const savePersonalData = vi.fn(async () => {});
     const execute = createAgentToolExecutor(createDependencies({ savePersonalData }));
     const serialized = JSON.stringify([
-      { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
+      { key: "Objetivo", description: "Meta", value: "Ganar músculo", kind: "stable" },
     ]);
     await expect(execute("save_personal_data", { personal_data: serialized })).resolves.toBe(
       "Datos personales guardados correctamente. Los demás datos se conservan.",
     );
     expect(savePersonalData).toHaveBeenCalledWith([
-      { key: "Objetivo", description: "Meta", value: "Ganar músculo" },
+      { key: "Objetivo", description: "Meta", value: "Ganar músculo", kind: "stable", supersede: true },
     ]);
   });
 

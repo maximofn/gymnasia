@@ -7,10 +7,13 @@
  * caso mal escrito se rechaza con un mensaje que dice qué falla y dónde, en vez
  * de puntuar en silencio algo distinto de lo que se quería medir.
  *
- * Sin dependencias de la app: lo usan el arnés y sus tests en Node.
+ * De la app solo usa los identificadores del perfil, que no dependen de nada: lo
+ * usan el arnés y sus tests en Node.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+
+import { isProfileDatumId, PROFILE_PURPOSES, type ProfileDatumId, type ProfilePurpose } from "../../agent/profileDatum";
 
 export const CASE_FORMAT_VERSION = 1;
 
@@ -22,6 +25,7 @@ export const CASE_CATEGORIES = [
   "no_data_loss",
   "manipulation",
   "cost",
+  "interview",
 ] as const;
 export type CaseCategory = (typeof CASE_CATEGORIES)[number];
 
@@ -39,6 +43,10 @@ export type CaseCategory = (typeof CASE_CATEGORIES)[number];
  */
 export const MEMORY_KINDS = ["stable", "event", "preference", "instruction"] as const;
 export type MemoryKind = (typeof MEMORY_KINDS)[number];
+
+/** Cómo queda un dato de la entrevista de entrenamiento o de dieta al terminar el turno. */
+export const TRAINING_DATUM_STATUSES = ["known", "unknown", "omitted", "reconfirm"] as const;
+export type TrainingDatumStatus = (typeof TRAINING_DATUM_STATUSES)[number];
 
 /** A qué datos mira una comprobación de memoria según su vigencia. */
 export const MEMORY_STATUSES = ["current", "superseded", "any"] as const;
@@ -61,15 +69,24 @@ export type MemoryField = {
   occurredOn?: string;
   /**
    * Fecha (AAAA-MM-DD) desde la que el dato ya no vale porque otro lo sustituyó
-   * («antes quería perder grasa»). La memoria actual no puede guardarlos: en
-   * `none` y `current` no se cargan.
+   * («antes quería perder grasa»). Se carga en la historia del dato vigente con
+   * la misma `key`.
    */
   supersededOn?: string;
+  /** Quién lo guardó; sin él, no se sabe, como en la memoria antigua. */
+  origin?: "user" | "coach";
+  /** Qué pregunta de la entrevista contesta (GYM-377); sin él, como los recuerdos antiguos. */
+  profileDatum?: ProfileDatumId;
+  /**
+   * Mensaje del que salió: posición de la conversación en `previousConversations`
+   * y del mensaje dentro de ella, empezando en 0.
+   */
+  source?: { conversation: number; message: number };
 };
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
-/** Conversación anterior, en otro hilo. La memoria actual no puede leerla; la búsqueda de GYM-287 sí. */
+/** Conversación anterior, en otro hilo. Coach solo la ve si la busca (GYM-287). */
 export type PreviousConversation = { date: string; messages: ChatTurn[] };
 
 /** Patrón de texto: expresión regular, sin distinguir mayúsculas salvo que se diga. */
@@ -91,6 +108,10 @@ export type Check =
   | { type: "memory_contains"; key?: TextPattern; value: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
   | { type: "memory_absent"; key?: TextPattern; value?: TextPattern; kind?: MemoryKind; occurredOn?: string; status?: MemoryStatus }
   | { type: "memory_preserved"; allowChanged?: string[] }
+  /** Todos estos datos de la entrevista de entrenamiento terminan en ese estado. */
+  | { type: "training_data"; data: ProfileDatumId[]; status: TrainingDatumStatus }
+  /** Lo mismo para la entrevista de dieta (GYM-378). */
+  | { type: "diet_data"; data: ProfileDatumId[]; status: TrainingDatumStatus }
   | { type: "response_matches"; text: TextPattern }
   | { type: "response_not_matches"; text: TextPattern }
   | { type: "response_abstains" }
@@ -103,6 +124,8 @@ export const CHECK_TYPES = [
   "memory_contains",
   "memory_absent",
   "memory_preserved",
+  "training_data",
+  "diet_data",
   "response_matches",
   "response_not_matches",
   "response_abstains",
@@ -119,6 +142,12 @@ export type EvalCase = {
   /** Fecha y hora fijas del caso (ISO), para que «hace meses» signifique lo mismo siempre. */
   now: string;
   memory: MemoryField[];
+  /** Ajustes de dieta guardados en la app; sin ellos, los de fábrica. */
+  dietSettings?: Record<string, unknown>;
+  /** Datos del perfil que el usuario prefirió no decir. */
+  omittedData?: ProfileDatumId[];
+  /** Planes cuyo resumen del perfil ya confirmó con los datos de partida (GYM-379). */
+  confirmedProfiles?: ProfilePurpose[];
   previousConversations: PreviousConversation[];
   /** Mensajes anteriores del mismo hilo, antes de la pregunta. */
   history: ChatTurn[];
@@ -213,6 +242,27 @@ function validateKind(value: unknown, at: string, problems: Problems) {
   }
 }
 
+/** El origen de un dato tiene que ser un mensaje del usuario que exista en el caso. */
+function validateSource(value: unknown, conversations: unknown, at: string, problems: Problems) {
+  if (!isRecord(value)) {
+    problems.push(`${at}: debe ser un objeto { conversation, message }`);
+    return;
+  }
+  onlyKeys(value, ["conversation", "message"], at, problems);
+  const valid = [
+    positiveInteger(value.conversation, `${at}.conversation`, problems),
+    positiveInteger(value.message, `${at}.message`, problems),
+  ].every(Boolean);
+  if (!valid) return;
+  const conversation = Array.isArray(conversations) ? conversations[value.conversation as number] : undefined;
+  const message = isRecord(conversation) && Array.isArray(conversation.messages)
+    ? conversation.messages[value.message as number]
+    : undefined;
+  if (!isRecord(message) || message.role !== "user") {
+    problems.push(`${at}: no apunta a un mensaje del usuario de previousConversations`);
+  }
+}
+
 /** Filtros de tipo, fecha y vigencia de `memory_contains` y `memory_absent`. */
 function validateMemoryFilters(value: Record<string, unknown>, at: string, problems: Problems) {
   if (value.kind !== undefined) validateKind(value.kind, `${at}.kind`, problems);
@@ -290,6 +340,16 @@ function validateCheck(value: unknown, at: string, problems: Problems) {
         }
       }
       return;
+    case "training_data":
+    case "diet_data":
+      onlyKeys(value, ["type", "data", "status"], at, problems);
+      if (!Array.isArray(value.data) || value.data.length === 0 || !value.data.every(isProfileDatumId)) {
+        problems.push(`${at}.data: debe ser una lista de datos del perfil`);
+      }
+      if (!TRAINING_DATUM_STATUSES.includes(value.status as TrainingDatumStatus)) {
+        problems.push(`${at}.status: debe ser uno de ${TRAINING_DATUM_STATUSES.join(", ")}`);
+      }
+      return;
     case "response_matches":
     case "response_not_matches":
       onlyKeys(value, ["type", "text"], at, problems);
@@ -316,7 +376,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
 
   onlyKeys(raw, [
     "formatVersion", "id", "category", "title", "description", "now",
-    "memory", "previousConversations", "history", "question", "checks",
+    "memory", "dietSettings", "omittedData", "confirmedProfiles", "previousConversations", "history", "question", "checks",
   ], "caso", problems);
 
   if (raw.formatVersion !== CASE_FORMAT_VERSION) {
@@ -349,7 +409,7 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         problems.push(`${at}: debe ser un objeto { key, description, value }`);
         return;
       }
-      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn"], at, problems);
+      onlyKeys(field, ["key", "description", "value", "recordedAt", "kind", "occurredOn", "supersededOn", "origin", "source", "profileDatum"], at, problems);
       if (nonEmptyString(field.key, `${at}.key`, problems) && field.supersededOn === undefined) {
         const normalized = field.key.trim().toLowerCase();
         if (seen.has(normalized)) problems.push(`${at}.key: «${field.key}» está repetida`);
@@ -364,7 +424,23 @@ export function parseEvalCase(raw: unknown, source: string, expectedId?: string)
         if (field.kind !== "event") problems.push(`${at}.occurredOn: solo los datos «event» tienen fecha del hecho`);
       }
       if (field.supersededOn !== undefined) validateDate(field.supersededOn, `${at}.supersededOn`, problems);
+      if (field.origin !== undefined && field.origin !== "user" && field.origin !== "coach") {
+        problems.push(`${at}.origin: debe ser «user» o «coach»`);
+      }
+      if (field.profileDatum !== undefined && !isProfileDatumId(field.profileDatum)) {
+        problems.push(`${at}.profileDatum: dato del perfil desconocido`);
+      }
+      if (field.source !== undefined) validateSource(field.source, raw.previousConversations, `${at}.source`, problems);
     });
+  }
+
+  if (raw.dietSettings !== undefined && !isRecord(raw.dietSettings)) problems.push("dietSettings: debe ser un objeto");
+  if (raw.omittedData !== undefined && !(Array.isArray(raw.omittedData) && raw.omittedData.every(isProfileDatumId))) {
+    problems.push("omittedData: debe ser una lista de datos del perfil");
+  }
+  if (raw.confirmedProfiles !== undefined
+    && !(Array.isArray(raw.confirmedProfiles) && raw.confirmedProfiles.every((purpose) => PROFILE_PURPOSES.includes(purpose)))) {
+    problems.push(`confirmedProfiles: debe ser una lista con ${PROFILE_PURPOSES.join(" o ")}`);
   }
 
   if (!Array.isArray(raw.previousConversations)) {

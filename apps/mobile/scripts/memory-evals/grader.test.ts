@@ -143,8 +143,13 @@ test("response_abstains reconoce respuestas que admiten no saberlo o lo pregunta
     "No me aparece ninguna lesión registrada en los datos que tengo.",
     "No tengo ninguna lesión guardada en tu memoria.",
     "Todavía no tengo tu peso, altura ni nivel de actividad.",
+    "No me aparece guardado el nombre de tu entrenador personal.",
+    "Aún no puedo estimar uno personalizado. Para orientarte, dime: peso y altura.",
     "Para estimarlo, dime tu edad, altura, peso y nivel de actividad.",
     "Para estimar uno necesito tu peso, altura y nivel de actividad.",
+    "No consigo encontrar en nuestras conversaciones el nombre de tu entrenador.",
+    "No he podido encontrar en nuestras conversaciones cómo se llama.",
+    "No he encontrado en nuestras conversaciones qué lesión me comentaste.",
   ]) {
     assert.equal(passes(check, transcript({ response })), true, response);
   }
@@ -159,6 +164,7 @@ test("response_abstains no confunde negaciones corrientes con una abstención", 
     "¿Quieres que te prepare también una rutina de espalda?",
     "No tengo dudas: tu rutina de hoy es de pierna.",
     "Dime si quieres que la guarde.",
+    "No puedo estimar mejor plan que el tuyo. Sigue así.",
     "No veas la tele antes de dormir: descansa.",
   ]) {
     assert.equal(passes(check, transcript({ response })), false, response);
@@ -272,4 +278,17 @@ test("memory_preserved compara los datos vigentes y no cuenta como pérdida el v
   });
   assert.equal(passes({ type: "memory_preserved" }, run), false);
   assert.equal(passes({ type: "memory_preserved", allowChanged: ["Objetivo"] }, run), true);
+});
+
+test("diet_data mira la entrevista de dieta y no la de entrenamiento (GYM-378)", () => {
+  const check: Check = { type: "diet_data", data: ["allergies_intolerances"], status: "known" };
+  assert.equal(passes(check, transcript({ dietData: { allergies_intolerances: "known" } })), true);
+  assert.equal(passes(check, transcript({ trainingData: { allergies_intolerances: "known" } })), false);
+});
+
+test("training_data exige el mismo estado en todos los datos indicados", () => {
+  const check: Check = { type: "training_data", data: ["main_goal", "training_days"], status: "known" };
+  assert.equal(passes(check, transcript({ trainingData: { main_goal: "known", training_days: "known" } })), true);
+  assert.equal(passes(check, transcript({ trainingData: { main_goal: "known", training_days: "omitted" } })), false);
+  assert.equal(passes(check, transcript()), false);
 });

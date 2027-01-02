@@ -88,37 +88,37 @@ Run from repo root unless noted.
 - `npm --workspace apps/mobile exec tsc --noEmit`: mobile type-check.
 
 ## Mobile Runbook (Expo Go)
-- Goal: run `apps/mobile` reliably on a physical device with Expo Go (SDK 54).
+- Goal: run `apps/mobile` reliably on a physical device with Expo Go (SDK 58).
 - Clean start from repo root:
   1. `npm install`
   2. `npm --workspace apps/mobile run start -- --tunnel --clear`
-  3. Wait for both:
-     - `Tunnel connected.`
-     - `Tunnel ready.`
-  4. Confirm URL format is `exp://...exp.direct` (not `exp://192.168.x.x:8081`).
+  3. Desde el SDK 58 `--tunnel` usa el túnel propio de Expo y exige sesión iniciada
+     (`npx expo login`). `--tunnel ngrok` conserva el antiguo, que es el que imprime
+     `Tunnel connected.` y `Tunnel ready.`.
+  4. Confirm the URL is a public host (not `exp://192.168.x.x:8081`; with ngrok, `exp.direct`).
   5. Scan that QR in Expo Go.
 - Important command detail:
   - Use `npm --workspace apps/mobile run start -- --tunnel --clear` (with the second `--`).
   - `npm run dev:mobile -- --tunnel --clear` may not always forward flags correctly in this workspace setup.
 - If Expo Go shows `Failed to download remote update`:
-  1. Ensure tunnel is actually enabled (`Tunnel ready` + `exp.direct` URL).
+  1. Ensure tunnel is actually enabled (the URL has a public host, not `192.168.x.x`).
   2. Reset Expo Go app data/cache on Android (or reinstall Expo Go).
   3. Restart Metro with `--tunnel --clear`.
   4. Re-scan QR while Metro is still running.
 - If Expo Go shows SDK incompatibility:
-  - Ensure project is on SDK 54 dependency set (Expo Go installed version targets SDK 54).
+  - Ensure project is on SDK 58 dependency set (Expo Go installed version targets SDK 58).
 - If Expo Go shows HTTP 500 from dev server:
   - Verify Babel preset exists and is compatible:
     `npm --workspace apps/mobile exec expo install babel-preset-expo`
   - Smoke-check bundle generation:
     `cd apps/mobile && npx expo export --platform android --dev`
 - Useful checks:
-  - `cd apps/mobile && npx expo config --type public` (verify `sdkVersion: 54.0.0`)
+  - `cd apps/mobile && npx expo config --type public` (verify `sdkVersion: 58.0.0`)
   - `npm --workspace apps/mobile exec tsc --noEmit`
 
 ## Browser Runbook (Web Preview)
 - Goal: run `apps/mobile` in browser for UI validation.
-- Required dependencies (SDK 54):
+- Required dependencies (SDK 58):
   - `react-dom`
   - `react-native-web`
   - `@expo/metro-runtime`
@@ -170,7 +170,8 @@ Run from repo root unless noted.
   `arquitectura-agente/README.md`.
 - `.github/workflows/board-reconcile.yml` compara Linear cada seis horas. Estados
   y títulos generan una PR revisable; altas y bajas abren la issue deduplicada de
-  alerta y no aplican cambios parciales. La PR nunca se fusiona sola.
+  alerta y no aplican cambios parciales. La PR nunca se fusiona sola: la fusionas tú
+  (ver «PR que solo actualizan el tablero» en «Commit & Pull Request Guidelines»).
 - Un cambio publicable que llega a `main` ejecuta
   `.github/workflows/board-deploy.yml`: repite los tests, despliega con el entorno
   `Board Production` y exige que el SHA-256 publicado coincida con el local.
@@ -262,6 +263,14 @@ instalación limpia sin caché, permisos, notificaciones, segundo plano o
 almacenamiento seguro nativo. Indica qué parte verificaste en web y qué parte
 requiere una prueba nativa.
 
+**Hay dos móviles Android conectados por USB a wallabot**: un OnePlus 5
+(Android 10, `arm64-v8a`) con Gymnasia Staging y las claves de los tres
+proveedores ya puestas, y un OnePlus One (Android 6.0.1, `armeabi-v7a`, sin
+Gymnasia instalada). Haz tú ahí las pruebas nativas antes de pedírselas al
+mantenedor, pasando siempre `-s <serial>` a `adb`. Lee primero
+`docs/memory/android-test-phone.md`: cómo conectar, qué no se puede tocar y qué
+cubre cada dispositivo.
+
 El mantenedor no usa la versión web como registro personal: los datos locales
 de esa sesión son desechables para QA. Puedes crear, modificar y borrar
 registros recuperables de prueba en la web, confirmar propuestas de Coach y
@@ -282,6 +291,10 @@ The agent has a deterministic Vitest suite isolated from Expo and provider APIs:
   interceptado; comprueba «Sin clave», la migración del consentimiento heredado y que
   el clasificador solo recibe la consulta con el interruptor activo;
   `HEALTH_SAFETY_E2E_SKIP_EXPORT=1` reutiliza `dist/`)
+- instrucciones de Coach en la web E2E: `npm run test:policy-freshness:e2e` (copia
+  antigua guardada, descarga bloqueada y descarga correcta con políticas firmadas
+  reales; necesita red, pero ninguna clave; `POLICY_FRESHNESS_E2E_SKIP_EXPORT=1`
+  reutiliza `dist/` de una ejecución anterior de esta misma prueba)
 - migración de series avanzadas E2E: `npm run test:train:series:e2e` (siembra un
   almacén con tempo, drop-set y un tipo de serie inexistente; comprueba que la app
   arranca sin pantalla de recuperación y que nada se pierde al recargar;
@@ -289,6 +302,9 @@ The agent has a deterministic Vitest suite isolated from Expo and provider APIs:
 - memoria del coach dañada E2E: `npm run test:memory-recovery:e2e` (daña la memoria y
   comprueba el aviso, el bloqueo, la exportación cifrada, la recuperación y las copias;
   `MEMORY_RECOVERY_E2E_URL` usa un servidor ya levantado)
+- sugerencias de memoria E2E: `npm run test:memory-suggestions:e2e` (sugerencias sembradas y
+  sin proveedor: aceptar, rechazar, «es algo crónico», deshacer y caducadas en Ajustes →
+  Memoria; `MEMORY_SUGGESTIONS_E2E_SKIP_EXPORT=1` reutiliza `dist/`)
 - data inventory guard rail: `npm run check:data-inventory`, `npm run test:data-inventory`
 - generated privacy policy: `npm run check:legal`, `npm run test:legal`, `npm run sync:legal`
 - mobile type-check: `npm --workspace apps/mobile exec tsc --noEmit`
@@ -300,6 +316,10 @@ LLM calls. The Anthropic proxy suite runs in its own Python job of
 unaffected. Add deterministic bugs as regression fixtures/tests under
 `apps/mobile/agent/`. Use the reusable QA checklist and closure policy in
 `docs/testing/agent-testing.md` for non-trivial tickets.
+
+**Evaluar lo que hace Coach:** cuando haya que juzgar sus respuestas, planes o
+conversaciones, lee primero `docs/testing/agent-judges.md`. Corrigen un subagente
+propio y Codex, a ciegas, y no la API de un modelo.
 
 Every new Linear ticket must include a `## Plan de pruebas` section evaluating
 unit tests, E2E, fake-provider integration, contract tests, regression tests,
@@ -316,8 +336,18 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
 - Pull requests authored by `@maximofn` are authorized automatically. An
   external PR that touches a sensitive path from `.github/prompt-policy.json`
   requires a current-commit approval from `@maximofn`; all merges remain manual.
+- **PR que solo actualizan el tablero: fusiónalas siempre, sin preguntar.** Vale
+  cuando lo único que cambia es `arquitectura-agente/data/board.json`, la haya
+  abierto tú o la conciliación automática, y las comprobaciones están en verde.
+  Al fusionarla el tablero se publica solo; comprueba que ese despliegue termina
+  bien. Si la PR toca cualquier otro fichero, no entra en esta regla. Ver
+  `docs/memory/merge-board-only-prs.md`.
 - If a PR touches build-triggering files under `apps/mobile/**`, ask for explicit
   confirmation before merging: la fusión inicia una compilación Android real.
+  **Excepción:** si el mantenedor ya ha pedido subir ese cambio a Google Play, esa
+  orden es la confirmación. Fusiona, aprueba la build, coordina wallabot y comprueba
+  la publicación sin volver a preguntar. Alcance y límites en
+  `docs/memory/publish-to-play-without-asking.md`.
 - **El entorno de build móvil por defecto es Producción.** Para una petición
   aislada de APK instalable usa `production-apk`; para un AAB usa `production`.
   El workflow normal de release compila automáticamente primero el AAB y después
@@ -334,7 +364,8 @@ History follows mostly Conventional Commits: `feat(scope): ...`, `fix(scope): ..
   - Motivo: una ejecución sin aprobar bloquea todas las builds siguientes, y la
     decisión humana ya se tomó al confirmar la fusión de la PR.
   - Esto **no** cambia la confirmación previa a fusionar una PR que toca
-    `apps/mobile/**`: sigue siendo obligatoria. Tampoco autoriza a **rechazar**
+    `apps/mobile/**`: sigue siendo obligatoria, salvo que ya haya pedido subirla a
+    Google Play. Tampoco autoriza a **rechazar**
     una build: rechazar sigue siendo decisión del mantenedor.
 - **Qué dispara realmente el build Android**: no todo push a `main`. El workflow
   `.github/workflows/build-apk.yml` filtra por rutas:
@@ -438,10 +469,11 @@ Only non-obvious gotchas that could recur are kept here.
 
 ### Tunnel mode not applied when starting mobile from root alias
 - Gotcha: `npm run dev:mobile -- --tunnel --clear` sometimes fails to forward the `--tunnel` flag through the workspace command chain, starting Metro in LAN mode instead.
-- Fix: use `npm --workspace apps/mobile run start -- --tunnel --clear` directly. Verify `Tunnel ready` + `exp.direct` URL before scanning QR.
+- Fix: use `npm --workspace apps/mobile run start -- --tunnel --clear` directly. Verify the URL has a public host before scanning QR.
 
 ### Expo `--tunnel` fails with `remote gone away` — use manual ngrok + `EXPO_PACKAGER_PROXY_URL`
-- Gotcha: `expo start --tunnel` uses `@expo/ngrok` internally, which can fail with `remote gone away` even though the system `ngrok` works fine (`ngrok diagnose` passes).
+- Since SDK 58 this only affects `--tunnel ngrok`; plain `--tunnel` uses Expo's own tunnel.
+- Gotcha: `expo start --tunnel ngrok` uses `@expo/ngrok` internally, which can fail with `remote gone away` even though the system `ngrok` works fine (`ngrok diagnose` passes).
 - Fix: launch ngrok and Metro separately:
   1. `ngrok http 8081 --request-header-add "ngrok-skip-browser-warning: true"`
   2. Get the public URL from `http://127.0.0.1:4040/api/tunnels`
@@ -462,10 +494,33 @@ Only non-obvious gotchas that could recur are kept here.
   el comportamiento. Para identificar el bundle usado, leer el `src` de `index.html`:
   el directorio de salida puede conservar otros bundles de exports anteriores.
 
-### npm audit warnings from Expo/RN transitive dependencies
-- State: `npm install` reports ~34 vulnerabilities from transitive deps (`fast-xml-parser`, `minimatch`, `tar`, `send`) in the Expo/RN toolchain.
-- `npm audit fix --force` fails with `EOVERRIDE` due to pinned `react-native` override.
-- Resolution: keep current stack; plan a dedicated Expo/RN major upgrade branch to reduce findings.
+### Vulnerabilidades de dependencias indirectas: `overrides` en el `package.json` raíz, con tres trampas
+- Dependabot no abre PR para las dependencias indirectas de Expo/RN, y `npm audit fix --force`
+  quiere bajar Expo o React Native de major. Se corrigen con `overrides` en el `package.json`
+  raíz, **solo dentro del mismo major** (`"ws@^7": "^7.5.14"`). Lo que necesita un salto de
+  major (`tar` 8, `css-what` 8, `uuid` 11, `image-size` 2, `minimatch` 11, `glob` 14,
+  `postcss` 8.5 dentro de `@expo/metro-config`) espera al upgrade de Expo/RN.
+- **`npm audit fix` sin `--force` duplica `@babel/core`**: anida una copia en cada paquete de
+  `babel-preset-expo`, Metro y React Native, y el lockfile crece en miles de líneas. Varias
+  copias de Babel pueden romper el bundle. No usarlo en la raíz.
+- **npm no aplica un `override` a lo que ya está en el lockfile.** El síntoma es que la
+  auditoría no baja tras añadirlo. Lo que funciona es `npm update <paquetes>` desde el lockfile
+  original. Borrar sus entradas del lockfile y hacer `npm install` deja 447 dependencias
+  `missing` (incluida `@babel/core`) y una auditoría falsamente limpia: compruébalo siempre con
+  `npm ls --all | grep -c "missing\|invalid\|UNMET"` antes y después.
+- **`@babel/core` se declara en el `package.json` raíz a propósito.** Desde Expo SDK 56, sin ella
+  npm deja `UNMET DEPENDENCY` y anida quince copias; declarada en `apps/mobile`, queda fuera del
+  alcance de los plugins de la raíz y `expo export` falla con `Cannot find module '@babel/core'`.
+- **No hagas `override` de una dependencia compartida (peer) como `@babel/core`**: npm deja
+  de instalar la copia común y decenas de plugins quedan con `UNMET DEPENDENCY`. Tampoco de
+  un paquete que otro fija con `~` (`postcss ~8.4.32` en `@expo/metro-config`): npm lo deja
+  `missing` en vez de sustituirlo.
+- Generar el lockfile con Node 22 y npm 10, lo que usa CI. Validar con `npm ci`, `npm test`,
+  el type-check, `expo export --platform android --dev` y `--platform web` con
+  `APP_ENV=development`, y `npm run check:android-permissions`: la siguiente build de Android
+  usará estas versiones aunque la PR no la lance.
+- Aplicado el 14 de diciembre de 2026 en GYM-290 (ticket para resolver las vulnerabilidades
+  de las dependencias indirectas del `package-lock.json` raíz): 119 de 153 alertas cerradas.
 
 ### JS timers pause in mobile background — workout timer must use wall-clock sync
 - Gotcha: `setInterval` stops ticking when the app goes to background or the screen locks. A naive `elapsed += 1` per tick will drift or freeze.
@@ -495,9 +550,11 @@ Only non-obvious gotchas that could recur are kept here.
 - **Manifest merger trap**: `expo.android.blockedPermissions` makes prebuild emit `<uses-permission android:name="…USE_EXACT_ALARM" tools:node="remove"/>`. So the **source** manifest legitimately contains the string. Absence must be verified on the **merged** manifest of the artifact — grepping the source manifest gives a false positive.
 
 ### `shouldDuckAndroid: false` does not stop Gymnasia from ducking other apps
-- Gotcha: in `expo-av`, `shouldDuckAndroid` controls how **Gymnasia's own sound** reacts when another app interrupts it. It does not control what happens to a podcast or music player when Gymnasia asks for audio focus.
-- `interruptionModeAndroid: DuckOthers` requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a `Sound` plays. Keeping a reusable `Sound` around can leave vendor-specific Android audio focus active longer than the alert and attenuate other apps during a rest.
-- Fix: do not preload or cache the rest-alert `Sound`. Create it only when the foreground alert must play, then stop and unload that exact instance as soon as playback finishes. Background alerts stay native notifications.
+- Gotcha: in `expo-av` (the previous sound library), `shouldDuckAndroid` controlled how **Gymnasia's own sound** reacts when another app interrupts it. It did not control what happens to a podcast or music player when Gymnasia asks for audio focus.
+- `interruptionMode: "duckOthers"` requests `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` when a player starts. Keeping a reusable player around can leave vendor-specific Android audio focus active longer than the alert and attenuate other apps during a rest.
+- Fix: do not preload or cache the rest-alert player. `apps/mobile/platform/alertSound.ts` creates it only when the foreground alert must play and releases that exact instance as soon as playback finishes. Background alerts stay native notifications.
+- **`expo-audio` has two traps of its own** (read in the 1.1.1 Android source): it only abandons audio focus when a player that is still registered reports `isPlaying: false`, so call `pause()` **before** `remove()`; and a sound that never started never reports it, so focus stays held until `setIsAudioActiveAsync(false)`. Also, `remove()` does not free the native player on Android: call `release()` too.
+- Its own `AndroidManifest.xml` declares `RECORD_AUDIO`, which only `blockedPermissions` removes. Its plugin also adds `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and a foreground service **by default**; `enableBackgroundPlayback: false` turns that off.
 
 ### Una build parada no está en la cola de Expo: mira Production y wallabot
 Android se compila localmente en wallabot; EAS solo aporta credenciales, contador y
@@ -571,6 +628,32 @@ Verificado el 24 de noviembre de 2026 con la 1.60.0, que bloqueó a 1.61.0, 1.61
   `supersede-failed` (el procedimiento está en
   `docs/store/google-play/production-promotion-gates.md`). Si el bloqueo vuelve durante la
   compilación, se repite lo mismo.
+
+**Antes de lanzar, reintentar o sustituir una compilación, coordina wallabot.** Las
+sesiones `WEL` y `articulator` cargan modelos que activan ese bloqueo. Si `WEL` está
+trabajando, tiene preferencia: espera y compruébalo cada hora. Si no, pide a
+`articulator` que pare (`PAUSA WALLABOT`), espera su `Wallabot libre`, compila y
+avísale al terminar (`WALLABOT LIBRE`). Detalle en
+`docs/memory/wallabot-gpu-coordination.md`.
+
+**Trampa: `compile-android` en cola porque wallabot tiene un servicio fallido.** El
+síntoma es `PROVISION_FAILED ValueError` cada minuto, **sin** bloqueo de mantenimiento, sin
+máquina virtual y sin `PROVISION_JOB_ALREADY_ATTEMPTED`. Antes de reservar el job, el
+controlador exige que no haya ninguna unidad de systemd en estado fallido, aunque no tenga
+relación con Gymnasia:
+```bash
+systemctl --failed --no-legend --plain
+```
+Descarta `gymnasia-android-controller.service`, que aparece como consecuencia. Detectado el
+17 de diciembre de 2026 con la 1.81.0: `wallabot-ai-music3.service` llevaba fallido seis
+horas, desde que intentó arrancar durante un mantenimiento.
+- El job no se ha reservado, así que **no hay que cancelar ni relanzar nada**: arranca solo
+  en el primer minuto sin unidades fallidas ni bloqueo.
+- Borrar la marca (`sudo systemctl reset-failed <unidad>`) le toca al mantenedor. También
+  desaparece sola si ese servicio vuelve a arrancar bien.
+- Pide la pausa a `articulator` **antes** de que se borre la marca y no le devuelvas
+  wallabot con el job en cola sin avisarle: la compilación puede arrancar en cualquier hueco
+  entre dos modelos y el siguiente la cortaría.
 
 **3. Si ambos binarios están validados**, mira el submission con
 `eas submit:view <submission-id> --json`. Un timeout con ID conocido se reconcilia sin
@@ -731,7 +814,8 @@ esto hay que arreglarlo antes o el job pasará siempre.
   `RECORD_AUDIO` lo añadía el plugin de `expo-av` por defecto y
   `SYSTEM_ALERT_WINDOW` procedía del manifest debug de React Native. Revisar solo
   `app.json` o los manifests fuente daba un falso negativo.
-- Fix: configurar `expo-av` con `microphonePermission: false` y mantener ambos
+- Fix: configurar la librería de sonido (hoy `expo-audio`) con
+  `microphonePermission: false` y mantener ambos
   permisos en `expo.android.blockedPermissions`. El guard rail los trata como
   prohibidos y la validación final debe hacerse con `bundletool dump manifest`
   sobre el AAB descargado. `MODIFY_AUDIO_SETTINGS` sí se conserva: lo usa
@@ -803,6 +887,18 @@ esto hay que arreglarlo antes o el job pasará siempre.
   `onreadystatechange` ni `onprogress`, esperar a `onload` y procesar entonces el
   cuerpo completo. Mantener `ontimeout` no activa las actualizaciones incrementales.
 
+### El `fetch` nativo de Expo no lanza `AbortError` al cancelar
+- Gotcha: desde Expo SDK 56 el `fetch` global en Android e iOS es el de Expo. Al abortar rechaza con un
+  `Error` corriente (`fetch failed: ...`), así que comprobar `error.name === "AbortError"` falla solo en
+  el móvil: una espera agotada se muestra como un error de red. En web y en Vitest no se nota.
+- Fix: decidir por la señal (`controller.signal.aborted`) o por una marca propia puesta en el
+  temporizador, nunca solo por el nombre del error. Lo fija `apps/mobile/agent/fetchTimeout.test.ts`.
+
+### `expo-doctor` avisa de duplicados que no lo son
+- Gotcha: con `install-strategy=nested` (`.npmrc`), `expo-doctor` siempre marca como duplicados
+  `@expo/log-box`, `@expo/dom-webview` y `expo-image-loader`. Son copias de la **misma versión** y el
+  aviso ya existía en parte con SDK 54. Solo hay que actuar si las versiones difieren.
+
 ### Google Interactions devuelve un ID vacío con `store: false`
 - Gotcha: una interacción de Google no guardada abre, actualiza y cierra el stream
   con `id: ""`/`interaction_id: ""`. El evento y su estado siguen siendo válidos;
@@ -815,7 +911,7 @@ esto hay que arreglarlo antes o el job pasará siempre.
 
 ### El `SafeAreaView` de `react-native` core no hace nada en Android
 - Gotcha: `SafeAreaView` importado de `"react-native"` solo aplica insets en iOS; en
-  Android es un `View` normal. Como el SDK 54 fuerza edge-to-edge (no se puede
+  Android es un `View` normal. Como Expo fuerza edge-to-edge desde el SDK 54 (no se puede
   desactivar), la app se dibuja bajo la barra de estado y la de gestos, y nada
   reserva ese espacio. El síntoma llega como «la app se solapa arriba y abajo» y
   parece depender del dispositivo: en Android 15+ es sistemático, y en versiones
@@ -840,7 +936,8 @@ gh pr create
 Do not push directly to `main`. Wait for the required checks and merge the pull
 request manually. If it touches build-triggering files under `apps/mobile/**`,
 ask for explicit confirmation before merging because it starts the real
-wallabot/Play flow.
+wallabot/Play flow, unless the maintainer has already asked to publish that
+change to Google Play.
 
 Un push a `main` **solo** dispara el build Android si toca `apps/mobile/**`
 (excluyendo `apps/mobile/scripts/**` y los `.md`). Ver el filtro de rutas en

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 
+import { ASK_USER_TOOL_NAME, chatQuestionFromToolOutput } from "./chatQuestions";
 import { sanitizePersonalDataFields } from "./personalData";
 import {
   createAnthropicStreamParser,
@@ -104,9 +105,9 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
   it("encuentra la key literal y expone debug como campo ordinario", async () => {
     const { executeTool } = createRealExecutor(stored);
     expect(await executeTool("read_field_value", { key: "Objetivo" }))
-      .toBe("Ganar masa muscular");
+      .toBe(JSON.stringify({ value: "Ganar masa muscular", kind: "stable" }));
     expect(await executeTool("list_personal_data_keys", {}))
-      .toBe(JSON.stringify(["Objetivo", "debug"]));
+      .toBe(JSON.stringify([{ key: "Objetivo", kind: "stable" }, { key: "debug", kind: "stable" }]));
   });
 
   it("completa el ciclo SSE → parser → tool real → segunda ronda", async () => {
@@ -131,7 +132,7 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
     expect(outputs).toEqual([initialTurn.outputItems[0], {
       type: "function_call_output",
       call_id: "call_openai_1",
-      output: "Ganar masa muscular",
+      output: JSON.stringify({ value: "Ganar masa muscular", kind: "stable" }),
     }]);
     expect(result.content).toBe("Tu objetivo es ganar masa muscular.");
   });
@@ -140,13 +141,13 @@ describe("GYM-139: el ejecutor real sobre memoria con campos de inyección", () 
     const { executeTool, saved } = createRealExecutor([]);
     const message = await executeTool("save_personal_data", {
       personal_data: JSON.stringify([
-        { key: "Objetivo", description: "d", value: "v" },
+        { key: "Objetivo", description: "d", value: "v", kind: "stable" },
         { key: "", description: "sin nombre", value: "v" },
         "basura",
       ]),
     });
     expect(message).toContain("Se descartaron 2 campo(s)");
-    expect(saved).toEqual([[{ key: "Objetivo", description: "d", value: "v" }]]);
+    expect(saved).toEqual([[{ key: "Objetivo", description: "d", value: "v", kind: "stable", supersede: true }]]);
   });
 });
 
@@ -980,6 +981,76 @@ describe("GYM-270: lectura por periodo en los tres proveedores", () => {
         });
       }
       expect(calls).toEqual(["read_diet_settings", "read_diet_settings", "read_diet_period"]);
+    },
+  );
+});
+
+describe("GYM-288: preguntas con botones en los tres proveedores", () => {
+  const RECORDED_ARGS = [
+    '{\\"date\\":\\"2024-04-11\\",\\"data\\":{\\"weight_kg\\":75.5,\\"body_fat_pct\\":18.5}}',
+    '{\\"date\\": \\"2024-04-11\\", \\"data\\": {\\"weight_kg\\": 75.5, \\"body_fat_pct\\": 18.5}}',
+  ];
+  function callFixture(provider: string, args: Record<string, unknown>, round: number): string {
+    const escapedArgs = JSON.stringify(JSON.stringify(args)).slice(1, -1);
+    let raw = readRawFixture(`${provider}-measurement-tool-call.sse`).replaceAll("write_measurement", ASK_USER_TOOL_NAME);
+    const before = raw;
+    for (const recorded of RECORDED_ARGS) raw = raw.replaceAll(recorded, escapedArgs);
+    if (raw === before) throw new Error(`La grabación de ${provider} ya no contiene los argumentos esperados.`);
+    return raw.replaceAll("measurement", `question${round}`).replaceAll("google_call_0", `google_call_question${round}`);
+  }
+
+  it.each(["openai", "anthropic", "google"])(
+    "%s: corrige una pregunta con demasiadas opciones y devuelve la tarjeta que verá el usuario",
+    async (provider) => {
+      const execute = createAgentToolExecutor({
+        loadPersonalData: async () => [], savePersonalData: async () => {},
+        loadMeasurements: async () => [],
+        createId: (prefix) => `${prefix}_test`, getExerciseImageUrl: () => "",
+        submitFeedbackIssue: async () => ({ status: "canceled" }),
+      });
+      const outputs: string[] = [];
+      const executeTool = async (name: string, args: Record<string, unknown>) => {
+        const output = await execute(name, args, { claimQuestionSlot: () => true });
+        outputs.push(output);
+        return output;
+      };
+      let rounds = 0;
+      const valid = { question: "¿Cómo va la rodilla?", options: ["Mejor", "Igual", "Peor"] };
+      const nextFixture = (messages: unknown) => {
+        rounds += 1;
+        const sent = JSON.stringify(messages);
+        if (rounds === 1) {
+          expect(sent).toContain("invalid_tool_arguments");
+          return callFixture(provider, valid, 2);
+        }
+        expect(sent).toContain("question_test");
+        return readRawFixture(`${provider}-measurement-final.sse`);
+      };
+      const initial = callFixture(provider, { ...valid, options: ["a", "b", "c", "d", "e"] }, 1);
+      if (provider === "openai") {
+        await runOpenAIToolLoop({
+          initialInput: [], initialTurn: replayInNetworkChunks(initial, createOpenAIStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createOpenAIStreamParser()),
+        });
+      } else if (provider === "anthropic") {
+        await runAnthropicToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createAnthropicStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createAnthropicStreamParser()),
+        });
+      } else {
+        await runGoogleToolLoop({
+          initialMessages: [], initialTurn: replayInNetworkChunks(initial, createGoogleStreamParser()),
+          executeTool,
+          requestNextTurn: async (messages) => replayInNetworkChunks(nextFixture(messages), createGoogleStreamParser()),
+        });
+      }
+      expect(rounds).toBe(2);
+      expect(chatQuestionFromToolOutput(outputs[0])).toBeNull();
+      expect(chatQuestionFromToolOutput(outputs[1])).toEqual({
+        id: "question_test", prompt: valid.question, options: valid.options, allow_free_text: true, status: "open",
+      });
     },
   );
 });

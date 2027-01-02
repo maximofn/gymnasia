@@ -37,6 +37,8 @@ export type UserPreferences = {
   chartPeriod: MeasuresDashboardPeriodKey;
   chartMetric: MeasuresChartMetricKey;
   notifications: NotificationSettings;
+  /** Repaso en primer plano de conversaciones para proponer mejoras en la memoria. */
+  memoryReviewEnabled: boolean;
 };
 
 export type UserPreferencesRepairCode =
@@ -50,7 +52,8 @@ export type UserPreferencesRepairCode =
   | "notification_enabled_defaulted"
   | "notification_sound_defaulted"
   | "notification_vibrate_defaulted"
-  | "notification_sound_key_defaulted";
+  | "notification_sound_key_defaulted"
+  | "memory_review_enabled_defaulted";
 
 export type UserPreferencesNormalization = {
   preferences: UserPreferences;
@@ -68,6 +71,7 @@ export function createDefaultUserPreferences(): UserPreferences {
       vibrate: true,
       soundKey: DEFAULT_NOTIFICATION_SOUND.key,
     },
+    memoryReviewEnabled: true,
   };
 }
 
@@ -129,12 +133,20 @@ export function normalizeUserPreferences(input: unknown): UserPreferencesNormali
     notifications = { enabled, sound, vibrate, soundKey };
   }
 
+  const memoryReviewEnabled = typeof input.memoryReviewEnabled === "boolean"
+    ? input.memoryReviewEnabled
+    : defaults.memoryReviewEnabled;
+  if (memoryReviewEnabled !== input.memoryReviewEnabled) {
+    repairs.push("memory_review_enabled_defaulted");
+  }
+
   return {
     preferences: {
       schemaVersion: USER_PREFERENCES_SCHEMA_VERSION,
       chartPeriod,
       chartMetric,
       notifications,
+      memoryReviewEnabled,
     },
     repairs,
   };

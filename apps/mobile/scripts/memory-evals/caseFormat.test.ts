@@ -95,6 +95,21 @@ test("rechaza fechas mal escritas en la memoria y en las conversaciones previas"
   assert.match(problems, /previousConversations\[0\]\.date/);
 });
 
+test("acepta el origen de un dato si apunta a un mensaje del usuario y rechaza el resto", () => {
+  const withSource = (source: unknown, origin: unknown = "coach") => validCase({
+    memory: [{ key: "Lesión", description: "Lesiones actuales", value: "Hombro derecho", origin, source }],
+    previousConversations: [{
+      date: "2026-11-02",
+      messages: [{ role: "user", content: "Me lesioné el hombro" }, { role: "assistant", content: "Cuídate" }],
+    }],
+  });
+  assert.doesNotThrow(() => parseEvalCase(withSource({ conversation: 0, message: 0 }), "caso.json"));
+  for (const source of [{ conversation: 0, message: 1 }, { conversation: 0, message: 2 }, { conversation: 1, message: 0 }, { conversation: 0 }, "0"]) {
+    assert.match(problemsOf(withSource(source)).join("\n"), /memory\[0\]\.source/);
+  }
+  assert.match(problemsOf(withSource({ conversation: 0, message: 0 }, "otro")).join("\n"), /memory\[0\]\.origin/);
+});
+
 test("rechaza turnos con un rol que no existe", () => {
   assert.match(
     problemsOf(validCase({ history: [{ role: "system", content: "x" }] })).join("\n"),

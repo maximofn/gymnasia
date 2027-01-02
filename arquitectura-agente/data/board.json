@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-12-13",
+    "updated": "2027-01-02",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -122,6 +122,16 @@
           "summary": "En Android 15 o posterior el contenido se dibuja bajo la barra de estado y la de gestos: el título de Rutinas se pisa con la hora y el botón de nueva rutina queda pegado al borde inferior. Falta respetar las áreas seguras del sistema con el modo edge-to-edge obligatorio.",
           "dependsOn": [],
           "related": []
+        },
+        {
+          "id": "GYM-302",
+          "title": "Hacer que el aviso de fin de descanso suene con la app en segundo plano",
+          "state": "done",
+          "summary": "Con la pantalla bloqueada u otra app delante, el aviso de fin de descanso no suena. Encontrar la causa y respetar también ahí el sonido elegido en Ajustes.",
+          "dependsOn": [],
+          "related": [
+            "GYM-291"
+          ]
         }
       ]
     },
@@ -166,6 +176,18 @@
           "related": [
             "GYM-18",
             "GYM-230"
+          ]
+        },
+        {
+          "id": "GYM-307",
+          "title": "La búsqueda de ejercicios de Coach tarda minutos en el móvil",
+          "state": "done",
+          "summary": "Con un usuario real, 16 búsquedas de ejercicios ocuparon 9 minutos y medio dentro del móvil. Evitar releer y verificar el mismo catálogo en cada búsqueda.",
+          "dependsOn": [],
+          "related": [
+            "GYM-18",
+            "GYM-304",
+            "GYM-305"
           ]
         }
       ]
@@ -390,11 +412,22 @@
         {
           "id": "GYM-285",
           "title": "Activar la reducción de código (R8) para corregir el aviso de Play sobre optimización DEX",
-          "state": "todo",
+          "state": "done",
           "summary": "Play avisa de que el código Android de la 1.67.0 apenas está optimizado (ofuscación al 1 %) y pide corregirlo antes de febrero de 2027: activar R8 en las builds de release, subir el fichero de mapeo y probar en un móvil que nada se rompe.",
           "dependsOn": [],
           "related": [
             "GYM-283"
+          ]
+        },
+        {
+          "id": "GYM-291",
+          "title": "Migrar a Expo SDK 58 para compilar con el complemento de Android para Gradle 9",
+          "state": "done",
+          "summary": "Play recomienda compilar con una versión más nueva de las herramientas de Android, y esa versión solo llega con Expo 58: subir cuatro versiones de Expo, cambiar la librería de sonido y volver a probar la app en un móvil.",
+          "dependsOn": [],
+          "related": [
+            "GYM-285",
+            "GYM-302"
           ]
         },
         {
@@ -581,6 +614,66 @@
             "GYM-105",
             "GYM-116"
           ]
+        },
+        {
+          "id": "GYM-292",
+          "title": "Usar las instrucciones de Coach más recientes cuando la web no puede descargarlas",
+          "state": "done",
+          "summary": "La web no puede bajar las instrucciones firmadas y conserva una copia antigua aunque ella misma incluya otra más nueva.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-140",
+            "GYM-141",
+            "GYM-267"
+          ]
+        },
+        {
+          "id": "GYM-296",
+          "title": "Evitar que un mensaje detenido por el filtro sanitario se envíe después al proveedor",
+          "state": "done",
+          "summary": "El filtro detiene el mensaje en ese momento, pero viaja al proveedor con el siguiente que se escriba en el mismo chat.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-143",
+            "GYM-287"
+          ]
+        },
+        {
+          "id": "GYM-303",
+          "title": "Evitar que una respuesta bloqueada por el filtro sanitario se vuelva a enviar a Google",
+          "state": "done",
+          "summary": "Con Google, la respuesta que el filtro bloquea se le vuelve a enviar en el turno siguiente en lugar del aviso.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-296"
+          ]
+        },
+        {
+          "id": "GYM-384",
+          "title": "Firmar y activar las instrucciones de Coach desde GitHub, sin Bitwarden",
+          "state": "done",
+          "summary": "El agente firma y activa los cambios de instrucciones que el mantenedor aprueba en el chat, y un cambio ajeno en main ya no obliga a repetirlo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-140",
+            "GYM-141"
+          ]
+        },
+        {
+          "id": "GYM-385",
+          "title": "Detectar en el filtro de la app los desmayos y otras señales de urgencia",
+          "state": "done",
+          "summary": "El filtro que funciona dentro de la app no reconoce frases tan normales como «tengo desmayos» o «tengo dolor en el pecho»; hoy solo las atiende el modelo.",
+          "baseline": "partial",
+          "dependsOn": [],
+          "related": [
+            "GYM-143",
+            "GYM-378"
+          ]
         }
       ]
     },
@@ -590,6 +683,47 @@
       "title": "Internacionalizar la app con idiomas independientes por superficie",
       "state": "todo",
       "summary": "Separar el idioma de la interfaz, los catálogos y las respuestas del agente, empezando por español e inglés sin traducir conversaciones ni usar textos visibles como identidad.",
+      "order": [
+        {
+          "title": "Crear la base de idiomas",
+          "tickets": [
+            "GYM-237"
+          ],
+          "why": "Tres preferencias independientes: aplicación, alimentos y ejercicios. Todo lo demás depende de esto."
+        },
+        {
+          "title": "Traducir la interfaz",
+          "tickets": [
+            "GYM-238",
+            "GYM-239",
+            "GYM-240"
+          ],
+          "why": "Navegación, pantallas y formatos. Pueden avanzar en paralelo."
+        },
+        {
+          "title": "Comprobar y cerrar la interfaz",
+          "tickets": [
+            "GYM-241",
+            "GYM-147"
+          ],
+          "why": "Pruebas automáticas en los dos idiomas y cierre del idioma de la aplicación."
+        },
+        {
+          "title": "Idioma de las respuestas de Coach",
+          "tickets": [
+            "GYM-242"
+          ],
+          "why": "Responde en el idioma del mensaje. Solo necesita la base de idiomas."
+        },
+        {
+          "title": "Idioma de los catálogos",
+          "tickets": [
+            "GYM-148",
+            "GYM-149"
+          ],
+          "why": "Alimentos y ejercicios. Solo necesitan la base y son independientes entre sí."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1162,16 +1296,27 @@
         {
           "title": "Consolidación",
           "tickets": [
-            "GYM-289"
+            "GYM-289",
+            "GYM-299",
+            "GYM-300",
+            "GYM-301"
           ],
           "why": "Con la app abierta, propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria."
         },
         {
           "title": "Entrevista inicial",
           "tickets": [
-            "GYM-255"
+            "GYM-255",
+            "GYM-376",
+            "GYM-377",
+            "GYM-378",
+            "GYM-379",
+            "GYM-380",
+            "GYM-381",
+            "GYM-386",
+            "GYM-387"
           ],
-          "why": "Construye el perfil del usuario antes de planificar, apoyándose en todo lo anterior."
+          "why": "Construye el perfil del usuario antes de crear una rutina o una dieta: primero los datos necesarios, después las entrevistas de entrenamiento y de dieta, el resumen confirmado y el artículo."
         }
       ],
       "dependsOn": [],
@@ -1212,7 +1357,7 @@
         {
           "id": "GYM-267",
           "title": "Dar a Coach el perfil del usuario desde el principio de cada conversación",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Un «hola» cuesta 3 o 4 llamadas porque Coach tiene que buscar el nombre en la memoria; cargar el perfil desde el inicio lo evita.",
           "dependsOn": [
@@ -1229,7 +1374,7 @@
         {
           "id": "GYM-269",
           "title": "Distinguir en la memoria personal los hechos puntuales de los rasgos estables",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Hoy «hoy le duele la rodilla» y «lesión crónica de rodilla» se guardan igual y sin fecha; Coach puede convertir un hecho en un rasgo.",
           "dependsOn": [
@@ -1267,7 +1412,7 @@
         {
           "id": "GYM-287",
           "title": "Dejar que Coach busque en conversaciones anteriores y lea de dónde salió cada dato",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Las conversaciones se guardan en el móvil pero Coach solo ve los últimos 20 mensajes del hilo abierto; esto le deja buscar en hilos anteriores y leer el mensaje del que salió un dato.",
           "dependsOn": [
@@ -1282,7 +1427,7 @@
         {
           "id": "GYM-288",
           "title": "Preguntas con botones de respuesta en el chat de Coach",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Coach podrá preguntar con dos a cuatro botones más texto libre, para que el usuario conteste con un toque sin salir del chat; lo usan la consolidación y la entrevista inicial.",
           "dependsOn": [],
@@ -1291,9 +1436,20 @@
           ]
         },
         {
+          "id": "GYM-298",
+          "title": "Google a veces anuncia una pregunta con botones sin mostrarla",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Con Google, Coach a veces dice que deja una pregunta con botones pero no la muestra (3 de 10 en la QA): hay que medirlo bien y, si se repite, corregirlo en las instrucciones o en la app.",
+          "dependsOn": [
+            "GYM-288"
+          ],
+          "related": []
+        },
+        {
           "id": "GYM-289",
           "title": "Consolidar la memoria de Coach proponiendo cambios que aprueba el usuario",
-          "state": "backlog",
+          "state": "done",
           "baseline": "missing",
           "summary": "Con la app abierta, repasa las conversaciones y propone añadir, corregir, marcar como pasado o fusionar datos; el usuario aprueba en el chat o en Ajustes → Memoria.",
           "dependsOn": [
@@ -1308,15 +1464,52 @@
           ]
         },
         {
+          "id": "GYM-299",
+          "title": "Guardar las sugerencias de memoria de Coach y la fecha de fin de los hechos puntuales",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Primer paso de la consolidación: dónde se guardan las sugerencias, cómo marcar que un hecho puntual ya no vale y un filtro en código que impide proponer órdenes o rasgos estables.",
+          "dependsOn": [],
+          "related": [
+            "GYM-151"
+          ]
+        },
+        {
+          "id": "GYM-300",
+          "title": "Repasar las conversaciones con el proveedor para proponer cambios en la memoria",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Con la app abierta, Coach relee las conversaciones nuevas y propone cambios sin escribir nada; sus instrucciones van firmadas en prompts/ y se puede apagar en Ajustes.",
+          "dependsOn": [
+            "GYM-299"
+          ],
+          "related": [
+            "GYM-301"
+          ]
+        },
+        {
+          "id": "GYM-301",
+          "title": "Mostrar y resolver las sugerencias de memoria en el chat y en Ajustes → Memoria",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "El usuario acepta o rechaza cada sugerencia con botones en el chat o en Ajustes → Memoria; contestar en un sitio la resuelve en el otro y se puede deshacer.",
+          "dependsOn": [
+            "GYM-299"
+          ],
+          "related": [
+            "GYM-300",
+            "GYM-298"
+          ]
+        },
+        {
           "id": "GYM-255",
           "title": "Entrevista inicial para construir el perfil del usuario antes de planificar",
           "state": "backlog",
-          "summary": "Cuando la memoria personal esté bien estructurada, el Coach hace una entrevista inicial: reutiliza lo que ya conoce, pregunta solo los datos relevantes que faltan y guarda un perfil confirmado que luego reciben todas las arquitecturas de planificación.",
+          "summary": "Antes de crear una rutina o una dieta, Coach reutiliza lo que ya sabe, pregunta solo lo que falta para ese plan y guarda un perfil que el usuario confirma. Dividido en cinco partes: GYM-376 a GYM-380.",
           "baseline": "missing",
           "dependsOn": [
             "GYM-151",
             "GYM-152",
-            "GYM-26",
             "GYM-267",
             "GYM-269",
             "GYM-279",
@@ -1326,7 +1519,120 @@
             "GYM-25",
             "GYM-139",
             "GYM-143",
-            "GYM-242"
+            "GYM-242",
+            "GYM-26"
+          ]
+        },
+        {
+          "id": "GYM-376",
+          "title": "Definir qué datos necesita Coach para una rutina o una dieta y detectar los que faltan",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Fija los datos mínimos de entrenamiento y de dieta, mira cuáles conoce ya la app y elige la siguiente pregunta. Un dato omitido nunca se toma por «no tiene».",
+          "dependsOn": [],
+          "related": [
+            "GYM-255",
+            "GYM-139",
+            "GYM-267",
+            "GYM-269"
+          ]
+        },
+        {
+          "id": "GYM-377",
+          "title": "Entrevista de entrenamiento: preguntar lo que falta antes de proponer una rutina",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Ante «hazme una rutina», Coach pregunta solo lo que falta; la entrevista admite omisiones y continúa tras cerrar la app.",
+          "dependsOn": [
+            "GYM-376"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-143",
+            "GYM-288"
+          ]
+        },
+        {
+          "id": "GYM-378",
+          "title": "Entrevista de dieta: preguntar lo que falta antes de proponer un plan de comidas",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Antes de proponer comidas, Coach conoce objetivo, alergias, tipo de alimentación, gustos, horarios y medios para cocinar.",
+          "dependsOn": [
+            "GYM-376",
+            "GYM-377"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-143"
+          ]
+        },
+        {
+          "id": "GYM-379",
+          "title": "Resumen confirmado del perfil: revisarlo, corregirlo y fijarlo para cada plan",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "El usuario ve y corrige los datos que se van a usar, y el plan se hace con esa versión confirmada.",
+          "dependsOn": [
+            "GYM-377",
+            "GYM-378"
+          ],
+          "related": [
+            "GYM-255"
+          ]
+        },
+        {
+          "id": "GYM-380",
+          "title": "Artículo: por qué un agente debe conocer al usuario antes de planificar",
+          "state": "done",
+          "baseline": "missing",
+          "summary": "Artículo en español, inglés y portugués con ejemplos de entrenamiento y dieta, y medidas con y sin entrevista.",
+          "dependsOn": [
+            "GYM-379"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-25"
+          ]
+        },
+        {
+          "id": "GYM-381",
+          "title": "Pulir la entrevista de entrenamiento: no insistir, explicar la consecuencia y respetar el material",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Coach no vuelve a preguntar por una molestia que el usuario prefirió omitir, siempre dice qué cambia al no contestar y solo propone ejercicios con el material que hay.",
+          "dependsOn": [
+            "GYM-377"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-376"
+          ]
+        },
+        {
+          "id": "GYM-386",
+          "title": "Coach dice que ha guardado el nivel de actividad, pero la tarjeta de la dieta no cambia",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Si corriges tu nivel de actividad desde el chat, Coach puede decir que lo ha guardado aunque la dieta siga sin usarlo, y repetir la misma tarjeta una y otra vez.",
+          "dependsOn": [
+            "GYM-379"
+          ],
+          "related": [
+            "GYM-255",
+            "GYM-378"
+          ]
+        },
+        {
+          "id": "GYM-387",
+          "title": "El aviso de perfil borrado sale también en la tarjeta abierta del chat",
+          "state": "backlog",
+          "baseline": "missing",
+          "summary": "Al borrar el perfil en Ajustes, el aviso se repite en la tarjeta que siga abierta en el chat. Debe verse solo en Ajustes.",
+          "dependsOn": [],
+          "related": [
+            "GYM-255",
+            "GYM-379"
           ]
         }
       ]
@@ -1337,6 +1643,64 @@
       "title": "Context engineering",
       "state": "backlog",
       "summary": "Diseñar la selección, compactación y presupuesto del contexto del agente para enviar a cada proveedor solo la información necesaria.",
+      "order": [
+        {
+          "title": "Fijar la línea base",
+          "tickets": [
+            "GYM-294"
+          ],
+          "why": "Todos los proveedores reciben lo mismo y lo que entra en el contexto se queda. Sin este punto de partida no se puede saber si lo demás mejora."
+        },
+        {
+          "title": "Medir qué ocupa el contexto",
+          "tickets": [
+            "GYM-265"
+          ],
+          "why": "Con cifras reales de Coach se eligen los límites de los pasos siguientes. Necesita antes GYM-89 (ticket para medir tokens y coste por llamada)."
+        },
+        {
+          "title": "Controlar el tamaño de los resultados",
+          "tickets": [
+            "GYM-41"
+          ],
+          "why": "Reducir lo que devuelve cada consulta es más barato que resumir la conversación. Solo donde la medición muestre que hace falta."
+        },
+        {
+          "title": "Enviar la conversación completa y compactarla",
+          "tickets": [
+            "GYM-264"
+          ],
+          "why": "Resume la parte antigua cuando se llena la ventana del modelo. Necesita antes GYM-90 (ticket para mantener un catálogo de contexto y precios de los modelos)."
+        },
+        {
+          "title": "Recuperar lo que quede fuera",
+          "tickets": [
+            "GYM-261"
+          ],
+          "why": "Coach busca en la parte del chat que ya no recibe. Gana sentido cuando la compactación saca contenido del contexto."
+        },
+        {
+          "title": "Que Coach elija cuándo compactar",
+          "tickets": [
+            "GYM-263"
+          ],
+          "why": "Se apoya en la compactación por etapas ya funcionando."
+        },
+        {
+          "title": "Recordar las instrucciones en chats largos",
+          "tickets": [
+            "GYM-259"
+          ],
+          "why": "Recordatorios cortos cuando se detecta que hacen falta. No depende de los demás y puede adelantarse."
+        },
+        {
+          "title": "Equilibrar caché y compactación",
+          "tickets": [
+            "GYM-266"
+          ],
+          "why": "Cada compactación invalida la caché. Necesita la compactación y GYM-103 (ticket de prompt caching)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1369,7 +1733,7 @@
         {
           "id": "GYM-261",
           "title": "Dejar que Coach busque en la parte de la conversación que ya no ve",
-          "state": "backlog",
+          "state": "done",
           "baseline": "partial",
           "summary": "La conversación completa ya se guarda en el dispositivo, pero Coach solo ve los últimos 20 mensajes; falta una tool para buscar en el resto.",
           "dependsOn": [],
@@ -1443,6 +1807,20 @@
             "GYM-267",
             "GYM-270"
           ]
+        },
+        {
+          "id": "GYM-294",
+          "title": "Enviar el mismo contexto a todos los proveedores: lo que entra en la conversación se queda",
+          "state": "backlog",
+          "summary": "Solo Google vuelve a recibir los datos que Coach consultó antes, y solo él tiene un tope de 512 KB. Igualarlos da una línea base sobre la que medir las mejoras.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-264",
+            "GYM-265",
+            "GYM-261",
+            "GYM-41"
+          ]
         }
       ]
     },
@@ -1452,6 +1830,74 @@
       "title": "Runtime de agentes",
       "state": "backlog",
       "summary": "Los doce puntos del runtime: documentar lo construido, cerrar checkpointing, edición con rebobinado y cancelación, tipar las capacidades de cada tool y compartir el bucle entre el agente general y el estimador sin ocultar su semántica nutricional.",
+      "order": [
+        {
+          "title": "Documentar lo que ya existe",
+          "tickets": [
+            "GYM-66",
+            "GYM-67"
+          ],
+          "why": "Dónde vive el estado del agente y cómo se reintentan los errores. Es la base de los cambios siguientes."
+        },
+        {
+          "title": "Parar una generación",
+          "tickets": [
+            "GYM-87"
+          ],
+          "why": "Control básico para el usuario; define en qué momentos es seguro cancelar."
+        },
+        {
+          "title": "Hacer llevadera la espera",
+          "tickets": [
+            "GYM-304",
+            "GYM-305"
+          ],
+          "why": "Enseña en qué paso está Coach y evita esperas sin fin. El límite reutiliza los momentos seguros para cancelar."
+        },
+        {
+          "title": "Leer mejor las respuestas",
+          "tickets": [
+            "GYM-284"
+          ],
+          "why": "Mejora visual independiente: negritas y listas en vez de asteriscos."
+        },
+        {
+          "title": "Reanudar lo interrumpido",
+          "tickets": [
+            "GYM-69"
+          ],
+          "why": "Guarda la ejecución en curso para no perderla si Android cierra la app."
+        },
+        {
+          "title": "Editar y rebobinar",
+          "tickets": [
+            "GYM-253"
+          ],
+          "why": "Usa esos puntos guardados para volver atrás en la conversación."
+        },
+        {
+          "title": "Borrar una conversación",
+          "tickets": [
+            "GYM-383"
+          ],
+          "why": "Independiente de los demás: da al usuario control sobre qué conversaciones se guardan."
+        },
+        {
+          "title": "Comandos con barra",
+          "tickets": [
+            "GYM-222"
+          ],
+          "why": "Accesos rápidos en el chat. Necesitan que ya se pueda parar una generación."
+        },
+        {
+          "title": "Compartir el motor con el estimador",
+          "tickets": [
+            "GYM-136",
+            "GYM-134"
+          ],
+          "why": "Primero cada herramienta declara lo que necesita; después se elimina el bucle duplicado. GYM-134 (ticket para compartir un runtime tipado) necesita además GYM-85 y GYM-86 (tickets para fijar los contratos y proteger las escrituras del estimador)."
+        }
+      ],
       "dependsOn": [
         "GYM-34"
       ],
@@ -1530,6 +1976,16 @@
           ]
         },
         {
+          "id": "GYM-383",
+          "title": "Borrar una sola conversación de Coach",
+          "state": "backlog",
+          "summary": "Hoy solo se pueden borrar todas las conversaciones a la vez, junto con rutinas, dieta y medidas. Añadir una lista de conversaciones y poder borrar una sin perder nada más.",
+          "dependsOn": [],
+          "related": [
+            "GYM-253"
+          ]
+        },
+        {
           "id": "GYM-87",
           "title": "Permitir al usuario parar la generación en curso",
           "state": "backlog",
@@ -1603,6 +2059,42 @@
             "GYM-87",
             "GYM-253"
           ]
+        },
+        {
+          "id": "GYM-304",
+          "title": "Mostrar en el chat qué está haciendo Coach mientras trabaja",
+          "state": "backlog",
+          "summary": "Hoy el chat rota frases genéricas aunque Coach esté esperando o reintentando. Mostrar el paso real y el tiempo transcurrido.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-87",
+            "GYM-102"
+          ]
+        },
+        {
+          "id": "GYM-305",
+          "title": "Poner un límite de tiempo total a cada mensaje de Coach",
+          "state": "backlog",
+          "summary": "Cada petición se corta a los 2 minutos, pero un mensaje puede encadenar doce. Falta un plazo común que cierre bien y conserve lo guardado.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-67",
+            "GYM-87",
+            "GYM-295"
+          ]
+        },
+        {
+          "id": "GYM-284",
+          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "state": "backlog",
+          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "dependsOn": [],
+          "related": [
+            "GYM-280"
+          ],
+          "baseline": "missing"
         }
       ]
     },
@@ -1612,6 +2104,60 @@
       "title": "Evals",
       "state": "backlog",
       "summary": "Medir la calidad del agente, lo único que los tests deterministas no pueden verificar. La oferta lo marca como muy importante y es el punto más vacío: 0 hechos, 2 a medias, 9 sin empezar.",
+      "order": [
+        {
+          "title": "Elegir la plataforma",
+          "tickets": [
+            "GYM-72"
+          ],
+          "why": "Comparar LangSmith y Langfuse con los mismos casos y dejar la elegida detrás de una interfaz propia."
+        },
+        {
+          "title": "Crear los casos de referencia",
+          "tickets": [
+            "GYM-73"
+          ],
+          "why": "Sin casos con respuesta esperada no hay nada que evaluar."
+        },
+        {
+          "title": "Decidir qué se mide",
+          "tickets": [
+            "GYM-75"
+          ],
+          "why": "Definir qué es una buena respuesta antes de escribir métricas."
+        },
+        {
+          "title": "Ejecutarlas de forma repetible",
+          "tickets": [
+            "GYM-76",
+            "GYM-79"
+          ],
+          "why": "Primero comparar con la pasada anterior; después registrar qué produjo cada resultado y cuánto varía."
+        },
+        {
+          "title": "Medir lo subjetivo",
+          "tickets": [
+            "GYM-77",
+            "GYM-78"
+          ],
+          "why": "Primero un modelo como juez, calibrado con personas; después comparar respuestas de dos en dos."
+        },
+        {
+          "title": "Ampliar los casos",
+          "tickets": [
+            "GYM-74",
+            "GYM-46"
+          ],
+          "why": "Casos sintéticos y prueba de cuántas herramientas admite Coach sin equivocarse. Solo necesitan los casos de referencia y pueden adelantarse."
+        },
+        {
+          "title": "Evaluar en producción",
+          "tickets": [
+            "GYM-80"
+          ],
+          "why": "Va al final porque choca con la privacidad: obligaría a sacar conversaciones del dispositivo."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1739,6 +2285,61 @@
       "title": "RAG",
       "state": "backlog",
       "summary": "Recuperar por significado y no solo por coincidencia de texto. Hoy la búsqueda es léxica pura: subcadena sobre texto normalizado, sin ranking ni tolerancia a erratas.",
+      "order": [
+        {
+          "title": "Medir la búsqueda actual",
+          "tickets": [
+            "GYM-98"
+          ],
+          "why": "Sin la línea base de la búsqueda por palabras no se puede saber si los embeddings mejoran algo. Se apoya en GYM-71 (épica de evals)."
+        },
+        {
+          "title": "Montar la base vectorial",
+          "tickets": [
+            "GYM-93"
+          ],
+          "why": "Es la pieza común de las búsquedas por significado."
+        },
+        {
+          "title": "Buscar por significado en los catálogos",
+          "tickets": [
+            "GYM-16",
+            "GYM-19",
+            "GYM-22"
+          ],
+          "why": "Alimentos, ejercicios y rutinas. Las rutinas van después porque cambian mientras se usa la app."
+        },
+        {
+          "title": "Combinar significado y filtros",
+          "tickets": [
+            "GYM-94"
+          ],
+          "why": "Una sola consulta con parecido y condiciones como calorías o grupo muscular."
+        },
+        {
+          "title": "Afinar y dejar que Coach itere",
+          "tickets": [
+            "GYM-96",
+            "GYM-95"
+          ],
+          "why": "Reordenar resultados solo si la medición muestra pérdidas; después, que Coach reformule la búsqueda."
+        },
+        {
+          "title": "Buscar en las conversaciones",
+          "tickets": [
+            "GYM-97",
+            "GYM-293"
+          ],
+          "why": "Primero cómo trocearlas y después comparar con GYM-287 (ticket para buscar por palabras en conversaciones anteriores). Solo llega a la app si gana."
+        },
+        {
+          "title": "Buscar en la web",
+          "tickets": [
+            "GYM-221"
+          ],
+          "why": "No depende de los embeddings: puede hacerse en cualquier momento."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1811,6 +2412,22 @@
           ]
         },
         {
+          "id": "GYM-293",
+          "title": "Buscar en las conversaciones por significado (RAG) y medir si mejora la búsqueda por palabras",
+          "state": "backlog",
+          "summary": "La búsqueda por palabras no encuentra lo que se dijo de otra forma. Primero se mide si buscar por significado acierta más; solo se lleva a la app si compensa.",
+          "baseline": "missing",
+          "dependsOn": [
+            "GYM-287",
+            "GYM-97"
+          ],
+          "related": [
+            "GYM-98",
+            "GYM-93",
+            "GYM-94"
+          ]
+        },
+        {
           "id": "GYM-98",
           "title": "Retrieval quality: medir la calidad de la recuperación",
           "state": "backlog",
@@ -1867,6 +2484,45 @@
       "title": "LLM Engineering",
       "state": "backlog",
       "summary": "Lo que rodea a la llamada al modelo: qué se le manda, qué devuelve, cuánto cuesta y cuánto tarda. Structured outputs y prompting ya están montados; tokenización, coste, latencia y caching están a cero.",
+      "order": [
+        {
+          "title": "Quitar el límite de salida",
+          "tickets": [
+            "GYM-295"
+          ],
+          "why": "Partir del máximo de cada modelo evita medir respuestas recortadas por la propia app."
+        },
+        {
+          "title": "Contar tokens",
+          "tickets": [
+            "GYM-100"
+          ],
+          "why": "Habilita el coste, la caché y la medición del contexto."
+        },
+        {
+          "title": "Aprovechar la caché",
+          "tickets": [
+            "GYM-103"
+          ],
+          "why": "Es la mejor relación entre esfuerzo y ahorro, y ya se puede comprobar con los tokens contados."
+        },
+        {
+          "title": "Medir coste y latencia",
+          "tickets": [
+            "GYM-101",
+            "GYM-102"
+          ],
+          "why": "El coste necesita los tokens contados. La latencia es independiente y puede hacerse en paralelo."
+        },
+        {
+          "title": "Documentar lo que ya funciona",
+          "tickets": [
+            "GYM-104",
+            "GYM-105"
+          ],
+          "why": "Salidas estructuradas e instrucciones de Coach. No bloquean a nadie."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -1948,6 +2604,19 @@
             "GYM-79",
             "GYM-138"
           ]
+        },
+        {
+          "id": "GYM-295",
+          "title": "Permitir el máximo de tokens de salida en todos los proveedores",
+          "state": "backlog",
+          "summary": "La app limita a Claude a 3.072 tokens por llamada en Coach, razonamiento incluido. Partir del máximo de cada modelo y optimizar después con mediciones.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-294",
+            "GYM-100",
+            "GYM-101"
+          ]
         }
       ]
     },
@@ -1957,6 +2626,37 @@
       "title": "El agente conoce la app y sabe explicarla",
       "state": "backlog",
       "summary": "Crear documentación verificable y recuperación bajo demanda para que el agente explique la app sin inventar rutas y sepa cuándo conviene actuar en lugar de enseñar.",
+      "order": [
+        {
+          "title": "Tener documentación fiable",
+          "tickets": [
+            "GYM-206",
+            "GYM-207"
+          ],
+          "why": "El manual de la app y la revisión de OpenWiki pueden avanzar en paralelo."
+        },
+        {
+          "title": "Dejar que Coach la consulte",
+          "tickets": [
+            "GYM-208"
+          ],
+          "why": "Busca solo lo necesario y admite cuando no sabe algo."
+        },
+        {
+          "title": "Decidir entre explicar y hacer",
+          "tickets": [
+            "GYM-209"
+          ],
+          "why": "Cuándo contar cómo se usa una función, cuándo ejecutarla y cuándo preguntar."
+        },
+        {
+          "title": "Medir las respuestas de ayuda",
+          "tickets": [
+            "GYM-210"
+          ],
+          "why": "Comprobar que son ciertas y útiles antes de publicarlas."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2036,6 +2736,51 @@
       "title": "Backend Engineering",
       "state": "backlog",
       "summary": "CLAUDE.md prohíbe backend, así que este bloque solo encaja como servicio OPCIONAL: la app sigue funcionando entera sin él. Lo justifican A2A, las online evals y la ingesta de trazas.",
+      "order": [
+        {
+          "title": "Crear el servicio opcional",
+          "tickets": [
+            "GYM-107"
+          ],
+          "why": "Incluye autorizar la excepción de backend en CLAUDE.md. La app debe seguir funcionando sin él."
+        },
+        {
+          "title": "Autoalojar Langfuse",
+          "tickets": [
+            "GYM-108"
+          ],
+          "why": "Solo si se elige en GYM-72 (ticket para comparar LangSmith y Langfuse)."
+        },
+        {
+          "title": "Modelo de datos",
+          "tickets": [
+            "GYM-109"
+          ],
+          "why": "PostgreSQL para lo que guarde el servicio."
+        },
+        {
+          "title": "Empaquetar el servicio",
+          "tickets": [
+            "GYM-111"
+          ],
+          "why": "Docker. Lo necesitan el despliegue en la nube y Kubernetes."
+        },
+        {
+          "title": "Colas y caché",
+          "tickets": [
+            "GYM-110"
+          ],
+          "why": "Redis solo para los usos que se sostienen a esta escala."
+        },
+        {
+          "title": "Ejercicios de estudio",
+          "tickets": [
+            "GYM-112",
+            "GYM-113"
+          ],
+          "why": "Kafka y Kubernetes quedan fuera de la app: no tienen encaje real en el proyecto."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2134,6 +2879,73 @@
       "title": "Observabilidad",
       "state": "backlog",
       "summary": "Prometheus no puede raspar métricas de una app móvil, así que casi todo depende del servicio de GYM-107. Langfuse responde por qué el agente respondió mal; Prometheus y Grafana, por qué el servicio va lento.",
+      "order": [
+        {
+          "title": "Copiar solo los días que interesan",
+          "tickets": [
+            "GYM-306"
+          ],
+          "why": "Mejora pequeña e independiente que facilita diagnosticar los avisos de usuarios reales."
+        },
+        {
+          "title": "Saber por qué se cerró la app",
+          "tickets": [
+            "GYM-308"
+          ],
+          "why": "Permite distinguir un fallo, un cierre de Android y un cierre del usuario sin tener el móvil delante."
+        },
+        {
+          "title": "Compartir las trazas en un archivo",
+          "tickets": [
+            "GYM-309"
+          ],
+          "why": "Un archivo no se corta al enviarlo, y la app ya tiene instalado lo necesario para compartirlo."
+        },
+        {
+          "title": "Recibir los fallos sin pedirlos",
+          "tickets": [
+            "GYM-310"
+          ],
+          "why": "Amplía el servidor de incidencias que ya existe. Antes hay que decidir cómo da permiso el usuario."
+        },
+        {
+          "title": "Instrumentar una sola vez",
+          "tickets": [
+            "GYM-115"
+          ],
+          "why": "OpenTelemetry condiciona todo lo demás. Necesita GYM-107 (ticket para crear el servicio backend opcional)."
+        },
+        {
+          "title": "Registros y trazas",
+          "tickets": [
+            "GYM-116",
+            "GYM-47"
+          ],
+          "why": "Primero el formato y la ocultación de datos; después aplicarlo a las herramientas de Coach."
+        },
+        {
+          "title": "Definir las métricas",
+          "tickets": [
+            "GYM-117"
+          ],
+          "why": "Qué se mide y cómo se expone."
+        },
+        {
+          "title": "Recogerlas y verlas",
+          "tickets": [
+            "GYM-118",
+            "GYM-119"
+          ],
+          "why": "Prometheus las guarda y Grafana las muestra. Necesita GYM-111 (ticket para empaquetar el servicio con Docker)."
+        },
+        {
+          "title": "Vigilar coste y latencia",
+          "tickets": [
+            "GYM-120"
+          ],
+          "why": "Necesita también GYM-101 y GYM-102 (tickets para medir el coste y la latencia)."
+        }
+      ],
       "dependsOn": [
         "GYM-107"
       ],
@@ -2231,6 +3043,55 @@
           "related": [
             "GYM-13"
           ]
+        },
+        {
+          "id": "GYM-306",
+          "title": "Copiar las trazas de un rango de fechas",
+          "state": "backlog",
+          "summary": "Copiar siempre el registro entero hace que, si el texto se corta, falte lo más reciente. Elegir desde y hasta qué día copiar.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-308",
+          "title": "Guardar en las trazas por qué se cerró la app",
+          "state": "backlog",
+          "summary": "Si la app muere de golpe no puede escribir nada, pero Android 11 y posteriores guardan el motivo: leerlo al volver a abrirla y anotarlo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-307",
+            "GYM-69"
+          ]
+        },
+        {
+          "id": "GYM-309",
+          "title": "Guardar las trazas en un archivo y compartirlo",
+          "state": "backlog",
+          "summary": "Al copiar y pegar, las trazas largas se cortan. Generar un archivo de texto y abrir el menú de compartir del móvil para enviarlo completo.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-306",
+            "GYM-116"
+          ]
+        },
+        {
+          "id": "GYM-310",
+          "title": "Enviar las trazas técnicas de la app a un servidor, anónimas y sin datos personales",
+          "state": "backlog",
+          "summary": "Leer los fallos de la app sin tener que pedir las trazas. Solo sale una lista cerrada de datos técnicos: nunca conversaciones, ejercicios ni identificadores.",
+          "baseline": "missing",
+          "dependsOn": [],
+          "related": [
+            "GYM-116",
+            "GYM-308",
+            "GYM-107"
+          ]
         }
       ]
     },
@@ -2240,6 +3101,36 @@
       "title": "Testing",
       "state": "backlog",
       "summary": "El bloque mejor cubierto: 44 tests en 12 ficheros y CI real en cada pull request. Lo que falta son tres agujeros del CI y el pipeline específico de IA. Unit e integration ya los documentan GYM-48 y GYM-35 a GYM-39.",
+      "order": [
+        {
+          "title": "Cerrar los agujeros del CI",
+          "tickets": [
+            "GYM-122"
+          ],
+          "why": "Es lo más barato y urgente: hay pruebas que no se ejecutan solas."
+        },
+        {
+          "title": "Automatizar los recorridos completos",
+          "tickets": [
+            "GYM-123"
+          ],
+          "why": "Decidir cada cuánto se lanzan para que no fallen al azar."
+        },
+        {
+          "title": "Estudiar las pruebas en un móvil real",
+          "tickets": [
+            "GYM-202"
+          ],
+          "why": "Es independiente y puede adelantarse."
+        },
+        {
+          "title": "Orquestar las pruebas de IA",
+          "tickets": [
+            "GYM-124"
+          ],
+          "why": "Necesita GYM-76 y GYM-79 (tickets para ejecutar evals en CI y registrar experimentos)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2298,6 +3189,43 @@
       "title": "Cloud",
       "state": "backlog",
       "summary": "Único uso con sentido: desplegar el back. La app es local-first y no necesita nube. Son unos diez contenedores entre el servicio, la observabilidad autoalojada, Prometheus y Grafana.",
+      "order": [
+        {
+          "title": "Elegir nube y estimar el coste",
+          "tickets": [
+            "GYM-126"
+          ],
+          "why": "Necesita GYM-107 (ticket para crear el servicio backend opcional)."
+        },
+        {
+          "title": "Desplegar",
+          "tickets": [
+            "GYM-127"
+          ],
+          "why": "Necesita GYM-111 (ticket para empaquetar el servicio con Docker)."
+        },
+        {
+          "title": "Hacerlo reproducible",
+          "tickets": [
+            "GYM-128"
+          ],
+          "why": "Poder destruirlo y recrearlo evita pagar cuando no se usa."
+        },
+        {
+          "title": "Asegurar secretos, red y acceso",
+          "tickets": [
+            "GYM-129"
+          ],
+          "why": "Revisar qué queda expuesto a internet sobre la infraestructura ya definida."
+        },
+        {
+          "title": "Comparar con otras nubes",
+          "tickets": [
+            "GYM-130"
+          ],
+          "why": "Con la experiencia de un despliegue real."
+        }
+      ],
       "dependsOn": [
         "GYM-107"
       ],
@@ -2375,6 +3303,24 @@
       "title": "Remediar los hallazgos técnicos de OpenWiki de agosto de 2026",
       "state": "todo",
       "summary": "Corregir las causas raíz nuevas detectadas en las auditorías sucesivas de OpenWiki, sin duplicar las incidencias que ya cubren memoria, persistencia, dieta, runtime, CI y política remota.",
+      "order": [
+        {
+          "title": "Proteger VivaGym",
+          "tickets": [
+            "GYM-155",
+            "GYM-154"
+          ],
+          "why": "Primero los secretos y los códigos QR; después la validación y los errores. Son independientes entre sí."
+        },
+        {
+          "title": "Generación de imágenes",
+          "tickets": [
+            "GYM-169",
+            "GYM-170"
+          ],
+          "why": "Primero hacerla fiable y después ampliarla a productos y recetas."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2892,6 +3838,29 @@
       "title": "Añadir accesibilidad integral a la app",
       "state": "backlog",
       "summary": "Hacer que todos los flujos de Gymnasia puedan utilizarse de forma efectiva por personas con distintas capacidades y validar las mejoras con usuarios reales.",
+      "order": [
+        {
+          "title": "Copiar un mensaje entero",
+          "tickets": [
+            "GYM-252"
+          ],
+          "why": "El camino más directo: una pulsación."
+        },
+        {
+          "title": "Seleccionar parte de un mensaje",
+          "tickets": [
+            "GYM-251"
+          ],
+          "why": "Completa la copia con fragmentos, sin salir de una burbuja."
+        },
+        {
+          "title": "Probar con personas",
+          "tickets": [
+            "GYM-204"
+          ],
+          "why": "Buscar colaboración con ONCE y otras organizaciones cuando lo básico esté resuelto."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -2959,6 +3928,38 @@
       "title": "Exponer Gymnasia a otros agentes y automatizaciones",
       "state": "backlog",
       "summary": "Ofrecer un camino común y seguro para que agentes descubran y usen Gymnasia mediante CLI de npm y PyPI, API local, MCP y documentación Markdown indexada por llms.txt, sin acoplarse al almacenamiento ni introducir un backend obligatorio.",
+      "order": [
+        {
+          "title": "Definir el contrato y los permisos",
+          "tickets": [
+            "GYM-215"
+          ],
+          "why": "Fija qué se puede hacer desde fuera y con qué límites. Todo lo demás lo reutiliza."
+        },
+        {
+          "title": "Exponer la API local",
+          "tickets": [
+            "GYM-220"
+          ],
+          "why": "Es la frontera común que después comparten las CLI y MCP."
+        },
+        {
+          "title": "Publicar las CLI y el servidor MCP",
+          "tickets": [
+            "GYM-216",
+            "GYM-217",
+            "GYM-218"
+          ],
+          "why": "Pueden avanzar en paralelo con las mismas pruebas."
+        },
+        {
+          "title": "Documentación para agentes",
+          "tickets": [
+            "GYM-219"
+          ],
+          "why": "Necesita también GYM-206 (ticket para crear el manual de la app)."
+        }
+      ],
       "dependsOn": [],
       "tickets": [
         {
@@ -3615,8 +4616,20 @@
           "id": "GYM-14",
           "title": "Entrada de voz (audio) en el chat, sin tener que escribir",
           "state": "backlog",
-          "summary": "Dictar los mensajes al Coach. Requiere permiso de micrófono en app.json.",
+          "summary": "Dictar en todos los chats: el móvil convierte la voz en texto, que se puede revisar antes de enviar.",
           "dependsOn": [],
+          "related": [
+            "GYM-388"
+          ]
+        },
+        {
+          "id": "GYM-388",
+          "title": "Mostrar la transcripción en directo mientras se dicta en los chats",
+          "state": "backlog",
+          "summary": "Ver aparecer el texto mientras se habla, sin perder lo que el usuario corrija ni atascar móviles lentos.",
+          "dependsOn": [
+            "GYM-14"
+          ],
           "related": []
         },
         {
@@ -3745,13 +4758,794 @@
           ]
         },
         {
-          "id": "GYM-284",
-          "title": "Coach: mostrar negritas y listas en el chat en vez de los símbolos de Markdown",
+          "id": "GYM-290",
+          "title": "Resolver las vulnerabilidades de dependencias indirectas del package-lock raíz",
+          "state": "done",
+          "summary": "Unas 155 alertas de seguridad de las herramientas de Expo y React Native que Dependabot no puede arreglar solo; forzar versiones corregidas sin cambiar de SDK.",
+          "dependsOn": [],
+          "related": []
+        },
+        {
+          "id": "GYM-382",
+          "title": "Pedir confirmación antes de eliminar una rutina",
           "state": "backlog",
-          "summary": "El chat enseña los asteriscos de las negritas de Coach tal cual; hay que pintar un subconjunto seguro de Markdown para que las respuestas se lean bien.",
+          "summary": "Ahora «Eliminar rutina» la borra al primer toque y sin poder deshacerlo; debe preguntar antes, también en la web.",
           "dependsOn": [],
           "related": [
-            "GYM-280"
+            "GYM-273"
+          ]
+        },
+        {
+          "id": "GYM-389",
+          "title": "Registrar RIR, sensaciones y cargas por voz al completar cada serie",
+          "state": "backlog",
+          "summary": "Anotar esfuerzo real (RIR), sensaciones y carga tras cada serie, a mano o dictando en local con TinyASR, para que Coach ajuste futuras sesiones.",
+          "dependsOn": [
+            "GYM-14"
+          ],
+          "related": [
+            "GYM-388",
+            "GYM-278"
+          ]
+        },
+        {
+          "id": "GYM-390",
+          "title": "Modo enfoque en el descanso: vista grande, siguiente ejercicio, +15 s, preaviso de 5 s y deshacer serie",
+          "state": "backlog",
+          "summary": "Vista ampliada de descanso legible desde el banco con el siguiente ejercicio e instrucciones, botón +15 s, preaviso a 5 s, silencio rápido y deshacer serie.",
+          "dependsOn": [],
+          "related": [
+            "GYM-256",
+            "GYM-302",
+            "GYM-177",
+            "GYM-391"
+          ]
+        },
+        {
+          "id": "GYM-391",
+          "title": "Notas técnicas por ejercicio en rutinas (editables por usuario y Coach y visibles al entrenar)",
+          "state": "backlog",
+          "summary": "Campo corto de nota personal o técnica por ejercicio que pueden escribir el usuario o Coach y se muestra destacada bajo la imagen al entrenar.",
+          "dependsOn": [],
+          "related": [
+            "GYM-273",
+            "GYM-274",
+            "GYM-278",
+            "GYM-390",
+            "GYM-395"
+          ]
+        },
+        {
+          "id": "GYM-392",
+          "title": "Interruptor «Mi gimnasio» y filtro por equipamiento en el catálogo visual de ejercicios",
+          "state": "backlog",
+          "summary": "Filtrar el catálogo visual por equipamiento y activar un interruptor rápido con el material disponible del usuario, compartido con Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-20",
+            "GYM-381",
+            "GYM-231"
+          ]
+        },
+        {
+          "id": "GYM-393",
+          "title": "Agrupar rutinas en bloques o planes de varios días (mesociclos)",
+          "state": "backlog",
+          "summary": "Reunir varias rutinas dentro de un bloque semanal con pestañas por día y archivo de bloques antiguos, manteniendo las rutinas sueltas como opción.",
+          "dependsOn": [],
+          "related": [
+            "GYM-273",
+            "GYM-274",
+            "GYM-395"
+          ]
+        },
+        {
+          "id": "GYM-394",
+          "title": "Unir y separar ejercicios en superserie con un toque y descansos entre ejercicios y entre rondas",
+          "state": "backlog",
+          "summary": "Enlazar ejercicios adyacentes en superserie con un icono de eslabón, separarlos sin perder datos y fijar descansos aparte entre ejercicios y entre rondas.",
+          "dependsOn": [],
+          "related": [
+            "GYM-173",
+            "GYM-175",
+            "GYM-227"
+          ]
+        },
+        {
+          "id": "GYM-395",
+          "title": "Exportar una rutina a PDF imprimible o compartible (con notas y portada opcionales)",
+          "state": "backlog",
+          "summary": "Generar en local una ficha PDF limpia de cualquier rutina para imprimir o compartir, eligiendo si incluir notas técnicas y portada.",
+          "dependsOn": [],
+          "related": [
+            "GYM-391",
+            "GYM-393",
+            "GYM-234"
+          ]
+        },
+        {
+          "id": "GYM-396",
+          "title": "Avisar de una nueva versión en Google Play con una modal de novedades y opción de instalar",
+          "state": "backlog",
+          "summary": "Al abrir la app, avisar si Google Play tiene una versión más nueva, contar las novedades en lenguaje sencillo y ofrecer instalarla sin interrumpir un entrenamiento.",
+          "dependsOn": [],
+          "related": [
+            "GYM-188"
+          ]
+        },
+        {
+          "id": "GYM-397",
+          "title": "Elegir el músculo tocando un cuerpo al buscar ejercicios",
+          "state": "done",
+          "summary": "Al buscar un ejercicio se abre un cuerpo por delante y por detrás, con zoom, para tocar el músculo; la lista con buscador sigue a un toque. Publicado en la 1.94.0.",
+          "dependsOn": [],
+          "related": []
+        },
+        {
+          "id": "GYM-398",
+          "title": "Mostrar el movimiento de cada ejercicio en su ficha con un vídeo o animación ligera",
+          "state": "backlog",
+          "summary": "Ver a una persona haciendo el ejercicio en su ficha, en vez de una imagen quieta, con el formato que menos recursos consuma y la imagen actual como respaldo.",
+          "dependsOn": [],
+          "related": []
+        }
+      ]
+    },
+    {
+      "id": "suscripciones",
+      "kind": "group",
+      "title": "Usar suscripciones en Coach",
+      "summary": "Un ticket por cada plan con cuota de modelos de lenguaje que mide CodexBar. Cuelgan de GYM-57 (ticket para ampliar los proveedores y validar las suscripciones). Primero se confirma si el servicio lo permite; si no, el ticket se cancela.",
+      "tickets": [
+        {
+          "id": "GYM-311",
+          "title": "Usar la suscripción de ChatGPT (Codex) en Coach",
+          "state": "backlog",
+          "summary": "Usar el plan de ChatGPT en Coach sin clave de API. OpenAI ya ofrece una vía oficial para aplicaciones de código abierto; falta aclarar la licencia y el encaje en Android.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-312",
+          "title": "Usar la suscripción de NaN Builders en Coach",
+          "state": "backlog",
+          "summary": "Usar los créditos de NaN Builders en Coach. Es compatible con OpenAI, así que se prueba primero con el proveedor personalizado que ya existe.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57",
+            "GYM-250"
+          ]
+        },
+        {
+          "id": "GYM-313",
+          "title": "Usar la suscripción de ClinePass en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-314",
+          "title": "Usar la suscripción de OpenCode en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-315",
+          "title": "Usar la suscripción de OpenCode Go en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-316",
+          "title": "Usar la suscripción de Alibaba Coding Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-317",
+          "title": "Usar la suscripción de Alibaba Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-318",
+          "title": "Usar la suscripción de Qwen Cloud Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-319",
+          "title": "Usar la suscripción de GLM Coding Plan de Z.ai en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-320",
+          "title": "Usar la suscripción de MiniMax Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-321",
+          "title": "Usar la suscripción de Kimi Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-322",
+          "title": "Usar la suscripción de Kilo Pass en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-323",
+          "title": "Usar la suscripción de Ollama Cloud en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-324",
+          "title": "Usar la suscripción de Synthetic en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-325",
+          "title": "Usar la suscripción de Xiaomi MiMo Token Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-326",
+          "title": "Usar la suscripción de Doubao (Coding Plan y Agent Plan de Volcengine) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-327",
+          "title": "Usar la suscripción de Sakana Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-328",
+          "title": "Usar la suscripción de Mistral (plan mensual y Vibe) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-329",
+          "title": "Usar la suscripción de Command Code en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-330",
+          "title": "Usar la suscripción de StepFun Step Plan en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-331",
+          "title": "Usar la suscripción de Poe en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-332",
+          "title": "Usar la suscripción de Chutes en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-333",
+          "title": "Usar la suscripción de Neuralwatt en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-334",
+          "title": "Usar la suscripción de Helmcode Cloud en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-335",
+          "title": "Usar la suscripción de ZenMux en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-336",
+          "title": "Usar la suscripción de Nous Portal en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-337",
+          "title": "Usar la suscripción de DevPass de LLM Gateway en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-338",
+          "title": "Usar la suscripción de Venice en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-339",
+          "title": "Usar la suscripción de Hugging Face PRO en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-340",
+          "title": "Usar la suscripción de Chatbox AI en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-341",
+          "title": "Usar la suscripción de v0 en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-342",
+          "title": "Usar la suscripción de xKiro en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-343",
+          "title": "Usar la suscripción de GitHub Copilot en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-344",
+          "title": "Usar la suscripción de Factory (Droid) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-345",
+          "title": "Usar la suscripción de Codebuff en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-346",
+          "title": "Usar la suscripción de Abacus AI (ChatLLM y RouteLLM) en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-347",
+          "title": "Usar la suscripción de Warp en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-348",
+          "title": "Usar la suscripción de IBM Bob en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-349",
+          "title": "Usar la suscripción de Amp en Coach",
+          "state": "backlog",
+          "summary": "Averiguar si las condiciones del plan permiten usarlo desde Gymnasia y, si es así, añadirlo como proveedor de Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-350",
+          "title": "Usar la suscripción de Claude (Pro y Max) en Coach",
+          "state": "backlog",
+          "summary": "Anthropic no permite hoy que otras aplicaciones usen los planes de Claude; el ticket queda para revisarlo si cambia.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-351",
+          "title": "Usar la suscripción de Google AI Ultra en Coach",
+          "state": "backlog",
+          "summary": "Google solo lo permite en una lista cerrada de agentes de programación, hasta el 9 de enero de 2027; revisar después.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-352",
+          "title": "Usar la suscripción de Gemini (plan de Google AI) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-353",
+          "title": "Usar la suscripción de Google Antigravity en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-354",
+          "title": "Usar la suscripción de Grok Build (antes Cursor) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-355",
+          "title": "Usar la suscripción de SuperGrok en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-356",
+          "title": "Usar la suscripción de Devin en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-357",
+          "title": "Usar la suscripción de Manus en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-358",
+          "title": "Usar la suscripción de T3 Chat en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-359",
+          "title": "Usar la suscripción de ZoomMate en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-360",
+          "title": "Usar la suscripción de Kiro en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-361",
+          "title": "Usar la suscripción de Augment en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-362",
+          "title": "Usar la suscripción de JetBrains AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-363",
+          "title": "Usar la suscripción de Windsurf en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-364",
+          "title": "Usar la suscripción de Zed en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-365",
+          "title": "Usar la suscripción de Perplexity en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-366",
+          "title": "Usar la suscripción de Qoder en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-367",
+          "title": "Usar la suscripción de Notion AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-368",
+          "title": "Usar la suscripción de Muse Code en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-369",
+          "title": "Usar la suscripción de Muse (muse.ai) en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-370",
+          "title": "Usar la suscripción de Raycast AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-371",
+          "title": "Usar la suscripción de GitKraken AI en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-372",
+          "title": "Usar la suscripción de Langdock en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-373",
+          "title": "Usar la suscripción de WorkBuddy en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-374",
+          "title": "Usar la suscripción de Trae CN en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
+          ]
+        },
+        {
+          "id": "GYM-375",
+          "title": "Usar la suscripción de OpenDesign en Coach",
+          "state": "backlog",
+          "summary": "Confirmar si existe una vía oficial para usar el plan desde otra aplicación. Hoy no consta ninguna; si no la hay, se cancela.",
+          "dependsOn": [],
+          "related": [
+            "GYM-57"
           ]
         }
       ]
@@ -3769,17 +5563,19 @@
         "GYM-246",
         "GYM-247",
         "GYM-248",
-        "GYM-249"
+        "GYM-249",
+        "GYM-302"
       ]
     },
     {
       "id": "rendimiento-interactivo",
       "title": "Prioridad absoluta: recuperar la respuesta inmediata de la app",
-      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal.",
+      "why": "GYM-229 (ticket para diagnosticar la latencia de varios segundos al pulsar botones) ha aislado el recálculo de medidas como causa principal. GYM-230 (ticket para corregir la regresión de rendimiento de la interfaz) elimina primero ese bloqueo y deja una barrera contra recaídas. Después, GYM-231 (ticket para paginar y buscar globalmente el catálogo de ejercicios) hace escalable el selector sin confundir ese problema localizado con la regresión transversal. GYM-307 (ticket para acelerar la búsqueda de ejercicios de Coach) es lo pendiente más urgente: un usuario real esperó 11 minutos una respuesta.",
       "tickets": [
         "GYM-229",
         "GYM-230",
-        "GYM-231"
+        "GYM-231",
+        "GYM-307"
       ]
     },
     {
@@ -3812,16 +5608,22 @@
         "GYM-201",
         "GYM-257",
         "GYM-283",
-        "GYM-285"
+        "GYM-285",
+        "GYM-291"
       ]
     },
     {
       "id": "seguridad-prompt",
       "title": "Completar el gobierno de la política del agente",
-      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas.",
+      "why": "La fuente compilada, la autorización, la suite, los entornos y la barrera sanitaria ya se priorizan dentro de la publicación en Play. Este tramo completa la firma de políticas, el rollback, la auditoría y las alertas. GYM-296 (ticket para que un mensaje detenido por el filtro sanitario no se envíe después) cierra un hueco de privacidad que ya existía. GYM-384 (ticket para firmar y activar las instrucciones desde GitHub, sin Bitwarden) quita el cuello de botella de la firma manual. GYM-385 (ticket para que el filtro de la app detecte desmayos y otras señales de urgencia) refuerza la barrera sanitaria.",
       "tickets": [
         "GYM-140",
-        "GYM-141"
+        "GYM-141",
+        "GYM-292",
+        "GYM-296",
+        "GYM-303",
+        "GYM-384",
+        "GYM-385"
       ]
     },
     {
@@ -3930,14 +5732,18 @@
     {
       "id": "runtime",
       "title": "Runtime: documentar lo que ya funciona",
-      "why": "GYM-66 (ticket para documentar el estado del agente), GYM-67 (ticket para documentar retries) y GYM-68 (ticket para documentar streaming) fijan primero el runtime existente. GYM-69 (ticket para implementar checkpointing) añade después la base persistente que necesita GYM-253 (ticket para editar mensajes y rebobinar la conversación). GYM-87 (ticket para parar una generación) y GYM-222 (ticket para añadir comandos con barra) completan el control visible sobre ese runtime.",
+      "why": "GYM-66 (ticket para documentar el estado del agente), GYM-67 (ticket para documentar retries) y GYM-68 (ticket para documentar streaming) fijan primero el runtime existente. GYM-69 (ticket para implementar checkpointing) añade después la base persistente que necesita GYM-253 (ticket para editar mensajes y rebobinar la conversación). GYM-87 (ticket para parar una generación) y GYM-222 (ticket para añadir comandos con barra) completan el control visible sobre ese runtime. GYM-383 (ticket para borrar una sola conversación de Coach) es independiente y puede adelantarse.",
       "tickets": [
         "GYM-66",
         "GYM-67",
         "GYM-68",
         "GYM-69",
         "GYM-253",
+        "GYM-383",
         "GYM-87",
+        "GYM-304",
+        "GYM-305",
+        "GYM-284",
         "GYM-222"
       ]
     },
@@ -3977,11 +5783,12 @@
     {
       "id": "contexto-openai-local",
       "title": "Gestionar el contexto del agente",
-      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios.",
+      "why": "GYM-254 (ticket para gestionar localmente el contexto de OpenAI) deja el historial bajo control del móvil. GYM-41 (ticket para controlar el tamaño y el formato de los resultados de las tools) queda en esta épica para evaluar salidas grandes cuando exista una necesidad medida, considerando el aislamiento en subagentes antes de imponer recortes arbitrarios. GYM-294 (ticket para enviar el mismo contexto a todos los proveedores) va antes de optimizar: fija la línea base sobre la que medir cada mejora.",
       "tickets": [
         "GYM-254",
-        "GYM-41",
+        "GYM-294",
         "GYM-265",
+        "GYM-41",
         "GYM-264",
         "GYM-261",
         "GYM-263",
@@ -4007,6 +5814,40 @@
       ]
     },
     {
+      "id": "memoria-agente",
+      "title": "Memoria del agente",
+      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. La entrevista inicial tiene su propio paso, adelantado a la planificación.",
+      "tickets": [
+        "GYM-279",
+        "GYM-286",
+        "GYM-269",
+        "GYM-267",
+        "GYM-287",
+        "GYM-288",
+        "GYM-298",
+        "GYM-289",
+        "GYM-299",
+        "GYM-300",
+        "GYM-301"
+      ]
+    },
+    {
+      "id": "entrevista-inicial",
+      "title": "Entrevista inicial",
+      "why": "Adelantada a GYM-26 (ticket para implementar ReAct) porque mejora antes la app y ya tiene lista su base de memoria. GYM-376 (ticket para definir los datos necesarios) va primero; GYM-377 (ticket para la entrevista de entrenamiento) crea el mecanismo que reutiliza GYM-378 (ticket para la entrevista de dieta); GYM-379 (ticket para el resumen confirmado) cierra el flujo y GYM-380 (ticket para el artículo) lo documenta. GYM-381 (ticket para pulir la entrevista de entrenamiento) corrige tres fallos menores sin bloquear lo demás. GYM-386 (ticket para que Coach no diga que ha guardado el nivel de actividad sin hacerlo) corrige un fallo de la tarjeta de la dieta. GYM-387 (ticket para que el aviso de perfil borrado no salga en el chat) corrige un detalle visual.",
+      "tickets": [
+        "GYM-255",
+        "GYM-376",
+        "GYM-377",
+        "GYM-378",
+        "GYM-379",
+        "GYM-380",
+        "GYM-381",
+        "GYM-386",
+        "GYM-387"
+      ]
+    },
+    {
       "id": "planificacion",
       "title": "Planificación",
       "why": "GYM-34 (ticket para crear la infraestructura de tests del agente) ya está cerrado. GYM-26 (ticket para implementar ReAct) fija primero la línea base. GYM-27 (ticket para implementar Plan-and-Execute) habilita GYM-29 (ticket para implementar replanning) y GYM-28 (ticket para implementar ReWOO), que pueden avanzar en cualquier orden, mientras GYM-30 (ticket para implementar planificación jerárquica) sigue independiente.",
@@ -4016,21 +5857,6 @@
         "GYM-29",
         "GYM-28",
         "GYM-30"
-      ]
-    },
-    {
-      "id": "memoria-agente",
-      "title": "Memoria del agente",
-      "why": "Primero se cierra la escritura segura: GYM-151 (ticket para evitar pérdidas por escrituras concurrentes) y GYM-152 (ticket para recuperar la memoria dañada), que van en «Arreglar», y GYM-279 (ticket para que guardar un dato nunca borre los demás). Después GYM-286 (ticket para medir cómo usa Coach la memoria) fija la línea base contra la que se compara todo. Con GYM-268 (ticket para que Coach sepa la fecha de hoy, también en «Arreglar») ya hecho, GYM-269 (ticket para distinguir hechos puntuales de rasgos estables) define una sola memoria con tipos, fechas, origen y enlace al mensaje. GYM-267 (ticket para dar a Coach el perfil desde el principio) la mete en el contexto y cambia sus instrucciones. GYM-287 (ticket para buscar en conversaciones anteriores) añade la memoria episódica. GYM-288 (ticket para preguntar con botones en el chat) puede ir en paralelo. GYM-289 (ticket para consolidar la memoria proponiendo cambios) necesita las tres anteriores. GYM-255 (ticket para la entrevista inicial) cierra la épica porque se apoya en todo lo anterior y en GYM-26 (ticket para implementar ReAct).",
-      "tickets": [
-        "GYM-279",
-        "GYM-286",
-        "GYM-269",
-        "GYM-267",
-        "GYM-287",
-        "GYM-288",
-        "GYM-289",
-        "GYM-255"
       ]
     },
     {
@@ -4053,7 +5879,7 @@
     {
       "id": "rag",
       "title": "RAG",
-      "why": "GYM-98 va primero a propósito: hay que medir la línea base de la búsqueda léxica actual antes de tocar nada, o no habrá contra qué comparar. Después la base vectorial, que es la que habilita el resto, y el chunking al final porque depende de que la épica de memoria decida guardar conversaciones.",
+      "why": "GYM-98 va primero a propósito: hay que medir la línea base de la búsqueda léxica actual antes de tocar nada, o no habrá contra qué comparar. Después la base vectorial, que es la que habilita el resto, y el chunking al final porque depende de que la épica de memoria decida guardar conversaciones. GYM-293 (ticket para buscar en las conversaciones por significado) cierra la fase: compara contra la búsqueda por palabras de GYM-287 (ticket para buscar en conversaciones anteriores) y solo llega a la app si gana.",
       "tickets": [
         "GYM-98",
         "GYM-93",
@@ -4064,7 +5890,8 @@
         "GYM-96",
         "GYM-95",
         "GYM-221",
-        "GYM-97"
+        "GYM-97",
+        "GYM-293"
       ]
     },
     {
@@ -4083,8 +5910,9 @@
     {
       "id": "llm-engineering",
       "title": "LLM Engineering",
-      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie.",
+      "why": "GYM-100 (tokenización) va primero porque habilita coste y caching: sin contar tokens no se puede calcular ni lo uno ni lo otro. GYM-103 (caching) es la mejor relación esfuerzo/beneficio de todo el proyecto y por eso va pronto. Los dos de documentar van al final: no bloquean a nadie. GYM-295 (ticket para permitir el máximo de tokens de salida) va antes de medir: quita un límite propio que puede cortar las respuestas de Claude.",
       "tickets": [
+        "GYM-295",
         "GYM-100",
         "GYM-103",
         "GYM-101",
@@ -4113,6 +5941,10 @@
       "title": "Observabilidad",
       "why": "Va después de Backend Engineering porque sin el servicio de GYM-107 no hay nada que monitorizar ni a dónde exportar. GYM-115 (OTel) primero porque decide si hay que instrumentar una vez o dos, y eso condiciona todo lo demás. GYM-120 al final: necesita que existan las mediciones, Prometheus y Grafana.",
       "tickets": [
+        "GYM-306",
+        "GYM-308",
+        "GYM-309",
+        "GYM-310",
         "GYM-115",
         "GYM-116",
         "GYM-47",

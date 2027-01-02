@@ -89,6 +89,9 @@ describe("tools y streaming seguros", () => {
     expect(agentToolRestrictedOnElevatedHealthRisk("read_diet_settings")).toBe(true);
     expect(agentToolRestrictedOnElevatedHealthRisk("read_measurements_period")).toBe(false);
     expect(agentToolRestrictedOnElevatedHealthRisk("read_workout_history")).toBe(false);
+    // GYM-287: los mensajes antiguos pueden reunir datos delicados.
+    expect(agentToolRestrictedOnElevatedHealthRisk("search_past_conversations")).toBe(true);
+    expect(agentToolRestrictedOnElevatedHealthRisk("read_memory_source")).toBe(true);
   });
 
   it("solo publica segmentos completos y retiene un segmento inseguro", () => {

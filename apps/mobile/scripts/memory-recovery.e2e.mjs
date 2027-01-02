@@ -23,6 +23,7 @@ const scopedKey = (key) => `${DEVELOPMENT_NAMESPACE}:${key}`;
 const MEMORY_KEY = scopedKey("gymnasia.mobile.personal_data.v1");
 const ORIGINAL_KEY = scopedKey("gymnasia.mobile.personal_data.quarantine.v1");
 const STORE_KEY = scopedKey("gymnasia.mobile.local.v3");
+const SUGGESTIONS_KEY = scopedKey("gymnasia.mobile.memory_suggestions.v1");
 const mobileRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const repoRoot = dirname(dirname(mobileRoot));
 const PASSWORD = "memory recovery password";
@@ -264,7 +265,7 @@ async function run() {
 
     logStep("Una versión posterior no se toca, y borrar la actividad tampoco la toca");
     {
-      const future = JSON.stringify({ schemaVersion: 4, fields: [field("nombre", "Ana")] });
+      const future = JSON.stringify({ schemaVersion: 99, fields: [field("nombre", "Ana")] });
       const { context, page } = await open(browser, baseUrl, future);
       await openTab(page, "memory");
       await page.getByText("Tu memoria es de una versión más reciente").waitFor();
@@ -288,10 +289,21 @@ async function run() {
       assert.equal(await page.getByTestId("backup-import-confirm").count(), 0);
       assert.equal(await read(page, MEMORY_KEY), healthy);
       assert.equal(await read(page, STORE_KEY), before);
+      const pendingQuote = "frase-de-una-sugerencia-anterior";
+      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [SUGGESTIONS_KEY, JSON.stringify({
+        schemaVersion: 1,
+        cursors: {},
+        suggestions: [{
+          id: "s1", status: "pending", type: "add", targets: [], change: {},
+          origin: { threadId: "t1", messageId: "m1", quote: pendingQuote, date: "2026-12-20" },
+          createdAt: "2026-12-20T10:00:00.000Z", fingerprints: { content: "a", origin: "b" },
+        }],
+      })]);
       await importBackup(page, {});
       await page.getByTestId("backup-import-confirm").click();
       await page.getByText(/no incluía la memoria del coach/).waitFor();
       assert.equal(await read(page, MEMORY_KEY), healthy);
+      assert.deepEqual(JSON.parse(await read(page, SUGGESTIONS_KEY)).suggestions, []);
       await context.close();
     }
 
@@ -310,6 +322,51 @@ async function run() {
       await page.getByText(/restaurados? correctamente|Datos restaurados/).waitFor();
       assert.equal(JSON.parse(await read(page, MEMORY_KEY)).fields[0].key, "nuevo");
       assert.equal(JSON.parse(await read(page, ORIGINAL_KEY)).rawPayload, damaged);
+      await context.close();
+    }
+
+    // GYM-269 (ticket para distinguir los hechos puntuales de los rasgos estables).
+    logStep("Enseña el tipo, el origen y los valores anteriores, y deja cambiarlos");
+    {
+      const typed = JSON.stringify({
+        schemaVersion: 3,
+        revision: 2,
+        fields: [{
+          key: "Objetivo", description: "", value: "Ganar fuerza",
+          recordedAt: "2026-12-12T12:00:00.000Z", origin: "coach", source: { status: "deleted" },
+          history: [{ value: "Perder grasa", supersededAt: "2026-12-12T12:00:00.000Z" }],
+        }],
+        toolOperationReceipts: [],
+      });
+      const { context, page } = await open(browser, baseUrl, typed);
+      await openTab(page, "memory");
+      await page.getByTestId("memory-field-details-0").waitFor();
+      assert.match(await page.getByTestId("memory-field-provenance-0").innerText(), /^Lo guardó el coach el 1[23] dic 2026\.$/);
+      assert.match(await page.getByTestId("memory-field-source-0").innerText(), /se ha borrado/);
+      assert.match(await page.getByTestId("memory-field-history-0").innerText(), /«Perder grasa», hasta el/);
+      await screenshot(page, "4-tipos");
+
+      await page.getByTestId("memory-field-kind-0-event").click();
+      await page.getByTestId("memory-field-occurred-0").fill("2026-02-30");
+      await page.getByTestId("memory-field-key-0").focus();
+      await page.getByTestId("memory-field-detail-issue-0").waitFor();
+      await page.getByTestId("memory-field-occurred-0").fill("2026-12-11");
+      await page.getByTestId("memory-field-key-0").focus();
+      await page.getByTestId("memory-field-detail-issue-0").waitFor({ state: "detached" });
+      await page.getByTestId("memory-field-history-delete-0-0").click();
+      await page.getByTestId("memory-field-history-0").waitFor({ state: "detached" });
+      await screenshot(page, "5-tipos-cambiados");
+
+      const [stored] = JSON.parse(await read(page, MEMORY_KEY)).fields;
+      assert.equal(stored.kind, "event");
+      assert.equal(stored.occurredOn, "2026-12-11");
+      assert.equal(stored.value, "Ganar fuerza");
+      assert.equal(stored.origin, "coach", "cambiar el tipo no cambia quién escribió el valor");
+      assert.equal(stored.history, undefined);
+      await page.reload();
+      await openTab(page, "memory");
+      // La fecha solo se pide en un hecho puntual: que aparezca prueba que el tipo se conservó.
+      assert.equal(await page.getByTestId("memory-field-occurred-0").inputValue(), "2026-12-11");
       await context.close();
     }
 
