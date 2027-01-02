@@ -4,6 +4,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 import { buildPersonalBrainConfig } from "../scripts/configure-personal-brain.mjs";
@@ -43,6 +44,7 @@ test("Personal Brain omits unavailable connectors instead of inventing config", 
 test("writes the git-repo connector config that OpenWiki actually reads", async () => {
   const home = await mkdtemp(path.join(tmpdir(), "personal-brain-test-"));
   await promisify(execFile)(process.execPath, ["scripts/configure-personal-brain.mjs"], {
+    cwd: fileURLToPath(new URL("..", import.meta.url)),
     env: { ...process.env, OPENWIKI_HOME: home, MAXIMOFN_REPO_PATH: "/private/maximofn", LINEAR_EXPORT_PATH: "", TAVILY_API_KEY: "" },
   });
 
