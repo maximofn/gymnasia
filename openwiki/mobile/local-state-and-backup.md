@@ -5,6 +5,8 @@ description: Contrato local-first para cargar, normalizar, recuperar, respaldar 
 tags: [local-first, persistence, backup, recovery, mobile]
 openwiki_generated: true
 sources:
+  - id: openwiki-source-1120d27174dc5514893a227c
+    resource: repo://apps/mobile/agent/personalData.contract.test.ts
   - id: openwiki-source-98e300a08b181f278443549a
     resource: repo://apps/mobile/agent/providerConfigurationPersistence.ts
   - id: openwiki-source-d3be928c369037f29888bc0b
@@ -53,10 +55,10 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-14T19:35:57.426Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Estado local y copias
@@ -142,7 +144,13 @@ Una exportación nueva es `.gymnasia`, MIME `application/vnd.gymnasia.encrypted`
 
 Las `photo_uri` se sustituyen por `null` en el manifiesto. Los JPEG se deduplican por SHA-256, se enlazan a mediciones y se priorizan por fecha reciente. Los límites son 500 enlaces/assets, 5 MiB por foto, 200 MiB de medios, 8 MiB de manifiesto y 220 MiB de paquete. Al leer, se validan aplicación, versión, rutas internas, tamaños, enlaces y hashes; un asset inválido se omite con advertencia sin perder la medición numérica. En nativo las fotos comprobadas se guardan en el directorio propio; en web quedan sin URI persistente.
 
-La aplicación valida y normaliza estrictamente el agregado importado antes de cambiar React, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado. Luego normaliza preferencias, reemplaza alimentos y memoria, invalida el runtime de memoria y termina la sesión activa. No es una transacción entre React, almacenamiento de claves, archivos de medios y particiones independientes: un error posterior puede dejar cambios ya realizados, por lo que el flujo no promete rollback.
+La aplicación valida y normaliza estrictamente el agregado importado antes de cambiar React, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado. Luego normaliza preferencias, reemplaza alimentos y, si la copia la incluye, memoria; invalida el runtime de memoria y termina la sesión activa. Si no se pudo leer la memoria al exportar, se omite con advertencia y la restauración conserva la memoria actual. No es una transacción entre React, almacenamiento de claves, archivos de medios y particiones independientes: un error posterior puede dejar cambios ya realizados, por lo que el flujo no promete rollback.
+
+Las fotos seleccionadas se convierten a JPEG con calidad 0,8, borde máximo de 2048 px y sin metadatos; se rechazan si aún superan 5 MiB. En nativo se guardan con nombre SHA-256 en el directorio propio. En web la normalización conserva la URI de origen, pero no crea almacenamiento persistente propio; una foto importada devuelve URI nula. La limpieza oportunista solo elimina archivos propios sin referencias y no bloquea la app si falla.
+
+## Caché del catálogo de ejercicios
+
+`exerciseCatalogRuntime` mantiene los metadatos de versiones activa y anterior separados de los artefactos públicos. Al abrir, valida el manifiesto remoto y la primera página, incluidos sus hashes, antes de activar la versión; si falla la red conserva el catálogo activo y comunica la advertencia. Al arrancar puede usar la versión anterior si la activa no es válida. La primera página debe estar guardada y los metadatos releídos correctamente antes de sustituir la referencia durable: si falla la escritura, la versión descargada aún puede utilizarse durante la sesión con `cache_write_failed`. Solo tras verificar la persistencia se podan artefactos de otras versiones. La migración de artefactos antiguos verifica la copia antes de retirar el original. Véase también [Repositorios de contenido](/openwiki/content/repositories.md).
 
 ## Borrado verificable y uso de almacenamiento
 

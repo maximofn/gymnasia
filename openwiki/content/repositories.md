@@ -3,6 +3,9 @@ type: concepto
 title: Catálogos nutricionales y de ejercicios
 description: Contratos de edición, generación, importación y consumo móvil de los catálogos nutricionales y de ejercicios. Incluye la proyección CIQUAL, su índice editorial de imágenes y la verificación de artefactos remotos.
 tags: [content, catalogs, validation, offline, mobile]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-947f1d235f257ae2a1e059b1
     resource: repo://alimentos/ciqual/README.md
@@ -54,10 +57,7 @@ sources:
     resource: repo://scripts/catalogs/schemas/ejercicio.schema.json
   - id: openwiki-source-025372dfd931964e023a41cf
     resource: repo://scripts/catalogs/schemas/food-entry.schema.json
-generated: { by: "openwiki/0.6.0", at: "2026-11-11T15:41:01.947Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-11T15:41:01.947Z
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Catálogos nutricionales y de ejercicios
@@ -157,7 +157,7 @@ Un snapshot nutricional actual encapsula versión, fuente, fecha, hash SHA-256 d
 
 El runtime de ejercicios identifica la fuente como `gymnasia_exercises` y usa por defecto `ejercicios/catalog-v1` en GitHub Raw. Valida estrictamente `manifest.json`: versión e hashes, tamaño de página, conteos, rutas permitidas, estrategia de búsqueda y shards sin IDs repetidos. Si el manifiesto no está vacío, descarga y valida además la página cero antes de activar la nueva versión.
 
-Los artefactos se almacenan con la clave `(catalogVersion, path)` y se vuelven a verificar contra el hash del descriptor tanto al leer caché como tras descargar. La metadata V4 conserva una versión activa y, cuando procede, su anterior. Solo sustituye metadata durable si la primera página de la nueva versión quedó verificadamente almacenada; aun si persiste falla, el resultado de red puede servir a la sesión y se marca `cache_write_failed`. Cuando la activación es durable, se podan las versiones distintas de activa y anterior si el almacenamiento permite enumerar y borrar claves.
+Los artefactos se almacenan con la clave `(catalogVersion, path)` y se verifican contra el hash del descriptor al leer el almacenamiento o tras descargar. Una caché LRU limitada en memoria reutiliza los valores ya verificados sin volver a calcular el hash y se limpia al cambiar de versión. La metadata V4 conserva una versión activa y, cuando procede, su anterior. Solo sustituye metadata durable si la primera página de la nueva versión quedó verificadamente almacenada; aun si persiste falla, el resultado de red puede servir a la sesión y se marca `cache_write_failed`. Cuando la activación es durable, se podan las versiones distintas de activa y anterior si el almacenamiento permite enumerar y borrar claves.
 
 ```mermaid
 sequenceDiagram
@@ -182,9 +182,9 @@ sequenceDiagram
 
 Al iniciar, el runtime descarta metadata o primera página no verificable y prueba el respaldo anterior. Si la publicación remota falla o es inválida, conserva la versión válida ya activa. Si no hay una versión V4 utilizable, migra datos completos V2/V3 válidos a páginas locales marcadas `localMigration`; esa alternativa no tiene shards remotos de búsqueda ni directorio y se considera `stale`. Sin una caché válida ni migrable, el estado es `unavailable`.
 
-La exploración carga una página por cursor. La búsqueda normaliza minúsculas, acentos y puntuación; usa el shard determinado por el primer ancla de consulta y filtra exactamente los candidatos por nombre, grupo muscular, músculo secundario, equipo y dificultad. Para referencias persistidas, primero busca en las páginas cacheadas de la versión activa y anterior y, si falta un ID, consulta el shard de directorio para cargar solo su página. Descargas simultáneas de la misma URL comparten una sola petición.
+La inicialización lee la caché sin pedir red; al abrir el selector solicita el manifiesto y, si corresponde, la primera página. La exploración carga una página por cursor. La búsqueda normaliza minúsculas, acentos y puntuación; normalmente usa el shard del primer ancla de consulta y filtra los candidatos por nombre, grupo muscular, músculo secundario, equipo y dificultad. Al seleccionar varios grupos musculares reúne los shards necesarios y exige coincidencia exacta de grupo. Los cursores están ligados a la versión y a los criterios, por lo que no se pueden reutilizar con otra consulta o versión. Para referencias persistidas, primero busca en las páginas cacheadas de la versión activa y anterior y, si falta un ID, consulta el shard de directorio para cargar solo su página. Descargas simultáneas de la misma URL comparten una sola petición.
 
-Si el shard de búsqueda no está disponible o es inválido, la búsqueda recorre las páginas cacheadas de la versión activa y anterior. El resultado avisa `remote_failed` y no declara cobertura global, excepto en el fallback `localMigration`, cuya cobertura es el catálogo migrado completo. El controlador del selector cancela la petición al cerrar, cambiar consulta o reemplazarla por una revisión nueva, y compara la revisión antes de aplicar resultados tardíos.
+Si falla el único shard o todos los necesarios, la búsqueda recorre las páginas cacheadas de la versión activa y anterior. Si solo faltan algunos shards de una búsqueda por varios grupos, combina los disponibles con esas páginas, elimina duplicados por ID y entrega el resultado parcial en una sola página. En ambos casos avisa `remote_failed` y no declara cobertura global, excepto en el fallback `localMigration`, cuya cobertura es el catálogo migrado completo. El controlador del selector cancela la petición al cerrar, cambiar consulta o reemplazarla por una revisión nueva, y compara la revisión antes de aplicar resultados tardíos.
 
 ## Identidad persistida, extensiones y pruebas
 

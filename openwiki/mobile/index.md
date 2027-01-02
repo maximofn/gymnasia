@@ -5,4 +5,4 @@
 - [Estado local y copias](local-state-and-backup.md) - Contrato local-first para cargar, normalizar, recuperar, respaldar y borrar el estado local de Gymnasia Mobile sin sobrescribir datos no verificables.
 - [Medidas y fotos de progreso](measurements.md) - Contrato, edición, borrado y persistencia local de medidas corporales y fotos de progreso en móvil. Cubre la pantalla, el borrador del plan de dieta, las herramientas del Coach, los recibos de operación, la privacidad de medios y los límites de rendimiento.
 - [Cifrado portátil y recuperación](portable-encryption-and-recovery.md) - Formato del sobre cifrado portable, importación de copias y recuperación segura del almacenamiento local y la memoria personal. Explica las validaciones y los fallos que impiden reemplazar datos locales sin confirmación o verificación.
-- [Entrenamiento: plantillas, ejecución e historial](training.md)
+- [Entrenamiento: plantillas, ejecución e historial](training.md) - Contratos de controladores y operaciones de entrenamiento móvil: edición de rutinas, ejecución recuperable, descanso e historial.

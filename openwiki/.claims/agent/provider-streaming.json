@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0870ed375becf12eea40c3238aa0f2f7814d44765db96d855158177139992921",
+  "pageVersion": "sha256:a7a3754d9e70a76cb92c88cfde1af9a075db1103ebff6e70570f4512a343789a",
   "claims": [
     {
       "id": "claim_b549c7104ecd4a7d85357931e153c001",
@@ -52,11 +52,11 @@
       "evidence": [
         {
           "resource": "repo://apps/mobile/agent/googleStreamTransport.ts",
-          "version": "repo-file-v1:sha256:582a12153fd548cdaacf801cc58bdd4f5d15c6bf902bff876c3700de673a8348"
+          "version": "repo-file-v1:sha256:9d001bae818e29a727258d207f7d6dbbc08629667820e69661af5f6441aed774"
         },
         {
           "resource": "repo://apps/mobile/agent/providerStreamTransport.ts",
-          "version": "repo-file-v1:sha256:631d4f0659b30bf39081b44c05513d4590919dc14ee33585a02fc7befb0361ac"
+          "version": "repo-file-v1:sha256:e23de96c7c3f770c68abd89686b92df2abfb238cdf40eb6fe880c53d9e5c258f"
         },
         {
           "resource": "repo://apps/mobile/agent/providerToolClient.ts",
@@ -155,16 +155,16 @@
       "statement": "Google rechaza secuencias inválidas, pasos sin cerrar y streams truncados antes de que el bucle ejecute herramientas; los transportes Fetch y XHR incremental comparten `createGoogleStreamParser`.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/googleInteractions.test.ts#L95-L141",
-          "version": "repo-lines-v1:sha256:929a2485fba5c08f0e22c5c7e4152c041761c1f5fa65a8dceb0683e8f1618e88:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNmZlYThmNGMzYWNmMWM3MDlmNDVkNTBhY2Y5YjhkYWI1MmY2OTBlNGVkMTNkNDk0Y2I3NTVhZjNiYmFmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZjFiYjlmNGZmZmY5NDBhMzQwZmQ4Njc4OWQ5MDE2MjhiYjNlMWUyZjc2ODI2MzhiOGQ1MDFiNWUwMGE5NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5N2NiYTZmM2I2ODcxNDRkZDAxNWQ3OTE3NTBlOTUyMTg3MTFlNjdhZTMwNDcwYmZmN2U0ZWI3MDI2NjRiODgifQ"
+          "resource": "repo://apps/mobile/agent/googleInteractions.test.ts",
+          "version": "repo-file-v1:sha256:d66f06face79806e0f7428ff606adf13219741bcd76486fe6cf782e397da8570"
         },
         {
-          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L144-L305",
-          "version": "repo-lines-v1:sha256:17241f2a070bda5974372802dd04c3eb28531c1cceb727475dc39e6cc5689cd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MjJmNWVmZDhlZWNmNjljYTlmN2I5NjZjNDY3MTBiYTUwYWQzYjE2NmY2YTQ5ZDEzMzZkOTNkZTdkOWE0Yzc2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts",
+          "version": "repo-file-v1:sha256:9d001bae818e29a727258d207f7d6dbbc08629667820e69661af5f6441aed774"
         },
         {
-          "resource": "repo://apps/mobile/agent/providerStreamParsers.ts#L73-L247",
-          "version": "repo-lines-v1:sha256:b2cfbaae15e53e46115796a28300b927c7229134bce36d32920fdfb019d3c14c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NjQyOWVmNDhjZjMwMzE4Mjg1ZmMxNjBhY2Q4ODgzYjZhNWY0ZThjNzIzMjljNTMzMTFiMzQ3ODBkZjgwYjExIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MmEyY2IyNWExMjJiNDQyMjFhNjIzNGVjNjYwYTdiNWZiN2Y5YmRlN2IzYjllMmIzYzU1OWEwZDk2ZmFjNzM5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ODZlNjc2ODAzZDMxYjJiNWYwMjIxOTQyOWExMDQ4NDEwYzU1NWYyZjlhZWY5OTM0OTIzZmI2OWMwOGY0NGQ0In0"
+          "resource": "repo://apps/mobile/agent/providerStreamParsers.ts",
+          "version": "repo-file-v1:sha256:cd438a635b49837fb4fc094d0624ca261d3dfcd725598b39209104cb578069d7"
         }
       ]
     },
@@ -173,20 +173,12 @@
       "statement": "El parser de Google Interactions valida la secuencia y el cierre de pasos antes de devolver un turno, y Fetch, XHR incremental y XHR bufferizado lo alimentan; en nativo, el único reintento usa XHR bufferizado cuando la ruta incremental falla con el error de conexión previsto antes de emitir un delta visible.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L144-L305",
-          "version": "repo-lines-v1:sha256:17241f2a070bda5974372802dd04c3eb28531c1cceb727475dc39e6cc5689cd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MjJmNWVmZDhlZWNmNjljYTlmN2I5NjZjNDY3MTBiYTUwYWQzYjE2NmY2YTQ5ZDEzMzZkOTNkZTdkOWE0Yzc2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZDBmMmQzYTNhYWRhMjc1ODY0NTc4ZDBhNDM5MTU2MzhkNTQzZmVjYTJjOTQ4NThkYjk0MTIxMWU4NmNlZjJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts",
+          "version": "repo-file-v1:sha256:9d001bae818e29a727258d207f7d6dbbc08629667820e69661af5f6441aed774"
         },
         {
-          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L51-L80",
-          "version": "repo-lines-v1:sha256:5c97d18c50ef764e679d7e6bddf2c77a702d9249306883ce6c25b75b6cf15737:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5YmUyODc2ODMyNWY0ODQ5MzdlNjIyMmYxODZiNWU3MDgxZTczNGMwZjEwZWM0MjlhMTY0Njk5OWMxZTdlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzY2NjY2Y1YTAzNzMwMGUzMmQ1YjljMTMzMmViYzFiNTc4OWY0YmM0MzZkZmFhMGJlODUzNzQ2ODgwNTkwYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzZWMxMjU3N2RmZDdkNmQzMjVkMmMwMzFhYmZmNGM5M2FiYzc5NGJiZGU0MGU4NDM1MWYwZWM5NmQ3ZWVjOTkifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L83-L141",
-          "version": "repo-lines-v1:sha256:4633a92c6e0ac74361f65a113676fe5ed2f877f7b88f948aa3f05f3c8983aae4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjRkZDNkNDFkNWJlNmE0ZmEzMjBkMTYxN2IyYjRhYWRkMzI3YjIyZDM5OWNhZTk5YTMwNTU0NmFiNzJmYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NmM0NTViMjQ2NGMyZDM2ZmRjMDc3NTcwMTZjZmJlODRmZGU2NTUxODNlMjM0OWY1ODM1MDNmMzA1YjliMDEifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/agent/providerStreamParsers.ts#L73-L247",
-          "version": "repo-lines-v1:sha256:b2cfbaae15e53e46115796a28300b927c7229134bce36d32920fdfb019d3c14c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NjQyOWVmNDhjZjMwMzE4Mjg1ZmMxNjBhY2Q4ODgzYjZhNWY0ZThjNzIzMjljNTMzMTFiMzQ3ODBkZjgwYjExIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MmEyY2IyNWExMjJiNDQyMjFhNjIzNGVjNjYwYTdiNWZiN2Y5YmRlN2IzYjllMmIzYzU1OWEwZDk2ZmFjNzM5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjU4MGU5NjRmODNhNDczZjQzZDQ0Mzg0NjI5NDlkNjhiNTYwMGZkYTc4N2YxNjM3NDVkMDBkZTg5Y2JmMzZhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ODZlNjc2ODAzZDMxYjJiNWYwMjIxOTQyOWExMDQ4NDEwYzU1NWYyZjlhZWY5OTM0OTIzZmI2OWMwOGY0NGQ0In0"
+          "resource": "repo://apps/mobile/agent/providerStreamParsers.ts",
+          "version": "repo-file-v1:sha256:cd438a635b49837fb4fc094d0624ca261d3dfcd725598b39209104cb578069d7"
         }
       ]
     },
@@ -342,15 +334,15 @@
     },
     {
       "id": "claim_fe61866d0b274394a8aaf4c25070d616",
-      "statement": "Las peticiones Fetch de OpenAI y Google usan `AbortController` para cancelar al superar 120 segundos y traducen ese aborto a un error de timeout.",
+      "statement": "Las peticiones Fetch de OpenAI y Google programan un timeout de 120 segundos y abortan mediante AbortController cuando está disponible; si se produce un error tras el vencimiento, lo traducen a un error de timeout, pero sin AbortController el temporizador no puede interrumpir por sí mismo una petición bloqueada.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L246-L305",
-          "version": "repo-lines-v1:sha256:97d9f3d6c5ba7b87d9d54c1fe772ebfdb30b0136e90928cc2f033d0c538cfd52:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NzgxYmVjYWU3NDc4ZjlkOTdkODJlZjYxZWZlMWQ4MDNlM2JkMDhhYmQ2ODJkMDBhNzlmMDBhNDAxYTE3MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts",
+          "version": "repo-file-v1:sha256:9d001bae818e29a727258d207f7d6dbbc08629667820e69661af5f6441aed774"
         },
         {
-          "resource": "repo://apps/mobile/agent/providerStreamTransport.ts#L233-L294",
-          "version": "repo-lines-v1:sha256:e453aa2534fe4920cff490a23d723d6ea69d8946fc88cf74b4721f263b0e1070:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNzQ4ZDZhMTAxZWRlNjJhOTEwYTA3Y2ZkNGQyYTg5MDkzOGVjYWE2MTQ4MjBmMDNiODExMDhmMGEyYmNkMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://apps/mobile/agent/providerStreamTransport.ts",
+          "version": "repo-file-v1:sha256:e23de96c7c3f770c68abd89686b92df2abfb238cdf40eb6fe880c53d9e5c258f"
         }
       ]
     },
@@ -401,10 +393,20 @@
           "version": "repo-lines-v1:sha256:88874593e0c84f8a5422b6caa5cbb271d6bf9cb6e0d80a5149ec4981e2916f87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZDFlODQ2MjNjNmQ1Yjk2NTliYzQxNWMzYjZiYTEyNWE0ZjhhYTM3MDA4MTZjYmJjODA2MGUxYjdhNmNmMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YjU4NmYxOGRjYWVmMWIyOGU0ODdkYTdkZGZiNDQxYzhlYjczMTNjZGFiYWI5OGE1MzVkZmUwOGUwYTFkZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkYjNiODRiN2I2YjhjNzQxMGUzMWExNjU4M2U2Nzc4YjUzYzcwMGQ5NTJkMjU0NzFjMjU4ODgwYzBhMTU2MjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4a16bc3cf1dc40ae928a68363fcb7924",
+      "statement": "El fallback nativo de Google se decide por igualdad exacta con el mensaje de error de conexión, no por una categoría de fallo: una respuesta XHR con estado cero y cuerpo vacío también puede generar ese mensaje.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts",
+          "version": "repo-file-v1:sha256:9d001bae818e29a727258d207f7d6dbbc08629667820e69661af5f6441aed774"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-20T13:53:11.747Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:155cecc1403fd7fcb25eefd046626e5e15dc26c66d2dcbccf378bd46421e8a57",
+  "pageVersion": "sha256:3433fb97394fba67de3a84c7b19b3f835b44b136cc90967a1e30458621cc7b6d",
   "claims": [
     {
       "id": "claim_3b5430eb28124974972b79daa0da7be0",
@@ -203,20 +203,16 @@
       "statement": "Las fotos de medición nuevas se normalizan a JPEG sin metadatos, con lado máximo de 2048 píxeles, calidad 0,8 y límite de 5 MiB; en nativo se guardan como contenido propio nombrado por SHA-256, mientras que web no garantiza esa persistencia.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L124-L157",
-          "version": "repo-lines-v1:sha256:ecaa7500895c48b382ee42d4dff8509156b95e830ba968fd9318e4bac727a17d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNmQyYTg3OWJkMzRhZGU1NmY4OTA2ZjZmNzE2NmYyZjFkYzNiM2Q1OThkZTc1ODBhZmI4OTM2ZDMwNzYzMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZjI5YTI3MjE4NGNmZDVjNTE2M2I3MzU0Y2RiNzcwMTc5ZGQ2OTZlYmM5ZGM5YTk5MmZlZWZjMjcxY2U3M2EifQ"
+          "resource": "repo://apps/mobile/backup/backupFormat.ts",
+          "version": "repo-file-v1:sha256:d3925e9275b8943dbc7234cd20a97d6a7e688d7c2e022888b5c750f7cb998449"
         },
         {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L73-L110",
-          "version": "repo-lines-v1:sha256:cf4dc10f3c66920fcc273b3a2e0302d3bc27eb3eebd5986ae9247c6fbfe24661:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZWUwODhjOWZhNDNhZGU0YmE0YTg0YzY2ZjRkZDY4ODNmYTA0N2U1ODllZDkyMDczN2E0ZjY5MGRkNTM1NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYjNlYTE1MWM3ZjZmNjI4YjEyN2NmNzg1ZmUzNDFiYjI4MTcyMjc0MGQzMWVmY2ZiNzU2NzVjODEwZmQ3NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NWFlZGNlNWM4ODVhNmNmNjNjM2E2ZWJlNDJjNDFjZWY2ZWI3YTk5NjJhMTRjNTgwZjg5NjMxOWZiMmMzMjQifQ"
+          "resource": "repo://apps/mobile/backup/measurementMedia.ts",
+          "version": "repo-file-v1:sha256:5a78567eb6cc4b61ea45580c4cf4d8db1f4a845c6b6129e90dc45f626949d90d"
         },
         {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L9-L18",
-          "version": "repo-lines-v1:sha256:593bb2a09c2226bf78f38726c5750e28f91221b81859b81643385ed7c1069886:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOWJlZGVjMjQ5YmRmZGM3YmRjOGJkZDY3ZDk3NDdkZjUzMDMzZGNiYmViZGZjMGFiMGZiNTU2YzgxZjc0ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlMmJkNzVhZWY0MzFlNTAyM2ExMDI2YWMwMTFjYmZmY2ZkZWNmMTFiNzA1ZDJiNTE4MDQ0ZTJkNTEyMDdmMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNWZkYTU4YTE4ZThjZTgyYjcxZWQ5OTk4MTAzMmNiMTIzOTU4ZDhjZDA5Njk0NTU0NmViNjU1NmI3ZWQwZDgifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/controllers/measurementsController.ts#L798-L850",
-          "version": "repo-lines-v1:sha256:7028dde00a545eb9df0c6142f7048bfcc98919aef1541567c4ee1f1f31d548b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NjZmYmZhODg5OThkYTc0NjU2YzUwMTk0OTU2YzI1ZjA4NDk0NTc2NjBjMDA5ZmU2M2QxZTlmYTlkYzkzMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkMmIxNzNlOGVkYzhkNmE5ZTA0ODllMjE3MTI0MzA5ZTZhOWVlMTVjOTExMWNmYTFlZjdmMmY2OWMyMzZjN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MWY0MjUyNzRlOGUxZDgwYzQ4YTZhMDg0ODMyYThlMGRmY2RiYTZiYTM2ZjViYWE2YTFmYTkxZjFjOTJiMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyODQ5MWZhZDVjY2Q0MzgwZjBhYjhkOGY5MjNlZDA2Yzk3MzgwNzU4MTVlMTVlYTMwYWVjNTA4MTdhYWZkZDYifQ"
+          "resource": "repo://apps/mobile/controllers/measurementsController.ts",
+          "version": "repo-file-v1:sha256:54a6481588f0f444f658690df05367f748a28935991dce067357936f15c5fcf3"
         }
       ]
     },
@@ -289,10 +285,76 @@
           "version": "repo-lines-v1:sha256:f9c18d8837229d175948a69e5163cb205ffff884f84df1d6bba0fa48fea5d803:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljMThkODgzNzIyOWQxNzU5NDhhNjllNTE2M2NiMjA1ZmZmZjg4NGY4NGRmMWQ2YmJhMGZhNDhmZWE1ZDgwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljMThkODgzNzIyOWQxNzU5NDhhNjllNTE2M2NiMjA1ZmZmZjg4NGY4NGRmMWQ2YmJhMGZhNDhmZWE1ZDgwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmYwMzNmZDE2NjlhODRlMTg1MWRhZDUzYmRmZjZmYzUxY2Y4MTM2ZjBiYTJlODYwMTBiZGEyNjIyZDdkYzViNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTAxYWFjMTUxNDlhMWYxNjI5ZTFmM2JjM2M5ZTEwNzIyZDZkOGE3NzhkZDNiNmExNzExYWMwNWU1NjE2OTRjZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_8c03c51c13094895b5f86f7cecb0e754",
+      "statement": "La exportación portable elimina las URI locales del manifiesto, vincula mediciones a recursos JPEG por digest y conserva las mediciones cuando omite fotos; cifra el paquete y comunica las omisiones.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
+        },
+        {
+          "resource": "repo://apps/mobile/backup/backupFormat.ts",
+          "version": "repo-file-v1:sha256:d3925e9275b8943dbc7234cd20a97d6a7e688d7c2e022888b5c750f7cb998449"
+        }
+      ]
+    },
+    {
+      "id": "claim_89bf3606b4cf4190b93c69a9a7939716",
+      "statement": "La selección de fotos para copias prioriza las más recientes, deduplica los recursos por SHA-256 y limita a 500 enlaces, 5 MiB por foto y 200 MiB de medios únicos.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/backup/backupFormat.test.ts",
+          "version": "repo-file-v1:sha256:d10a6a857a7f7fd7ab81ede2964c52bb38e94976359b0d4128dd235ff766c200"
+        },
+        {
+          "resource": "repo://apps/mobile/backup/backupFormat.ts",
+          "version": "repo-file-v1:sha256:d3925e9275b8943dbc7234cd20a97d6a7e688d7c2e022888b5c750f7cb998449"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c0b2461ea3f41b795a139b8d8f4628b",
+      "statement": "Al restaurar v2 o v3 se reconstruyen las referencias desde los enlaces y los recursos verificados; en nativo se comprueban el digest y tamaño y se guarda el JPEG saneado, mientras que en web se restaura sin foto y se informa de la falta de persistencia. En v1 se intenta migrar la URI heredada.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
+        },
+        {
+          "resource": "repo://apps/mobile/backup/measurementMedia.ts",
+          "version": "repo-file-v1:sha256:5a78567eb6cc4b61ea45580c4cf4d8db1f4a845c6b6129e90dc45f626949d90d"
+        }
+      ]
+    },
+    {
+      "id": "claim_4c538e388708434a88fceb402c6f46b1",
+      "statement": "Tras compartir una copia, la exportación actualiza las referencias locales de fotos heredadas que hayan sido convertidas a medios propios.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
+        }
+      ]
+    },
+    {
+      "id": "claim_56ba1b1f10344a4a8a621c833a9571cb",
+      "statement": "Las pruebas de formato de copia cubren la verificación de fotos, deduplicación, prioridad y eliminación de metadatos JPEG; las pruebas de measurementMedia cubren uso de almacenamiento y la copia contigua de bytes entregada al digest, no el renderizado.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/backup/backupFormat.test.ts",
+          "version": "repo-file-v1:sha256:d10a6a857a7f7fd7ab81ede2964c52bb38e94976359b0d4128dd235ff766c200"
+        },
+        {
+          "resource": "repo://apps/mobile/backup/measurementMedia.test.ts",
+          "version": "repo-file-v1:sha256:fe128081de5b56c50df915b438ae35bc933bc0cbf459a09697685f3cfd0c77ca"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-14T19:35:57.426Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }
