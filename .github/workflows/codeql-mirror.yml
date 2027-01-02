@@ -66,6 +66,7 @@ jobs:
           git add arquitectura-agente/data/codeql.json
           git commit -m "chore(security): actualiza el resumen de alertas de CodeQL"
           GH_TOKEN="$BOARD_SYNC_TOKEN" gh auth setup-git
+          export GH_TOKEN="$BOARD_SYNC_TOKEN"
           remote_sha="$(git ls-remote --heads origin refs/heads/automation/codeql-mirror | cut -f1)"
           if [ -n "$remote_sha" ]; then
             git push --force-with-lease="refs/heads/automation/codeql-mirror:$remote_sha" \
