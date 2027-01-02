@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "status": "ok",
+  "updatedAt": "2027-01-02T11:26:39.745Z",
+  "alertsUrl": "https://github.com/maximofn/gymnasia/security/code-scanning",
+  "totalOpen": 25,
+  "bySeverity": {
+    "critical": 0,
+    "high": 23,
+    "medium": 2,
+    "low": 0,
+    "error": 0,
+    "warning": 0,
+    "note": 0
+  },
+  "byTool": [
+    {
+      "name": "CodeQL",
+      "count": 25
+    }
+  ]
+}

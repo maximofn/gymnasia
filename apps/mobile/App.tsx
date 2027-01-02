@@ -3679,6 +3679,7 @@ function GymnasiaApp({ deletionOutcome, onRuntimeReset }: GymnasiaAppProps) {
     pickerMode: exercisePickerMode,
     results: exerciseCatalogResults,
     muscleGroups: exercisePickerMuscleGroups,
+    bodyFigure: store.dietSettings.sex ?? "male",
     query: exercisePickerSearch,
     muscleGroup: exercisePickerMuscleFilter,
     loading: exerciseCatalogLoading,
