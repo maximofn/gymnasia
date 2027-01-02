@@ -40,7 +40,7 @@ test("producción exige gates, proyecto exacto, hash remoto y evidencia", () => 
   assert.match(workflow, /vercel@59\.16\.0/);
   assert.match(workflow, /p\.projectName!=="gymnasia"/);
   assert.match(workflow, /--attempts 12 --interval-ms 5000/);
-  assert.match(workflow, /actions\/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02/);
+  assert.match(workflow, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
   assert.match(workflow, /retention-days: 30/);
   assert.match(workflow, /production-mismatch/);
   assert.doesNotMatch(workflow, /arquitectura-agente\/tests\/\*\*/);
