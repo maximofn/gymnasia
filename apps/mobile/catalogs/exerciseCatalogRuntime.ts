@@ -870,7 +870,7 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       }))).filter((item): item is NonNullable<typeof item> => item !== null);
       if (missingShards > 0 && shards.length === 0) throw new Error("search-shards-unavailable");
       if (shards.length === 0) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
-      const found = new Map<number, ExerciseCatalogSummary>();
+      const found = new Map<string, ExerciseCatalogSummary>();
       for (const { shard } of shards) {
         const candidateIndexes = new Set<number>();
         for (const anchor of anchors.filter((item) => shardIdFor(item.value) === shard.shardId)) {
@@ -878,16 +878,21 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
         }
         for (const index of candidateIndexes) {
           const summary = summaryFromTuple(shard.documents[index]);
-          if (summary && exactMatches(summary, criteria)) found.set(summary.ordinal, summary);
+          if (summary && exactMatches(summary, criteria)) found.set(summary.id, summary);
         }
       }
       if (missingShards > 0) {
-        for (const summary of await cachedPageSummaries(manifest)) {
-          if (exactMatches(summary, criteria)) found.set(summary.ordinal, summary);
+        // Por ID y no por ordinal: cada versión del catálogo numera a su manera.
+        const local = await cachedPageSummaries(manifest);
+        if (previousActive) local.push(...await cachedPageSummaries(previousActive.manifest));
+        for (const summary of local) {
+          if (!found.has(summary.id) && exactMatches(summary, criteria)) found.set(summary.id, summary);
         }
       }
       const candidates = [...found.values()].sort((left, right) => left.ordinal - right.ordinal);
-      const items = candidates.slice(offset, offset + limit);
+      // Un resultado parcial va en una sola página: si el fragmento que falta volviera
+      // entre dos páginas, las posiciones se moverían y se saltarían ejercicios.
+      const items = candidates.slice(offset, missingShards > 0 ? undefined : offset + limit);
       const nextOffset = offset + items.length;
       return {
         availability: state.availability,

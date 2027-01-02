@@ -213,8 +213,16 @@ describe("catálogo paginado de ejercicios", () => {
       },
     });
     const shards = [shard("64", [2]), shard("65", [5, 30, 7])];
+    const basePage = base.artifacts["pages/0000.json"] as { items: RawExerciseCatalogEntry[] };
+    const firstPage = {
+      ...basePage,
+      items: basePage.items.map((entry, ordinal) => ({ ...entry, muscle_group: groups[ordinal] ?? entry.muscle_group })),
+    };
     const manifest = {
       ...base.manifest,
+      pages: base.manifest.pages.map((page) => (
+        page.page === 0 ? { ...page, contentHashSha256: catalogContentHash(firstPage) } : page
+      )),
       search: {
         ...base.manifest.search,
         shards: shards.map((item) => ({
@@ -226,7 +234,8 @@ describe("catálogo paginado de ejercicios", () => {
     const service = createExerciseCatalogService({
       storage: memoryStorage(),
       fetcher: catalogFetcher({
-        ...base.artifacts, "manifest.json": manifest, "search/64.json": shards[0], "search/65.json": shards[1],
+        ...base.artifacts, "manifest.json": manifest, "pages/0000.json": firstPage,
+        "search/64.json": shards[0], "search/65.json": shards[1],
       }, []),
       baseUrl: "https://catalog.test",
     });
@@ -240,16 +249,18 @@ describe("catálogo paginado de ejercicios", () => {
     const named = await service.search({ muscleGroups, query: base.entries[30].name });
     expect(named.items.map((item) => item.ordinal)).toEqual([30]);
 
-    // Si falta uno de los fragmentos, no se pierde lo que traen los demás.
+    // Si falta uno de los fragmentos, no se pierde lo que traen los demás ni lo guardado en páginas.
     const partial = createExerciseCatalogService({
       storage: memoryStorage(),
-      fetcher: catalogFetcher({ ...base.artifacts, "manifest.json": manifest, "search/65.json": shards[1] }, []),
+      fetcher: catalogFetcher({
+        ...base.artifacts, "manifest.json": manifest, "pages/0000.json": firstPage, "search/65.json": shards[1],
+      }, []),
       baseUrl: "https://catalog.test",
     });
     await partial.open();
-    const incomplete = await partial.search({ muscleGroups });
-    expect(incomplete.items.map((item) => item.ordinal)).toEqual([5, 30]);
-    expect(incomplete).toMatchObject({ globalCoverage: false, warning: "remote_failed" });
+    const incomplete = await partial.search({ muscleGroups }, undefined, 2);
+    expect(incomplete.items.map((item) => item.ordinal)).toEqual([2, 5, 30]);
+    expect(incomplete).toMatchObject({ globalCoverage: false, done: true, nextCursor: null, warning: "remote_failed" });
   });
 
   it("rechaza cursores de otra consulta y de otra versión", async () => {
