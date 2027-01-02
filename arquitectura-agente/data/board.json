@@ -4774,6 +4774,94 @@
           "related": [
             "GYM-273"
           ]
+        },
+        {
+          "id": "GYM-389",
+          "title": "Registrar RIR, sensaciones y cargas por voz al completar cada serie",
+          "state": "backlog",
+          "summary": "Anotar esfuerzo real (RIR), sensaciones y carga tras cada serie, a mano o dictando en local con TinyASR, para que Coach ajuste futuras sesiones.",
+          "dependsOn": [
+            "GYM-14"
+          ],
+          "related": [
+            "GYM-388",
+            "GYM-278"
+          ]
+        },
+        {
+          "id": "GYM-390",
+          "title": "Modo enfoque en el descanso: vista grande, siguiente ejercicio, +15 s, preaviso de 5 s y deshacer serie",
+          "state": "backlog",
+          "summary": "Vista ampliada de descanso legible desde el banco con el siguiente ejercicio e instrucciones, botón +15 s, preaviso a 5 s, silencio rápido y deshacer serie.",
+          "dependsOn": [],
+          "related": [
+            "GYM-256",
+            "GYM-302",
+            "GYM-177",
+            "GYM-391"
+          ]
+        },
+        {
+          "id": "GYM-391",
+          "title": "Notas técnicas por ejercicio en rutinas (editables por usuario y Coach y visibles al entrenar)",
+          "state": "backlog",
+          "summary": "Campo corto de nota personal o técnica por ejercicio que pueden escribir el usuario o Coach y se muestra destacada bajo la imagen al entrenar.",
+          "dependsOn": [],
+          "related": [
+            "GYM-273",
+            "GYM-274",
+            "GYM-278",
+            "GYM-390",
+            "GYM-395"
+          ]
+        },
+        {
+          "id": "GYM-392",
+          "title": "Interruptor «Mi gimnasio» y filtro por equipamiento en el catálogo visual de ejercicios",
+          "state": "backlog",
+          "summary": "Filtrar el catálogo visual por equipamiento y activar un interruptor rápido con el material disponible del usuario, compartido con Coach.",
+          "dependsOn": [],
+          "related": [
+            "GYM-20",
+            "GYM-381",
+            "GYM-231"
+          ]
+        },
+        {
+          "id": "GYM-393",
+          "title": "Agrupar rutinas en bloques o planes de varios días (mesociclos)",
+          "state": "backlog",
+          "summary": "Reunir varias rutinas dentro de un bloque semanal con pestañas por día y archivo de bloques antiguos, manteniendo las rutinas sueltas como opción.",
+          "dependsOn": [],
+          "related": [
+            "GYM-273",
+            "GYM-274",
+            "GYM-395"
+          ]
+        },
+        {
+          "id": "GYM-394",
+          "title": "Unir y separar ejercicios en superserie con un toque y descansos entre ejercicios y entre rondas",
+          "state": "backlog",
+          "summary": "Enlazar ejercicios adyacentes en superserie con un icono de eslabón, separarlos sin perder datos y fijar descansos aparte entre ejercicios y entre rondas.",
+          "dependsOn": [],
+          "related": [
+            "GYM-173",
+            "GYM-175",
+            "GYM-227"
+          ]
+        },
+        {
+          "id": "GYM-395",
+          "title": "Exportar una rutina a PDF imprimible o compartible (con notas y portada opcionales)",
+          "state": "backlog",
+          "summary": "Generar en local una ficha PDF limpia de cualquier rutina para imprimir o compartir, eligiendo si incluir notas técnicas y portada.",
+          "dependsOn": [],
+          "related": [
+            "GYM-391",
+            "GYM-393",
+            "GYM-234"
+          ]
         }
       ]
     },
