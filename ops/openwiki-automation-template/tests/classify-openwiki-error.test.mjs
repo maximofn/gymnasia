@@ -32,6 +32,10 @@ test("classifies known OpenWiki failure families", () => {
     ["HTTP 429: too many requests", "rate-limit"],
     ["maximum context length exceeded", "context-limit"],
     ["model gpt-example is not available", "model"],
+    [
+      "The 'gpt-example' model is not supported when using Codex with a ChatGPT account.",
+      "model",
+    ],
     ["fetch failed: ECONNRESET", "network"],
     ["an unexpected internal condition occurred", "unknown"],
   ];
