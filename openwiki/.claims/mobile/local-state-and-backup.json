@@ -1,26 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:10c49d39c88823d0499042c577714dfb5406cb0f2d3eb503c810f5195f82e2c6",
+  "pageVersion": "sha256:9f4729ebae3e84e519613ec7cc96b8ed2d3e8cbba7b28d824d65411a92ad764b",
   "claims": [
     {
       "id": "claim_428a8313744146638faca998dc695bce",
       "statement": "El agregado `LocalStore` se guarda bajo `gymnasia.mobile.local.v3`; la migración completa contenedores raíz ausentes, pero la validación rechaza campos raíz desconocidos, proveedores no admitidos —incluido cualquier valor fuera de `openai`, `anthropic`, `google` y `custom_openai`— y formas incompatibles antes de una escritura gestionada por recuperación.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L738-L767",
-          "version": "repo-lines-v1:sha256:a17c1bf84cae4cb796a6ebbe54a6faa50a591653f888b31bdca5ce36db527622:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZGEyY2Y5NTUyNTcxMGM3OTQ0NjI4MmUyZmM3YTRjMDUyMDhlMjAzOTIzNzAyZjhlYTA4YWE3ZTdmMzhhY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4OTJkZTQyYmZjN2NhYzNlZTY5OWQxMzEwODU1ZjFlYzBhZTVhNjBkNmM5M2JmNmM3YTQwYzZjNmRhZGI2ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMjJkOTg1ZWY3NGZlOWU1ZDE1YzZkYjA4YzA5OTU3Y2E0ZjVhMmJkNmUxY2M4YWYzZGU5Zjg0MzE2ZjE1NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4Yjg5YTlkZTUzM2Q1NGZiNGZlNmFjN2M0MDZmZTQxY2IwMmE3NjRjYjVjN2FmMTM2MTBlM2I0MmRmNGU2MWYifQ"
+          "resource": "repo://apps/mobile/persistence/localStoreRecovery.ts",
+          "version": "repo-file-v1:sha256:a2c724ecec4f0a7bf0c79b119c6f03d9a3d1ce093338e070243c9c40fe44c571"
         },
         {
-          "resource": "repo://apps/mobile/persistence/localStoreRecovery.ts#L114-L115",
-          "version": "repo-lines-v1:sha256:7b6b3ebfc5975dedef840a9ddadde7a66ec2f36647a06450de37f4f4b64d15c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjYwMWQ4ZjU1NTZhYzg1YTRhYzljNjNmYTg3ZmE2N2Q3YzYyY2UyNzUxNDQ4ZGVmOTJjNzQ4MjYzNWUyODFlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDAyNzcyMDZhODY3ZWNiN2VmY2QwYTI2M2M1ZjU3Y2U5MWI4ZjVjNmNhMGFmZDgzOTQxOTJiMzVkNDJkZWE2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM1MGQxZDYzZTMxMjQzYTRjNjM3OGY4Y2YwZjgxYzYwZjMzYmZjZjY0NzI2NjgzMTYwNzY0NTBkNTlmNWVjNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgxNjQ4MzczYzY1ZTFhY2M2N2YwZDkwOTA5MTQ0NzU2ZWY5Njc1MGZmMWUyYTQ4YzM2NzBjYzU4MzQ1ODIxOCJ9"
-        },
-        {
-          "resource": "repo://apps/mobile/persistence/localStoreRecovery.ts#L316-L410",
-          "version": "repo-lines-v1:sha256:a83e7ba6138ca677eb3bc5e5b514de160ef27e7bb7749b1bb0a5b51dd8fcb758:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNTQ1ZjdjOTQ3NzgwNGM5OWM0MWY0ZWMwMzE1OGY2Njk5NDM1NDYxMDE3YmRjY2RiM2ZkNmE5NDc2ODQxMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YzU2YThjMjhlOTRmOGQ2NzRiM2M1ODYzOTdhZmUzM2IyOWU2MDA4ZDc5ZmE2MDZlNTI5NjQyZWFhNzBlY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NGVhNTE3MDg4MWE3YzQ2N2YxYWU0Yzg3Njk2MWE0NDExMDU2ZjE0M2ViMDU0Y2ZkZWNiNGQzNmI0OTZmNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZGU4Yjg3MGU0NGNjY2I0YmZkNGFjNTdjODIxMDI4OWEzNWIxMTA2NTM2NjdmNzdiNzc0YzM0MmU1Y2YwNDQifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/persistence/localStoreRecovery.ts#L720-L756",
-          "version": "repo-lines-v1:sha256:eb419c36070a341b0196fded3c8782af2dbb3f134aac121b1390333a5695c06f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZDZhYTcwMTg3ZWI4OGRmYWFhYTRhMzdlMjI3ZGMwOGEzNTczNjJmZWU2YjIwYmU0ZTUwN2I0NzY1MmRmNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmMjM2OGQ5ZTExYWQ5YzkxZDgzOTNiNmFhMzQzMDVlYzgyYzY5YTcxYWNmODRjOTA5YzQxNDYyZDMyMmYxNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMjlhOTgyMmQ0YzIxZmY0ZjlhOWJlNGNhZjNiMmJjMjY5ODM1YjJiZWFhNzQyOTljMjRkODc4ZmE4MjVkMjcifQ"
+          "resource": "repo://apps/mobile/storage/localDataDeletion.ts",
+          "version": "repo-file-v1:sha256:836fb778f8bb00f2f60441d7213f71f0fd5afef227fae09aedaae405ff53c908"
         }
       ]
     },
@@ -57,16 +49,12 @@
       "statement": "Las fotos de mediciones se normalizan a JPEG, se reducen a un borde máximo de 2048 px, se despojan de metadatos y se limitan a 5 MiB; en nativo se guardan en un directorio propio con nombre SHA-256 y en web no obtienen una URI persistente propia.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L151-L168",
-          "version": "repo-lines-v1:sha256:d73232a344d90341bf4107330437edd02f743a2f9a85db9203735a9d33955712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMTg1Zjg0MzUyYjVlZDI3ZjJkMDU2ZjMzMjhhN2VlNWM2YjZlODU5YTM5NGU5MmNlMWI3NWU3OWUyODE1YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZjBjODFiMTE4MjBjY2M1Y2U3YmVhNTExNDE4ODdjOTAyMjU3NjJhZWYwYzMwNzhkNDMxODcyMmUxMWZiMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjFkZDNlYzdjMGUyNTdiNjU3YTE4YWVhNjNmMTIyMWMyODI1N2M0M2EzNTRmM2E5OWZlYWM1N2M2Y2ViYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzZjUxODI3N2Q2OTQ3NTFiNGZhMzM5NDU2NDQyN2E4ZjZmMTgxMTM0NGVlZDMwOTUzNjg5YzFkYjQxM2YwZDIifQ"
+          "resource": "repo://apps/mobile/backup/backupFormat.ts",
+          "version": "repo-file-v1:sha256:d3925e9275b8943dbc7234cd20a97d6a7e688d7c2e022888b5c750f7cb998449"
         },
         {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L59-L143",
-          "version": "repo-lines-v1:sha256:c5b384b835e349bdb6c2242be03b12fc7f17f231207afe8e976d4c454b77934e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZWUwODhjOWZhNDNhZGU0YmE0YTg0YzY2ZjRkZDY4ODNmYTA0N2U1ODllZDkyMDczN2E0ZjY5MGRkNTM1NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYjNlYTE1MWM3ZjZmNjI4YjEyN2NmNzg1ZmUzNDFiYjI4MTcyMjc0MGQzMWVmY2ZiNzU2NzVjODEwZmQ3NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkZjI5YTI3MjE4NGNmZDVjNTE2M2I3MzU0Y2RiNzcwMTc5ZGQ2OTZlYmM5ZGM5YTk5MmZlZWZjMjcxY2U3M2EifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/backup/measurementMedia.ts#L8-L17",
-          "version": "repo-lines-v1:sha256:593bb2a09c2226bf78f38726c5750e28f91221b81859b81643385ed7c1069886:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOWJlZGVjMjQ5YmRmZGM3YmRjOGJkZDY3ZDk3NDdkZjUzMDMzZGNiYmViZGZjMGFiMGZiNTU2YzgxZjc0ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5ZTY4NGJlMDAxNTRkNGVjMWI4YzE3ZDJlZjM1NGY3MmE0YmEwYmVhZGRjNDZhMzBmOGJkMzAwNjRjZThmNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNWZkYTU4YTE4ZThjZTgyYjcxZWQ5OTk4MTAzMmNiMTIzOTU4ZDhjZDA5Njk0NTU0NmViNjU1NmI3ZWQwZDgifQ"
+          "resource": "repo://apps/mobile/backup/measurementMedia.ts",
+          "version": "repo-file-v1:sha256:5a78567eb6cc4b61ea45580c4cf4d8db1f4a845c6b6129e90dc45f626949d90d"
         }
       ]
     },
@@ -75,20 +63,16 @@
       "statement": "La salida de backup actual es un archivo `.gymnasia` cifrado y autenticado de esquema 3 con MIME `application/vnd.gymnasia.encrypted`; su plaintext es un ZIP con `manifest.json` v3 y JPEG opcionales, mientras que la importación mantiene rutas explícitas para ZIP v2 y JSON v1 heredados.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L5395-L5461",
-          "version": "repo-lines-v1:sha256:ecd2ab0341dcfcac7edc448f5b290e041cab6397b2dd0cb46d3783e0d490963b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1M2M5MmUwZGEwZjMwZTZlODJmMTJlYTE4YzQ3ZDRmZmMzN2I1NmNlODg2MjQ5NzY4YWRmNTE5ZDgxYmM4MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0YWMyYTI1OTEzOGJhZTgxMDVkY2Q3ZGRkMDgxYTcyZmZmNDQzOTdkZWU1MzQ0NzM0ZDg0ZmM2OTg5NTMzOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlYTljNTE1MjU5MTU4MTgxMTZhM2MyNDIwNWI5MWZhZmUxYThlN2E1MmIzNDE2NjZkMzAwZDEyOGVhNDU3MGUifQ"
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5516-L5605",
-          "version": "repo-lines-v1:sha256:ed8b11fe56326f96ea068a819891fd0fb66c0da144c8d26c91ad06b334488cd5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMjdlOWQyYmZlYjY0NmZlYWIxYmU2MDA1NmYyMjUyMzVjOWY5MmRlNDcxN2FmMjU0N2I3ZmEwZDRmM2Y2ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNDVmMDc1MGZlOTIyM2I2OWE2NjNkZjZiNzhhYjI0ZGI2OTRjZmZmYTFiYjU1MTM3OWE4OTFjMGNjNzhlMjMifQ"
+          "resource": "repo://apps/mobile/backup/backupFormat.ts",
+          "version": "repo-file-v1:sha256:d3925e9275b8943dbc7234cd20a97d6a7e688d7c2e022888b5c750f7cb998449"
         },
         {
-          "resource": "repo://apps/mobile/backup/backupFormat.ts#L3-L20",
-          "version": "repo-lines-v1:sha256:16fa36569ea45c8f9c8e4810c279c3edbed58f22355c20b2df83feb17e8c1999:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYjA0NjdiZjk3NGIxNmZjNzZiMmZlYzY4ZTM1YTljMzk2MTkyMzdiZjcxMGRkY2M0ODdiNGU4MjhjOGI0YTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOWJlNDU5MDBjMDdlZTU3ZWY3YmRkYTJiOTI3NTA1NmVmYjI3M2EwNzU0Njg3Yjg1MjAyODMwMjBlOWM5ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZDU2MWU2YTNkYWJkMTAwYmQ0YTRmMjc3MzU5NDEwYjBkYjAzYzU4NWJjZTI2Njc2YTMyYTBhYzZhOWFjZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyYzFlMDczMzMyYjJjOThjZjc4NGU4NjA3ZjU3MWUyOTVkNzExOTIzYTc3MzcxODFiZDk4OWNkNWI2NmQ4ZGEifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/backup/portableEncryption.ts#L4-L20",
-          "version": "repo-lines-v1:sha256:a7813b6f054fc60f413125eda6fab58e70fa091f46d7822861427e30aebe7cd0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OWY5YTljODM1NTliYzhiNzhlZWIwYTQzYjBkMTI4MjMxMWRmZTc1NjE0MTdlYjFmNzBlYjVjZmYxZGRiNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMzMzNGU3YzEyZTU2OWMzZjlkNTNmNWUyMjI5NjVjY2I1Y2Y5N2M5OTk0NDQ2MmE2ODZhMzEyZWE5ZWJmZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNDM1Zjk5ZTBmMTFjNjcyNmYxNzY5ODFmMWIxMDM0MWI1N2E5NTk5NTZkYmQ2ODgyMjhhZTA1OGY2NDQwOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjNWI1NjVhZDQ3N2YwNTM2NTM5ZTkwNDA3YmI2MTA1Yzc1MzU1MTRjMDFkY2IyMWI5NDhlMzhiNjBmYmFhNjUifQ"
+          "resource": "repo://apps/mobile/backup/portableEncryption.ts",
+          "version": "repo-file-v1:sha256:ea3be1f1078978b85f0da34c926d9a08287672b8b4e3137c86053423aa01a82a"
         }
       ]
     },
@@ -126,11 +110,11 @@
     },
     {
       "id": "claim_eab1ac430e754c838fe8c8b1115636c4",
-      "statement": "Al aplicar una restauración confirmada, la aplicación normaliza estrictamente el agregado, conserva las API keys locales y el `workspace_id` local de Anthropic, y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado React. Después normaliza preferencias, reemplaza alimentos y memoria y cierra la sesión activa. Conserva los recibos locales para reconciliar operaciones ambiguas, pero vacía los diarios de deshacer del agregado y de memoria; por tanto, la restauración no es atómica entre las particiones locales.",
+      "statement": "Al aplicar una restauración confirmada, la aplicación normaliza estrictamente el agregado, conserva las API keys locales y el `workspace_id` local de Anthropic y exige un commit vigente del repositorio de proveedores antes de reemplazar el estado React. Después normaliza preferencias, reemplaza alimentos y, cuando la copia la incluye, memoria, e invalida su runtime y cierra la sesión activa. Si la memoria se omitió de la copia, conserva la actual. La restauración no es atómica entre las particiones locales.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L5723-L5809",
-          "version": "repo-lines-v1:sha256:38ab0d902c951ee52648ee0acb6b587d5158911251780c0d3e72cd186a06c65e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNDE2MGJjN2I0NDg1MGNiODdmYjQzNGE0MWIyYzhiZTAxZTZiYTEwY2I2YjhjZmEwMWVhOGU2NGYxODY2ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYmUxMzA4OTVkNWFlZmVlODdhMjE4MmFiZDJiMGRmNGM0MmFiNTVlYzY4ZWZhODVjNzA5MjJlZTRjZTM3M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkOWM1MTIyYTgxZmU2ZTE5M2VlNTAzODUzMmU0OTliMmVkZDgxMmIxYTEzZDE1MDM1ZTA1YzJiMTE5ZTBhMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZTZlZjZlMjVjYjJlMGQxMjY5ZDk1Yjg3ZmJmZTgyY2FkNWZmMWI3Njg5YjA5NWYwZjk0NTA0ZGU1OTAxMmMifQ"
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
         }
       ]
     },
@@ -139,16 +123,16 @@
       "statement": "El borrado de actividad reescribe el agregado y su snapshot de reinicio, elimina cuarentena, sesión, borradores, recibos técnicos de memoria y el ledger del agente, y en nativo borra las fotos propias; el borrado total elimina particiones, secretos y cachés de catálogo, incluido el backend separado de artefactos, salvo la caché pública firmada anti-retroceso.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L8687-L8898",
-          "version": "repo-lines-v1:sha256:b578b9f20915db7b257074f26225fcdd328d26aa47f9f1b4fc2d35e91babea30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwN2FhZGVkN2M2MTBkNjYwNWU1ZDc3YjZlMzQ1MjljYThhMjljOGUyODk0NGExNTJhZjZiMDQwYzY3ZjZiODk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MTdhZjExMDFjOTdiN2MyZjUyNTQwNzgyZTYzNGNjNDQ0MGYwZTk3MDM0MWU1MmY5NzUyMzExZDc4YjdkN2QwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjJkOWM3ZmJhNzFlY2IwMzZmZThlZWQwMTU2YmI3Y2EzYWVlNjBlYjMzYmUwMzIxNzhjZTNiZjg4NTg4MmRjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzZmQyMzZkY2Y0YjgzOTA2NWMzNzkxN2QwZmNmNWQwYjAxZDQ0MWE3ZWRhMDY1MzNiZTc2YzAzYjY5ZWI2NWZiIn0"
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
         },
         {
-          "resource": "repo://apps/mobile/persistence/localStoreModel.ts#L133-L146",
-          "version": "repo-lines-v1:sha256:8752e05eb6cb5bde04e86edeaaa620b68040fd72c5707162a776d7d15264922d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGNmYTZjNDc1ZTA1ZjgxZTVlZjM3ODU5ZmRiOTMxOTZiYzZhZmQxOTEwNTc4ZmFmZmE4OGNiNzg1YTIyY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3MzNiMWM1MDY1NjRiZmJmOWE5ZDNmODI1MDY5MTM1NDZjZTRjZjYyMjNjYmYxZGI0MDUyMjZmMjYwMmIwNTIifQ"
+          "resource": "repo://apps/mobile/persistence/localStoreModel.ts",
+          "version": "repo-file-v1:sha256:30b867c84901ae22c60bf3863fdbecb206ff0b608c761f341f133b5775163b71"
         },
         {
-          "resource": "repo://apps/mobile/storage/localDataDeletion.ts#L32-L83",
-          "version": "repo-lines-v1:sha256:ea698aa77a4cca3c8db1b2edba0b6582cb847c815becf9842583238b3ac72b25:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjYzZmYWI4ODczMjdlYWMwNGExNWY4YzQxZDA0NGI2YWEzZjczMzRmMjM1ZDMyNjA2NzQzMjUwMzUxMGUzN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZGM3NmQxMmU1MzA0ZDMwNzllZGI1Zjg5MDAwN2VhMDVmMjI2ZTRkOTNiNjk1Njg0NjBjYWZhZjgwMDc0NGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MzUxNmE4NDZiYjc1Zjg3N2ZiMDM0NzQ0YmJmYzU5ZTQ5OWJiNGEyODA3ZjRiOTA0ZDVmOGI1ODdlOThmNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZWYwZWYyOTQ5OTA0YzlkODY4NGFkZmY4OGYyNWM5MzE2OGM2ZjJkZWQ3MGY4NGRkM2E2Y2YwZGJkZGUyY2MifQ"
+          "resource": "repo://apps/mobile/storage/localDataDeletion.ts",
+          "version": "repo-file-v1:sha256:836fb778f8bb00f2f60441d7213f71f0fd5afef227fae09aedaae405ff53c908"
         }
       ]
     },
@@ -175,28 +159,24 @@
       "statement": "Las pruebas cubren recuperación, cuarentena y snapshots verificables; borrado verificable y reintentable; formato ZIP v3 y entradas v2/v1, medios y el sobre cifrado portable. `localStoreRecovery.test.ts` además simula `SQLITE_FULL` para verificar que se conservan el primario y el snapshot y que se puede volver a guardar al recuperar capacidad. El E2E de recuperación verifica en web que no se sobrescriba JSON roto, no se contacte a proveedores y que la exportación de cuarentena esté cifrada.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/backup/backupFormat.test.ts#L95-L245",
-          "version": "repo-lines-v1:sha256:6785f55425543856425d1db1494f93aa915223e1d7db96e165b2f668679f0484:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMTcyOTEwNzkzMzJiOTA4N2Y1MGI0YzkwN2RkNGQ4NDU4MGZjY2U0NzMwOTA5OTFhODY2ZDA5YzYxNmFiNWVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmYjIwZjc0M2M3NzZjYzdjOTg3YzA1Yzk3ZjEyNjgyY2RlNzEzNjU3Njg3NmMyMjUyNTU1MTZmZWJjNTUyNzYzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNDE4MmZmZjcwOTcyNWU3MjM5YjUzZGQxNGMwMjM3ZDIxNTA0YzgzMDcxOTFhODg1NzUzYmZiNjBmMjI1NTBlIn0"
+          "resource": "repo://apps/mobile/backup/backupFormat.test.ts",
+          "version": "repo-file-v1:sha256:d10a6a857a7f7fd7ab81ede2964c52bb38e94976359b0d4128dd235ff766c200"
         },
         {
-          "resource": "repo://apps/mobile/backup/portableEncryption.test.ts#L29-L124",
-          "version": "repo-lines-v1:sha256:5f4e42c713e1d5ea8ab23de259f6b60ade3264bedc8abe9dd6ad7e27ccd12568:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZWZmYmMyOTdhYzcxZjMyN2YwYjhiY2M2ODEyNjQ4MjVkMDA3NGNkNGQ4NTYxMWRlZGIzMWQwY2ZlMjUwZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmYzM5ZGU3YWU0NDI4MGFkOTVjNmNlZjNiNzBjYjhjMzQwOWFiYWI2MTFiYjYxYTU4NWQ3NGVkZmYzN2ZmZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIifQ"
+          "resource": "repo://apps/mobile/backup/portableEncryption.test.ts",
+          "version": "repo-file-v1:sha256:ebf7a4f33cb3e7b02d41f632ca575436a23dcf2a7da78e22e60ff26824f0301c"
         },
         {
-          "resource": "repo://apps/mobile/persistence/localStoreRecovery.test.ts#L154-L415",
-          "version": "repo-lines-v1:sha256:254d4de006ea1df1b61b8cbba5e265dd1d229eef9c5bbdf6593868062b6106dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyYTdhMDY0MWY3YTQ2MGMwYWUwMzFlYTRlZjI0N2IzMTYxYTcxNDM3NjU2MmYwMGY2NmM5MDIzZmI0MzZkNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiNzc5ZDExOGQ2ZTNjYmY0NTA1Mzk3NDhkZWU3YTQzMDdhY2JlNjQ0NmNiYTI5N2YyNzYwZmE1ZDBiYmExYmMyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://apps/mobile/persistence/localStoreRecovery.test.ts",
+          "version": "repo-file-v1:sha256:8add9b3d318707e3bd23bdfa2073116aaf41e5fbd5230bb3a489e575ac27461a"
         },
         {
-          "resource": "repo://apps/mobile/persistence/localStoreRecovery.test.ts#L295-L322",
-          "version": "repo-lines-v1:sha256:bcf4db1e3385d6d7c2ab45a50d038a8571b928caa8c06d04beba25e0bbf24516:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ZmIyNzVlNWVmZTM5NTE1YzU4Njc5NzdiMWY4MDFkNTg3ODNhNTZlYWEyZWRhNDQwOGI1YTRjNDdkY2VkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZTQ2NDA5Njk3ODBjMzczNzNkMzRkZTA4MTJiZjRhZjgwOTRmMzM3NjNiZmM5YTUxZWUyZjc1Y2IyZDllMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZGIxNjQ5OWE5ZWJhMWNkYjk1MDA0YjM2YTM4ODk3N2ZmZmM4ZGEwYzc1YTMzODFlYjUyMThjZWE2NmYxMTUifQ"
+          "resource": "repo://apps/mobile/scripts/storage-recovery.e2e.mjs",
+          "version": "repo-file-v1:sha256:a01c8fce1dd63ec860d6545ae1406c424c067f7f5aa4f411da9a0e016a7e0eb6"
         },
         {
-          "resource": "repo://apps/mobile/scripts/storage-recovery.e2e.mjs#L176-L313",
-          "version": "repo-lines-v1:sha256:c8d64a520ab1d1acdc51dfada57e6e256369f8722c64864d8c56271c0d1a7ffe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZDA2NjcxNzNmOTU3ZjIyZWZkZGNmM2YxYmE2YjAyNTkwZTgzYzE3OTk4ZTY5ZTAyYzc4N2YzM2MwZDIzYzFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyYmEwNTJlMjY0OWY1N2Q2OWZjOWZhYTU5OTE0MmU5NDI3ZjUxNDNmODc3ZGFlYmZhODRkZGE0NzM0ZmM3MDgzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmZWZlODE0ODE4YjFmNDY4M2FkNjUzODg1YjE3ZjcyY2QwY2JiNjE1ODg5MTFjM2JmYmFkYWVhMzZlZDBmMWEwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MmJiYjBmZmQzZjMxNGFhNzY3ODIwZjBhYjYwYzc1MWZmNmUyMTc2YWE4YWQ1MzZjODMwNWNiNDY3ZWY0ZDc4In0"
-        },
-        {
-          "resource": "repo://apps/mobile/storage/localDataDeletion.test.ts#L22-L188",
-          "version": "repo-lines-v1:sha256:12b630a277897656160f0d8e2de344e2d00393d30d9a131b6f286f09aee3ac63:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMDQ2ZjNmNGUzODkwOTg4ZGRkYzNlMGE0YmZjZDcyNDU1ZGJkZWZhZDc1MzE5MzRkZGQxZjhhNjczNWNmOWMyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYTNlNDZmOTQyNzZiNmY2ZjRlZDFmMDJhZjc4YmVmNmEyZWUxYzQzOWRkNTU4NGI5NzM5NDgzMTMyMTRkMmI3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MjA0MGUwOTVhOTRlMmFkYTc0ZTQyMWYzNzE4NzUxYTkxYTgxMGJmZDY2ZjQ4ZjRlOTM5YzdiNzQ4MGViNjcwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIn0"
+          "resource": "repo://apps/mobile/storage/localDataDeletion.test.ts",
+          "version": "repo-file-v1:sha256:670ed0b8e19817edece101d2cc8a6b576f712dc31041799c373f083ca3dad8b6"
         }
       ]
     },
@@ -295,16 +275,8 @@
       "statement": "La caché de ejercicios mantiene metadatos de versión activa y anterior separados de los artefactos públicos; valida manifiestos, primera página y hashes antes de activarlos, conserva el catálogo activo ante un fallo remoto y poda artefactos a las versiones activa y anterior cuando la persistencia se verifica.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts#L369-L410",
-          "version": "repo-lines-v1:sha256:946362d8dfcd25c8ea6a2f030f48f943e59e6b728aea7f45935b2f0c27a2d585:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjZlMzljMTJjZDNjNzUzOTUyMDE0OTFlMzc4M2U1YmY2NGIwYjBiMjE1NjZkY2IyMTIwOWM3YzFjZWM3NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YzU0OTk0MzAyMzljOGEwNDM4MjcxYzVjMGE1MmFkMzQ1NmE3Mjc2ZTQ4MzdmMmQ0YmU1NDQxNGUzMjIyMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMTJiNjExODk0M2UzMGMwMDY4MzNlNzgxNjMwYTUzYjMyZjQxN2VmNWY5Nzk1YzNmMTJmMzMwODAyNGM1ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMmQwYTYxNzg4MTQ0NWI4MTcwNWQ1OWM3MDczN2EwZTVjMWI4ZGE3N2Q4ZGJlNzM3YmRlZjFmODljOWMxNGMifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts#L441-L478",
-          "version": "repo-lines-v1:sha256:3ee70f81408ba1741bc044b6c6d621c934bb21b1f0f0685623a2e855151e929c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ODJjNDcyNzNkNGVmYjhjZDQ1Y2FmOWY5MDliZDc1ZWYwMmM0ZjAwODI5YjEwODhjZDFmMWVlYTA5ZjJmOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjZTEyY2I1MjRkYjZjNTZhOTUwNmVlMWUxNTdiYjhkOTY4Y2E5NmU3NTI1NTVjYWQ3MjA3NDA5ZGFjN2FmZWYifQ"
-        },
-        {
-          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts#L566-L627",
-          "version": "repo-lines-v1:sha256:6f78e088ea6e418b1ec938c1551c734d4f02749a359921bac5b70d2a8329404d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNWQ1N2Q2MDlmM2U0ZmQ5MjBlY2UwYzMyMjM3ODc0ZjU0MmMzZDhkMjkyNzg2NDVmZTE0NzlmYTYyODk4MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ODhmMzJhNmJhMTZkM2VhYjA1ZWZjZTA0YzI0MTdkODUzMzkwNWEzY2QwNzhlYTRkYzcwZDZmZGEyNTNjMzQifQ"
+          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts",
+          "version": "repo-file-v1:sha256:0104b45456ccb1939ae7b680174c08812285947ac1bf352b06f587155a5097e7"
         }
       ]
     },
@@ -374,21 +346,51 @@
     },
     {
       "id": "claim_9cf09474b33c4954ba23a225ec5615bd",
-      "statement": "Los backups portables excluyen tanto `toolOperationReceipts` como `toolUndoJournal`; al importar se mantienen los recibos del dispositivo actual para evitar repetir operaciones ambiguas y se eliminan los diarios del agregado y de memoria cuyas fotos ya no corresponden a los datos restaurados.",
+      "statement": "Los backups portables excluyen `toolOperationReceipts` y `toolUndoJournal`; al importar se mantienen los recibos del agregado del dispositivo actual para evitar repetir operaciones ambiguas y se vacía su diario de deshacer. Si se reemplaza la memoria también se vacía su diario, cuyas fotos ya no corresponden a los datos restaurados.",
       "evidence": [
         {
-          "resource": "repo://apps/mobile/App.tsx#L1593-L1608",
-          "version": "repo-lines-v1:sha256:a44ff86c806cf74356821e662c1f10c96fc6166b629498ff3cd82542fe424598:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMTJkOTcyNWE5ZThlMzQxOGU4YWM4ZmQzMmExYjU1Zjk5OWRiYWE3ZDJlYzFmMTRkOTEzMjZmODg5ZDViMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4NmNmNDg1NTMwYzIwZTNiYzU5N2Y5YjQ4ZTU4ODQ3YjYxY2Q4NjdlNWFkN2E0ZjQ2Yzc0NTVhZmQ5ZWVmZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYmE0N2UwZmI3MDc4MGY3OGYxNjVkM2M1YmY5YmRmZmNjYWIwMzI0NGY3NzJmZjcwNGM1ODU0MzYyYmM5OWEifQ"
+          "resource": "repo://apps/mobile/App.tsx",
+          "version": "repo-file-v1:sha256:75ee703efff0a7bbc1fbfcf4820935c746c024399bddf162f8502ace92f7f2fc"
         },
         {
-          "resource": "repo://apps/mobile/App.tsx#L5758-L5800",
-          "version": "repo-lines-v1:sha256:02eddeef3210304a580663b4400aa244761f3f9e8e0bd28287ac33dfd614fdf4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MGUxYWY2MWZhZTJlNTJmMWZlNjBiNDQ3MGFmYjMwMjczYWZjY2E1MzM4ZjM2ZWU1OTg2YjExYWE0NWZiMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWQ4MTQ2NjQ2YjMwZjk1ZjRhY2Y3NmZjM2Q5YzIzZGE1OGNjYmY1YmQyM2UxOTgyOTA3NmQ1MDg5MDMxMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNzJiYjlkZGIzYmJhZWI1ZTU0M2EzMjg5ODVlZmNhOGY3ODRkOTcwMDE3ZjY1MmNjMGRkMjIwZGIyOTk4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0M2JjMzFmYWRiMGYwYzFiNTM2NjY4MmJlOGVhN2Y4YzJjNzRmMDE2MWE0MWU1OTljMWY0MjM1Mjg2MGI3MGEifQ"
+          "resource": "repo://apps/mobile/agent/personalData.contract.test.ts",
+          "version": "repo-file-v1:sha256:96562655b0a49734b32883b20b070d89e8727db47a95309de35a84a7cac40273"
+        }
+      ]
+    },
+    {
+      "id": "claim_abf85ce138714f69a83515c4ddfb17dd",
+      "statement": "La limpieza oportunista de fotos de medición elimina solo archivos propios sin referencias y no bloquea la aplicación si falla; en web la normalización conserva la URI original sin crear una copia persistente propia y la importación devuelve URI nula.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/backup/measurementMedia.ts",
+          "version": "repo-file-v1:sha256:5a78567eb6cc4b61ea45580c4cf4d8db1f4a845c6b6129e90dc45f626949d90d"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6af7b9c62ee41229087f9a35cc21eeb",
+      "statement": "El runtime de ejercicios puede usar una versión descargada en la sesión aunque falle su persistencia, mostrando `cache_write_failed`; no sustituye los metadatos durables sin primera página persistida y verificación de escritura, y al arrancar puede recuperar la versión anterior válida.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts",
+          "version": "repo-file-v1:sha256:0104b45456ccb1939ae7b680174c08812285947ac1bf352b06f587155a5097e7"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ee2aec637d346e292d7c7b6158d0c6e",
+      "statement": "Al migrar artefactos antiguos del catálogo de ejercicios al backend separado, el runtime verifica la copia antes de eliminar el original.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts",
+          "version": "repo-file-v1:sha256:0104b45456ccb1939ae7b680174c08812285947ac1bf352b06f587155a5097e7"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-14T19:35:57.426Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

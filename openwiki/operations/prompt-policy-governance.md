@@ -3,9 +3,6 @@ type: guía de gobernanza de políticas
 title: Gobierno de cambios sensibles y política de prompt
 description: Explica el procedimiento vigente para generar, verificar, firmar y promocionar las instrucciones del agente y la política sanitaria, incluidas las puertas que evitan la deriva y la activación segura en el cliente.
 tags: [security, policy, prompt, health-safety, signed-policy, github-actions]
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-22T15:22:35.484Z
 sources:
   - id: openwiki-source-3badd8a08db3c41b38b437ed
     resource: repo://.github/prompt-policy.json
@@ -31,8 +28,6 @@ sources:
     resource: repo://policy/signing/bundle.config.json
   - id: openwiki-source-b8a29657a8fc15f77c92ee7d
     resource: repo://policy/signing/current.bundle.json
-  - id: openwiki-source-938bfe126fdceeb746ec57c4
-    resource: repo://policy/signing/current.bundle.signature.json
   - id: openwiki-source-61e696ba1387a574d3f42c7f
     resource: repo://scripts/health-safety/check.mjs
   - id: openwiki-source-171441732a73f3f1dd2fdcde
@@ -61,7 +56,12 @@ sources:
     resource: repo://scripts/policy-promotion/verify-artifacts.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-22T15:22:35.484Z" }
+  - id: openwiki-source-474b79ed26ba42a638eb6faa
+    resource: repo://scripts/prompt-policy/reconcile-owner-authorization.mjs
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Gobierno de cambios sensibles y política de prompt
@@ -100,7 +100,8 @@ flowchart TD
     Bundle --> Sign["Firma y activación"]
     Sign --> Staging["Release y deployment Staging"]
     Staging --> Production["Deployment Production"]
-    Production --> Client["Snapshot de build y cliente"]
+    Staging --> Client["Snapshot de build y cliente"]
+    Production --> Client
 ```
 
 *Las fuentes controlan tanto los snapshots locales como el candidato firmado; Staging precede a Production.*
@@ -136,7 +137,7 @@ Un rollback es también una nueva activación firmada: el destino debe ser un bu
 
 `npm run prepare:policy-snapshot -- --environment staging|production` no copia el prompt editable. Resuelve un deployment exitoso `gymnasia-policy` del canal solicitado, exige un payload con el candidato, commit, digest y URLs exactas de assets de la release, descarga el bundle y su firma con límites de tipo, tamaño y UTF-8, y comprueba el digest antes de verificar el paquete contra las raíces y el catálogo de tools. También exige un informe sanitario no autorizante y evidencia que vincule candidato, commit, digest y una puerta `npm run check:health-safety` superada.
 
-Solo tras esas comprobaciones genera los módulos de prompt y runtime, el paquete firmado integrado y `policySnapshot.generated.json` bajo `apps/mobile/agent/generated/`. Son **salidas de build**, no fuentes editables: el consumidor móvil las verifica como un paquete firmado y ligado a su entorno/canal antes de fusionar el runtime sanitario.
+Solo tras esas comprobaciones genera los módulos de prompt y runtime, incluido el prompt de repaso si está presente, el paquete firmado integrado y `policySnapshot.generated.json` bajo `apps/mobile/agent/generated/`. Son **salidas de build**, no fuentes editables. `check-bundled-snapshot.mjs` vuelve a verificar firma, canal y correspondencia entre paquete, metadatos y módulos generados; en `development` admite el snapshot local sin firma. El consumidor móvil verifica el paquete ligado a su entorno/canal antes de fusionar el runtime sanitario.
 
 En `Staging` y `Production`, el cliente busca el último deployment exitoso del canal, pero acepta únicamente punteros con URLs de release esperadas y un payload de esquema exacto; el resultado, incluido un fallo, se cachea cinco minutos. El puntero sigue siendo la autoridad de identidad: en Web, tras validar su `sourceCommit`, `policyAssetUrls` sustituye esas URLs por los ficheros `policy/signing/current.*` de ese commit en `raw.githubusercontent.com`, porque los assets de Releases no exponen CORS. Después descarga el bundle, verifica su digest y firma, y conserva en almacenamiento una política activa, una anterior y una pendiente. Una secuencia remota inferior —o la misma secuencia con otro identificador de activación— se rechaza como rollback. Las actualizaciones ordinarias quedan pendientes hasta iniciar una conversación nueva; en el límite de turno solo se activan de inmediato las críticas o los rollbacks. Ante red, caché o paquete inválidos, se conserva la mejor copia previamente verificada o el snapshot integrado; si este último no verifica, la carga falla cerrada.
 
@@ -194,3 +195,4 @@ Al ampliar esta superficie, trate como cambio coordinado cualquier ajuste de esq
 ## Contexto histórico
 
 Los despliegues y bundles antiguos son evidencia histórica o candidatos explícitos de rollback, no fuentes alternativas desde las que copiar instrucciones al cliente. Los comentarios de incidentes, simulacros y procedimientos anteriores no sustituyen el flujo vigente descrito aquí. Para un cambio presente de prompt o salud, siempre prevalecen las fuentes canónicas y las comprobaciones ejecutables actuales.
+procedimientos anteriores no sustituyen el flujo vigente descrito aquí. Para un cambio presente de prompt o salud, siempre prevalecen las fuentes canónicas y las comprobaciones ejecutables actuales.

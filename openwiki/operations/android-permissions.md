@@ -3,6 +3,9 @@ type: guía operativa de Android
 title: Configuración nativa, permisos y cuota Android
 description: Contrato entre la configuración Expo, el proyecto Android generado, el manifest fusionado y el artefacto distribuible. Describe los permisos, la retirada de servicios de expo-audio, la cuota de AsyncStorage y los controles que evitan su deriva.
 tags: [android, permissions, native-config, expo, asyncstorage, release]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -14,8 +17,6 @@ sources:
     resource: repo://apps/mobile/notifications/notificationSounds.json
   - id: openwiki-source-5dfa33a219815904c9a1abec
     resource: repo://apps/mobile/plugins/withAsyncStorageCapacity.cjs
-  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
-    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-365420acf5275e09131fb6f5
     resource: repo://docs/architecture/android-native-config.md
   - id: openwiki-source-2d655b45e3cde056bceb5bed
@@ -46,10 +47,7 @@ sources:
     resource: repo://scripts/production-release/production-release.mjs
   - id: openwiki-source-a43fcdd54439cd4258ab69e4
     resource: repo://scripts/production-release/verify-artifact.mjs
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Configuración nativa, permisos y cuota Android
@@ -155,10 +153,11 @@ npm run test:legal
 npm run test:production-release
 ```
 
-Los tests de permisos cubren el contrato real, cada código de infracción, el recorrido de manifests, contribuyentes reconocidos y que `tools:node="remove"` no declara un permiso. Los tests del contrato nativo cubren conjuntos exactos, atributos y marcadores de `MainActivity`, sonidos, warnings, servicios de `expo-audio` retirados y propiedades Gradle ausentes, incorrectas o duplicadas, incluida la cuota de 6 MiB. Son guardrails de fuente y generación; no sustituyen una prueba Android en dispositivo ni la inspección del APK/AAB de Production.
+Los tests de permisos cubren el contrato real, cada código de infracción, el recorrido de manifests, contribuyentes reconocidos y que `tools:node="remove"` no declara un permiso. Los tests del contrato nativo cubren conjuntos exactos, atributos y marcadores de `MainActivity`, sonidos, warnings, detección de servicios en primer plano y propiedades Gradle ausentes, incorrectas o duplicadas, incluida la cuota de 6 MiB. Son guardrails de fuente y generación; no sustituyen una prueba Android en dispositivo ni la inspección del APK/AAB de Production.
 
 Ante `config-drift` o `config-missing-block`, alinee fuente y política; ante `dependency-contribution`, revise el manifest y el resultado fusionado antes de reconocer el origen; ante `scanner-empty`, instale dependencias. Ante `removed-services`, `removal-directives`, `source-permissions`, `gradle-property` o `prebuild-warning`, corrija el plugin o la política y repita el prebuild limpio. Si el artefacto no satisface su conjunto exacto de permisos, detenga la release.
 
 Un cambio intencionado de esta superficie actualiza en la misma revisión la fuente declarativa, plugins, políticas, pruebas e inventario afectados. Antes de publicar, genere y verifique el artefacto Production y valide físicamente la función modificada; ni el prebuild ni las pruebas web sustituyen esa validación.
 
 Consulte [Build, release y estrategia de validación](build-release-and-testing.md) para la publicación, [Estado local, cachés y copias de seguridad](../mobile/local-state-and-backup.md) para persistencia y recuperación, y [VivaGym y actualizaciones](../integrations/vivagym-and-updates.md) para integraciones ante actualizaciones.
+iones.

@@ -112,17 +112,17 @@ La categoría `oauth` cambia el estado abstracto de autenticación y las demás 
 <!-- OPENWIKI_RUNTIME_TELEMETRY:START -->
 ## Telemetría agregada de los últimos 7 días
 
-Muestra recogida el **14 dic 2026, 20:46**, desde el 7 dic 2026, 20:46 hasta el 14 dic 2026, 20:46. La consulta alcanzó el límite de 900 spans; los conteos son una cota inferior.
+Muestra recogida el **2 ene 2027, 17:45**, desde el 26 dic 2026, 17:45 hasta el 2 ene 2027, 17:45. La consulta alcanzó el límite de 900 spans; los conteos son una cota inferior.
 
 | Señal | Resultado |
 | --- | --- |
-| Ejecuciones raíz | 9 totales · 6 correctas · 3 fallidas · 0 sin resultado |
-| Fallos por categoría | límite de uso: 3 |
-| Duración de ejecución | p50 1 min 27 s · p95 3 min 12 s · máximo 3 min 12 s |
-| Duración de modelo | p50 8 s · p95 33 s |
-| Duración de herramientas | p50 17 ms · p95 359 ms |
-| Llamadas de modelo | 67 · p50 9 por ejecución |
-| Herramientas | búsqueda 0 · lectura 170 · escritura 11 · comandos 0 · otras 63 |
+| Ejecuciones raíz | 11 totales · 11 correctas · 0 fallidas · 0 sin resultado |
+| Fallos por categoría | ninguno |
+| Duración de ejecución | p50 59 s · p95 2 min 5 s · máximo 2 min 5 s |
+| Duración de modelo | p50 4 s · p95 19 s |
+| Duración de herramientas | p50 10 ms · p95 243 ms |
+| Llamadas de modelo | 108 · p50 10 por ejecución |
+| Herramientas | búsqueda 0 · lectura 120 · escritura 47 · comandos 0 · otras 48 |
 | Tokens | no disponibles |
 | Coste | no disponible |
 

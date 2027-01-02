@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0a4c43dd6a122f413d916c8ea9f61a393706a59ae6949591f79e8976583e8dbf",
+  "pageVersion": "sha256:30574caeaf397d868e7a26179562853ffe0a78d427086630feff3218b70ec923",
   "claims": [
     {
       "id": "claim_27d8fa16c2404396bedf602cab26c898",
@@ -225,10 +225,50 @@
           "version": "repo-lines-v1:sha256:eb61b947ff7073520a316728fe6f60229f69c8f5c193a48a6838e35196455b54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzU2MDRiYWQ2ZDQ3MjM5ZDYxYTdiZWI3M2FmYjkzOGEzMTIzNjkxOGVkYzAzMDkwMTVkMTI1NTljNGRmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTBlYjZjY2RiMGZlZmNjM2M5YTg4M2M4NzljOTg2NmJlMzM5MzFjYWFhYmYzNjYyZDdhYzRjNDEzZWM4YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YjFkYjFlNTY2ZTE4ZDMxMzYxOTEyMmI2N2U2NDBhOTA0NDcxZTkzOGQ1N2IyNWFkN2UyYTc3ZmY3ZGVhYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYTY4MmI5OTJiZmE4NmFlODc5OGE0NmI1NWU4NGNmN2U5OGI3YjhjYWVlMDU5ZWY2N2JlYzg1MTM0MGFhNDgifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c4be3c985ecf43508273c26f7b745be1",
+      "statement": "Google usa fetch en web y XHR en nativo con timeout de 120 segundos por solicitud; el transporte nativo solo reintenta mediante XHR bufferizado ante el error de conexión específico anterior a cualquier delta visible, y no reintenta por timeout u otros errores.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/googleInteractions.test.ts#L534-L559",
+          "version": "repo-lines-v1:sha256:ed83fff5499f2da60eeec56f3f493143386d792cfe2d6ab3d672d3a520f06e01:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyN2NiZTRhZTE4NjU2NjZlYThjZjczOGVkZGZjMDZhNDJiNjczNWUyMzQ5MWI1NWIxODJmNTIxODE3Mjc0ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMTliYmFlZTkwNjZiYTNjNTkxZWM2MzNjN2M0YjkwMzE0YjcxNWZlZjY1OTE3OTM5NTY4YmMwMjlmMTc0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0YjRiNjg5OTEzOWQ3YjUyODRlMmY5OTc1MDNkYTJhNDMxNjAwM2ExODM5N2EyYzk2MzE5YzUyY2M3MWE1YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MTg0ZTM0ZjIzNGZmODFlYzZkZDNkOTZlYTUwYzQxN2M0YWRhNzg4YTZkYWZiYjU5MTZiYjdlNjc1NDRlYzUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L179-L209",
+          "version": "repo-lines-v1:sha256:6aa4fa036bbd60b3bd28f3eec4de9117d5c88f3e6c92605d7015bd1921f607e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNmVkOTAzYmE1NDRhNDVhZTgxNjhlNGE4NzAzMjk1YjhiMjVlMjhiYWZhYTA2YmNlNmM0MmZhMTY1NGY1OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiOWUzZWM5MTMyNWI1ZjNmZGUwODYwNTQ2ZjZhMWY2OWJiZTg1OGEwNTYxMWVjZmMwODZjM2Q0NDE0MGVhN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZTY5Zjc5N2IwNjQ5MWFhOGFjZTEzMTA0ZThhNDNlY2EzNTdkNjk0MTQwYmU5NjEwMTY4MmQwODZkYjIwYzAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L246-L259",
+          "version": "repo-lines-v1:sha256:bd408f9629849445a993eb7f90b0b9ba2d7c8c38624146c57dbc891494fec583:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0NzgxYmVjYWU3NDc4ZjlkOTdkODJlZjYxZWZlMWQ4MDNlM2JkMDhhYmQ2ODJkMDBhNzlmMDBhNDAxYTE3MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzZTJmZGE2YmFiOGYwMzVjY2QwNWY0MGNiODdhOGFiMDQxZWVkYWYzNmI0ZGNhODc1MzliODQzNjYzMzJjNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZjc0ZDEyMTdkYTZjNzUzMGZkYjA0ZjRhNTFlNTRhNTFhOGFkMGI0MzEzZTE3ZjVhMTY4ZTg0NjU4ZjdhMzIifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L28-L80",
+          "version": "repo-lines-v1:sha256:84f7d0725825a8fe46f2023fbb82049398f219993904f6824d206cb1dea4b9bb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYmNmZTM4NzUyOGMzZjFkZDY4MTk1ZDNjNzQ5YzExNTkxMzk3MzBlNWYyZTNkYmE0N2Q2ZDMwMWNjZmVhMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNzUyOWMzYzUwOWIzNzhlNzkxODQ1M2M2MzU5OTA5NDNmYWZlNjQwMjBjZDJlM2U3N2JhZTNiZDc0N2JhNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzZWMxMjU3N2RmZDdkNmQzMjVkMmMwMzFhYmZmNGM5M2FiYzc5NGJiZGU0MGU4NDM1MWYwZWM5NmQ3ZWVjOTkifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/googleStreamTransport.ts#L83-L108",
+          "version": "repo-lines-v1:sha256:f3bbd0f3a4da481d88488b2155433f2676ab6147626f7fac7f5a37d182b93741:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjRkZDNkNDFkNWJlNmE0ZmEzMjBkMTYxN2IyYjRhYWRkMzI3YjIyZDM5OWNhZTk5YTMwNTU0NmFiNzJmYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NWFkYjNkYzIwZTI5ZWI5MjBhNGNlMDQyZWFhNTlmNjc0YjEyZmEwZmYzMmY0YWRhMTJiODNhZTY5ZWU0NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTVjMGY2MjZkNzhhNzkyNzAyN2VmNDdhNjQ2MTE0MDIxYWFmZDg4ZGEzNjIzZTVjNTE1ZmU1MDA1N2Q1MGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_332a535bff4c4a94a6df78a1f8029d50",
+      "statement": "El presupuesto de contexto de Google limita por defecto a diez intercambios, 512 KiB sin imágenes y 19.000.000 bytes por petición; elimina imágenes antiguas y descarta intercambios anteriores completos antes de rechazar un contexto imprescindible demasiado grande.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/agent/googleContextBudget.ts#L186-L277",
+          "version": "repo-lines-v1:sha256:7e31cd174d0e615efa95bd4b2cfa3db76ab14cd529d2a9fe79c0244faf035aea:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YzQ3YWUyYjkzMzYzOThmZmZkMmVmYTBjNmJkNWQ3MTRlYWJlNjUyZGJmMGFmZmE5ODViZDEyNWIyNDAyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMDQwZTA5NWE5NGUyYWRhNzRlNDIxZjM3MTg3NTFhOTFhODEwYmZkNjZmNDhmNGU5MzljN2I3NDgwZWI2NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/agent/googleContextBudget.ts#L21-L26",
+          "version": "repo-lines-v1:sha256:959fcf66b12a426b9d710729d89a24ed67a89f20d05967cec429e6ea700e3c4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJiNWJmZTM2MGY2ZTY4ZTUxZWRiZmNlNWJjNWQ2MTQwMTg5MzYzNTRkNmQ4Yzc4ZWNhNmY4ZTVmMGRjMzg0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjExNzYwYzU3ZTNhZjM3YzgwNWEwODFjOGI0MmIzOTBlZWI5MjNlMTg5OWZjMjg5NDMzZjdiOWY2NDRhYzhjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQzNTU4NDg0NTE4YzE3Njc3ZmI0N2RjYmNmYWZkYTU0YzVkNmYwNzIzOGE5NTYzYzAyN2NiNDgwNjM3OWE1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGJlOGI5ODY1YjAwODAyZjI3MWU1MGRmZDI3NGFkZmNmZTBhMGU5NTk2MjMyMGY4ZjUzOTM5YjM3ZGY1MTk1MSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-12-26T14:30:58.463Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

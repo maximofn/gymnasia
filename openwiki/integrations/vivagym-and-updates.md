@@ -1,6 +1,6 @@
 ---
 type: integración y entrega móvil
-title: VivaGym, distribución y actualizaciones
+title: Integraciones retiradas y actualizaciones
 description: Delimita la retirada verificable de VivaGym y del actualizador interno frente a la entrega Android externa. Describe la publicación Production en Google Play o como APK en GitHub y la cadena de evidencias que la protege.
 tags: [integrations, vivagym, updates, android, releases]
 sources:
@@ -52,19 +52,21 @@ sources:
     resource: repo://scripts/production-release/verify-artifact.mjs
   - id: openwiki-source-ccd3d9e4de4c353ab98fedd2
     resource: repo://scripts/production-release/verify-source.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
-# VivaGym, distribución y actualizaciones
+# Integraciones retiradas y actualizaciones
 
 Gymnasia mantiene tres fronteras separadas: VivaGym no pertenece al runtime; las credenciales históricas solo se conservan como objetivo de borrado; y el cliente no consulta, descarga ni instala actualizaciones. La entrega Android ocurre fuera de la aplicación mediante una transacción durable y auditable. Para el estado local general, véase [Estado local, persistencia y copias](../mobile/local-state-and-backup.md); para permisos y operación, [Permisos Android](../operations/android-permissions.md) y [Build, release y pruebas](../operations/build-release-and-testing.md).
 
 ## VivaGym está retirado del runtime
 
 El contrato `vivagymRemoval.contract.test.ts` inspecciona los fuentes TypeScript/TSX ejecutables y prohíbe la interfaz, el protocolo MyVitale, el host, las rutas de OAuth y QR, y `react-native-qrcode-svg`. También comprueba que esa dependencia no esté en `apps/mobile/package.json`. Por tanto, no hay pestaña, autenticación, lectura de QR ni tráfico activo hacia VivaGym/MyVitale.
+
+La retirada es específica: `react-native-qrcode-svg` no figura entre las dependencias directas, pero siguen presentes `react-native-svg`, `expo-secure-store` y `@react-native-async-storage/async-storage`; su presencia no reactiva VivaGym. El contrato es una comprobación estática de cadenas en fuentes TS/TSX, con exclusiones para pruebas, scripts, archivos públicos y dependencias, no una auditoría general de todo el código o tráfico.
 
 La documentación o las claves heredadas no son una especificación para reactivarlo. Una integración futura tendría que diseñar y probar de forma explícita autorización, privacidad, red, almacenamiento, borrado y la superficie de usuario; no debe reintroducirse eliminando las aserciones de retirada.
 

@@ -38,8 +38,6 @@ sources:
     resource: repo://apps/mobile/platform/alertSound.test.ts
   - id: openwiki-source-24f6532ac4ba8d7b256b82fb
     resource: repo://apps/mobile/platform/alertSound.ts
-  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
-    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-229791acb3b83ab8fa63ffe5
     resource: repo://apps/mobile/scripts/agent-chat.e2e.mjs
   - id: openwiki-source-bd210931c947e300164b7a63
@@ -112,10 +110,10 @@ sources:
     resource: repo://scripts/production-release/vm-contract.test.mjs
   - id: openwiki-source-b368a0060923f31656ab90b3
     resource: repo://scripts/production-release/workflow.test.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Build, release y estrategia de pruebas
@@ -172,6 +170,8 @@ Para copias portables, Vitest incluye `backup/**/*.test.ts`. Las pruebas cubren 
 
 Las E2E son scripts explícitos de Playwright, no una consecuencia de `npm test`. Los scripts exportan la app para web, sirven el resultado localmente y usan Chromium. Para mantenerlas deterministas, los recorridos de agente y catálogos controlan o interceptan las respuestas que consumen. Una E2E verde es evidencia del flujo web y de sus fixtures, no de la disponibilidad de un proveedor externo, de una publicación remota ni de capacidades nativas como permisos, SecureStore, alarmas, selector de documentos o compartir.
 
+Para el tablero de arquitectura, `npm run test:board` comprueba los datos y `npm run test:board:e2e` sirve el sitio estático localmente y usa Chromium para contrastar `board.json` con sus vistas, interacciones, búsqueda y anchura móvil. La E2E intercepta GitHub con PR y revisiones ficticias, comprueba su presentación y simula un error HTTP 403 sin perder los tickets. No verifica la publicación en Vercel ni la disponibilidad real de GitHub o Linear. Puede usar `npm run test:board:e2e:headed` para observar el navegador; `BOARD_E2E_PORT` cambia el puerto local, cuyo valor predeterminado es 8123. Véase [Tablero de arquitectura](../services/architecture-board.md).
+
 El workflow `.github/workflows/agent-tests.yml` ejecuta en PR y `main` solo cuando cambian las rutas declaradas. Su job `deterministic` instala con `npm ci` sobre Node 22, comprueba snapshots y política, ejecuta `npm test`, límites móviles, la E2E Metro del dev store, tests del *feedback worker*, automatización OpenWiki, tests de release y el typecheck. Los tests del controlador Android y del proxy Python viven en jobs separados. Que este workflow no se active por un filtro de rutas no implica que otro job haya validado el cambio.
 
 ## Frontera Android: política, prebuild y artefacto
@@ -187,9 +187,9 @@ npm run test:android-native-config
 
 `check:android-permissions` contrasta `apps/mobile/app.json` con la política y examina los `AndroidManifest.xml` de las dependencias instaladas para detectar aportes del *manifest merger*. Por tanto `npm ci` es un prerrequisito: sin los manifests no hay cobertura real de dependencias. La política declara exactamente `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM`; bloquea `USE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Las pruebas comprueban el contrato del repositorio, cada clase de infracción y que el escáner realmente lee manifests. Esto detecta deriva declarativa y contribuciones de dependencias; no acredita que el usuario haya concedido `SCHEDULE_EXACT_ALARM`, que Play acepte el envío ni que una alarma se ejecute en un teléfono.
 
-El contrato parte de `app.json`: el plugin `expo-audio` se configura sin micrófono ni grabación, y `withoutAudioServices.cjs` escribe directivas de retirada para sus dos servicios de primer plano. `app.config.ts` conserva los plugins base, sustituye únicamente `expo-notifications` por una entrada que deriva sus archivos de `notifications/notificationSounds.json` y aplica la variante exigida por `APP_ENV`. Así, permisos bloqueados y retirada de servicios son defensas distintas: los primeros neutralizan permisos aportados por dependencias; la segunda elimina los servicios de controles de bloqueo y grabación que Gymnasia no usa.
+El contrato parte de `app.json`: `expo-audio` deshabilita el micrófono, la grabación y la reproducción y grabación en segundo plano; además se bloquean los permisos asociados. `app.config.ts` conserva los plugins base, sustituye únicamente `expo-notifications` por una entrada que deriva sus archivos de `notifications/notificationSounds.json` y aplica la variante exigida por `APP_ENV`. El evaluador del prebuild rechaza servicios declarados con tipo de primer plano; no depende de un plugin propio de retirada de servicios.
 
-`check:android-native-config` copia el proyecto móvil a un temporal, omite los directorios nativos generados y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Después compara el manifest de origen generado —incluidas declaraciones y directivas de retirada—, propiedades Gradle, atributos y marcadores de `MainActivity`, servicios retirados, sonidos `.wav` y advertencias con `policy.json`; el temporal se limpia salvo que se solicite conservarlo. Es un contrato del resultado que puede generar el prebuild, no un AAB firmado, permisos concedidos, reproducción de audio ni ejecución en hardware. Las pruebas unitarias verifican que el evaluador rechaza, entre otros, pérdida de la cuota AsyncStorage o R8, permisos/directivas/servicios divergentes, sonidos, `MainActivity` y advertencias inesperadas. Para el detalle de permisos, consulte [Validación de permisos Android publicables](android-permissions.md).
+`check:android-native-config` copia el proyecto móvil a un temporal, omite los directorios nativos generados y ejecuta `expo prebuild --platform android --clean --no-install` con `APP_ENV=production`. Después compara el manifest de origen generado —incluidas declaraciones y directivas de retirada—, propiedades Gradle, atributos y marcadores de `MainActivity`, servicios de primer plano declarados, sonidos `.wav` y advertencias con `policy.json`; el temporal se limpia salvo que se solicite conservarlo. Es un contrato del resultado que puede generar el prebuild, no un AAB firmado, permisos concedidos, reproducción de audio ni ejecución en hardware. Las pruebas unitarias verifican que el evaluador rechaza, entre otros, pérdida de la cuota AsyncStorage o R8, permisos/directivas/servicios divergentes, sonidos, `MainActivity` y advertencias inesperadas. Para el detalle de permisos, consulte [Validación de permisos Android publicables](android-permissions.md).
 
 ### Avisos sonoros: prueba lógica y prueba física
 
@@ -207,6 +207,8 @@ El workflow `build-apk.yml` se inicia manualmente o por cambios empaquetables ba
 2. **Build.** Tras la aprobación del environment `Production`, `compile-android` hace checkout del SHA ya validado en el runner exclusivo y construye primero AAB y después APK con `eas build --local` dentro de la VM desechable. Los binarios y sus metadatos se tratan como entradas no confiables para el siguiente job.
 3. **Artefacto.** `verify-artifacts` descarga los resultados a cuarentena y ejecuta `verify:production-artifact` para cada pata. Para AAB verifica el hash y versión fijados de `bundletool`, valida el bundle, extrae manifest y comprueba la firma JAR; para APK usa `apkanalyzer`, `apksigner` y `aapt2`. El verificador enlaza el artefacto con la evidencia de fuente y revisa tipo, tamaño, SHA-256, MIME, nombre publicado, package, SDK, versión, certificado, permisos fusionados, sonidos, snapshot de política, R8 en AAB y alineación de bibliotecas nativas. Además, la transacción exige que AAB y APK validados tengan el mismo `versionCode`.
 4. **Promoción.** Solo un resultado de artefacto aprobado puede continuar. Para `play`, la transacción persiste la intención antes de contactar EAS; un estado incierto exige adoptar el `submissionId` correcto en vez de volver a subir bytes desconocidos. Tras terminar EAS, `google-play-receipt.mjs` consulta con la cuenta de servicio auditada el AAB de ese `versionCode`, su SHA-256 y la versión `completed` del track esperado; crea un *receipt* antes de publicar la release de GitHub. Para `github-apk`, se validan ambos formatos pero se publica únicamente el APK y no se contacta Google Play.
+
+En wallabot, el controlador root vuelve a comprobar la elegibilidad del `compile-android` canónico antes de reservar un runner exclusivo en una VM desechable. El hook de admisión valida la identidad del job antes del checkout; el controlador vigila la asignación y detiene la VM si pierde las garantías. La limpieza local y la retirada de la identidad reservada también se reconcilian tras una interrupción. Si el listener termina sin recibir trabajo, emite solo etiquetas y códigos sanitizados, no diagnósticos crudos que podrían contener credenciales.
 
 El recibo de Google Play acredita que el AAB exacto se observa en el track configurado, no que Google lo haya revisado, que sea público o que funcione en un teléfono. La verificación de artefacto tampoco instala ni actualiza la app: es una comprobación de bytes y de contrato de publicación. Tras una release —y siempre que cambien permisos, alarmas, notificaciones, audio, persistencia, migraciones o intercambio de archivos— instale o actualice en un dispositivo representativo. Compruebe versión, conservación y migración de datos, solicitudes de permisos y comportamiento de sistema. Esa prueba en dispositivo es la evidencia que falta a los tests, al prebuild, al análisis del AAB/APK y al recibo del proveedor.
 

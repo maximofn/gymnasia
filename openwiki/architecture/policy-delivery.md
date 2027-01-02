@@ -3,6 +3,9 @@ type: arquitectura de entrega de políticas
 title: Entrega y activación de política firmada
 description: Explica cómo se generan, firman, promocionan y capturan los snapshots de política, y cómo el cliente móvil los verifica y activa de forma segura. Cubre la resolución por canal, la caché anti-rollback y la degradación segura.
 tags: [agent-policy, signed-policy, mobile, security, deployment, health-safety]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-0b86c93537ee4ff0031996d7
     resource: repo://.github/workflows/build-apk.yml
@@ -40,10 +43,9 @@ sources:
     resource: repo://scripts/policy-promotion/sign-policy.mjs
   - id: openwiki-source-cf7c9acb7f23cfca2b8f4fcd
     resource: repo://scripts/prompt-policy/policy.mjs
-generated: { by: "openwiki/0.6.0", at: "2026-12-20T13:53:11.747Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-20T13:53:11.747Z
+  - id: openwiki-source-474b79ed26ba42a638eb6faa
+    resource: repo://scripts/prompt-policy/reconcile-owner-authorization.mjs
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Entrega y activación de política firmada
@@ -54,7 +56,7 @@ La política ejecutable no es un prompt remoto arbitrario: es un **bundle canón
 
 | Elemento | Responsabilidad y límite |
 | --- | --- |
-| Fuentes canónicas | `prompts/AGENTS.md`, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json` son las entradas del bundle. Las `requiredTools` deben existir en `AGENT_TOOL_DEFINITIONS`. |
+| Fuentes canónicas | `prompts/AGENTS.md`, el opcional `prompts/MEMORY_REVIEW.md`, `policy/health-safety/runtime.json` y `policy/signing/bundle.config.json` son las entradas del bundle. Las `requiredTools` deben existir en `AGENT_TOOL_DEFINITIONS`. |
 | Bundle y firma | `policy/signing/current.bundle.json` contiene el prompt, runtime sanitario, versión, criticidad, protocolo mínimo y tools. `current.bundle.signature.json` lleva una firma Ed25519 y un certificado firmado. |
 | Raíces de confianza | `policy/signing/trusted-roots.json` contiene solamente claves públicas Ed25519 autorizadas. La build genera e integra su representación; el cliente no acepta raíces descargadas. |
 | Activación | Una activación canónica firmada declara `activate` o `rollback`, canal, candidato, digest, criticidad y secuencia monotónica; un rollback además identifica el bundle de origen. |
@@ -84,7 +86,7 @@ flowchart TD
 
 ## Generación, firma y promoción
 
-`buildCurrentBundle` normaliza el prompt, lee el runtime sanitario y la configuración, y rechaza tools requeridas que el catálogo móvil no anuncia. El bundle se serializa como JSON canónico; su id incorpora versión y el prefijo del digest del prompt. `npm run policy:bundle:sign` firma los inputs actuales y vuelve a verificar que los archivos generados correspondan con las fuentes canónicas. `npm run policy:bundle:check` verifica esa correspondencia y la firma sin requerir una clave privada.
+`buildCurrentBundle` normaliza el prompt, lee el runtime sanitario y la configuración, y rechaza tools requeridas que el catálogo móvil no anuncia. El bundle se serializa como JSON canónico; su id incorpora la versión y el prefijo del digest del prompt. Si incluye el prompt opcional de repaso de memoria, el prefijo procede del SHA-256 de ambos digests separados por `:` y el protocolo mínimo debe ser al menos 2. `npm run policy:bundle:sign` firma los inputs actuales y vuelve a verificar que los archivos generados correspondan con las fuentes canónicas. `npm run policy:bundle:check` verifica esa correspondencia y la firma sin requerir una clave privada.
 
 La promoción se inicia con `npm run policy:promote`. La operación de staging exige exactamente una PR abierta autorizada o el bootstrap único desde `main`; el workflow verifica en el commit candidato la puerta determinista `npm run check:health-safety`, el bundle, la activación y las fuentes usando el verificador confiable. Después publica una release prerelease inmutable con el bundle, su firma, el informe sanitario y la evidencia de promoción, y registra un deployment exitoso de `Staging`.
 
@@ -174,7 +176,7 @@ Los diagnósticos se reducen a frontera, origen, candidato, secuencia y código 
 
 ## Lease y atribución en el runtime
 
-`acquireAgentPolicyLease(boundary)` es la entrada al runtime del agente. En canales firmados convierte la selección en un `AgentPolicyLease` profundamente inmutable: prompt, salud-seguridad fusionada, `PolicyContext`, estado y deployment proceden del mismo candidato. Los envíos del chat principal, el asistente de alimentos y el mini chat adquieren el lease antes de clasificar la entrada sanitaria o enviar el turno; así no mezclan un prompt, un guardrail y atribución de políticas distintas en una petición.
+`acquireAgentPolicyLease(boundary)` es la entrada al runtime del agente. En canales firmados convierte la selección en un `AgentPolicyLease` profundamente inmutable: prompt, salud-seguridad fusionada, `PolicyContext`, estado y deployment proceden del mismo candidato. Si el bundle incluye `memoryReviewPrompt`, el lease también lo expone como selección inmutable del mismo candidato; en su ausencia es `null`. El repaso de memoria consulta ese prompt con la frontera `background`. Los envíos del chat principal, el asistente de alimentos y el mini chat adquieren el lease antes de clasificar la entrada sanitaria o enviar el turno; así no mezclan un prompt, un guardrail y atribución de políticas distintas en una petición.
 
 El contexto contiene candidato, digest del bundle, versión, secuencia, origen e id/acción de activación. El estado expone activa, pendiente, degradación, resultado de comprobación y latencia de propagación para la presentación y diagnóstico local, sin registrar contenido sensible. Véase [Runtime del agente](../agent/runtime.md) para el consumidor de este lease y [Estado local y copias de seguridad](../mobile/local-state-and-backup.md) para el aislamiento de estado.
 
@@ -186,7 +188,7 @@ Los comentarios de incidentes y de transacciones anteriores que aparecen en work
 
 ### Puerta de promoción del commit
 
-El check `gymnasia/policy-promotion` conecta el cambio de contenido con su entrega: si una modificación toca una ruta configurada para promoción, permanece en `pending` hasta que exista un deployment `Production` exitoso de `gymnasia-policy` cuyo payload v3 tenga `sourceCommit` igual al SHA evaluado. Si no hay cambios en esas rutas, el check termina correctamente sin exigir una promoción. Por tanto, una promoción de otro commit o un deployment con otro esquema no satisface la puerta del commit actual.
+El check `gymnasia/policy-promotion` conecta el cambio de contenido con su entrega: si una modificación toca una ruta configurada para promoción, pasa cuando existe un deployment `Production` exitoso de `gymnasia-policy` cuyo payload v3 tiene `sourceCommit` igual al SHA evaluado. También pasa si las huellas Git de los árboles `policy` y `prompts` del commit evaluado y del commit activo en Production son idénticas, aunque cambie el commit. Sin ninguna de esas condiciones permanece en `pending`; si no hay cambios en las rutas configuradas, termina correctamente sin exigir promoción.
 
 La comprobación local mínima antes de promover es:
 

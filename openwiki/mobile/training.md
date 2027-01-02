@@ -1,7 +1,11 @@
 ---
-type: "Reference"
+type: referencia
 title: "Entrenamiento: plantillas, ejecución e historial"
-openwiki_generated: true
+description: "Contratos de controladores y operaciones de entrenamiento móvil: edición de rutinas, ejecución recuperable, descanso e historial."
+tags: [mobile, training, workouts, controllers]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
@@ -15,6 +19,8 @@ sources:
     resource: repo://apps/mobile/scripts/train-history-snapshot.e2e.mjs
   - id: openwiki-source-3d1e8494385688fc7860919a
     resource: repo://apps/mobile/scripts/train-series-operations.e2e.mjs
+  - id: openwiki-source-b420fd5182e554792b6268b9
+    resource: repo://apps/mobile/scripts/train-usability.e2e.mjs
   - id: openwiki-source-ce2a29d26d2fc9bbc6f67477
     resource: repo://apps/mobile/training/restNotificationContract.ts
   - id: openwiki-source-66b048fe5b5b201cf808da77
@@ -45,10 +51,7 @@ sources:
     resource: repo://apps/mobile/training/workoutTemplateTransactions.ts
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "openwiki/0.6.0", at: "2026-11-17T17:09:17.831Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-11-17T17:09:17.831Z
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 
@@ -69,6 +72,8 @@ Para los límites generales de persistencia y restauración, véase [Estado loca
 | Integración de dispositivo | La alarma programada, el permiso y el canal Android son efectos reconciliados desde el descanso durable; no son la fuente de verdad del reloj. |
 
 `useTrainingCatalogController`, `useTrainingSessionController`, `useTrainingEditorController`, `useTrainingDetailController` y `useTrainingHistoryController` exponen `model`, `actions` y capas de retroceso. Mantienen el último input en un `ref`, por lo que las acciones memorizadas delegan al estado actual; los manejadores de volver cierran primero la capa abierta correspondiente. El controlador no posee ni persiste las mutaciones de entrenamiento.
+
+Además, `useTrainingListController` filtra por categoría y nombre sin distinguir mayúsculas ni acentos, y conserva el recuento total sin filtrar. El selector de tipo consulta el borrador del editor o el de sesión según `source` y usa `normal` si no encuentra el tipo. `useTrainingResolutionController` adapta las decisiones de descarte, conflicto y finalización, pero expone capas de retroceso vacías: `App.tsx` integra las capas de los otros controladores y gestiona por separado las de conflicto y descarte del editor. Al extender una acción hay que conectarla al propietario del estado y a la capa de retroceso correspondiente, no agregar persistencia al controlador.
 
 La composición en `App.tsx` construye `buildActiveSessionPresentation` con sesión, borrador de sesión y plantillas, y pasa sus ejercicios, esfuerzo actual y progreso al controlador de sesión. `TrainingScreen.tsx` consume ese modelo: el historial global permite abrir el detalle, muestra si la rutina actual fue eliminada y, cuando hay instantánea, renderiza las series y mini-series que se ejecutaron. La vista no reconstruye esos datos desde la plantilla canónica.
 
@@ -166,6 +171,10 @@ Si las notificaciones están desactivadas no agenda nada. En Android inicializa 
 - `workoutHistory.test.ts` verifica instantáneas sin datos de catálogo o imágenes, independencia frente a ediciones, discrepancias sin sobrescritura, legado, rechazo estricto e impacto de sesiones parciales en racha y semana.
 - `npm run test:train:series-operations:e2e` recorre la edición y recuperación de borradores de series. `npm run test:train:compound:e2e` migra y recupera sesiones compuestas, ejecuta los cinco tipos, verifica el descanso de una mini-serie y el desglose persistido, y confirma que un descanso fuera de orden sigue en la tarjeta del esfuerzo que lo originó tras recargar.
 - `npm run test:train:history:e2e` recorre historial global, cálculo coincidente y discrepante, plantilla eliminada, legado y el ciclo de exportar, borrar actividad, restaurar y rechazar una instantánea incompatible sin alterar lo ya restaurado.
+
+- `npm run test:train:e2e` cubre el estado vacío, el rechazo de un borrador inválido, creación de ejercicio personalizado, operaciones de ejercicios y rutinas, finalización y descarte. Usa Playwright y borra la actividad local en el entorno de prueba.
+
+Para la E2E de series, `TRAIN_SERIES_OPERATIONS_E2E_URL` permite usar un servidor existente; sin ella se exporta y sirve el bundle web en el puerto 8097 por defecto. `TRAIN_SERIES_OPERATIONS_E2E_PORT` cambia el puerto y `TRAIN_SERIES_OPERATIONS_E2E_SKIP_EXPORT=1` reutiliza `dist/` si existe. La prueba de usabilidad acepta `TRAIN_E2E_URL`, o `TRAIN_E2E_REUSE_SERVER=1` para buscar servidores locales; de lo contrario inicia Expo en el puerto 8090, configurable con `TRAIN_E2E_PORT`.
 
 Antes de modificar estos contratos o el flujo, ejecute al menos:
 
