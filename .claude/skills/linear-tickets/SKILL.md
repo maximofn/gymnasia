@@ -464,8 +464,10 @@ Veintitrés cosas que cuestan tiempo si no se saben:
     `comment`...). Verificado el 2 de enero de 2027 con GYM-188 (ticket para
     eliminar la actualización por APK de GitHub del build de Google Play). No lo
     crees de nuevo ni lo des por borrado: busca su UUID incluyendo los archivados y
-    úsalo con `linear.query`. Linear admite relacionar un ticket archivado sin
-    desarchivarlo.
+    úsalo con `linear.query` para leerlo. Crear una relación con él falla aunque
+    tengas el UUID: `GYM-188 is archived. Restore it before adding a relation to
+    it.` Hay que restaurarlo antes, y eso vuelve a ocupar hueco en el límite de
+    tickets activos (trampa 21).
     ```python
     linear.query("""query($n:Float!){ issues(filter:{team:{key:{eq:"GYM"}},number:{eq:$n}},
       includeArchived:true){ nodes{ id identifier title archivedAt } } }""", {"n": 188})
