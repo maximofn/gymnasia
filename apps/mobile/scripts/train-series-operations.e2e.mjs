@@ -546,6 +546,7 @@ async function run(page, baseUrl) {
   await clickTestId(page, "training-create");
   await page.getByTestId("training-editor-name").fill("Rutina transaccional");
   await clickTestId(page, "training-editor-add-exercise-bottom");
+  await clickTestId(page, "exercise-catalog-finder-list");
   await clickTestId(page, "training-exercise-custom-open");
   await page.getByTestId("training-exercise-custom-name").fill("Ejercicio transaccional");
   await clickTestId(page, "training-exercise-custom-save");

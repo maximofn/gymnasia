@@ -218,6 +218,7 @@ async function runTrainUsabilityE2E(page, baseUrl) {
   await page.getByTestId("training-editor-save").click({ timeout: STEP_TIMEOUT_MS });
   await expectBodyContains(page, "La rutina debe tener al menos un ejercicio.");
   await page.locator("text=+ Agregar ejercicio").first().click({ timeout: STEP_TIMEOUT_MS });
+  await page.getByTestId("exercise-catalog-finder-list").click({ timeout: STEP_TIMEOUT_MS });
   await page.locator("text=Crear ejercicio personalizado").click({ timeout: STEP_TIMEOUT_MS });
   await page.locator('input[placeholder^="Ej: Flexiones"]').fill("Intervalos Cinta QA");
   await page.locator("text=Guardar ejercicio").click({ timeout: STEP_TIMEOUT_MS });
