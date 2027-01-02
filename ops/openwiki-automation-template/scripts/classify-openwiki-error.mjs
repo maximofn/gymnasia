@@ -48,7 +48,7 @@ const CATEGORY_PATTERNS = Object.freeze({
     /\bcontext_length_exceeded\b/u,
   ],
   model: [
-    /\bmodel(?: id)?[^\n]{0,100}\b(?:not found|does not exist|unsupported|unavailable|invalid|deprecated|not available)\b/u,
+    /\bmodel(?: id)?[^\n]{0,100}\b(?:not found|does not exist|not supported|unsupported|unavailable|invalid|deprecated|not available)\b/u,
     /\b(?:unknown|unsupported|invalid) model\b/u,
     /\bmodel_not_found\b/u,
   ],

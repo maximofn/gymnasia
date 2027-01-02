@@ -243,7 +243,7 @@ jobs:
           LANGSMITH_HIDE_METADATA: "true"
           LANGSMITH_HIDE_OUTPUTS: "true"
           OPENWIKI_LANGSMITH_API_KEY: ${{ secrets.OPENWIKI_LANGSMITH_API_KEY }}
-          OPENWIKI_MODEL_ID: gpt-5.6-terra
+          OPENWIKI_MODEL_ID: gpt-6.1-terra
           OPENWIKI_PAGE_CONCURRENCY: "2"
           OPENWIKI_PROVIDER: openai-chatgpt
         run: |
@@ -514,7 +514,7 @@ jobs:
         shell: bash
         env:
           HOME: ${{ env.OPENWIKI_PERSONAL_USER_HOME }}
-          OPENWIKI_MODEL_ID: gpt-5.6-terra
+          OPENWIKI_MODEL_ID: gpt-6.1-terra
           OPENWIKI_PROVIDER: openai-chatgpt
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
         run: |
