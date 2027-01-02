@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2027-01-01",
+    "updated": "2027-01-02",
     "team": "GYM",
     "linearBase": "https://linear.app/gymnasia/issue/",
     "note": "Espejo manual de Linear. La página no llama a la API: al mover un ticket de estado, actualizar aquí con `linear.py board --apply`. Ver README.md.",
@@ -4616,8 +4616,20 @@
           "id": "GYM-14",
           "title": "Entrada de voz (audio) en el chat, sin tener que escribir",
           "state": "backlog",
-          "summary": "Dictar los mensajes al Coach. Requiere permiso de micrófono en app.json.",
+          "summary": "Dictar en todos los chats: el móvil convierte la voz en texto, que se puede revisar antes de enviar.",
           "dependsOn": [],
+          "related": [
+            "GYM-388"
+          ]
+        },
+        {
+          "id": "GYM-388",
+          "title": "Mostrar la transcripción en directo mientras se dicta en los chats",
+          "state": "backlog",
+          "summary": "Ver aparecer el texto mientras se habla, sin perder lo que el usuario corrija ni atascar móviles lentos.",
+          "dependsOn": [
+            "GYM-14"
+          ],
           "related": []
         },
         {
