@@ -117,14 +117,42 @@ async function run() {
       if (msg.type() === "error") failures.push(`console.error: ${msg.text()}`);
     });
 
-    await page.route(GITHUB_PULLS, (route) =>
-      route.fulfill({
+    await page.route(GITHUB_PULLS, (route) => {
+      const url = route.request().url();
+      if (url.includes("/pulls/901/comments")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify([
+            { id: 1, user: { login: "coderabbitai[bot]" } },
+            { id: 2, user: { login: "coderabbitai[bot]" } },
+          ]),
+        });
+      }
+      if (url.includes("/pulls/594/reviews")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify([{ id: 10, user: { login: "coderabbitai[bot]" }, state: "COMMENTED" }]),
+        });
+      }
+      if (url.includes("/comments") || url.includes("/reviews")) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify([]),
+        });
+      }
+      return route.fulfill({
         status: 200,
         contentType: "application/json",
         headers: { "access-control-allow-origin": "*" },
         body: JSON.stringify(fakePulls),
-      }),
-    );
+      });
+    });
 
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("body[data-ready='true']", { timeout: STEP_TIMEOUT_MS });
@@ -169,6 +197,44 @@ async function run() {
     await page.click("#pulls .pulls-head");
     await page.waitForSelector("#pulls:not(.is-collapsed)", { timeout: STEP_TIMEOUT_MS });
     logStep("Pull requests abiertas renderizadas");
+
+    // --- Alertas de seguridad y revisión (CodeQL y CodeRabbit) -------------
+    await page.waitForSelector("#security[data-codeql-status='ok'][data-coderabbit-status='ok']", {
+      timeout: STEP_TIMEOUT_MS,
+    });
+    assert.equal(
+      await page.locator("#security .security-card[data-source='codeql']").count(),
+      1,
+      "falta la tarjeta de CodeQL",
+    );
+    assert.match(
+      await page.locator("#security .security-card[data-source='coderabbit']").innerText(),
+      /2 avisos en 1 PR/,
+      "CodeRabbit no refleja los avisos simulados en #security",
+    );
+    assert.equal(
+      await page.locator("#pulls .pull[data-number='901'] .pull-coderabbit").innerText(),
+      "CodeRabbit: 2 avisos",
+      "la PR #901 no muestra la etiqueta de avisos de CodeRabbit",
+    );
+    assert.equal(
+      await page.locator("#pulls .pull[data-number='594'] .pull-coderabbit").innerText(),
+      "CodeRabbit: OK",
+      "la PR #594 no muestra la etiqueta OK de CodeRabbit",
+    );
+    await page.click("#security .security-head");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#security[data-codeql-status='ok'].is-collapsed", {
+      timeout: STEP_TIMEOUT_MS,
+    });
+    assert.equal(
+      await page.locator("#security .security-body").isVisible(),
+      false,
+      "el plegado de alertas no se recuerda",
+    );
+    await page.click("#security .security-head");
+    await page.waitForSelector("#security:not(.is-collapsed)", { timeout: STEP_TIMEOUT_MS });
+    logStep("Alertas de CodeQL y CodeRabbit renderizadas");
 
     // --- Vista de épicas: todo el JSON debe estar en pantalla ---------------
     const epicCards = await page.locator("#view-epics > .epic").count();

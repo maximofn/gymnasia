@@ -1,0 +1,89 @@
+name: Sync CodeQL summary to board
+
+on:
+  workflow_run:
+    workflows: ["CodeQL"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: read
+  pull-requests: write
+
+concurrency:
+  group: codeql-mirror
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out current main without traversing legacy gitlinks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Refresh aggregated CodeQL summary
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/board-automation/sync-codeql-summary.mjs \
+            --output arquitectura-agente/data/codeql.json
+          if git diff --quiet -- arquitectura-agente/data/codeql.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or refresh pull request with updated summary
+        if: steps.sync.outputs.has_changes == 'true'
+        env:
+          BOARD_SYNC_TOKEN: ${{ secrets.BOARD_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$BOARD_SYNC_TOKEN"
+          git config user.name "gymnasia-board-bot"
+          git config user.email "gymnasia-board-bot@users.noreply.github.com"
+          git switch -C automation/codeql-mirror
+          git add arquitectura-agente/data/codeql.json
+          git commit -m "chore(security): actualiza el resumen de alertas de CodeQL"
+          GH_TOKEN="$BOARD_SYNC_TOKEN" gh auth setup-git
+          remote_sha="$(git ls-remote --heads origin refs/heads/automation/codeql-mirror | cut -f1)"
+          if [ -n "$remote_sha" ]; then
+            git push --force-with-lease="refs/heads/automation/codeql-mirror:$remote_sha" \
+              origin HEAD:refs/heads/automation/codeql-mirror
+          else
+            git push origin HEAD:refs/heads/automation/codeql-mirror
+          fi
+          number="$(GH_TOKEN="$BOARD_SYNC_TOKEN" gh pr list \
+            --head automation/codeql-mirror --base main --state open \
+            --json number --jq '.[0].number // empty')"
+          body="Actualiza automáticamente los recuentos agregados de alertas abiertas de CodeQL en \`arquitectura-agente/data/codeql.json\` (sin incluir detalles privados). Al fusionarse se despliega en el espejo."
+          if [ -n "$number" ]; then
+            GH_TOKEN="$BOARD_SYNC_TOKEN" gh pr edit "$number" \
+              --title "chore(security): actualiza el resumen de alertas de CodeQL" \
+              --body "$body"
+          else
+            GH_TOKEN="$BOARD_SYNC_TOKEN" gh pr create \
+              --base main --head automation/codeql-mirror \
+              --title "chore(security): actualiza el resumen de alertas de CodeQL" \
+              --body "$body"
+          fi
