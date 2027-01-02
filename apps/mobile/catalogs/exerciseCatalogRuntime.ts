@@ -118,6 +118,8 @@ export type ExerciseSearchCriteria = {
   query?: string;
   queryFields?: Array<"name" | "muscle_group">;
   muscleGroup?: string;
+  /** Coincidencia exacta con cualquiera de estos grupos (una zona del cuerpo agrupa varios). */
+  muscleGroups?: readonly string[];
   secondaryMuscle?: string;
   equipment?: string;
   difficulty?: string;
@@ -296,6 +298,10 @@ function exactMatches(summary: ExerciseCatalogSummary, criteria: ExerciseSearchC
   const query = normalizeExerciseCatalogSearch(criteria.query);
   const queryFields = criteria.queryFields ?? ["name", "muscle_group"];
   if (query && !queryFields.some((field) => normalizeExerciseCatalogSearch(summary[field]).includes(query))) return false;
+  if (criteria.muscleGroups?.length) {
+    const group = normalizeExerciseCatalogSearch(summary.muscle_group);
+    if (!criteria.muscleGroups.some((value) => normalizeExerciseCatalogSearch(value) === group)) return false;
+  }
   return includes(summary.muscle_group, criteria.muscleGroup)
     && (!normalizeExerciseCatalogSearch(criteria.secondaryMuscle)
       || summary.secondary_muscles.some((value) => includes(value, criteria.secondaryMuscle)))
@@ -818,51 +824,84 @@ export function createExerciseCatalogService(dependencies: ExerciseCatalogRuntim
       secondaryMuscle: normalizeExerciseCatalogSearch(criteria.secondaryMuscle),
       equipment: normalizeExerciseCatalogSearch(criteria.equipment),
       difficulty: normalizeExerciseCatalogSearch(criteria.difficulty),
+      ...(criteria.muscleGroups?.length
+        ? { muscleGroups: criteria.muscleGroups.map(normalizeExerciseCatalogSearch).sort() } : {}),
     };
-    const anchors = criterionAnchors(criteria);
+    // Con varios grupos, sus índices pueden estar en fragmentos distintos: se unen todos.
+    const anchors = criteria.muscleGroups?.length
+      ? criteria.muscleGroups.map((value) => ({ field: "muscle_group", value: normalizeExerciseCatalogSearch(value) }))
+        .filter((anchor) => anchor.value)
+      : criterionAnchors(criteria);
     if (anchors.length === 0) return browse(cursor, signal);
     const signature = catalogContentHash(normalizedCriteria);
     const offset = parseCursor(cursor, manifest.catalogVersion, signature);
 
     try {
       if (manifest.localMigration) throw new Error("local-index-unavailable");
-      const shardId = shardIdFor(anchors[0].value);
-      const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
-      if (!descriptor) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
-      const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
-      const shard = loaded.data;
-      if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
-        || shard.schemaVersion !== 1
-        || !Array.isArray(shard.documents)
-        || shard.documents.length !== descriptor.count
-        || !shard.documents.every((tuple) => {
-          const summary = summaryFromTuple(tuple);
-          return !!summary
-            && summary.ordinal >= 0
-            && summary.ordinal < manifest.itemCount
-            && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
-        })
-        || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
-      const candidateIndexes = new Set<number>();
-      const matchingAnchors = anchors.filter((anchor) => shardIdFor(anchor.value) === shardId);
-      for (const anchor of matchingAnchors) {
-        for (const index of shard.postings[anchor.field]?.[gramFor(anchor.value)] ?? []) candidateIndexes.add(index);
+      const shardIds = criteria.muscleGroups?.length
+        ? [...new Set(anchors.map((anchor) => shardIdFor(anchor.value)))]
+        : [shardIdFor(anchors[0].value)];
+      let missingShards = 0;
+      const shards = (await Promise.all(shardIds.map(async (shardId) => {
+        try {
+          const descriptor = manifest.search.shards.find((item) => item.shardId === shardId);
+          if (!descriptor) return null;
+          const loaded = await fetchArtifact<SearchShard>(manifest, descriptor, signal);
+          const shard = loaded.data;
+          if (!isRecord(shard) || shard.catalogVersion !== manifest.catalogVersion || shard.shardId !== shardId
+            || shard.schemaVersion !== 1
+            || !Array.isArray(shard.documents)
+            || shard.documents.length !== descriptor.count
+            || !shard.documents.every((tuple) => {
+              const summary = summaryFromTuple(tuple);
+              return !!summary
+                && summary.ordinal >= 0
+                && summary.ordinal < manifest.itemCount
+                && summary.page === Math.floor(summary.ordinal / manifest.pageSize);
+            })
+            || !isRecord(shard.postings)) throw new Error("search-shard-invalid");
+          return { shard, cached: loaded.cached };
+        } catch (error) {
+          // Sin conexión puede faltar solo parte de una zona: se aprovecha lo que sí está.
+          if (signal?.aborted || shardIds.length === 1) throw error;
+          missingShards += 1;
+          return null;
+        }
+      }))).filter((item): item is NonNullable<typeof item> => item !== null);
+      if (missingShards > 0 && shards.length === 0) throw new Error("search-shards-unavailable");
+      if (shards.length === 0) return { availability: state.availability, globalCoverage: true, cachedResults: false, items: [], nextCursor: null, done: true, warning: null };
+      const found = new Map<string, ExerciseCatalogSummary>();
+      for (const { shard } of shards) {
+        const candidateIndexes = new Set<number>();
+        for (const anchor of anchors.filter((item) => shardIdFor(item.value) === shard.shardId)) {
+          for (const index of shard.postings[anchor.field]?.[gramFor(anchor.value)] ?? []) candidateIndexes.add(index);
+        }
+        for (const index of candidateIndexes) {
+          const summary = summaryFromTuple(shard.documents[index]);
+          if (summary && exactMatches(summary, criteria)) found.set(summary.id, summary);
+        }
       }
-      const candidates = [...candidateIndexes]
-        .map((index) => summaryFromTuple(shard.documents[index]))
-        .filter((item): item is ExerciseCatalogSummary => !!item)
-        .filter((item) => exactMatches(item, criteria))
-        .sort((left, right) => left.ordinal - right.ordinal);
-      const items = candidates.slice(offset, offset + limit);
+      if (missingShards > 0) {
+        // Por ID y no por ordinal: cada versión del catálogo numera a su manera.
+        const local = await cachedPageSummaries(manifest);
+        if (previousActive) local.push(...await cachedPageSummaries(previousActive.manifest));
+        for (const summary of local) {
+          if (!found.has(summary.id) && exactMatches(summary, criteria)) found.set(summary.id, summary);
+        }
+      }
+      const candidates = [...found.values()].sort((left, right) => left.ordinal - right.ordinal);
+      // Un resultado parcial va en una sola página: si el fragmento que falta volviera
+      // entre dos páginas, las posiciones se moverían y se saltarían ejercicios.
+      const items = candidates.slice(offset, missingShards > 0 ? undefined : offset + limit);
       const nextOffset = offset + items.length;
       return {
         availability: state.availability,
-        globalCoverage: true,
-        cachedResults: loaded.cached,
+        globalCoverage: missingShards === 0,
+        cachedResults: shards.every((item) => item.cached),
         items,
         nextCursor: nextOffset < candidates.length ? makeCursor(manifest.catalogVersion, signature, nextOffset) : null,
         done: nextOffset >= candidates.length,
-        warning: null,
+        warning: missingShards > 0 ? "remote_failed" : null,
       };
     } catch (error) {
       if (signal?.aborted || (error instanceof Error && error.message === "exercise-catalog-cursor-invalid")) throw error;
