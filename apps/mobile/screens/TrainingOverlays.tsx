@@ -101,6 +101,7 @@ export const TrainingCatalogOverlays = memo(function TrainingCatalogOverlays({
           mode={model.pickerMode}
           items={model.results}
           muscleGroups={model.muscleGroups}
+          bodyFigure={model.bodyFigure}
           query={model.query}
           muscleGroup={model.muscleGroup}
           loading={model.loading}
