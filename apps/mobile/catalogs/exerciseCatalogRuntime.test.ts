@@ -191,6 +191,78 @@ describe("catálogo paginado de ejercicios", () => {
     expect(calls).toContain("pages/0001.json");
   });
 
+  it("reúne varios grupos musculares de fragmentos distintos sin mezclar nombres parecidos", async () => {
+    const base = fixture();
+    const { catalogVersion } = base.manifest;
+    const groups: Record<number, string> = { 2: "dorsales", 5: "espalda", 30: "espalda alta", 7: "espalda baja" };
+    const shard = (shardId: string, ordinals: number[]) => ({
+      schemaVersion: 1 as const,
+      catalogVersion,
+      shardId,
+      documents: ordinals.map((ordinal) => {
+        const entry = base.entries[ordinal];
+        return [
+          ordinal, Math.floor(ordinal / 30), entry.id, entry.name, entry.image_male, entry.image_female,
+          groups[ordinal], entry.secondary_muscles, entry.equipment, entry.difficulty,
+        ];
+      }),
+      postings: {
+        name: {},
+        muscle_group: { [groups[ordinals[0]].slice(0, 2)]: ordinals.map((_, index) => index) },
+        secondary_muscles: {}, equipment: {}, difficulty: {},
+      },
+    });
+    const shards = [shard("64", [2]), shard("65", [5, 30, 7])];
+    const basePage = base.artifacts["pages/0000.json"] as { items: RawExerciseCatalogEntry[] };
+    const firstPage = {
+      ...basePage,
+      items: basePage.items.map((entry, ordinal) => ({ ...entry, muscle_group: groups[ordinal] ?? entry.muscle_group })),
+    };
+    const manifest = {
+      ...base.manifest,
+      pages: base.manifest.pages.map((page) => (
+        page.page === 0 ? { ...page, contentHashSha256: catalogContentHash(firstPage) } : page
+      )),
+      search: {
+        ...base.manifest.search,
+        shards: shards.map((item) => ({
+          shardId: item.shardId, path: `search/${item.shardId}.json`, count: item.documents.length,
+          contentHashSha256: catalogContentHash(item),
+        })),
+      },
+    };
+    const service = createExerciseCatalogService({
+      storage: memoryStorage(),
+      fetcher: catalogFetcher({
+        ...base.artifacts, "manifest.json": manifest, "pages/0000.json": firstPage,
+        "search/64.json": shards[0], "search/65.json": shards[1],
+      }, []),
+      baseUrl: "https://catalog.test",
+    });
+    await service.open();
+    const muscleGroups = ["espalda", "espalda alta", "dorsales", "romboides"];
+    const first = await service.search({ muscleGroups }, undefined, 2);
+    expect(first.items.map((item) => item.muscle_group)).toEqual(["dorsales", "espalda"]);
+    const second = await service.search({ muscleGroups }, first.nextCursor ?? undefined, 2);
+    expect(second.items.map((item) => item.muscle_group)).toEqual(["espalda alta"]);
+    expect(second.done).toBe(true);
+    const named = await service.search({ muscleGroups, query: base.entries[30].name });
+    expect(named.items.map((item) => item.ordinal)).toEqual([30]);
+
+    // Si falta uno de los fragmentos, no se pierde lo que traen los demás ni lo guardado en páginas.
+    const partial = createExerciseCatalogService({
+      storage: memoryStorage(),
+      fetcher: catalogFetcher({
+        ...base.artifacts, "manifest.json": manifest, "pages/0000.json": firstPage, "search/65.json": shards[1],
+      }, []),
+      baseUrl: "https://catalog.test",
+    });
+    await partial.open();
+    const incomplete = await partial.search({ muscleGroups }, undefined, 2);
+    expect(incomplete.items.map((item) => item.ordinal)).toEqual([2, 5, 30]);
+    expect(incomplete).toMatchObject({ globalCoverage: false, done: true, nextCursor: null, warning: "remote_failed" });
+  });
+
   it("rechaza cursores de otra consulta y de otra versión", async () => {
     const { artifacts } = fixture();
     const service = createExerciseCatalogService({
