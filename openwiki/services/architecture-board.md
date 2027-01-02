@@ -14,6 +14,8 @@ sources:
     resource: repo://.github/workflows/board-deploy.yml
   - id: openwiki-source-fe0c9d29131f1d556c715974
     resource: repo://.github/workflows/board-reconcile.yml
+  - id: openwiki-source-7f12277d09f79b8671c1a051
+    resource: repo://.github/workflows/codeql-mirror.yml
   - id: openwiki-source-12bdb95b5f863aab1ff9964a
     resource: repo://apps/mobile/index.js
   - id: openwiki-source-77bda486faf3b7ec62a4a7df
@@ -34,14 +36,16 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-97a3301bb37be80259b086c1
     resource: repo://scripts/board-automation/automation.mjs
+  - id: openwiki-source-11f790482d439b412dd4b53c
+    resource: repo://scripts/board-automation/sync-codeql-summary.mjs
   - id: openwiki-source-7b89e371009dc17cea90ee60
     resource: repo://scripts/board-automation/verify-production.mjs
   - id: openwiki-source-2d527a0a2fddf1f1e4422fcf
     resource: repo://scripts/board-automation/workflow-contract.test.mjs
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Tablero de arquitectura y sincronización con Linear
@@ -50,9 +54,9 @@ generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
 
 `arquitectura-agente/` es un sitio estático publicado en <https://gymnasia-sable.vercel.app/>. Presenta un **espejo editorial** versionado de los tickets del equipo GYM: tickets, épicas, dependencias, relaciones y una recomendación de secuenciación proceden de `data/board.json`. Durante la navegación no hay backend, base de datos ni escritura hacia Linear; si el espejo y Linear discrepan, Linear es la autoridad.
 
-La instantánea declarada por `meta.updated` es actualmente `2026-12-24`. Tanto esa fecha como los títulos, resúmenes, estados, líneas base, dependencias, relaciones y planes de `board.json` describen planificación y contexto editorial versionado; no demuestran que una capacidad esté implementada, desplegada ni se ejecute en el producto. Para contratos y comportamiento ejecutable actuales, véanse [Arquitectura local-first](../architecture/overview.md) y [build, releases y pruebas](../operations/build-release-and-testing.md).
+La instantánea declarada por `meta.updated` es actualmente `2027-01-02`. Tanto esa fecha como los títulos, resúmenes, estados, líneas base, dependencias, relaciones y planes de `board.json` describen planificación y contexto editorial versionado; no demuestran que una capacidad esté implementada, desplegada ni se ejecute en el producto. Para contratos y comportamiento ejecutable actuales, véanse [Arquitectura local-first](../architecture/overview.md) y [build, releases y pruebas](../operations/build-release-and-testing.md).
 
-La única lectura en vivo de la página es independiente del espejo: `script.js` solicita las PR abiertas del repositorio público `maximofn/gymnasia` a la API pública de GitHub, sin token. Es una lista auxiliar de trabajo de revisión, no tickets de Linear ni evidencia de estado de producto. Un fallo o límite de GitHub deja el tablero disponible y muestra un aviso con enlace a las PR.
+Las lecturas en vivo son independientes del espejo: `script.js` solicita sin token las PR abiertas de `maximofn/gymnasia` y sus comentarios y revisiones de CodeRabbit a la API pública de GitHub. También carga el resumen estático `data/codeql.json`. Son datos auxiliares, no tickets de Linear ni evidencia del estado de producto; un fallo de GitHub deja el tablero disponible y muestra un aviso.
 
 | Límite | Responsabilidad |
 | --- | --- |
@@ -92,16 +96,18 @@ La cobertura de la hoja de ruta es deliberadamente estricta: un ticket abierto d
 
 ## Carga y comportamiento en el navegador
 
-La inicialización obtiene el JSON con `cache: "no-cache"`, construye índices en memoria de tickets, bloqueantes, bloqueados y relaciones, carga preferencias locales y renderiza todas las proyecciones. Solo al final retira el indicador de carga y fija `body[data-ready="true"]`. Un HTTP no exitoso o JSON no parseable deja visible el error y no usa una copia alternativa. La consulta de PR se inicia sin `await` después del render inicial, por lo que su error queda aislado.
+La inicialización obtiene el JSON con `cache: "no-cache"`, construye índices en memoria de tickets, bloqueantes, bloqueados y relaciones, carga preferencias locales y renderiza todas las proyecciones. Solo al final retira el indicador de carga y fija `body[data-ready="true"]`. Un HTTP no exitoso o JSON no parseable deja visible el error y no usa una copia alternativa. La consulta de PR y la carga del resumen CodeQL se inician sin `await` durante el render inicial, por lo que no bloquean la disponibilidad del tablero.
 
 ```mermaid
 flowchart TD
     Fetch["Fetch data board JSON"] --> Index["Index tickets and relations"]
     Index --> Render["Render local projections"]
     Render --> Ready["Set body data ready"]
-    Render --> Pulls["Fetch open GitHub pull requests"]
+    Index --> Pulls["Fetch open GitHub pull requests"]
+    Index --> CodeQL["Fetch CodeQL summary"]
     Fetch --> Failure["Show board load error"]
     Pulls --> PullError["Show PR notice only"]
+    CodeQL --> SecurityError["Show security card error"]
 ```
 
 *El JSON es requisito de la interfaz; GitHub solo enriquece el bloque de PR y puede degradarse por separado.*
@@ -112,6 +118,14 @@ flowchart TD
 - El hash admite `#epics`, `#states` y `#deps`; un valor desconocido vuelve a épicas. Seleccionar un nodo del grafo resalta sus aristas incidentes.
 
 **Por dónde seguir** omite `done` y `canceled`, oculta fases vacías y renumera las restantes. Sus plegados y los del bloque de PR persisten respectivamente bajo `gymnasia.board.roadmapCollapsed` y `gymnasia.board.pullsCollapsed`; si `localStorage` falla, solo se pierde la preferencia. Las PR se agrupan por revisión solicitada, se ordenan de la más antigua a la más reciente y se marcan tras 30 días; una referencia `GYM-n` en título o rama solo se enlaza si existe en el índice editorial.
+
+## Alertas de seguridad y revisión
+
+El bloque plegable de seguridad guarda su preferencia como `gymnasia.board.securityCollapsed`. Carga `data/codeql.json` por separado y muestra el estado pendiente o los recuentos agregados por severidad, con enlace al detalle en GitHub; si falla la carga muestra un error en esa tarjeta sin impedir el tablero. El resumen es una instantánea, no una consulta en vivo de alertas privadas.
+
+Para CodeRabbit, tras obtener las PR se consultan comentarios y revisiones de hasta las ocho PR abiertas más recientes. Se cuentan los comentarios del bot y, si pidió cambios sin comentarios, un aviso adicional; una revisión sin avisos puede mostrar `CodeRabbit: OK`. Es una aproximación limitada a esas PR y a la primera página de resultados, no una garantía de ausencia de problemas ni de que los comentarios sigan pendientes. Si falla cualquiera de las consultas, la tarjeta indica el error y no presenta un recuento parcial.
+
+`codeql-mirror.yml` se activa al terminar el workflow CodeQL en `main`, cada seis horas en el minuto 37 o manualmente. Con permisos de lectura de eventos de seguridad, `sync-codeql-summary.mjs` pagina las alertas abiertas y publica solo agregados por severidad y herramienta, sin títulos, rutas ni detalles de reglas; un 404 produce `pending` y otros errores fallan la ejecución. Una diferencia que no sea solo la fecha crea o actualiza la PR `automation/codeql-mirror` con `BOARD_SYNC_TOKEN`; el resumen llega al sitio mediante la fusión y el despliegue habituales. La verificación posterior al despliegue comprueba el hash de `board.json`, no el de `codeql.json`.
 
 ## Conciliación con Linear: qué se automatiza y qué requiere criterio
 
@@ -170,7 +184,7 @@ La vía ordinaria es el workflow, porque incluye puertas, comprobación de desti
 
 - `npm run test:linear` cubre el informe de conciliación, la paginación, la conversión de estados, la aplicación quirúrgica, el rechazo de cambios parciales y la escritura atómica.
 - `npm run test:board` usa `node --test` sin dependencias para validar el contrato editorial: catálogos, IDs, referencias, ciclos, coherencia de cierres, órdenes internos y cobertura, unicidad y precedencia de `recommendedOrder`.
-- `npm run test:board:e2e` sirve el directorio por HTTP en `127.0.0.1:8123` —configurable mediante `BOARD_E2E_PORT`— y usa Playwright/Chromium. Intercepta GitHub para no depender de red y comprueba las tres vistas, filtros, plegados persistentes, grafo, degradación aislada de GitHub y ausencia de desbordamiento a `390x844`.
+- `npm run test:board:e2e` sirve el directorio por HTTP en `127.0.0.1:8123` —configurable mediante `BOARD_E2E_PORT`— y usa Playwright/Chromium. Intercepta GitHub para no depender de red y comprueba las tres vistas, filtros, plegados persistentes, grafo, tarjetas CodeQL y CodeRabbit, degradación aislada de GitHub y ausencia de desbordamiento a `390x844`.
 - `npm run test:board-automation` comprueba los contratos de alertas, checksum y workflows.
 
 Estas pruebas establecen el comportamiento del sitio estático y de su automatización. No validan el runtime Expo, las funciones descritas en tickets ni que el producto haya alcanzado los resultados planeados.

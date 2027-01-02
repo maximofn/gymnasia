@@ -3,6 +3,9 @@ type: arquitectura de shell móvil
 title: Shell y navegación móvil
 description: El shell Expo de Gymnasia coordina la landing HTML pública del export web y, tras JavaScript, el arranque local-first, los destinos React, el retorno de Atrás y avisos de descanso locales. Documenta el adaptador de audio, su liberación de foco y la configuración Expo/Android que los condiciona.
 tags: [mobile, application-shell, expo, navigation, hydration, react-native, web-export, seo]
+verified:
+  - by: openwiki/0.6.0
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-a6ba9053969a3e00cd971742
     resource: repo://apps/mobile/app.config.ts
@@ -28,8 +31,6 @@ sources:
     resource: repo://apps/mobile/platform/alertSound.ts
   - id: openwiki-source-f0c30949361dd30d241675c9
     resource: repo://apps/mobile/platform/index.ts
-  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
-    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-b47b785d881caefec5840687
     resource: repo://apps/mobile/public/index.html
   - id: openwiki-source-1d477406340582311e84da48
@@ -48,12 +49,11 @@ sources:
     resource: repo://apps/mobile/shell/shellRegistry.test.ts
   - id: openwiki-source-e5d6f282bc4f08b4d12f037b
     resource: repo://apps/mobile/shell/shellRegistry.ts
+  - id: openwiki-source-8a0d90212c07cb0d6c20c226
+    resource: repo://apps/mobile/training/restNotificationResume.contract.test.ts
   - id: openwiki-source-f5a826b1adfe83cfcc01ce9c
     resource: repo://apps/mobile/vercel.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
-verified:
-  - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Shell y navegación móvil
@@ -166,7 +166,7 @@ Los `Modal` nativos y las pantallas de recuperación/fallo figuran por separado 
 
 Al iniciar una sesión se solicita permiso de notificaciones y, en Android, se crea o consulta el canal local `rest_end_alert` con importancia máxima, sonido, vibración, visibilidad pública y `bypassDnd`. Los errores se trazan y no impiden continuar con el entrenamiento. El shell prepara el aviso al entrar en un descanso programable: elimina los avisos de descanso programados o presentados que ya existan, vuelve a validar sesión y preferencias, y programa una notificación fechada con el instante esperado, el canal y el sonido elegidos. Si una operación de programación queda obsoleta, cancela el identificador que acaba de recibir. Al pasar a segundo plano concilia y persiste el reloj; conserva el aviso ya armado solo cuando el descanso aún admite un payload activo.
 
-En primer plano, el temporizador reproduce la alerta interna al terminar el descanso. `Notifications.setNotificationHandler` suprime banner, lista y sonido de una notificación de descanso recibida en foreground para no duplicarla. Al regresar a `active`, el shell consulta la entrega observada por listener y, si hace falta, la bandeja y la última respuesta; con esa evidencia y `expected_at_ms` decide si reproduce el respaldo dentro de su ventana. Un toque en una notificación también cuenta como evidencia aunque el listener de recepción no hubiese vivido. Esta lógica concilia y reduce duplicados; no demuestra que Android haya reproducido el aviso en un dispositivo concreto.
+En primer plano, el temporizador reproduce la alerta interna al terminar el descanso. `Notifications.setNotificationHandler` suprime banner, lista y sonido de una notificación de descanso recibida en foreground para no duplicarla. Al regresar a `active`, el shell consulta la entrega observada por listener y, si hace falta, la bandeja y la última respuesta; con esa evidencia y `expected_at_ms` decide si reproduce el respaldo dentro de su ventana. Un toque en una notificación también cuenta como evidencia aunque el listener de recepción no hubiese vivido. Durante esa consulta se detiene el tick de la sesión hasta resolver la recuperación de primer plano; `training/restNotificationResume.contract.test.ts` verifica ese orden y la combinación de evidencias. Esta lógica concilia y reduce duplicados; no demuestra que Android haya reproducido el aviso en un dispositivo concreto.
 
 ### Audio efímero del aviso interno
 
@@ -184,7 +184,7 @@ Al arrancar, `resolveRuntimeEnvironment` rechaza extras ausentes, híbridos o in
 
 `npm --workspace apps/mobile run build:web` ejecuta `expo export --platform web` y usa `APP_ENV=development` si no se proporciona otro. El despliegue de Vercel prepara primero el snapshot de política para producción, fuerza `APP_ENV=production`, exporta web a `dist` y publica ese directorio sin un framework gestionado. Por tanto, una modificación de `public/index.html` debe verificarse en el `dist/index.html` producido por el mismo export que se desplegará, y una modificación de configuración debe conservar un `APP_ENV` válido.
 
-El manifiesto declara `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM` en Android; bloquea `USE_EXACT_ALARM`, instalación de paquetes, micrófono, ventanas superpuestas y los permisos `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. La variante efectiva elimina cualquier `expo-notifications` heredado y vuelve a añadirlo con todos los sonidos declarados en `notifications/notificationSounds.json`, empaquetados desde `assets`. `app.json` configura `expo-audio` sin permiso de micrófono ni grabación, y `withoutAudioServices.cjs` retira del manifiesto fusionado sus servicios de controles y grabación en primer plano. iOS declara el modo de fondo `audio`, pero el adaptador del shell configura `shouldPlayInBackground: false`: no convierta esa declaración ni las pruebas unitarias en la promesa de que un aviso continuará o sonará en segundo plano.
+El manifiesto declara `WAKE_LOCK`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` y `SCHEDULE_EXACT_ALARM` en Android; bloquea `USE_EXACT_ALARM`, instalación de paquetes, micrófono, ventanas superpuestas y los permisos `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. La variante efectiva elimina cualquier `expo-notifications` heredado y vuelve a añadirlo con todos los sonidos declarados en `notifications/notificationSounds.json`, empaquetados desde `assets`. `app.json` configura `expo-audio` sin permiso de micrófono ni grabación, y desactiva tanto la reproducción como la grabación en segundo plano mediante `enableBackgroundPlayback` y `enableBackgroundRecording`. La configuración actual no incluye el antiguo plugin `withoutAudioServices.cjs`; no debe suponerse que se retire un servicio mediante ese plugin. iOS declara el modo de fondo `audio`, pero el adaptador del shell configura `shouldPlayInBackground: false`: no convierta esa declaración ni las pruebas unitarias en la promesa de que un aviso continuará o sonará en segundo plano.
 
 Al cambiar plugins, permisos o sonidos, regenere e inspeccione el manifiesto nativo de la variante objetivo: `app.config.ts` deriva el paquete y la lista de plugins a partir de `app.json`, por lo que el resultado relevante es la configuración resuelta, no solo un archivo aislado.
 

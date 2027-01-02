@@ -34,6 +34,8 @@ sources:
     resource: repo://apps/mobile/app.json
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
+  - id: openwiki-source-c0eca02912a89ea7ca68826e
+    resource: repo://apps/mobile/catalogs/exerciseCatalogRuntime.test.ts
   - id: openwiki-source-997461d2f9cf061268adfc05
     resource: repo://apps/mobile/catalogs/exerciseCatalogRuntime.ts
   - id: openwiki-source-10afa4ec1c37f1f581a11096
@@ -60,8 +62,6 @@ sources:
     resource: repo://apps/mobile/platform/index.test.ts
   - id: openwiki-source-f0c30949361dd30d241675c9
     resource: repo://apps/mobile/platform/index.ts
-  - id: openwiki-source-d19c0ef667ab7570f8f3b36f
-    resource: repo://apps/mobile/plugins/withoutAudioServices.cjs
   - id: openwiki-source-1d477406340582311e84da48
     resource: repo://apps/mobile/runtimeEnvironment.ts
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
@@ -84,10 +84,10 @@ sources:
     resource: repo://scripts/mobile-boundaries/check.test.mjs
   - id: openwiki-source-6f9dc1fe6ee9c17751b010df
     resource: repo://scripts/mobile-boundaries/policy.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Arquitectura local-first y fronteras del sistema
@@ -135,7 +135,7 @@ flowchart TD
 
 La implementación de `createAlertSound` mantiene como máximo un reproductor activo. Cada `play()` invalida y libera el anterior, activa y configura el audio, y comprueba una generación para no crear un reproductor si llegó otro aviso o `stop()` durante esos pasos asíncronos. Al finalizar el reproductor, al agotarse el límite de 15 segundos o al producirse un error de `play()`, retira el listener, pausa, elimina y libera el reproductor una única vez. Si no llegó a finalizar, además desactiva el audio para soltar el foco: esto evita que Android deje atenuada la música de otra aplicación tras un aviso fallido o colgado.
 
-El adaptador Expo configura reproducción sin grabación, en modo silencioso y sin reproducción en segundo plano; en iOS mezcla con otras fuentes y en Android las atenúa. Esta capacidad obliga a conservar la dependencia `expo-audio` y su configuración de build: `app.json` deshabilita permiso de micrófono y grabación Android, bloquea los permisos y servicios de primer plano de reproducción, y el plugin `withoutAudioServices` elimina del manifest los servicios de controles y grabación que Gymnasia no usa. Por otra parte, `app.config.ts` vuelve a declarar `expo-notifications` con los WAV de `notifications/notificationSounds.json`, de modo que cambiar un sonido o estos plugins requiere validar el prebuild y permisos Android, además del comportamiento del puerto. Nada de ello altera que el temporizador, sus preferencias y el estado de entrenamiento sean locales.
+El adaptador Expo configura reproducción sin grabación, en modo silencioso y sin reproducción en segundo plano; en iOS mezcla con otras fuentes y en Android las atenúa. Esta capacidad depende de `expo-audio` y su configuración de build: `app.json` deshabilita el permiso de micrófono, la grabación Android y las opciones de reproducción y grabación en segundo plano del plugin, y bloquea los permisos Android de servicios de primer plano. La configuración iOS declara además `audio` en `UIBackgroundModes`, aunque el puerto configura `shouldPlayInBackground: false`. `app.config.ts` vuelve a declarar `expo-notifications` con los WAV de `notifications/notificationSounds.json`, de modo que cambiar un sonido o estos plugins requiere validar el prebuild y permisos Android, además del comportamiento del puerto. Nada de ello altera que el temporizador, sus preferencias y el estado de entrenamiento sean locales.
 
 La prueba de contrato de `platform/index.ts` enumera los 15 puertos que deben seguir siendo inyectables. Las pruebas de `alertSound` cubren orden de preparación, sustitución de avisos concurrentes, parada durante preparación, liberación idempotente por fin, timeout o excepción, y recuperación tras un error de configuración. Al añadir una API nativa, expóngala desde esta fachada, mantenga la política de imports y pruebe tanto la limpieza de recursos como el efecto en la configuración nativa.
 

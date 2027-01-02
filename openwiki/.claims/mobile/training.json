@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b7bb52e5fed62da900049673609c14fdcb34c6c5b46cfc29b5dff7f455e3837a",
+  "pageVersion": "sha256:36818e37870bee31207aad0d6093260e2ecd551e5ce1e9615cfb16e2e9ed8780",
   "claims": [
     {
       "id": "claim_4f128aa30b194c0d8433f3fffe412436",
@@ -222,7 +222,7 @@
         },
         {
           "resource": "repo://apps/mobile/controllers/trainingController.ts#L84-L170",
-          "version": "repo-lines-v1:sha256:adbc0559d510aff795428baac8afa905d558133e1a4ab8fffe5416290a1ed869:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3OWExMGNkOWY4ZTBhYjYyZDMzNGE4OWYxMDc4Y2FkZGNhNzI1MTYwOGFhOTgzY2E2ODI5NTM5Zjk0MjllODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMDg4M2I2OWY2M2IzMTZhMzkxZDI1Y2VmMTE3YTk0ZDliZjc5OWZhYWI1NzVlMWE2YmJlYjNlMTRlYmEyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTJlYTM4NTM2YjU3MWFlMmQzZDcxMWQ4NTUzOGZmMzQxZjQ5Njc4ZjliOWIzYzkzZTBiYTQyNjE0MTRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiODhiNDljZDVhZWFkODBkZmZiYzczMWY0N2I3ZjY3MGJkODZhODg5YWZmYWM3MjY2OGZiNTlkOTZhMzgxY2QifQ"
+          "version": "repo-lines-v1:sha256:e7552476d87422e7e8d896795a1d9d85d4fd6ac19c49f31784519cd40f97f2ae:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3OWExMGNkOWY4ZTBhYjYyZDMzNGE4OWYxMDc4Y2FkZGNhNzI1MTYwOGFhOTgzY2E2ODI5NTM5Zjk0MjllODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMDg4M2I2OWY2M2IzMTZhMzkxZDI1Y2VmMTE3YTk0ZDliZjc5OWZhYWI1NzVlMWE2YmJlYjNlMTRlYmEyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTJlYTM4NTM2YjU3MWFlMmQzZDcxMWQ4NTUzOGZmMzQxZjQ5Njc4ZjliOWIzYzkzZTBiYTQyNjE0MTRmYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiODhiNDljZDVhZWFkODBkZmZiYzczMWY0N2I3ZjY3MGJkODZhODg5YWZmYWM3MjY2OGZiNTlkOTZhMzgxY2QifQ"
         },
         {
           "resource": "repo://apps/mobile/controllers/trainingController.ts#L843-L895",
@@ -355,10 +355,88 @@
           "version": "repo-lines-v1:sha256:723729b27ab90b0a5a3cce12bd224f35228cab94a6397a0f8322d93f20ada4a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmYmZjZTllYjhjZjhiNWU0Zjg3NDhlMDUxNDhlMGQwNWZiOWMzY2E3MDY3NmEzY2ZlZWEzNzhiMTZkMDg0YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYWI4NWRmNWYyZWMyYjZhM2UxNzFlM2E3YTY5Njc0YTI3ZTM5MjE3ZDg5OWU4NDZlYjFhY2YzZTAzZGVkMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NDU4OTc3N2VmZDMzOGQ4MWNmMTQ5N2E0ZGE1NmYwNDAyNDhlNmE5Y2M0MWY3Y2RhNGZmNzlmNGZiYzc0MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNmNlM2Q4OWJjMzYzMWQxM2UwODNmZjVkYTcwMWM1OWFiNDFjN2I4ZmE4OTJkNGVmMWM5ZjJiYzU2MzBiOWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4d752696d8534513a7a0c999437eefb6",
+      "statement": "El controlador de lista filtra rutinas por categoría y nombre sin distinguir mayúsculas ni acentos, manteniendo el recuento total sin filtrar.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/controllers/trainingController.ts#L447-L473",
+          "version": "repo-lines-v1:sha256:9b1f29dbad4f7e84cbb6f70080e2f1ea3f2ef6cdbea132ad0e1b7d8af8361831:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOTBiZDhlMTM1MzkzMTVhMThlNGI0ZWU0MjUzODQ0NmQwYzM3MDU3OGZlOWZmMjFjMjI5MThmYjhjMWJjZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjY4NmYxOTlkNGE4MDYwYmNhOGNjNmMxYmJmOTI3N2JkYWRhNmYzZDE2Mjc1M2Q1MTE1Y2MwNGMwM2ZhNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5Njg1NTRkYTZhYjAzMDkwOTlkYjc5MWYyMmU2ZWZiOTBjNjNkODc4YTU1YzNjZjA4MDc0ZmVhN2FiY2I5NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NmE1OTEwODk5YTQ3Y2IxZGQxNmI5NjU5YTNlMDA1ZGVmZDhhNDMxZGQyMzBjNDRlNThhMGIyNGMzMjAyYmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a1531022dad479fa3ca998728c7c70f",
+      "statement": "El selector de tipo obtiene el tipo del borrador de editor o de sesión según el origen, con normal como valor alternativo; la selección se aplica al borrador correspondiente en App.tsx.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3677-L3712",
+          "version": "repo-lines-v1:sha256:97dcd664894173c808087d06f69dbf6d833c9114db1f5ca98765cb4eb739d388:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNTQ3MjhhY2Q4MzNhMTQxMGQwNDNiZjM5MDU3MTY3NTkzZmE2Y2NmNGZkNTJlYTUxNGQ1N2JjMDQ1MmFhOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljY2QxNWIzODc5Y2YxMTk2NTc4ZjgyMDUzM2ZlNGQwNjY3Y2E4Njg2MTIxM2FhZDNmZDU5MDI0NDEyYzEzN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYjNhMzllMWQ4MGQ4MjMwOWFiZjdiMWIyMGVhZDc1YzIxZTIwOTY0MWE2YmVlNGRiNjNmZjQ5N2Y1NGY3NmUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/controllers/trainingController.ts#L79-L104",
+          "version": "repo-lines-v1:sha256:071c6bc4d763382710c5bac924fcca91efabf0f3c6f4442ccb6c91b0a54be399:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzOTYyODU1ODczN2E3ZDI0MDIxNjNlNTQ5NWM5MDQzNDEyM2MwN2U1YTA3NThhMzUzMTI4ODZhZjE5MzY0YjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NTA1ZThlODlhNzFkZDVlNzIyMDI1ZjE0YzlhYmYxNWQ1N2E1ZDdlMTc0ODAyOGIyZjViNjY3YmI1NWMzN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNjM4OTFiYzQzNjQwMTUyMjA4MTI2MDRjYTY2YmE0MGI5MDQ4ZDU4Y2UxOGJhZTVhNzYwYjVlNGFjMDYwNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmYTcwYzdlZjI4NDY1YjlmMDYwZWNlZDk3NGExMTZlNjc1NDljNTllNDA2Y2VmZjc2MTQzNjBhZmI2ZDg4MDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50652225e097456d9acef3a0639101a9",
+      "statement": "El controlador de resolución delega las decisiones de conflicto y finalización pero no registra capas de retroceso; App.tsx integra las capas de los demás controladores y maneja por separado conflicto y descarte del editor.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3652-L3676",
+          "version": "repo-lines-v1:sha256:e7d18b4d420607a6dc125bc4d277ef85c42455203be15785f379cc40416a88b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOGFmMmRhOWI1ZDBlZTIzZTc1M2Q0MmU4YzlmNDM0NGJlNTE4MzMxNWJlNjc2YTg0NDgyZWQ3MWU4ZTg4YzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMDIwZjU4MmFjYTBjYzczODA2MWVjNTg5NDg4MzY1MWRmMWM2OTQzYjVlYTdiZDNiYTdmODRkNGNjM2Q5YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNDg5NmExNjBjODVhODZmMWRhZWFlMTUyOTUwZDZjZGQ2M2RjMGY5MmY2YTZkOWRhNDRmNDBiZjhhZjdhMDAifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3756-L3768",
+          "version": "repo-lines-v1:sha256:54e3848880e7689836f59c23345146ef053b3e6bfe2997cd9e0dd9e34a16d332:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMmE5MTZkMzVlNmU1NWQ3MjY3NTMxN2ZkZThjY2U2MzliOWFmM2M5ZmYwMTA1YTE5OTE4ZmZiMjcyYTIwNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiM2JlMjExNzc3MzllZTM1MmZmOTA0YzQxYjEwMGNkZWExYzkxMzI4ODVjNTBlYzczYzRmNTA2MWNkOThkZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4YTdmMmE0N2E1NzQ4YTlmNGYzN2Y2OWZiZmM3MGYyNWMwZGNjODliODlhMzFlZDliZjI3YTk5YjA1NjBmNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZjhmNmQ3OTg0NDQ0Yjc4Y2JiNGY0YTJlMjI5NzcxN2I3MjBhYjY1ZjA5MTk1MmQwYjdmODM3ODA2MmY2MDQifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/App.tsx#L3814-L3824",
+          "version": "repo-lines-v1:sha256:7b415c26fe4fde21d236a400a23a953bbcbf660a316600c07abdf3e628147b4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZmJjZjEyNTEyYzUxOTQzYzg3MGU2MDUwN2FlOGRlY2U1MWRhMTZiNGNkMmE2M2RmZTZhNDBlODExZjJlOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjE2Yjc0YmM0YWU0MzZkNzdmYmVlMWYyYzllYjFmYzVhMTRlMGJhN2I3NTk1MjA4ZTlkNjUwZDFkMjNkNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwYzA4ZGE4MDE4YTMyMTNmMjFjNThjYzVjYWFiODFkMDRmZTFhZWFiNDg0NzFlZWFkOTU4NTY1MTQ2NjE4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNzEzZWMwZDc3Zjc4Njc0OTZhNjQ5N2NmMjk0NDdlY2MzMzJmODE3M2IxNmY0ZDQzNGEwNDAzYmQzY2JlZGMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/controllers/trainingController.ts#L186-L248",
+          "version": "repo-lines-v1:sha256:35944c3c3a24232e7c201f6a75032378e36267297d3bb509aba36758659cd37b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZGNmODdkNGY4MTI2YjRlMTlhNzM4ODE4OGIzMDFiNjNjNWFjMmZhZmI3MDExNDNhNDA2MGUyNzVjOTMwOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMDg4M2I2OWY2M2IzMTZhMzkxZDI1Y2VmMTE3YTk0ZDliZjc5OWZhYWI1NzVlMWE2YmJlYjNlMTRlYmEyY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczNDNhNmJhYTg3MWQwOWQ5OWI3ZTk1NzFmYjEzZDE5NGFiMGMwZDlhMGQwODYzMDYxMWVjNWQ4YmJlZTU3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZDBmYmVjNWVjOTRkMTUxNzg5NjZmOWQwYzU5OWQyMTllZDJmZTZiYTU3NjAxNDhlODQ4NWNiZDRhNzA5YzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7de5ed49ddd433297ea99a8ec8a66c5",
+      "statement": "La E2E de usabilidad usa Playwright, borra la actividad del entorno de prueba y recorre validación de borradores, operaciones de rutinas y ejercicios, finalización y descarte.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/scripts/train-usability.e2e.mjs#L194-L298",
+          "version": "repo-lines-v1:sha256:872107ec45b0c90a62c2e0700ec2d2874fa846c1b6a0db2e3f579e4d844e4010:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNjIzNDkxZDk4OWMyMzQ2MDE1NzdkZjBjY2ZmOTA1MGYxZmM2Y2Y1NmQxMmQ5YmFkZWRhYTcyMjAwYmJlZjhmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYzc2ZTljODU4ZDhmNDdlMTZkZGQ3NzlhYmZjOWY4ZmU2MDA1YjU0NmY2MTJmNWRmNTc4YjVlNmMzMGZmNzVkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MDRhMTI5ZjA5NmI2ODcyNGU3OTUxNTg4ZGUwYmY5NDVjZDA1Zjg2YmM5MDRmYjVmNWRmZGUwYTg4NjYzMGQyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlODM2NzY3YWNhMzBiODJlOWQ2MWEwNjc0NzkzNjA2OWNhMGQyODc1M2RkYjE0NGRhYTg5NmU4NjU2MjQ0ZTZiIn0"
+        },
+        {
+          "resource": "repo://package.json#L83-L87",
+          "version": "repo-lines-v1:sha256:b942be14e8213fabacf0b19916e207fa7b2b9feaed969d6ab484a5a59ccaa7ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y3Y2FiNzY2M2MwOWZiYTM1MDM5MjA4MDFhYjZlZThlNTdkMGQyYTZjNWRlZjg5OTc3MjU1MWQyMjFmODc0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgwNGVmZTJlN2E2ZDM4OTU2ZTZlYTc0OTk1YzRmNTE2MGZkYTg1ZWNjZTQ4YjU5ZGU2YTU1OWVmMTg2MmI1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTkxMWQwYjlmZDNhYzljNDE2NjliNzRkYzdjYmE4NTMwZmIzNzE5ZDBhMTYyY2E4YmI3NzU2NjgzZjMxNDYwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk2YTI2YWRmN2E4ZTQ2YzAxM2FkM2JiODkzMDYwNzU0NWZhMjM0Yjk1NWM2ZjM4NzM0MjU0YzY2NDllZGFiYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_735ecb91212c4647ab182fc97dfefc74",
+      "statement": "La E2E de operaciones de series puede usar una URL externa configurada o exportar y servir el bundle en el puerto 8097, con opciones de puerto y reutilización de dist; la prueba de usabilidad permite configurar URL, reutilizar servidores locales o iniciar Expo en el puerto 8090 configurable.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mobile/scripts/train-series-operations.e2e.mjs#L115-L146",
+          "version": "repo-lines-v1:sha256:f1844ead14a56e19b923415061561ec1c2793e6ea1b23e5727d38afc710b8f0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZjM1MDUxNWM0YTM4NGY5OGM2OGE4MWZmMWU3NzYwZDkzMDk5YmY5NzZmMzZkODhkNmVkYzE1M2Y4OTg1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNjczYWJkNDU3YTk3ZWVhMTdhNjAwNjJlYjBmYWVhNmJkZjA5NDg2OGNjNmI4ZjhjMGViZGEyZjYxZWQ0MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZmExYTU3N2E1Y2FhYWZkNzc3MGVjYTEwMTA3OTcxNjdhMmEyMWM1ZDY3NDExN2YzZDZjZmM0MmRhYzgxNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ODM2NmJmZTc4NTE5YjA1ZTk4NTNjYmM4ZmQwMWE3ZTZlNmE4YWRiZjZhN2ZjNzJhYjQ5YWEzMzAzMmUxNjMifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/scripts/train-usability.e2e.mjs#L34-L76",
+          "version": "repo-lines-v1:sha256:f527df299d3d1395ea5636189571a2cbc5b4ba4cc94f7efcd17cbe29d0f0d803:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZjM1MDUxNWM0YTM4NGY5OGM2OGE4MWZmMWU3NzYwZDkzMDk5YmY5NzZmMzZkODhkNmVkYzE1M2Y4OTg1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MmM0ZmZlZGM1NzYzNTZmYzllZGE5N2E2NTY3MzU1YTFiOTZkNzQ3NTk0MTEyMWM0ZTcxMDY5ODYyZDQ4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzMGM1OGE5MTcwNWFhODYzZTdmZDIzOTJkZGE0ZGNhYzM0YjQwODQ0ZjQ2NzgxZGNjOWI2M2VlYTM3ZmRjMmUifQ"
+        },
+        {
+          "resource": "repo://apps/mobile/scripts/train-usability.e2e.mjs#L7-L10",
+          "version": "repo-lines-v1:sha256:10e2755cce2716c737019a8c4dfc346e08e55d35aa7f164360fda4c897bb5b74:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA5NmM1NDMwZWJiZmM3N2VjYzgzOTFjNDJlYjkyNGM0MTZhZjFjNmRhOGZiMGNlYWIzZjkzYjdkZGZiN2Y1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRmZGQzNDMzYzUwN2Y0YjkwNjY0ODA4NzNjZGI2OGU3MDlhODMzNzM5NTlhMDQ0YTc5Mjk4MTEwODUzNmExNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWU5OTgyNmM4YWU0ZTYwM2I5OTI2ZTg5YTUwYWNhODYxZmIzNzI3ZWMwMzBkNDJiY2JiYjQ1NzJjNzMwMzM3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk0ZDFlNWNjZGU0ZTU1YWQ4YTkyYmEzZWI3ODljYjIzOTM5MDI2OTBkNDM3MGUyYTVkYmM0MmE3YzhmN2FjMiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.6.0",
-    "at": "2026-11-17T17:09:17.831Z"
+    "at": "2027-01-02T16:31:24.086Z"
   }
 }

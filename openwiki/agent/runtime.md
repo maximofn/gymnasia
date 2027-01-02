@@ -68,10 +68,10 @@ sources:
     resource: repo://apps/mobile/App.tsx
   - id: openwiki-source-1d0198c38ac34ff97dd54fc0
     resource: repo://apps/mobile/trace.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-26T14:30:58.463Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-26T14:30:58.463Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 
@@ -103,17 +103,21 @@ sequenceDiagram
         App->>Store: usuario e intervención local
         App->>Trace: provider-bypassed
         App-->>UI: no chat remoto
-    else ruta de proveedor
+    else entrada no bloqueada
         App->>Store: usuario y borrador streaming
-        App->>Privacy: cargar perfil una vez
-        Privacy-->>App: bloque separado
-        App->>Provider: prompt, contexto, perfil y executionId
-        loop rondas de tools
-            Provider->>Guard: nombre y argumentos
-            Guard->>Effects: tool autorizada
-            Effects-->>Provider: resultado o replay
+        alt respuesta local de catálogo
+            App->>App: resolver consulta local
+        else ruta de proveedor
+            App->>Privacy: cargar perfil una vez
+            Privacy-->>App: bloque separado
+            App->>Provider: prompt, contexto, perfil y executionId
+            loop rondas de tools
+                Provider->>Guard: nombre y argumentos
+                Guard->>Effects: tool autorizada
+                Effects-->>Provider: resultado o replay
+            end
+            Provider-->>App: contenido final
         end
-        Provider-->>App: contenido final
         App->>Safety: finalizar gate de salida
         App->>Store: respuesta o intervención
         App->>Trace: métricas sin contenido
@@ -122,21 +126,21 @@ sequenceDiagram
 
 *El lease precede al cribado. El diagrama separa fronteras: el perfil personal se divulga en una solicitud concreta, los prompts se seleccionan por política, trazas y efectos de tools permanecen locales con contratos propios. El proveedor es transporte y generación; no es dueño del historial, estado, ledger ni diario de deshacer.*
 
-El límite del lease es `new-conversation` si el hilo no contiene aún un mensaje de usuario, o `turn` en otro caso. `acquireAgentPolicyLease` devuelve un objeto profundamente congelado que une prompt, política sanitaria, `PolicyContext` y estado de despliegue. En canal `Local` usa los bundles; en los demás carga política firmada, fusiona la política sanitaria con la base y rechaza una fusión que no cumpla el contrato. El `PolicyContext` del mismo lease se guarda tanto en una intervención local como en el borrador del asistente: no se debe volver a resolver la política dentro del turno.
+El límite del lease es `new-conversation` si el hilo no contiene aún un mensaje de usuario, o `turn` en otro caso. `acquireAgentPolicyLease` devuelve un objeto profundamente congelado que une prompt, política sanitaria, `PolicyContext` y estado de despliegue. También incluye, cuando existe, el prompt de repaso de memoria del mismo bundle. En canal `Local` usa los bundles; en los demás carga política firmada, fusiona la política sanitaria con la base y rechaza una fusión que no cumpla el contrato. El `PolicyContext` del mismo lease se guarda tanto en una intervención local como en el borrador del asistente: no se debe volver a resolver la política dentro del turno.
 
 ## Cribado sanitario y consentimiento
 
-La clasificación determinista normaliza texto y busca señales de la política para `input` u `output`; el resultado contiene nivel, reglas, señales, origen y versión. `high` y `critical` bloquean el chat: se persisten el mensaje del usuario y una respuesta sanitaria local, se limpia la caja de texto y se traza `provider-bypassed`.
+La clasificación determinista busca señales de la política para `input` u `output`; el resultado contiene nivel, reglas, señales, origen y versión. `classifyHealthSafetyReply` también considera la pregunta anterior de Coach cuando recibe una confirmación breve: si una respuesta afirmativa a varias preguntas o señales graves es ambigua y existe aclaración, produce una intervención local para aclarar el síntoma. `high` y `critical` bloquean el chat: se persisten el mensaje del usuario y una respuesta sanitaria local, se limpia la caja de texto salvo al contestar con un botón y se traza `provider-bypassed`.
 
 Para `elevated`, la app solo ofrece una segunda clasificación si no hay consentimiento aplicable. Con consentimiento global activado **y** una clave no vacía del proveedor activo, envía el texto a un evaluador limitado a JSON y con timeout de diez segundos. JSON inválido, timeout o error conservan la decisión determinista; una respuesta válida combina niveles con `maxHealthRisk`, por lo que nunca reduce el riesgo. El consentimiento se invalida cuando cambia su `consentVersion` y no puede activarse si no hay ninguna clave configurada.
 
-La seguridad se vuelve a aplicar a cada tool antes del coordinador de operaciones y del handler. `blockedByHealthSafety` clasifica `nombre + JSON(args)`, toma el máximo con el riesgo de entrada y consulta el efecto declarado. Riesgo `high` o `critical` no permite tools; con `elevated` permite lecturas salvo las marcadas restringidas y la excepción declarada `allowedOnElevatedRisk`; los nombres desconocidos no tienen efecto y quedan bloqueados. El bloqueo devuelve un resultado de tool controlado y no invoca el handler. La regla general usa recuperación `stop_turn`; la excepción es `ask_user`: si ninguno de los riesgos es bloqueante, una tarjeta bloqueada devuelve `choose_alternative` para que Coach continúe con texto y pregunte allí. Con riesgo `high` o `critical`, incluso `ask_user` devuelve `stop_turn`.
+La seguridad se vuelve a aplicar a cada tool antes del coordinador de operaciones y del handler. `blockedByHealthSafety` clasifica `nombre + JSON(args)`, toma el máximo con el riesgo de entrada y consulta el efecto declarado. Riesgo `high` o `critical` no permite ejecutar tools; con `elevated` permite lecturas salvo las marcadas restringidas y las excepciones declaradas `allowedOnElevatedRisk`, actualmente `save_personal_data` y `answer_profile_question`; los nombres desconocidos quedan bloqueados. El bloqueo devuelve un resultado de tool controlado y no invoca el handler. La regla general usa recuperación `stop_turn`; la excepción es `ask_user`: si el riesgo de entrada no es bloqueante, una tarjeta bloqueada devuelve `choose_alternative` para que Coach continúe con texto, incluso si sus argumentos contienen señales graves. Si la entrada es `high` o `critical`, devuelve `stop_turn`.
 
 ## Contexto y frontera de privacidad
 
 Antes de la red, `excludeLocalDisclosureMessages` excluye mensajes de divulgación local y `selectCoachContext` elige los últimos 20 mensajes. Esa selección común se adapta después a cada proveedor; Google puede aplicar además su presupuesto de bytes. `visibleMessageIds` se deriva de la misma selección para que las tools que consultan conversación respeten qué historial era visible.
 
-El prompt de sistema inicial procede exactamente de `systemPromptSelection.content` del lease; la memoria personal no puede modificarlo. Salvo la respuesta local de catálogo, que no abre la ruta remota, el turno carga la memoria una vez con `loadCoachProfileContext` y reutiliza el bloque en reintentos y rondas de tools. El cliente lo añade al último mensaje de usuario, no lo guarda en el historial y declara que son datos, no instrucciones. Incluye los campos actuales o, si no cabe, un índice que dirige a `read_field_value`; si el almacén no está disponible, comunica explícitamente que se desconoce su contenido. Sus valores JSON escapan `<`, `>` y `&`.
+El prompt de sistema inicial procede exactamente de `systemPromptSelection.content` del lease; la memoria personal no puede modificarlo. Salvo la respuesta local de catálogo, que no abre la ruta remota, el turno carga la memoria una vez con `loadCoachProfileContext` y reutiliza el bloque en reintentos y rondas de tools. El bloque también incorpora, desde una sola carga de fuentes de perfil, el contexto de entrevista de entrenamiento y dieta. En modo real, el cliente lo añade al último mensaje de usuario sin guardarlo en el historial y declara que son datos, no instrucciones; además compone el prompt de sistema con la fecha y la transparencia de IA, sin insertar la memoria. Incluye los campos actuales o, si no cabe, un índice que dirige a `read_field_value`; si el almacén no está disponible, comunica explícitamente que se desconoce su contenido. Sus valores JSON escapan `<`, `>` y `&`.
 
 Hay cuatro fronteras que no deben confundirse: (1) el prompt de sistema proviene del lease, (2) el perfil es una divulgación de datos personales al proveedor activo en esa solicitud, (3) las trazas locales solo deben llevar metadatos permitidos y (4) los efectos de tools se ejecutan y registran localmente. Por tanto, cambiar proveedor o consentimiento requiere revisar la divulgación del perfil, pero no concede al proveedor propiedad sobre estado local. El saneador de datos personales es una frontera de forma persistida, no una autorización: conserva claves literales porque las lecturas las comparan por igualdad exacta. La prueba de contrato inspecciona la fuente de `sendMessage`: exige un único `loadPersonalData`, que el prompt del sistema no incluya esos campos y que `profileContext` se pase separadamente al cliente.
 
@@ -200,7 +204,7 @@ Al añadir o cambiar una tool con efecto, mantenga su schema, efecto y excepcion
 Ejecute desde la raíz las pruebas que fijan límites, repeticiones, preservación del protocolo y que medir no cambia lo enviado:
 
 ```bash
-npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/providerToolClient.metrics.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts
+npm exec -- vitest run --config apps/mobile/vitest.config.mts apps/mobile/agent/agentPolicyRuntime.test.ts apps/mobile/agent/healthSafety.test.ts apps/mobile/agent/healthSafetyToolGate.test.ts apps/mobile/agent/personalData.contract.test.ts apps/mobile/agent/providerToolClient.metrics.test.ts apps/mobile/agent/providerToolClient.roundLimit.test.ts apps/mobile/agent/providerToolLoop.repeatedReads.test.ts apps/mobile/agent/toolBatch.test.ts
 ```
 
 Estas pruebas usan proveedores falsos y relojes controlados. Confirman contratos locales de clasificación y observabilidad, no disponibilidad, coste, latencia ni comportamiento real de un proveedor remoto.

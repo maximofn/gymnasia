@@ -5,7 +5,7 @@ description: Formato del sobre cifrado portable, importación de copias y recupe
 tags: [mobile, backup, encryption, recovery, privacy, local-storage]
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-14T19:35:57.426Z
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
@@ -35,7 +35,7 @@ sources:
     resource: repo://scripts/decrypt-recovery.test.mjs
   - id: openwiki-source-d7297987d11526bafa6d5df8
     resource: repo://scripts/decrypt-recovery.ts
-generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Cifrado portátil y recuperación
@@ -89,6 +89,10 @@ Esto proporciona confidencialidad e integridad del archivo frente a quien no con
 ## Copia de usuario: construcción e importación
 
 `runBackupExport` construye datos sin credenciales, normaliza preferencias y sustituye todas las `photo_uri` del manifiesto por `null`. Selecciona fotos de mediciones de más reciente a más antigua, deduplica bytes por SHA-256 y registra enlaces medición–asset. El ZIP contiene `manifest.json` y `media/<sha256>.jpg`; sus fechas son fijas. Una foto ausente, ilegible, inválida o fuera de límite se omite sin eliminar la medición numérica.
+
+Antes de empaquetar, `measurementMedia` normaliza las fotos externas a JPEG, limita el borde mayor a 2048 píxeles y elimina metadatos. En nativo guarda los bytes por hash en el directorio propio; tras compartir la copia, exportar puede migrar las URI antiguas del store a esas rutas. Al importar comprueba el hash original, elimina metadatos y guarda con el hash de los bytes saneados. En web no crea una URI persistente. Véase también [Mediciones](measurements.md).
+
+Si la memoria personal no se puede leer durante la exportación, se omite y se advierte: una copia sin ese campo conserva la memoria local al restaurarse, en vez de reemplazarla por una memoria vacía. Si la copia sí incluye memoria pero la memoria local es inaccesible, la importación se detiene antes del commit de proveedores, aunque ya podría haber escrito fotos.
 
 Los límites son 500 fotos o enlaces, 5 MiB por JPEG, 200 MiB de medios, 8 MiB de manifiesto y 220 MiB de paquete. Al crear se exige que cada asset declarado tenga bytes y tamaño declarados. Al leer, el manifiesto verifica identidad, versión, IDs únicos, rutas internas exactas, MIME JPEG, presupuestos, hashes, enlaces no ambiguos y motivos de omisión conocidos. Solo se restaura una foto con tamaño, SHA-256 y estructura JPEG válidos; en web la foto no tiene URI persistente y queda `null`.
 

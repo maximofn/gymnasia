@@ -58,10 +58,10 @@ sources:
     resource: repo://apps/mobile/scripts/diet-validation.e2e.mjs
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-generated: { by: "openwiki/0.6.0", at: "2026-12-14T19:35:57.426Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-14T19:35:57.426Z
+    at: 2027-01-02T16:31:24.086Z
 ---
 
 # Dieta, catálogo y estimación de alimentos
@@ -251,7 +251,7 @@ sequenceDiagram
 
 OpenAI, Anthropic y Google pueden ejecutar hasta cinco rondas de `scan_barcode`; el proveedor `custom_openai` intenta usar tools y, si su servidor no las admite, continúa sin lectura de códigos y muestra un aviso. `scan_barcode` elimina espacios del código y consulta `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`. Devuelve al modelo un JSON con identidad, porción, nutrientes por 100 g y por porción, ingredientes y Nutri-Score. Un HTTP fallido, un producto inexistente o una llamada sin código se devuelven como texto controlado para que el modelo pueda continuar o estimar visualmente; no escriben esos datos directamente en la dieta. La sesión recuerda si se usó la herramienta para clasificar una propuesta no encontrada como producto comercial, pero ese indicador no es procedencia persistida.
 
-Las solicitudes de conversación se reintentan hasta tres veces únicamente ante fallos transitorios identificados. Un fallo definitivo se representa como mensaje `technical_error` visible en la conversación. Esto preserva el borrador y evita presentar una respuesta incompleta como estimación apta para guardar.
+La conversación realiza hasta tres intentos: reintenta errores reconocidos como transitorios y también respuestas vacías. Un fallo definitivo sustituye el borrador del asistente por un mensaje `technical_error` y no marca las imágenes nuevas como enviadas. La excepción es el rechazo explícito de imágenes: se retiran los mensajes del intento, se restaura el texto y se ofrece elegir otro modelo. Ningún fallo convierte una respuesta incompleta en una estimación guardada.
 
 Al pulsar guardar, `requestStructuredNutritionJSON` hace una segunda solicitud para obtener `dish_name`, gramos, kcal, los tres macros y `food_type`. OpenAI usa un esquema JSON estricto, Anthropic fuerza la tool `extract_nutrition` y Google solicita JSON con el mismo schema sin `additionalProperties`. El resultado pasa por `validateStructuredNutrition`; ante un tipo, nombre o número inválido se informa el error, no se persiste nada y la persona puede corregir la conversación. Después se aplica la misma resolución explícita de catálogo que al usar el formulario.
 

@@ -10,7 +10,7 @@ related:
   - ../operations/runtime-behavior.md
 verified:
   - by: openwiki/0.6.0
-    at: 2026-12-20T13:53:11.747Z
+    at: 2027-01-02T16:31:24.086Z
 sources:
   - id: openwiki-source-c2d1a0c89805fc4fc01238e2
     resource: repo://apps/anthropic_proxy/cors-proxy.py
@@ -54,7 +54,7 @@ sources:
     resource: repo://apps/mobile/agent/toolLoopMetrics.ts
   - id: openwiki-source-929e8e1df23628a3f3848ff8
     resource: repo://apps/mobile/App.tsx
-generated: { by: "openwiki/0.6.0", at: "2026-12-16T18:29:32.759Z" }
+generated: { by: "openwiki/0.6.0", at: "2027-01-02T16:31:24.086Z" }
 ---
 
 # Transporte, streaming y bucles de proveedores
@@ -110,9 +110,9 @@ Con `store: false`, Google puede omitir `id` y metadatos de ciclo de vida. El pa
 | Google Interactions | Fetch con `TextDecoder` incremental | XHR con progreso | 120 s; puede usar un fallback XHR bufferizado muy limitado. |
 | `custom_openai` Chat Completions | `fetch` o `expo/fetch` | `expo/fetch` | 120 s; streaming SSE con fallback a JSON solo cuando el servidor declara que no lo admite. |
 
-En XHR con progreso, cada notificación entrega al parser únicamente el sufijo desde `lastOffset`; Fetch decodifica bytes en modo streaming y vacía el `TextDecoder` al final. HTTP no exitoso, error de red, timeout y error de parsing rechazan la solicitud. En Fetch, un `AbortController` se aborta al vencer los 120 segundos y la excepción se traduce al mensaje de timeout del proveedor.
+En XHR con progreso, cada notificación entrega al parser únicamente el sufijo desde `lastOffset`; Fetch decodifica bytes en modo streaming y vacía el `TextDecoder` al final. HTTP no exitoso, error de red, timeout y error de parsing rechazan la solicitud. En Fetch, el temporizador de 120 segundos aborta mediante `AbortController` cuando está disponible y el error posterior se traduce al mensaje de timeout del proveedor. Sin `AbortController`, el temporizador marca el vencimiento, pero no puede por sí mismo interrumpir una petición bloqueada.
 
-Para Google, Fetch, XHR incremental y XHR bufferizado alimentan el mismo `createGoogleStreamParser`. En nativo, el fallback se permite **una vez** únicamente si XHR incremental falla exactamente con el error de conexión antes de que un callback visible haya emitido contenido o razonamiento. No se activa por timeout, estado HTTP o error de parser, ni tras un delta visible: así no se duplica texto ni se reintenta un turno cuyo protocolo ya resultó inválido.
+Para Google, Fetch, XHR incremental y XHR bufferizado alimentan el mismo `createGoogleStreamParser`. En nativo, el fallback se permite **una vez** únicamente si XHR incremental falla exactamente con el error de conexión antes de que un callback visible haya emitido contenido o razonamiento. La condición compara el mensaje exacto del error, no una categoría de transporte: un timeout o error de parser con otro mensaje no activa el fallback. Incluso una respuesta con estado cero y sin cuerpo puede producir el mismo mensaje de conexión. Tras un delta visible no se reintenta, para evitar duplicar texto.
 
 ## Servidores Chat Completions compatibles
 
