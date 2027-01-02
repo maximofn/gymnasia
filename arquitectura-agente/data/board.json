@@ -4862,6 +4862,16 @@
             "GYM-393",
             "GYM-234"
           ]
+        },
+        {
+          "id": "GYM-396",
+          "title": "Avisar de una nueva versión en Google Play con una modal de novedades y opción de instalar",
+          "state": "backlog",
+          "summary": "Al abrir la app, avisar si Google Play tiene una versión más nueva, contar las novedades en lenguaje sencillo y ofrecer instalarla sin interrumpir un entrenamiento.",
+          "dependsOn": [],
+          "related": [
+            "GYM-188"
+          ]
         }
       ]
     },
