@@ -4880,6 +4880,14 @@
           "summary": "Al buscar un ejercicio se abre un cuerpo por delante y por detrás, con zoom, para tocar el músculo; la lista con buscador sigue a un toque. Publicado en la 1.94.0.",
           "dependsOn": [],
           "related": []
+        },
+        {
+          "id": "GYM-398",
+          "title": "Mostrar el movimiento de cada ejercicio en su ficha con un vídeo o animación ligera",
+          "state": "backlog",
+          "summary": "Ver a una persona haciendo el ejercicio en su ficha, en vez de una imagen quieta, con el formato que menos recursos consuma y la imagen actual como respaldo.",
+          "dependsOn": [],
+          "related": []
         }
       ]
     },
