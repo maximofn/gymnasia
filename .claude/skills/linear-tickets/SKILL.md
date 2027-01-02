@@ -248,7 +248,7 @@ linear.query("mutation U($id:String!,$input:IssueUpdateInput!){ issueUpdate(id:$
 
 ## Trampas conocidas
 
-Veintidós cosas que cuestan tiempo si no se saben:
+Veintitrés cosas que cuestan tiempo si no se saben:
 
 1. **zsh no hace word-splitting de variables.** Guardar flags en una variable y
    expandirla **no funciona**: `P="--team GYM --state Backlog"; linear.py create $P ...`
@@ -455,6 +455,21 @@ Veintidós cosas que cuestan tiempo si no se saben:
     ampliación a otros países), cuando el fichero se había escrito en un comando
     bloqueado. `comment` rechaza ahora los cuerpos vacíos o solo con espacios sin
     llamar a la API. Encadena igualmente `test -s f &&` antes del comando.
+
+23. **`get` dice que un ticket no existe cuando en realidad está archivado.** El
+    síntoma es `No se encontró el issue GYM-N` con un ticket que sí aparece en el
+    tablero y en `board`. `resolve_issue_uuid` consulta `issues` sin
+    `includeArchived:true`, y Linear omite entonces los archivados. Afecta a todos
+    los comandos que reciben un identifier (`get`, `update`, `relate`, `link`,
+    `comment`...). Verificado el 2 de enero de 2027 con GYM-188 (ticket para
+    eliminar la actualización por APK de GitHub del build de Google Play). No lo
+    crees de nuevo ni lo des por borrado: busca su UUID incluyendo los archivados y
+    úsalo con `linear.query`. Linear admite relacionar un ticket archivado sin
+    desarchivarlo.
+    ```python
+    linear.query("""query($n:Float!){ issues(filter:{team:{key:{eq:"GYM"}},number:{eq:$n}},
+      includeArchived:true){ nodes{ id identifier title archivedAt } } }""", {"n": 188})
+    ```
 
 ## Notas
 
